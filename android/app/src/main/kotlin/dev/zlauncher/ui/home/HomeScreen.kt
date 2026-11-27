@@ -97,11 +97,8 @@ fun HomeScreen(app: AppViewModel, vm: HomeViewModel = viewModel()) {
 }
 
 /** The grid element the dock leads to: the one focused last if it is on screen, else the first on screen. */
-internal fun gridEntry(memory: FocusMemory, keys: List<String>, state: LazyGridState): FocusRequester {
-    val visible = state.layoutInfo.visibleItemsInfo.map { it.index }.filter { it in keys.indices }.map { keys[it] }
-    val key = memory.lastWhere { it in visible } ?: visible.firstOrNull() ?: return FocusRequester.Default
-    return memory.requesterOf(key)
-}
+internal fun gridEntry(memory: FocusMemory, keys: List<String>, state: LazyGridState): FocusRequester =
+    memory.entryOf(state.layoutInfo.visibleItemsInfo.map { it.index }.filter { it in keys.indices }.map { keys[it] })
 
 /** The body of the Home: loading spinner, empty library prompt, or game/platform grid. */
 @Composable
