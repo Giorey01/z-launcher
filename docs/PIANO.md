@@ -37,8 +37,8 @@ riferimento è quello di Cocoon (clean-room, vedi `CLAUDE.md`), con identità no
 | `zl-core` | Servizio applicativo: compone i crate, emette eventi strutturati |
 | `zl-ffi` | Superficie UniFFI verso Kotlin |
 
-Crate futuri previsti dalla roadmap: `layout`, `input` (sett. 3), `achievements`,
-`saves` (sett. 5), `pcbridge` (sett. 7), `mods` (sett. 8). Si creano quando serve, non prima.
+Crate futuri previsti dalla roadmap: `layout`, `input` (fase 2), `achievements`,
+`saves` (fase 4), `pcbridge` (fase 6), `mods` (Pod esterno). Si creano quando serve, non prima.
 
 **Sincrono.** Il core è sincrono: niente `tokio` né `reqwest`. Il parallelismo, quando serve, sta
 in `zl-core` con thread e canali. Il codice asincrono portato da altrove si converte.
@@ -92,7 +92,7 @@ Nel messaggio di commit e nella PR scrivi quale dei quattro casi hai seguito ("p
 
 ## 6. Stato e prossimi passi
 
-Lo stato dei requisiti è in `docs/ROADMAP.md`. Ordine di lavoro attuale (settimana 2, metadati):
+Lo stato dei requisiti è in `docs/ROADMAP.md`. Ordine di lavoro attuale (fase 1, metadati per la 0.1):
 
 1. `zl-net` con trait, client `ureq`, retry e client finto.
 2. SteamGridDB in `zl-meta/sources/steamgriddb.rs`: grids (copertine), heroes, logos, icons;
