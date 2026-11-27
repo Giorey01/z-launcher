@@ -38,6 +38,7 @@ import dev.zlauncher.pods.PodManager
 import dev.zlauncher.pods.PodRoute
 import dev.zlauncher.pods.PodTab
 import dev.zlauncher.pods.formatFileSize
+import dev.zlauncher.ui.pad.FocusMemory
 import dev.zlauncher.ui.theme.LocalZTheme
 import dev.zlauncher.ui.theme.ZPanel
 
@@ -47,13 +48,21 @@ import dev.zlauncher.ui.theme.ZPanel
  */
 @Composable
 internal fun PodList(app: AppViewModel, manager: PodManager, first: FocusRequester, modifier: Modifier) {
+    val memory = app.memory("pods")
     LaunchedEffect(manager.state.activeTab) { runCatching { first.requestFocus() } }
+    // A dialog taking the focus away: when it closes the row that opened it gets it back (or the first, if it is gone).
+    val dialogOpen = manager.state.let {
+        it.showExternalPrompt || it.pendingPreview != null || it.showUninstallConfirm != null || it.actionsFor != null || it.showUrlDialog
+    }
+    LaunchedEffect(dialogOpen) {
+        if (!dialogOpen && !memory.restoreSoon()) runCatching { first.requestFocus() }
+    }
     ZPanel(modifier, RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp), elevation = 6.dp) {
         LazyColumn(Modifier.fillMaxSize()) {
             when (manager.state.activeTab) {
-                PodTab.INSTALLED -> installedRows(manager, first)
-                PodTab.BUILTIN -> builtinRows(app, manager, first)
-                PodTab.STORE -> storeRows(manager, first)
+                PodTab.INSTALLED -> installedRows(manager, first, memory)
+                PodTab.BUILTIN -> builtinRows(app, manager, first, memory)
+                PodTab.STORE -> storeRows(manager, first, memory)
             }
         }
     }
@@ -74,7 +83,7 @@ private fun EmptyHint(text: String) {
 }
 
 /** Installed tab: the external Pods switch, then one row per installed Pod. */
-private fun LazyListScope.installedRows(manager: PodManager, first: FocusRequester) {
+private fun LazyListScope.installedRows(manager: PodManager, first: FocusRequester, memory: FocusMemory) {
     item("external") {
         val on = manager.state.externalPodsEnabled
         val theme = LocalZTheme.current
@@ -84,7 +93,7 @@ private fun LazyListScope.installedRows(manager: PodManager, first: FocusRequest
             stringResource(R.string.pod_external_toggle_sub),
             onClick = { manager.setExternalEnabled(!on) },
             onFocused = { manager.focus(PodFocus.Action(PodAction.EXTERNAL_TOGGLE)) },
-            modifier = Modifier.focusRequester(first),
+            modifier = Modifier.focusRequester(first).then(memory.track("pods:external")),
         ) {
             PodChip(stringResource(if (on) R.string.pod_switch_on else R.string.pod_switch_off), theme.accentStart, filled = on)
         }
@@ -99,12 +108,13 @@ private fun LazyListScope.installedRows(manager: PodManager, first: FocusRequest
             stringResource(R.string.pod_version_author, pod.version, pod.authorName),
             onClick = { manager.showActions(pod) },
             onFocused = { manager.focus(PodFocus.Installed(pod)) },
+            modifier = memory.track("pods:i:${pod.id}"),
         ) { PodStateChip(pod.state) }
     }
 }
 
 /** Built-in tab: the Pods compiled into this build; A opens one. */
-private fun LazyListScope.builtinRows(app: AppViewModel, manager: PodManager, first: FocusRequester) {
+private fun LazyListScope.builtinRows(app: AppViewModel, manager: PodManager, first: FocusRequester, memory: FocusMemory) {
     val pods = manager.state.builtinPods
     if (pods.isEmpty()) item("empty") { EmptyHint(stringResource(R.string.pod_empty_builtin)) }
     items(pods, key = { it.pod.id }) { entry ->
@@ -116,18 +126,18 @@ private fun LazyListScope.builtinRows(app: AppViewModel, manager: PodManager, fi
             stringResource(R.string.pod_status_builtin),
             onClick = { app.open(Screen.Pod(entry.pod.id, PodRoute("main"))) },
             onFocused = { manager.focus(PodFocus.Builtin(entry)) },
-            modifier = if (entry == pods.first()) Modifier.focusRequester(first) else Modifier,
+            modifier = (if (entry == pods.first()) Modifier.focusRequester(first) else Modifier).then(memory.track("pods:b:${entry.pod.id}")),
         )
     }
 }
 
 /** Store tab: install from a file, from a link, reload; then the entries of the index. */
-private fun LazyListScope.storeRows(manager: PodManager, first: FocusRequester) {
+private fun LazyListScope.storeRows(manager: PodManager, first: FocusRequester, memory: FocusMemory) {
     item("file") {
         PodListRow(
             Icons.Rounded.FolderOpen, stringResource(R.string.pod_install_file), stringResource(R.string.pod_install_file_sub),
             onClick = { manager.requestFile() }, onFocused = { manager.focus(PodFocus.Action(PodAction.INSTALL_FILE)) },
-            modifier = Modifier.focusRequester(first),
+            modifier = Modifier.focusRequester(first).then(memory.track("pods:file")),
         )
     }
     item("url") {
@@ -135,6 +145,7 @@ private fun LazyListScope.storeRows(manager: PodManager, first: FocusRequester) 
         PodListRow(
             Icons.Rounded.Link, stringResource(R.string.pod_direct_url), stringResource(R.string.pod_install_url_sub),
             onClick = { manager.showUrlInput(true) }, onFocused = { manager.focus(PodFocus.Action(PodAction.INSTALL_URL)) },
+            modifier = memory.track("pods:url"),
         )
     }
     item("refresh") {
@@ -142,13 +153,14 @@ private fun LazyListScope.storeRows(manager: PodManager, first: FocusRequester) 
         PodListRow(
             Icons.Rounded.Refresh, stringResource(R.string.pod_refresh_store), stringResource(R.string.pod_refresh_store_sub),
             onClick = { manager.fetchStoreIndex() }, onFocused = { manager.focus(PodFocus.Action(PodAction.REFRESH_STORE)) },
+            modifier = memory.track("pods:refresh"),
         )
     }
-    storeEntries(manager)
+    storeEntries(manager, memory)
 }
 
 /** The entries of the store index, or a line that says why there are none. */
-private fun LazyListScope.storeEntries(manager: PodManager) {
+private fun LazyListScope.storeEntries(manager: PodManager, memory: FocusMemory) {
     val state = manager.state
     val hint = when {
         state.storeLoading -> R.string.pod_loading_index
@@ -166,6 +178,7 @@ private fun LazyListScope.storeEntries(manager: PodManager) {
             "v${entry.version} · ${formatFileSize(entry.size.toLong())}",
             onClick = { if (entry.flag == null) manager.downloadAndInspect(entry.url, entry.sha256, entry.signer) },
             onFocused = { manager.focus(PodFocus.Store(entry)) },
+            modifier = memory.track("pods:s:${entry.id}"),
         ) { StoreChip(entry.flag, installed?.version, entry.version) }
     }
 }

@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
@@ -26,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +43,9 @@ import dev.zlauncher.pods.Pod
 import dev.zlauncher.pods.PodHost
 import dev.zlauncher.pods.PodRoute
 import dev.zlauncher.pods.PodSlot
+import dev.zlauncher.ui.pad.FocusMemory
 import dev.zlauncher.ui.pad.PadButton
+import dev.zlauncher.ui.pad.requestSoon
 import dev.zlauncher.ui.pad.PadTile
 import dev.zlauncher.ui.theme.LocalZTheme
 import dev.zlauncher.ui.theme.ZPanel
@@ -94,33 +99,44 @@ class LogPod : Pod {
                 .padding(horizontal = 24.dp, vertical = 20.dp),
         ) {
             Column(Modifier.fillMaxSize()) {
-                LogHeader(host, totalSeconds, stats.size)
+                val memory = remember { FocusMemory() }
+                val listState = rememberLazyListState()
+                // Down from Close names the row of the list (the one left last if on screen, else the first): left to
+                // the geometric search, the focus moving into the lazy list was lost.
+                val intoList = Modifier.focusProperties {
+                    down = memory.entryOf(listState.layoutInfo.visibleItemsInfo.mapNotNull { stats.getOrNull(it.index)?.let(::rowKey) })
+                }
+                LaunchedEffect(stats.isNotEmpty()) { stats.firstOrNull()?.let { memory.requesterOf(rowKey(it)).requestSoon() } }
+                LogHeader(host, totalSeconds, stats.size, intoList)
                 Spacer(Modifier.height(16.dp))
-                LogBody(host, stats)
+                LogBody(host, stats, memory, listState)
             }
         }
     }
 }
 
 @Composable
-private fun LogBody(host: PodHost, stats: List<GameLogStat>) {
+private fun LogBody(host: PodHost, stats: List<GameLogStat>, memory: FocusMemory, state: LazyListState) {
     val theme = host.theme
     if (stats.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.pod_log_no_stats), color = theme.textSecondary, fontSize = 16.sp)
         }
     } else {
-        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             itemsIndexed(stats, key = { _, item -> item.game.id }) { index, item ->
-                LogItemRow(host, index + 1, item)
+                LogItemRow(host, index + 1, item, memory)
             }
         }
     }
 }
 
+/** Focus key of the row of [stat]. */
+private fun rowKey(stat: GameLogStat) = "log:${stat.game.id}"
+
 /** Header displaying total stats and close button. */
 @Composable
-private fun LogHeader(host: PodHost, totalSeconds: Long, playedGamesCount: Int) {
+private fun LogHeader(host: PodHost, totalSeconds: Long, playedGamesCount: Int, intoList: Modifier) {
     val theme = host.theme
     val hours = totalSeconds.toFloat() / SECONDS_IN_HOUR
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -132,13 +148,13 @@ private fun LogHeader(host: PodHost, totalSeconds: Long, playedGamesCount: Int) 
                 "$playedGamesCount ${stringResource(R.string.pod_log_played_games)}"
             Text(sub, color = theme.textSecondary, fontSize = 13.sp)
         }
-        PadButton(stringResource(R.string.cancel), onClick = { host.close() })
+        PadButton(stringResource(R.string.cancel), onClick = { host.close() }, modifier = intoList)
     }
 }
 
 /** Single row in the Log leaderboard. */
 @Composable
-private fun LogItemRow(host: PodHost, rank: Int, stat: GameLogStat) {
+private fun LogItemRow(host: PodHost, rank: Int, stat: GameLogStat, memory: FocusMemory) {
     val theme = LocalZTheme.current
     val hours = stat.secondsPlayed.toFloat() / SECONDS_IN_HOUR
     ZPanel(Modifier.fillMaxWidth(), RoundedCornerShape(14.dp), elevation = 2.dp) {
@@ -149,7 +165,7 @@ private fun LogItemRow(host: PodHost, rank: Int, stat: GameLogStat) {
                 Text(stat.game.displayTitle, color = theme.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.pod_log_hours, hours), color = theme.textSecondary, fontSize = 13.sp)
             }
-            PadTile({ host.launch(stat.game) }, modifier = Modifier.size(40.dp)) {
+            PadTile({ host.launch(stat.game) }, modifier = Modifier.size(40.dp).then(memory.track(rowKey(stat)))) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = theme.accentStart)
             }
         }

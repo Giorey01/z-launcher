@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,6 +25,8 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +43,9 @@ import dev.zlauncher.pods.Pod
 import dev.zlauncher.pods.PodHost
 import dev.zlauncher.pods.PodRoute
 import dev.zlauncher.pods.PodSlot
+import dev.zlauncher.ui.pad.FocusMemory
 import dev.zlauncher.ui.pad.PadButton
+import dev.zlauncher.ui.pad.requestSoon
 import dev.zlauncher.ui.theme.ZPanel
 
 /** Represents an entry in the Theme Hub catalog. */
@@ -82,9 +88,17 @@ class ThemeHubPod : Pod {
                 .padding(horizontal = 24.dp, vertical = 20.dp),
         ) {
             Column(Modifier.fillMaxSize()) {
-                ThemeHubHeader(host)
+                val memory = remember { FocusMemory() }
+                val listState = rememberLazyListState()
+                // Down from Close names the list's row (the one left last if on screen, else the first): left to the
+                // geometric search, the focus moving into the lazy list was lost.
+                val intoList = Modifier.focusProperties {
+                    down = memory.entryOf(listState.layoutInfo.visibleItemsInfo.mapNotNull { themes.getOrNull(it.index)?.let(::rowKey) })
+                }
+                LaunchedEffect(Unit) { themes.firstOrNull()?.let { memory.requesterOf(rowKey(it)).requestSoon() } }
+                ThemeHubHeader(host, intoList)
                 Spacer(Modifier.height(16.dp))
-                ThemeList(themes)
+                ThemeList(themes, memory, listState)
             }
         }
     }
@@ -122,17 +136,20 @@ private fun sampleThemes(): List<ThemeHubEntry> = listOf(
 )
 
 @Composable
-private fun ThemeList(themes: List<ThemeHubEntry>) {
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun ThemeList(themes: List<ThemeHubEntry>, memory: FocusMemory, state: LazyListState) {
+    LazyColumn(Modifier.fillMaxSize(), state, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         items(themes, key = { it.id }) { item ->
-            ThemeCard(item)
+            ThemeCard(item, memory)
         }
     }
 }
 
+/** Focus key of the row of [entry]. */
+private fun rowKey(entry: ThemeHubEntry) = "themehub:${entry.id}"
+
 /** Header of the Theme Hub screen. */
 @Composable
-private fun ThemeHubHeader(host: PodHost) {
+private fun ThemeHubHeader(host: PodHost, intoList: Modifier) {
     val theme = host.theme
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.Palette, null, tint = theme.accentStart, modifier = Modifier.size(32.dp))
@@ -141,13 +158,13 @@ private fun ThemeHubHeader(host: PodHost) {
             Text(stringResource(R.string.theme_hub_title), color = theme.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.theme_hub_sub), color = theme.textSecondary, fontSize = 13.sp)
         }
-        PadButton(stringResource(R.string.cancel), onClick = { host.close() })
+        PadButton(stringResource(R.string.cancel), onClick = { host.close() }, modifier = intoList)
     }
 }
 
 /** Card previewing a theme in the catalog. */
 @Composable
-private fun ThemeCard(entry: ThemeHubEntry) {
+private fun ThemeCard(entry: ThemeHubEntry, memory: FocusMemory) {
     val theme = dev.zlauncher.ui.theme.LocalZTheme.current
     ZPanel(Modifier.fillMaxWidth(), RoundedCornerShape(16.dp), elevation = 4.dp) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -161,7 +178,7 @@ private fun ThemeCard(entry: ThemeHubEntry) {
                     ColorSwatch(entry.surface)
                 }
             }
-            PadButton(stringResource(R.string.theme_hub_apply), onClick = { /* applied through launcher settings */ })
+            PadButton(stringResource(R.string.theme_hub_apply), onClick = { /* applied through launcher settings */ }, modifier = memory.track(rowKey(entry)))
         }
     }
 }

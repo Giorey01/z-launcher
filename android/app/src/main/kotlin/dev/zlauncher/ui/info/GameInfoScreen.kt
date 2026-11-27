@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -131,12 +132,8 @@ fun GameInfoScreen(app: AppViewModel, screen: Screen.GameInfo) {
         viewer?.let { FullScreenViewer(it, info.details.video, info.details.screenshots) { viewer = null } }
         ActivityDialogs(app, game)
     }
-    val firstKey = when (tabs.selected) {
-        0 -> PLAY_KEY
-        1 -> ACTIVITY_FIRST_KEY
-        else -> tabKey(tabs.selected)
-    }
-    FocusRestorer(memory, app.resumeTick, data != null && viewer == null && tabs.dialog == null, firstKey)
+    val firstKey = contentEntryKey(tabs.selected) ?: tabKey(tabs.selected)
+    FocusRestorer(memory, app.resumeTick, data != null && viewer == null && tabs.dialog == null && app.overlay == null, firstKey)
     FollowTab(memory, tabs.selected)
 }
 
@@ -185,7 +182,19 @@ private fun InfoTabRow(app: AppViewModel, memory: FocusMemory, podTabs: List<Gam
     val tabs = app.infoTabs
     val labels = listOf(stringResource(R.string.info_tab_info), stringResource(R.string.info_tab_activity)) + podTabs.map { it.label }
     val row = Modifier.focusProperties { enter = { memory.requesterOf(tabKey(tabs.selected)) } }.focusGroup()
-    TabStrip(labels, tabs.selected, tabs::select, row, tabModifier = { memory.track(tabKey(it)) })
+    // Down from a tab names the first stop of the open tab's content: left to the geometric search, the way into
+    // the sessions' lazy list (or past it) could lose the focus.
+    val intoContent = Modifier.focusProperties {
+        down = contentEntryKey(tabs.selected)?.let(memory::requesterOf) ?: FocusRequester.Default
+    }
+    TabStrip(labels, tabs.selected, tabs::select, row, tabModifier = { memory.track(tabKey(it)).then(intoContent) })
+}
+
+/** Focus key of the first stop of the content of tab [selected]; `null` for a Pod's tab, whose content is its own. */
+internal fun contentEntryKey(selected: Int): String? = when (selected) {
+    0 -> PLAY_KEY
+    1 -> ACTIVITY_FIRST_KEY
+    else -> null
 }
 
 /** The content a Pod draws in its tab, on a host over the app; the Pod counts as open for the crash check (§10). */

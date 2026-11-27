@@ -34,3 +34,13 @@ internal fun gridIndexOf(focused: String, recentKeys: List<String>, appKeys: Lis
         null
     }
 }
+
+/**
+ * Focus key of the grid item at [index], the inverse of [gridIndexOf]: `null` for the divider cell and for an index
+ * outside the grid.
+ */
+internal fun gridKeyAt(index: Int, recentKeys: List<String>, appKeys: List<String>): String? {
+    if (index < recentKeys.size) return recentKeys.getOrNull(index)
+    val offset = if (recentKeys.isEmpty()) 0 else recentKeys.size + 1
+    return appKeys.getOrNull(index - offset)
+}

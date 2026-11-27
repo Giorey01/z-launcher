@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -32,6 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,9 +51,11 @@ import dev.zlauncher.nav.HeroTarget
 import dev.zlauncher.nav.Overlay
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.ui.input.GamepadKeyboard
+import dev.zlauncher.ui.pad.FocusMemory
 import dev.zlauncher.ui.pad.PadButton
 import dev.zlauncher.ui.pad.PadTile
 import dev.zlauncher.ui.pad.TileSurface
+import dev.zlauncher.ui.pad.requestSoon
 import dev.zlauncher.ui.theme.LocalZTheme
 import dev.zlauncher.ui.theme.ZPanel
 import kotlinx.coroutines.delay
@@ -73,6 +80,16 @@ fun SearchScreen(app: AppViewModel) {
         delay(SEARCH_DEBOUNCE_MS)
         games = app.zl.core.call { it.searchGames(query, SEARCH_LIMIT) } ?: emptyList()
     }
+    val memory = app.memory("search")
+    val gridState = rememberLazyGridState()
+    val queryFocus = remember { FocusRequester() }
+    BackToResults(app, memory, queryFocus, showKeyboard)
+    // From the header into the results: the card left last if it is on screen, else the first one shown. Left to the
+    // geometric search the focus got lost on the way into the lazy grid.
+    val intoGrid = Modifier.focusProperties {
+        val visible = gridState.layoutInfo.visibleItemsInfo.mapNotNull { games.getOrNull(it.index)?.let(::cardKey) }
+        down = memory.entryOf(visible)
+    }
 
     Box(
         Modifier.fillMaxSize()
@@ -84,8 +101,10 @@ fun SearchScreen(app: AppViewModel) {
                 query = query,
                 count = games.size,
                 onToggleKeyboard = { showKeyboard = !showKeyboard },
-                onClear = { query = "" },
+                onClear = { query = ""; runCatching { queryFocus.requestFocus() } },
                 onBack = { app.back() },
+                modifier = intoGrid,
+                queryFocus = queryFocus,
             )
             Spacer(Modifier.height(14.dp))
             if (showKeyboard) {
@@ -98,9 +117,26 @@ fun SearchScreen(app: AppViewModel) {
                     )
                 }
             } else {
-                SearchResultsGrid(app, games, query, Modifier.fillMaxWidth().weight(1f))
+                SearchResultsGrid(app, games, query, memory, gridState, Modifier.fillMaxWidth().weight(1f))
             }
         }
+    }
+}
+
+/** Focus key of the card of [game]. */
+private fun cardKey(game: GameEntry) = "search:${game.id}"
+
+/**
+ * Gives the focus back where the user was: when the screen opens, when the keyboard closes (its keys, which had the
+ * focus, are gone) and when a menu closes (the screen was not focusable under it): the card left last if it is still
+ * there, else the query bar.
+ */
+@Composable
+private fun BackToResults(app: AppViewModel, memory: FocusMemory, queryFocus: FocusRequester, showKeyboard: Boolean) {
+    val menuOpen = app.overlay != null
+    LaunchedEffect(showKeyboard, menuOpen) {
+        if (showKeyboard || menuOpen) return@LaunchedEffect
+        if (!memory.restoreSoon()) queryFocus.requestSoon()
     }
 }
 
@@ -112,16 +148,19 @@ private fun SearchHeader(
     onToggleKeyboard: () -> Unit,
     onClear: () -> Unit,
     onBack: () -> Unit,
+    modifier: Modifier,
+    queryFocus: FocusRequester,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        SearchQueryBar(query, count, onToggleKeyboard, onClear, Modifier.weight(1f))
+        SearchQueryBar(query, count, onToggleKeyboard, onClear, modifier.focusRequester(queryFocus).weight(1f))
         Spacer(Modifier.width(12.dp))
         PadButton(
             label = stringResource(R.string.search_keyboard),
             onClick = onToggleKeyboard,
+            modifier = modifier,
         )
         Spacer(Modifier.width(8.dp))
-        PadButton(stringResource(R.string.cancel), onClick = onBack)
+        PadButton(stringResource(R.string.cancel), onClick = onBack, modifier = modifier)
     }
 }
 
@@ -167,6 +206,8 @@ private fun SearchResultsGrid(
     app: AppViewModel,
     games: List<GameEntry>,
     query: String,
+    memory: FocusMemory,
+    gridState: LazyGridState,
     modifier: Modifier = Modifier,
 ) {
     val theme = LocalZTheme.current
@@ -179,11 +220,12 @@ private fun SearchResultsGrid(
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 160.dp),
             modifier = modifier,
+            state = gridState,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(games, key = { it.id }) { game ->
-                SearchGameCard(app, game)
+                SearchGameCard(app, game, memory)
             }
         }
     }
@@ -191,7 +233,7 @@ private fun SearchResultsGrid(
 
 /** Single game card in the search grid. */
 @Composable
-private fun SearchGameCard(app: AppViewModel, game: GameEntry) {
+private fun SearchGameCard(app: AppViewModel, game: GameEntry, memory: FocusMemory) {
     val theme = LocalZTheme.current
     PadTile(
         onClick = { app.open(Screen.GameInfo(game)) },
@@ -199,7 +241,7 @@ private fun SearchGameCard(app: AppViewModel, game: GameEntry) {
         onFocused = { app.hero = HeroTarget.Game(game) },
         surface = TileSurface.CARD,
         shape = CARD_SHAPE,
-        modifier = Modifier.fillMaxWidth().height(140.dp),
+        modifier = Modifier.fillMaxWidth().height(140.dp).then(memory.track(cardKey(game))),
     ) {
         Column(Modifier.fillMaxSize().padding(10.dp)) {
             GameArtwork(game)

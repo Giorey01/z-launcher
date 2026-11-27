@@ -2,6 +2,7 @@ package dev.zlauncher
 
 import dev.zlauncher.ui.drawer.foldForSearch
 import dev.zlauncher.ui.drawer.gridIndexOf
+import dev.zlauncher.ui.drawer.gridKeyAt
 import dev.zlauncher.ui.drawer.matchesSearch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,5 +47,16 @@ class DrawerSearchTest {
     fun hiddenKeyHasNoIndex() {
         assertNull(gridIndexOf("r:a", emptyList(), listOf("a:a")))
         assertNull(gridIndexOf("a:zzz", listOf("r:a"), listOf("a:a")))
+    }
+
+    /** The key at a grid position is the inverse of [gridIndexOf]; the divider and positions past the end have none. */
+    @Test
+    fun gridKeyAtInvertsGridIndexOf() {
+        val recent = listOf("r:a", "r:b")
+        val apps = listOf("a:a", "a:b")
+        for (key in recent + apps) assertEquals(key, gridKeyAt(gridIndexOf(key, recent, apps)!!, recent, apps))
+        assertNull(gridKeyAt(2, recent, apps))
+        assertNull(gridKeyAt(5, recent, apps))
+        assertEquals("a:b", gridKeyAt(1, emptyList(), apps))
     }
 }
