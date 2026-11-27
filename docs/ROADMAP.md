@@ -17,8 +17,7 @@ chiusa. Una fase già avviata non blocca la successiva.
 | 6 | Steam e PC | 1.0 |
 | 7 | Pannelli, backup, sync | 1.0 |
 
-Per chiudere la 0.1 restano: orchestratore dei metadati ridotto (RF-18), Page Mode (RF-24), prova
-sul dispositivo di ciò che è segnato "non provato".
+Per chiudere la 0.1 resta la prova sul dispositivo di ciò che è segnato "non provato".
 
 ## Launcher
 
@@ -43,13 +42,13 @@ sul dispositivo di ciò che è segnato "non provato".
 | RF-15 | Organizzazione | Cartelle manuali e lo stesso gioco in più cartelle | 0.1 | Fatto |
 | RF-16 | Organizzazione | Ricerca e ordinamenti; selezione multipla con sposta e rimuovi | 0.1 | Fatto (ricerca fuzzy, cinque ordinamenti per cartella o globali, selezione multipla con sposta, togli, nascondi) |
 | RF-17 | Organizzazione | Nascondi gioco, preferito, valutazione | 0.1 | Fatto |
-| RF-18 | Metadati | Orchestratore con fonti in ordine scelto. 0.1: SteamGridDB, Steam Store, ES-DE e libretro-db (abbinamento offline dagli hash di RF-05). 1.0: ScreenScraper, IGDB, LaunchBox, HLTB | 0.1 | Parziale: SteamGridDB (immagini, chiave dell'utente, scaricate da sole per i giochi nuovi dopo ogni scansione), Steam Store (dettagli e screenshot), ES-DE; niente orchestratore |
-| RF-19 | Metadati | Tre modalità: solo mancanti, campi scelti, forza tutto | 0.1 | Parziale: solo mancanti (copertina, hero, logo) |
+| RF-18 | Metadati | Orchestratore con fonti in ordine scelto. 0.1: SteamGridDB, Steam Store, ES-DE e libretro-db (abbinamento offline dagli hash di RF-05). 1.0: ScreenScraper, IGDB, LaunchBox, HLTB | 0.1 | Fatto per la 0.1: orchestratore con ordine e interruttori per fonte, solo Wi-Fi; fonti ES-DE, Steam Store, libretro-db (dagli hash, ~80 piattaforme, niente descrizioni), SteamGridDB. Altre fonti per la 1.0; non provato su dispositivo |
+| RF-19 | Metadati | Tre modalità: solo mancanti, campi scelti, forza tutto | 0.1 | Fatto (solo mancanti, campi scelti, forza tutto; i campi protetti non si toccano mai); non provato su dispositivo |
 | RF-20 | Metadati | Campi protetti: una modifica manuale non viene sovrascritta | 0.1 | Parziale: campi protetti nel core; nella UI si modificano solo titolo e valutazione |
 | RF-21 | Metadati | Import dei media già scaricati da ES-DE | 0.1 | Fatto (media e `gamelist.xml`) |
 | RF-22 | Metadati | Modifica di nome, descrizione e artwork, con scelta tra le alternative | 0.1 | Parziale: modifica del titolo; descrizione e scelta dell'artwork no |
 | RF-23 | Home | Griglia con zoom continuo e un layout salvato per ogni livello | 1.0 |  |
-| RF-24 | Home | Page Mode con righe e colonne per pagina e frecce di scorrimento | 0.1 | Parziale: l'impostazione si salva ma la Home non la legge |
+| RF-24 | Home | Page Mode con righe e colonne per pagina e frecce di scorrimento | 0.1 | Fatto (pagine fisse con le righe che stanno nello schermo, frecce e contatore; acceso di default); non provato su dispositivo |
 | RF-25 | Home | Stili a riga singola: Standard, Carousel, Cover Flow | 0.1 | Fatto |
 | RF-26 | Home | Riordino manuale (prendi e posa) | 0.1 | Fatto (nelle cartelle manuali) |
 | RF-27 | Home | Dock in basso e cassetto delle app | 0.1 | Fatto (dock con pin da cassetto con Y) |
@@ -97,7 +96,7 @@ Ciò che il launcher deve offrire perché le funzioni più grandi stiano nei Pod
 | RF-78 | Estensioni | Slot tab nella scheda del gioco: un Pod aggiunge una tab con il suo contenuto | 0.1 | Fatto (`GameTab`, API 3) |
 | RF-79 | Estensioni | Slot badge: un Pod mostra un dato breve sulla scheda e sulla tile del gioco (per esempio "12/40") | 1.0 | Parziale: badge nella scheda; sulla tile no |
 | RF-80 | Estensioni | Avviso del Pod con un suono del tema, anche al rientro da una sessione | 0.1 | Fatto (`PodHost.toast` con suono; `GameEnded` inviato al rientro) |
-| RF-81 | Estensioni | Accesso dei Pod alle cartelle degli emulatori (dati e salvataggi), con il permesso dichiarato nel manifest | 1.0 |  |
+| RF-81 | Estensioni | Accesso dei Pod alle cartelle degli emulatori (dati e salvataggi), con il permesso dichiarato nel manifest. Agnostico: le posizioni stanno nel database degli emulatori (RF-07), con una cartella scelta dall'utente come ripiego; `Android/data` (Dolphin, Eden, Cemu, Vita3K, AetherSX2 sul Thor) attraverso Shizuku, opzionale; senza, l'emulatore è "non raggiungibile" | 1.0 |  |
 | RF-82 | Estensioni | Servizio delle sessioni multimediali di Android: elenco dei lettori attivi, titolo, copertina, comandi | 1.0 |  |
 | RF-83 | Estensioni | La musica del launcher cede il passo quando un Pod o un'altra app riproduce audio | 1.0 |  |
 
