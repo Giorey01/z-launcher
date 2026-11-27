@@ -60,3 +60,9 @@ pub const NAME_REGIONS: &[&str] = &[
 /// `(Proto)`, `(Demo)`, `(Sample)`). Such an entry is chosen only when the file name carries the
 /// same mark.
 pub const NAME_PRERELEASE_WORDS: &[&str] = &["beta", "proto", "demo", "sample"];
+
+/// When the matching logic last became able to find games it could not before (Unix seconds,
+/// 2026-11-28 in the morning: the name fallback). A "no match" recorded earlier than this was given by the older
+/// logic and is asked again once, whatever the age of the dat files; raise it when matching
+/// improves again.
+pub const LIBRETRO_MATCHER_CHANGED_AT: i64 = 1_795_800_000;

@@ -113,13 +113,22 @@ fn values_of(entry: &LibretroEntry) -> TextValues {
 }
 
 /// Whether a game with this earlier answer, and files last hashed at `hashed_at`, is left alone.
-/// A "no match" is asked again once the dat files are newer than the answer.
-fn settled(record: Option<&LookupRecord>, hashed_at: i64, dats_at: Option<i64>) -> bool {
+/// A "no match" is asked again once the dat files are newer than the answer, once the matching
+/// logic changed after the answer was given, and in a run that `retry`s no-matches.
+fn settled(
+    record: Option<&LookupRecord>,
+    hashed_at: i64,
+    dats_at: Option<i64>,
+    retry: bool,
+) -> bool {
     let Some(record) = record else {
         return false;
     };
     let current = record.checked_at >= hashed_at;
-    current && (record.matched || dats_at.is_none_or(|at| record.checked_at >= at))
+    let unmatched_ok = !retry
+        && record.checked_at >= cfg::LIBRETRO_MATCHER_CHANGED_AT
+        && dats_at.is_none_or(|at| record.checked_at >= at);
+    current && (record.matched || unmatched_ok)
 }
 
 /// What a run shares across its platforms.
@@ -221,7 +230,7 @@ impl Service {
                 report.unhashed += 1;
             } else if !run.fill.asks_again()
                 && lookups.get(&game.id).is_some_and(|r| r.matched)
-                && settled(lookups.get(&game.id), hashed_at, None)
+                && settled(lookups.get(&game.id), hashed_at, None, false)
             {
                 report.skipped += 1;
             } else {
@@ -244,8 +253,13 @@ impl Service {
             if run.progress.is_cancelled() {
                 return Ok(false);
             }
-            let known = settled(lookups.get(&game_id), hashed_at, Some(index.fetched_at));
-            if known && !run.fill.asks_again() {
+            let known = settled(
+                lookups.get(&game_id),
+                hashed_at,
+                Some(index.fetched_at),
+                run.fill.retries_unmatched(),
+            );
+            if known {
                 report.skipped += 1;
                 continue;
             }
@@ -291,5 +305,33 @@ impl Service {
         report.matched += 1;
         report.filled += filled;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A lookup answer made at `at`.
+    fn record(matched: bool, at: i64) -> LookupRecord {
+        LookupRecord {
+            matched,
+            checked_at: at,
+        }
+    }
+
+    /// A "no match" given before the matching logic changed is asked again; a later one, and a
+    /// match, are left alone; a retrying run asks again regardless, but never for a match.
+    #[test]
+    fn stale_and_retried_no_matches() {
+        let at = cfg::LIBRETRO_MATCHER_CHANGED_AT;
+        let old = record(false, at - 1);
+        let fresh = record(false, at + 1);
+        assert!(!settled(Some(&old), 0, Some(0), false));
+        assert!(settled(Some(&fresh), 0, Some(0), false));
+        assert!(!settled(Some(&fresh), 0, Some(0), true));
+        assert!(!settled(Some(&fresh), 0, Some(at + 2), false), "newer dats");
+        assert!(settled(Some(&record(true, at - 1)), 0, Some(0), true));
+        assert!(!settled(None, 0, Some(0), false));
     }
 }

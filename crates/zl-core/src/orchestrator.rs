@@ -176,7 +176,7 @@ impl Service {
             games: u32::try_from(games.len()).unwrap_or(u32::MAX),
             sources: Vec::new(),
         };
-        let fill = Fill::new(request.policy);
+        let fill = Fill::new(request.policy).retrying(matches!(trigger, MetaTrigger::Manual(_)));
         for source in plan.run {
             if progress.is_cancelled() {
                 break;

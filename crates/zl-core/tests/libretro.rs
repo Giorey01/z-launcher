@@ -5,7 +5,7 @@ use std::error::Error;
 use std::path::Path;
 
 use zl_config::libretro as cfg;
-use zl_core::{ScrapeProgress, ScrapeStop, ScrapeTarget, Service};
+use zl_core::{MetaTrigger, ScrapeProgress, ScrapeStop, ScrapeTarget, Service};
 use zl_library::NoProgress;
 use zl_meta::sources::libretro::cache::dat_url;
 use zl_net::MockHttpClient;
@@ -253,5 +253,28 @@ fn name_fallback_when_no_digest_matches() -> Res {
     assert_eq!(d.display_title, "Mystery Tale");
     assert_eq!(d.developer.as_deref(), Some("Mine"));
     assert_eq!(d.genres.as_deref(), Some("From dat"));
+    Ok(())
+}
+
+/// The automatic after-hashing run leaves a remembered "no match" alone; the user's "Run now"
+/// asks again.
+#[test]
+fn manual_run_retries_no_matches() -> Res {
+    let dir = tempfile::tempdir()?;
+    let svc = library(dir.path())?;
+    let http = catalogue(&svc)?;
+    let run = |trigger: &MetaTrigger| svc.run_metadata(trigger, true, &http, &Go);
+    let libretro = |r: &zl_core::MetaReport| {
+        r.sources
+            .iter()
+            .find(|s| s.source == zl_db::ScraperSource::LibretroDb)
+            .map(|s| s.not_found)
+    };
+    assert_eq!(libretro(&run(&MetaTrigger::AfterHashing)?), Some(1));
+    assert_eq!(libretro(&run(&MetaTrigger::AfterHashing)?), Some(0));
+    assert_eq!(
+        libretro(&run(&MetaTrigger::Manual(ScrapeTarget::All))?),
+        Some(1)
+    );
     Ok(())
 }

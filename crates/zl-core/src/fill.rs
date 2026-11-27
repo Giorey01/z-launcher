@@ -21,6 +21,9 @@ pub(crate) struct Fill {
     policy: FillPolicy,
     /// The (game, field) pairs a source wrote in this run.
     written: RefCell<HashSet<(i64, Field)>>,
+    /// Whether sources ask again about games they answered "no match" for, whatever the policy
+    /// (the user's "Run now").
+    retry_unmatched: bool,
 }
 
 impl Fill {
@@ -29,7 +32,19 @@ impl Fill {
         Fill {
             policy,
             written: RefCell::new(HashSet::new()),
+            retry_unmatched: false,
         }
+    }
+
+    /// This run asks again about remembered "no match" answers (a manual run) or not.
+    pub(crate) fn retrying(mut self, retry: bool) -> Fill {
+        self.retry_unmatched = retry;
+        self
+    }
+
+    /// Whether remembered "no match" answers are asked again in this run.
+    pub(crate) fn retries_unmatched(&self) -> bool {
+        self.retry_unmatched || self.policy.asks_again()
     }
 
     /// Whether a value from a source goes into `field` of `game_id`, given whether the field
