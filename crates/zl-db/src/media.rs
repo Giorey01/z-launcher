@@ -124,6 +124,22 @@ impl Db {
         Ok(out)
     }
 
+    /// Drops the rows of one kind of a game that are not the user's choice and not from `keep`,
+    /// so the file of `keep` becomes the one shown (the files stay on disk). Returns the rows
+    /// dropped.
+    pub fn drop_media_except(
+        &self,
+        game_id: i64,
+        kind: MediaKind,
+        keep: MediaSource,
+    ) -> Result<usize, DbError> {
+        Ok(self.conn.execute(
+            "DELETE FROM game_media
+             WHERE game_id = ?1 AND kind = ?2 AND protected = 0 AND source <> ?3",
+            params![game_id, kind.as_str(), keep.as_str()],
+        )?)
+    }
+
     /// The best file of each (game, kind) for the given kinds: one row per pair.
     pub fn best_media(&self, kinds: &[MediaKind]) -> Result<Vec<MediaRow>, DbError> {
         let list = kinds

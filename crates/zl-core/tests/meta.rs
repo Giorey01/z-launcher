@@ -2,7 +2,8 @@
 
 use std::path::Path;
 use zl_core::{CoreError, Service};
-use zl_db::MetaField;
+use zl_db::{MetaField, ScrapeMode, ScraperSource};
+use zl_meta::Field;
 
 /// Result type for test assertions.
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -79,24 +80,31 @@ fn test_game_details_and_overrides() -> TestResult {
     Ok(())
 }
 
-/// Tests scraper config roundtrip.
+/// The defaults are every source in the default order, nothing switched off, only the empty
+/// fields, and downloads on an unmetered connection; every choice survives a save.
 #[test]
 fn test_scraper_config_roundtrip() -> TestResult {
     let dir = tempfile::tempdir()?;
     let service = Service::open(dir.path())?;
     let config = service.scraper_config()?;
     assert_eq!(config.sources_order, zl_meta::default_source_priority());
-    assert_eq!(config.sources_order.len(), 2);
-    assert!(!config.overwrite_protected);
+    assert_eq!(config.sources_order.len(), 4);
+    assert!(config.disabled_sources.is_empty());
+    assert_eq!(config.mode, ScrapeMode::MissingOnly);
+    assert!(config.wifi_only);
 
     let mut new_config = config;
-    new_config.overwrite_protected = true;
+    new_config.sources_order.reverse();
+    new_config.disabled_sources = vec![ScraperSource::SteamStore];
+    new_config.mode = ScrapeMode::ChosenFields;
+    new_config.chosen_fields = vec![Field::Description, Field::Cover];
+    new_config.wifi_only = false;
     new_config.steamgriddb_key = Some("key_abc".to_string());
     service.set_scraper_config(&new_config)?;
 
     let loaded = service.scraper_config()?;
-    assert!(loaded.overwrite_protected);
-    assert_eq!(loaded.steamgriddb_key.as_deref(), Some("key_abc"));
+    assert_eq!(loaded, new_config);
+    assert_eq!(loaded.sources_order[0], ScraperSource::SteamGridDb);
     Ok(())
 }
 

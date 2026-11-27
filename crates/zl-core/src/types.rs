@@ -246,15 +246,19 @@ pub struct GameDetails {
     pub video: Option<String>,
 }
 
-/// Configuration for the metadata scraper orchestrator.
+/// Configuration of the metadata orchestrator.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScraperConfig {
-    /// Priority order of metadata sources.
+    /// Priority order of the sources: the first one that has a field fills it.
     pub sources_order: Vec<zl_db::ScraperSource>,
-    /// Scraping mode defining which fields to populate.
+    /// Sources the user switched off.
+    pub disabled_sources: Vec<zl_db::ScraperSource>,
+    /// Mode of the runs the user starts ("Run now").
     pub mode: zl_db::ScrapeMode,
-    /// Whether bulk scraping should overwrite protected user fields.
-    pub overwrite_protected: bool,
+    /// The fields of the `ChosenFields` mode.
+    pub chosen_fields: Vec<zl_meta::Field>,
+    /// Download only on an unmetered connection (default on).
+    pub wifi_only: bool,
     /// SteamGridDB API key.
     pub steamgriddb_key: Option<String>,
 }

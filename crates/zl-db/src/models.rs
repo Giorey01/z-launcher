@@ -439,6 +439,8 @@ pub enum ScraperSource {
     Esde,
     /// libretro-database dat files, matched by ROM digest.
     LibretroDb,
+    /// The public Steam store page (`appdetails`) of games with a Steam id.
+    SteamStore,
     /// User manual edit.
     User,
 }
@@ -450,6 +452,7 @@ impl ScraperSource {
             ScraperSource::SteamGridDb => "steamgriddb",
             ScraperSource::Esde => "esde",
             ScraperSource::LibretroDb => "libretrodb",
+            ScraperSource::SteamStore => "steamstore",
             ScraperSource::User => "user",
         }
     }
@@ -460,6 +463,7 @@ impl ScraperSource {
             "steamgriddb" => Ok(ScraperSource::SteamGridDb),
             "esde" => Ok(ScraperSource::Esde),
             "libretrodb" => Ok(ScraperSource::LibretroDb),
+            "steamstore" => Ok(ScraperSource::SteamStore),
             "user" => Ok(ScraperSource::User),
             other => Err(DbError::InvalidValue(other.to_string())),
         }

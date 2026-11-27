@@ -1,0 +1,530 @@
+[
+ {
+  "name": "missing_only fills empty title",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "title",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled title",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "title",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled title",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "title",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected title",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "title",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only fills empty description",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "description",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled description",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "description",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled description",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "description",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected description",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "description",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only fills empty release_date",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "release_date",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled release_date",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "release_date",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled release_date",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "release_date",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected release_date",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "release_date",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only fills empty developer",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "developer",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled developer",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "developer",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled developer",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "developer",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected developer",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "developer",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only fills empty publisher",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "publisher",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled publisher",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "publisher",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled publisher",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "publisher",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected publisher",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "publisher",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only fills empty genres",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "genres",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled genres",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "genres",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled genres",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "genres",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected genres",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "genres",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only fills empty players",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "players",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled players",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "players",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled players",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "players",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected players",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "players",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only fills empty rating",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "rating",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled rating",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "rating",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled rating",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "rating",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected rating",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "rating",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only fills empty cover",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "cover",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled cover",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "cover",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled cover",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "cover",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected cover",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "cover",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only fills empty hero",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "hero",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled hero",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "hero",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled hero",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "hero",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected hero",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "hero",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only fills empty logo",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "logo",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only keeps filled logo",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "logo",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all replaces filled logo",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "logo",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all never touches protected logo",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "logo",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only skips protected empty",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "description",
+  "current": "empty",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "chosen writes picked empty",
+  "mode": "chosen_fields",
+  "chosen": [
+   "description"
+  ],
+  "field": "description",
+  "current": "empty",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "chosen replaces picked filled",
+  "mode": "chosen_fields",
+  "chosen": [
+   "cover",
+   "description"
+  ],
+  "field": "description",
+  "current": "filled",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "chosen ignores unpicked empty",
+  "mode": "chosen_fields",
+  "chosen": [
+   "cover"
+  ],
+  "field": "description",
+  "current": "empty",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "chosen ignores unpicked filled",
+  "mode": "chosen_fields",
+  "chosen": [
+   "cover"
+  ],
+  "field": "hero",
+  "current": "filled",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "chosen skips picked protected",
+  "mode": "chosen_fields",
+  "chosen": [
+   "developer"
+  ],
+  "field": "developer",
+  "current": "filled",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "chosen with nothing picked writes nothing",
+  "mode": "chosen_fields",
+  "chosen": [],
+  "field": "title",
+  "current": "empty",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "missing_only leaves what a better source wrote",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "genres",
+  "current": "written",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "missing_only leaves protected written",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "genres",
+  "current": "written",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "chosen_fields leaves what a better source wrote",
+  "mode": "chosen_fields",
+  "chosen": [
+   "genres"
+  ],
+  "field": "genres",
+  "current": "written",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "chosen_fields leaves protected written",
+  "mode": "chosen_fields",
+  "chosen": [
+   "genres"
+  ],
+  "field": "genres",
+  "current": "written",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "force_all leaves what a better source wrote",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "genres",
+  "current": "written",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all leaves protected written",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "genres",
+  "current": "written",
+  "protected": true,
+  "write": false
+ }
+]

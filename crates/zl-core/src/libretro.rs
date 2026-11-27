@@ -3,9 +3,9 @@
 //! This is one source for the metadata orchestrator: [`Service::fill_from_libretro`] takes the
 //! games of a target that have digests (the background hashing makes them), downloads the dat
 //! files of the platforms those games are on (only those, and only when the copy on disk is
-//! older than the refresh period), and writes what the catalogue knows into the fields that are
-//! empty. A field the user edited (an override) is never touched, and neither is one already
-//! filled by another source. What was asked is recorded per game: "no match" is remembered and
+//! older than the refresh period), and writes what the catalogue knows into the fields the run's
+//! policy allows (by default the empty ones; see `crate::fill`). A field the user edited (an
+//! override) is never touched, and neither is one a source of higher priority wrote in the run. What was asked is recorded per game: "no match" is remembered and
 //! asked again only when the game's files were hashed again or the dat files were refreshed;
 //! a platform that could not be downloaded is counted but records nothing.
 
@@ -13,11 +13,12 @@ use std::collections::BTreeMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use zl_config::libretro as cfg;
-use zl_db::{GameMeta, LookupRecord, MetaField, MetaOverride, RomHash, ScraperSource};
-use zl_meta::{system_of, Index, LibretroDb, LibretroEntry, RomKey};
+use zl_db::{LookupRecord, RomHash, ScraperSource};
+use zl_meta::{system_of, FillPolicy, Index, LibretroDb, LibretroEntry, RomKey};
 use zl_net::HttpClient;
 
 use crate::error::CoreError;
+use crate::fill::{Fill, TextValues};
 use crate::scrape::{ScrapeProgress, ScrapeStop, ScrapeTarget};
 use crate::types::GameEntry;
 use crate::Service;
@@ -44,7 +45,7 @@ pub struct LibretroReport {
 }
 
 /// Seconds since the Unix epoch.
-fn now_secs() -> i64 {
+pub(crate) fn now_secs() -> i64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
@@ -74,60 +75,16 @@ fn keys_of(rows: &[RomHash]) -> Vec<RomKey> {
     keys
 }
 
-/// Whether the field is still empty in `value`.
-fn empty(value: &Option<String>) -> bool {
-    value.as_deref().is_none_or(|v| v.trim().is_empty())
-}
-
-/// Writes `new` into `slot` when it is empty and the user did not override `field`; true when it
-/// wrote.
-fn fill(
-    slot: &mut Option<String>,
-    new: &Option<String>,
-    field: MetaField,
-    overrides: &[MetaOverride],
-) -> bool {
-    let protected = overrides.iter().any(|o| o.field == field);
-    match new {
-        Some(value) if empty(slot) && !protected => {
-            *slot = Some(value.clone());
-            true
-        }
-        _ => false,
+/// What the catalogue knows of a game, as text values.
+fn values_of(entry: &LibretroEntry) -> TextValues {
+    TextValues {
+        title: Some(entry.title.clone()),
+        release_date: entry.year.clone(),
+        developer: entry.developer.clone(),
+        publisher: entry.publisher.clone(),
+        genres: entry.genre.clone(),
+        ..TextValues::default()
     }
-}
-
-/// The metadata of a game with `entry`'s values added to its empty, unprotected fields, and how
-/// many fields that took.
-fn merged(
-    mut meta: GameMeta,
-    entry: &LibretroEntry,
-    overrides: &[MetaOverride],
-) -> (GameMeta, u32) {
-    let title = Some(entry.title.clone());
-    let filled = [
-        fill(&mut meta.title, &title, MetaField::Title, overrides),
-        fill(
-            &mut meta.release_date,
-            &entry.year,
-            MetaField::ReleaseDate,
-            overrides,
-        ),
-        fill(
-            &mut meta.developer,
-            &entry.developer,
-            MetaField::Developer,
-            overrides,
-        ),
-        fill(
-            &mut meta.publisher,
-            &entry.publisher,
-            MetaField::Publisher,
-            overrides,
-        ),
-        fill(&mut meta.genres, &entry.genre, MetaField::Genres, overrides),
-    ];
-    (meta, filled.iter().filter(|f| **f).count() as u32)
 }
 
 /// Whether a game with this earlier answer, and files last hashed at `hashed_at`, is left alone.
@@ -148,6 +105,8 @@ struct Run<'a> {
     progress: &'a dyn ScrapeProgress,
     /// The time of the run, Unix seconds.
     now: i64,
+    /// The policy of the run and what it wrote so far.
+    fill: &'a Fill,
 }
 
 impl Service {
@@ -171,6 +130,19 @@ impl Service {
         progress: &dyn ScrapeProgress,
         now: i64,
     ) -> Result<LibretroReport, CoreError> {
+        let fill = Fill::new(FillPolicy::missing_only());
+        self.fill_from_libretro_with(target, http, progress, now, &fill)
+    }
+
+    /// [`Service::fill_from_libretro_at`] under the policy of `fill`.
+    pub(crate) fn fill_from_libretro_with(
+        &self,
+        target: &ScrapeTarget,
+        http: &dyn HttpClient,
+        progress: &dyn ScrapeProgress,
+        now: i64,
+        fill: &Fill,
+    ) -> Result<LibretroReport, CoreError> {
         let games = self.target_games(target)?;
         let mut report = LibretroReport {
             games: games.len() as u32,
@@ -188,6 +160,7 @@ impl Service {
             source: LibretroDb::new(http, &dir, now),
             progress,
             now,
+            fill,
         };
         let mut done = 0;
         for (platform, games) in &by_platform {
@@ -221,7 +194,8 @@ impl Service {
             let hashed_at = rows.iter().map(|r| r.hashed_at).max().unwrap_or(0);
             if keys.is_empty() {
                 report.unhashed += 1;
-            } else if lookups.get(&game.id).is_some_and(|r| r.matched)
+            } else if !run.fill.asks_again()
+                && lookups.get(&game.id).is_some_and(|r| r.matched)
                 && settled(lookups.get(&game.id), hashed_at, None)
             {
                 report.skipped += 1;
@@ -244,11 +218,12 @@ impl Service {
             if run.progress.is_cancelled() {
                 return Ok(false);
             }
-            if settled(lookups.get(&game_id), hashed_at, Some(index.fetched_at)) {
+            let known = settled(lookups.get(&game_id), hashed_at, Some(index.fetched_at));
+            if known && !run.fill.asks_again() {
                 report.skipped += 1;
                 continue;
             }
-            self.look_up(game_id, &keys, &index, run.now, report)?;
+            self.look_up(game_id, &keys, &index, run, report)?;
         }
         Ok(true)
     }
@@ -259,28 +234,19 @@ impl Service {
         game_id: i64,
         keys: &[RomKey],
         index: &Index,
-        now: i64,
+        run: &Run<'_>,
         report: &mut LibretroReport,
     ) -> Result<(), CoreError> {
         let source = ScraperSource::LibretroDb;
         let Some(entry) = index.find(keys) else {
             report.not_found += 1;
             self.db()
-                .record_meta_lookup(game_id, source.as_str(), false, now)?;
+                .record_meta_lookup(game_id, source.as_str(), false, run.now)?;
             return Ok(());
         };
-        let db = self.db();
-        let overrides = db.meta_overrides(game_id)?;
-        let current = db.raw_game_meta(game_id)?.unwrap_or(GameMeta {
-            game_id,
-            source: source.as_str().to_string(),
-            ..GameMeta::default()
-        });
-        let (meta, filled) = merged(current, entry, &overrides);
-        if filled > 0 {
-            db.save_game_meta(&meta, false)?;
-        }
-        db.record_meta_lookup(game_id, source.as_str(), true, now)?;
+        let filled = self.apply_text(game_id, source, &values_of(entry), run.fill)?;
+        self.db()
+            .record_meta_lookup(game_id, source.as_str(), true, run.now)?;
         report.matched += 1;
         report.filled += filled;
         Ok(())

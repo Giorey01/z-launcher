@@ -1,7 +1,9 @@
-//! Downloading the art a game lacks (cover, hero, logo) from SteamGridDB.
+//! Downloading art (cover, hero, logo) from SteamGridDB.
 //!
-//! Only the kinds a game has no file for are asked, so art imported from ES-DE or Cocoon and the
-//! user's own choices are never replaced. The files go to `<data>/media/sgdb/<platform>/<kind>/`
+//! Which kinds are asked follows the run's policy (`crate::fill`): by default only the kinds a
+//! game has no file for, so art imported from ES-DE or Cocoon is not replaced; when the user asks
+//! to refresh a kind, the downloaded file replaces the other unprotected ones. A file the user
+//! chose is never replaced. The files go to `<data>/media/sgdb/<platform>/<kind>/`
 //! and are recorded with the `sgdb` source, which imports leave alone. The network is never used
 //! while the database is locked.
 
@@ -9,16 +11,17 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use zl_config::media as cfg;
-use zl_db::{MediaKind, MediaSource, NewMedia};
-use zl_meta::{pick_game, MetaError, SteamGridDb};
+use zl_db::{MediaKind, MediaSource, NewMedia, ScraperSource};
+use zl_meta::{pick_game, Field, MetaError, SteamGridDb};
 use zl_net::HttpClient;
 
 use crate::error::CoreError;
+use crate::fill::Fill;
 use crate::types::GameEntry;
 use crate::Service;
 
-/// The kinds of art downloaded, in the order they are asked.
-const KINDS: [MediaKind; 3] = [MediaKind::Icon, MediaKind::Hero, MediaKind::Logo];
+/// The art fields downloaded, in the order they are asked.
+const ART: [Field; 3] = [Field::Cover, Field::Hero, Field::Logo];
 
 /// Failed games in a row after which the run stops as offline.
 const OFFLINE_AFTER_FAILURES: u32 = 3;
@@ -86,6 +89,9 @@ pub trait ScrapeProgress: Send + Sync {
     fn on_game(&self, done: u32, total: u32);
     /// Whether the user asked to stop.
     fn is_cancelled(&self) -> bool;
+    /// The orchestrator moves on to `source`; the games counted by [`ScrapeProgress::on_game`]
+    /// restart from zero. A run of one source never calls it.
+    fn on_source(&self, _source: ScraperSource) {}
 }
 
 /// What happened to one game.
@@ -130,6 +136,19 @@ impl Service {
         progress: &dyn ScrapeProgress,
         pause: Duration,
     ) -> Result<ImageScrapeReport, CoreError> {
+        let fill = Fill::new(zl_meta::FillPolicy::missing_only());
+        self.scrape_images_with(target, http, progress, pause, &fill)
+    }
+
+    /// [`Service::scrape_images`] under the policy of `fill`.
+    pub(crate) fn scrape_images_with(
+        &self,
+        target: &ScrapeTarget,
+        http: &dyn HttpClient,
+        progress: &dyn ScrapeProgress,
+        pause: Duration,
+        fill: &Fill,
+    ) -> Result<ImageScrapeReport, CoreError> {
         let games = self.target_games(target)?;
         let mut report = ImageScrapeReport {
             games: games.len() as u32,
@@ -140,7 +159,7 @@ impl Service {
             return Ok(report);
         };
         let sgdb = SteamGridDb::new(http, &key);
-        self.run(&sgdb, &games, progress, pause, &mut report);
+        self.run(&sgdb, &games, (progress, pause, fill), &mut report);
         Ok(report)
     }
 
@@ -149,8 +168,7 @@ impl Service {
         &self,
         sgdb: &SteamGridDb<'_>,
         games: &[GameEntry],
-        progress: &dyn ScrapeProgress,
-        pause: Duration,
+        (progress, pause, fill): (&dyn ScrapeProgress, Duration, &Fill),
         report: &mut ImageScrapeReport,
     ) {
         let mut failures_in_row = 0;
@@ -159,7 +177,7 @@ impl Service {
                 report.stopped = Some(ScrapeStop::Cancelled);
                 return;
             }
-            match self.scrape_game(sgdb, game) {
+            match self.scrape_game(sgdb, game, fill) {
                 Ok(outcome) => {
                     failures_in_row = 0;
                     count(report, outcome);
@@ -204,15 +222,31 @@ impl Service {
         })
     }
 
-    /// Finds one game on SteamGridDB and saves the kinds it lacks.
-    fn scrape_game(&self, sgdb: &SteamGridDb<'_>, game: &GameEntry) -> Result<Outcome, MetaError> {
-        let have = [&game.icon, &game.hero, &game.logo];
-        let missing: Vec<MediaKind> = KINDS
-            .iter()
-            .zip(have)
-            .filter(|(_, path)| path.is_none())
-            .map(|(kind, _)| *kind)
-            .collect();
+    /// The art of a game that the run may write: kind, and whether the game has a file of that
+    /// kind already.
+    fn wanted_art(&self, game_id: i64, fill: &Fill) -> Result<Vec<(MediaKind, bool)>, CoreError> {
+        let rows = self.db().game_media(game_id)?;
+        let wanted = ART.into_iter().filter_map(|field| {
+            let kind = field.media_kind()?;
+            let mut of_kind = rows.iter().filter(|r| r.kind == kind).peekable();
+            let held = of_kind.peek().is_some();
+            let protected = of_kind.any(|r| r.protected);
+            fill.allows(game_id, field, held, protected)
+                .then_some((kind, held))
+        });
+        Ok(wanted.collect())
+    }
+
+    /// Finds one game on SteamGridDB and saves the kinds the run may write.
+    fn scrape_game(
+        &self,
+        sgdb: &SteamGridDb<'_>,
+        game: &GameEntry,
+        fill: &Fill,
+    ) -> Result<Outcome, MetaError> {
+        let missing = self
+            .wanted_art(game.id, fill)
+            .map_err(|_| MetaError::Parse("database".into()))?;
         if missing.is_empty() {
             return Ok(Outcome::Complete);
         }
@@ -221,11 +255,12 @@ impl Service {
             return Ok(Outcome::Saved(0));
         };
         let mut saved = 0;
-        for kind in missing {
+        for (kind, replaces) in missing {
             if let Some(url) = sgdb.best_image(sgdb_id, kind)? {
                 let bytes = sgdb.download(&url)?;
-                self.save_art(game, kind, &url, &bytes)
+                self.save_art(game, kind, &url, &bytes, replaces)
                     .map_err(|_| MetaError::Parse("write".into()))?;
+                fill.wrote(game.id, art_field(kind));
                 saved += 1;
             }
         }
@@ -239,6 +274,7 @@ impl Service {
         kind: MediaKind,
         url: &str,
         bytes: &[u8],
+        replaces: bool,
     ) -> Result<(), CoreError> {
         if bytes.is_empty() {
             return Err(CoreError::Io);
@@ -254,6 +290,10 @@ impl Service {
             source: MediaSource::SteamGridDb,
             edit: None,
         })?;
+        if replaces {
+            self.db()
+                .drop_media_except(game.id, kind, MediaSource::SteamGridDb)?;
+        }
         Ok(())
     }
 
@@ -263,6 +303,15 @@ impl Service {
             .join(cfg::SGDB_MEDIA_FOLDER)
             .join(platform)
             .join(kind.as_str())
+    }
+}
+
+/// The field a kind of art fills.
+fn art_field(kind: MediaKind) -> Field {
+    match kind {
+        MediaKind::Hero => Field::Hero,
+        MediaKind::Logo => Field::Logo,
+        _ => Field::Cover,
     }
 }
 

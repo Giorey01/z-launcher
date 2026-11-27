@@ -2,8 +2,10 @@
 //! developers, publishers, genres, Metacritic score, screenshots saved next to the other
 //! downloaded media, and the first trailer kept as an address to stream.
 //!
-//! Only games with a `steamappid` tag are asked, and only those with no description yet, so
-//! metadata from ES-DE and the user's own edits (kept as overrides) are never replaced. The
+//! Only games with a `steamappid` tag are asked, and only when the run's policy lets the store
+//! write a field the game lacks (by default the empty ones; see `crate::fill`), so metadata from
+//! ES-DE and the user's own edits (kept as overrides) are never replaced. The answer is
+//! remembered per game, so a game the store has nothing for is not asked again at every run. The
 //! store limits how fast it may be asked: the run waits between games, stops on cancel, and stops
 //! as offline after a few failures in a row. The network is never used while the database is
 //! locked.
@@ -12,11 +14,14 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use zl_config::steam as cfg;
-use zl_db::{GameMeta, MediaKind, MediaSource, NewMedia};
+use zl_db::{MediaKind, MediaSource, NewMedia, ScraperSource};
+use zl_meta::{Field, FillPolicy};
 use zl_net::HttpClient;
 use zl_steam::{SteamError, SteamStore, StoreApp};
 
 use crate::error::CoreError;
+use crate::fill::{Fill, TextValues};
+use crate::libretro::now_secs;
 use crate::scrape::{ImageScrapeReport, ScrapeProgress, ScrapeStop, ScrapeTarget};
 use crate::types::GameEntry;
 use crate::Service;
@@ -26,6 +31,16 @@ const STEAM_TAG: &str = "steamappid";
 
 /// Failed games in a row after which the run stops as offline.
 const OFFLINE_AFTER_FAILURES: u32 = 3;
+
+/// The fields a store page can fill.
+const STORE_FIELDS: [Field; 6] = [
+    Field::Description,
+    Field::ReleaseDate,
+    Field::Developer,
+    Field::Publisher,
+    Field::Genres,
+    Field::Rating,
+];
 
 /// What happened to one game.
 enum Outcome {
@@ -46,20 +61,16 @@ fn on_steam_cdn(url: &str) -> bool {
     host.ends_with(cfg::STEAM_MEDIA_HOST_SUFFIX)
 }
 
-/// The stored metadata of a store page.
-fn meta_of(game_id: i64, app: &StoreApp) -> GameMeta {
-    GameMeta {
-        game_id,
-        title: None,
+/// The text a store page gives.
+fn values_of(app: &StoreApp) -> TextValues {
+    TextValues {
         description: app.description.clone(),
         release_date: app.release_date.clone(),
         developer: app.developer.clone(),
         publisher: app.publisher.clone(),
         genres: app.genres.clone(),
-        players: None,
         rating: app.rating,
-        source: "steam".to_string(),
-        scraped_at: 0,
+        ..TextValues::default()
     }
 }
 
@@ -74,6 +85,19 @@ impl Service {
         progress: &dyn ScrapeProgress,
         pause: Duration,
     ) -> Result<ImageScrapeReport, CoreError> {
+        let fill = Fill::new(FillPolicy::missing_only());
+        self.fetch_steam_details_with(target, http, progress, pause, &fill)
+    }
+
+    /// [`Service::fetch_steam_details`] under the policy of `fill`.
+    pub(crate) fn fetch_steam_details_with(
+        &self,
+        target: &ScrapeTarget,
+        http: &dyn HttpClient,
+        progress: &dyn ScrapeProgress,
+        pause: Duration,
+        fill: &Fill,
+    ) -> Result<ImageScrapeReport, CoreError> {
         let games = self.target_games(target)?;
         let mut report = ImageScrapeReport {
             games: u32::try_from(games.len()).unwrap_or(u32::MAX),
@@ -86,7 +110,7 @@ impl Service {
                 report.stopped = Some(ScrapeStop::Cancelled);
                 break;
             }
-            let asked = match self.details_of(&store, http, game) {
+            let asked = match self.details_of(&store, http, game, fill) {
                 Ok(outcome) => {
                     failures_in_row = 0;
                     count(&mut report, &outcome);
@@ -111,19 +135,20 @@ impl Service {
         Ok(report)
     }
 
-    /// The Steam app id of a game and whether it still lacks a description.
-    fn wants_details(&self, game: &GameEntry) -> Result<Option<u32>, CoreError> {
-        let db = self.db();
-        let tags = db.game_tags(game.id)?;
+    /// The Steam app id of a game when the run may ask the store about it: it has a Steam tag,
+    /// the store could write a field of it, and (unless the run asks again) the store was not
+    /// asked about it before.
+    fn wants_details(&self, game: &GameEntry, fill: &Fill) -> Result<Option<u32>, CoreError> {
+        let tags = self.db().game_tags(game.id)?;
         let Some((_, value)) = tags.into_iter().find(|(k, _)| k == STEAM_TAG) else {
             return Ok(None);
         };
-        let described = db
-            .game_meta(game.id)?
-            .and_then(|m| m.description)
-            .is_some_and(|d| !d.trim().is_empty());
-        let wanted = !described;
-        Ok(wanted.then(|| value.trim().parse().ok()).flatten())
+        let source = ScraperSource::SteamStore.as_str();
+        let asked = self.db().meta_lookups(source)?.contains_key(&game.id);
+        if (asked && !fill.asks_again()) || !self.text_wanted(game.id, &STORE_FIELDS, fill)? {
+            return Ok(None);
+        }
+        Ok(value.trim().parse().ok())
     }
 
     /// Keeps the first trailer of a page that is on the store's hosts, as an address to stream
@@ -149,18 +174,26 @@ impl Service {
         store: &SteamStore<'_>,
         http: &dyn HttpClient,
         game: &GameEntry,
+        fill: &Fill,
     ) -> Result<Outcome, SteamError> {
-        let appid = match self.wants_details(game) {
+        let source = ScraperSource::SteamStore;
+        let database = || SteamError::Parse("database".into());
+        let appid = match self.wants_details(game, fill) {
             Ok(Some(appid)) => appid,
             Ok(None) => return Ok(Outcome::Skipped),
-            Err(_) => return Err(SteamError::Parse("database".into())),
+            Err(_) => return Err(database()),
         };
-        let Some(app) = store.app(appid)? else {
+        let found = store.app(appid)?;
+        let record = |matched| {
+            let db = self.db();
+            db.record_meta_lookup(game.id, source.as_str(), matched, now_secs())
+        };
+        record(found.is_some()).map_err(|_| database())?;
+        let Some(app) = found else {
             return Ok(Outcome::NotFound);
         };
-        self.db()
-            .save_game_meta(&meta_of(game.id, &app), false)
-            .map_err(|_| SteamError::Parse("database".into()))?;
+        self.apply_text(game.id, source, &values_of(&app), fill)
+            .map_err(|_| database())?;
         self.save_trailer(game.id, &app);
         Ok(Outcome::Saved(
             self.save_screenshots(http, game.id, appid, &app),
