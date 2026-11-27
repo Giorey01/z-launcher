@@ -43,15 +43,18 @@ private fun ChoiceRow(title: String, subtitle: String?, modifier: Modifier, onCl
 fun FoldersStep(state: OnboardingUi, onPick: (String?) -> Unit, onContinue: () -> Unit) {
     val focus = remember { FocusRequester() }
     val added = state.roots.map { it.path }.toSet()
+    val offers = state.folders.filter { it !in added }
+    // With no folder on offer and none added, "another folder" is the only way on: it takes the focus.
+    val otherFocus = if (offers.isEmpty() && added.isEmpty()) Modifier.focusRequester(focus) else Modifier
     StepFrame(stringResource(R.string.ob_folders_title), stringResource(R.string.ob_folders_body), focus, added.size, state.error) {
         LazyColumn(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(state.folders.filter { it !in added }, key = { it }) { path ->
+            items(offers, key = { it }) { path ->
                 ChoiceRow(path, stringResource(R.string.ob_folder_offer), Modifier.focusRequester(focus)) { onPick(path) }
             }
             items(state.roots, key = { "root:${it.path}" }) { root ->
                 ChoiceRow("✓ ${root.path}", stringResource(R.string.ob_folder_added), Modifier) { onPick(root.path) }
             }
-            items(listOf("other")) { ChoiceRow(stringResource(R.string.ob_folder_other), null, Modifier) { onPick(null) } }
+            items(listOf("other")) { ChoiceRow(stringResource(R.string.ob_folder_other), null, otherFocus) { onPick(null) } }
         }
         if (added.isNotEmpty()) PadButton(stringResource(R.string.ob_continue), onContinue, Modifier.focusRequester(focus))
     }
