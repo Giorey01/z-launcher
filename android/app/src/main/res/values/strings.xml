@@ -367,6 +367,10 @@
     <string name="info_time_device">%1$s on this device</string>
     <string name="info_time_steam">%1$s on Steam</string>
     <string name="info_never_played">Never played</string>
+    <string name="info_hltb_main">Main story</string>
+    <string name="info_hltb_extra">Main + extras</string>
+    <string name="info_hltb_complete">Completionist</string>
+    <string name="info_hltb_hours">%1$s h</string>
     <string name="dur_under_minute">less than a minute</string>
     <string name="dur_m">%1$d min</string>
     <string name="dur_h">%1$d h</string>
@@ -553,6 +557,8 @@
     <string name="st_meta_src_esde_sub">Info from the gamelists in your ES-DE folder, no internet needed</string>
     <string name="st_meta_src_libretro">libretro database</string>
     <string name="st_meta_src_libretro_sub">Names, years, developers and genres by checksum (needs the ROM checksums)</string>
+    <string name="st_meta_src_hltb">HowLongToBeat</string>
+    <string name="st_meta_src_hltb_sub">Hours to beat each game (main story, extras, completionist), one game at a time</string>
     <string name="st_meta_src_last">%1$d fields filled, %2$d games not found in the last run</string>
     <string name="st_meta_priority_n">Priority %1$d</string>
     <string name="st_meta_off">Off</string>
@@ -584,5 +590,6 @@
     <string name="msg_meta_cancelled">Stopped. %1$s fields filled.</string>
     <string name="msg_meta_offline">No connection to a source. %1$s fields filled.</string>
     <string name="msg_meta_metered">%1$s fields filled. %2$s sources are waiting for Wi-Fi.</string>
+    <string name="msg_meta_rate_limited">HowLongToBeat asks to slow down. %1$s fields filled; try again later.</string>
     <string name="msg_meta_nothing">Every source is switched off.</string>
 </resources>

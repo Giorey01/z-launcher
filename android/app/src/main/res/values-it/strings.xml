@@ -367,6 +367,10 @@
     <string name="info_time_device">%1$s su questo dispositivo</string>
     <string name="info_time_steam">%1$s su Steam</string>
     <string name="info_never_played">Mai giocato</string>
+    <string name="info_hltb_main">Storia principale</string>
+    <string name="info_hltb_extra">Principale + extra</string>
+    <string name="info_hltb_complete">Completista</string>
+    <string name="info_hltb_hours">%1$s h</string>
     <string name="dur_under_minute">meno di un minuto</string>
     <string name="dur_m">%1$d min</string>
     <string name="dur_h">%1$d h</string>
@@ -553,6 +557,8 @@
     <string name="st_meta_src_esde_sub">Info dai gamelist nella tua cartella ES-DE, senza internet</string>
     <string name="st_meta_src_libretro">Database libretro</string>
     <string name="st_meta_src_libretro_sub">Nomi, anni, sviluppatori e generi dal checksum (servono i checksum delle ROM)</string>
+    <string name="st_meta_src_hltb">HowLongToBeat</string>
+    <string name="st_meta_src_hltb_sub">Ore per finire ogni gioco (storia principale, extra, completista), un gioco alla volta</string>
     <string name="st_meta_src_last">Ultima esecuzione: %1$d campi riempiti, %2$d giochi non trovati</string>
     <string name="st_meta_priority_n">Priorità %1$d</string>
     <string name="st_meta_off">Spenta</string>
@@ -584,5 +590,6 @@
     <string name="msg_meta_cancelled">Interrotto. %1$s campi riempiti.</string>
     <string name="msg_meta_offline">Nessuna connessione a una fonte. %1$s campi riempiti.</string>
     <string name="msg_meta_metered">%1$s campi riempiti. %2$s fonti aspettano il Wi-Fi.</string>
+    <string name="msg_meta_rate_limited">HowLongToBeat chiede di rallentare. %1$s campi riempiti; riprova più tardi.</string>
     <string name="msg_meta_nothing">Tutte le fonti sono spente.</string>
 </resources>

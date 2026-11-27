@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.zlauncher.R
@@ -32,6 +33,7 @@ private fun infoOf(source: MetaSource): SourceInfo = when (source) {
     MetaSource.STEAM_STORE -> SourceInfo(R.string.st_meta_src_steam, R.string.st_meta_src_steam_sub, Icons.Rounded.Info)
     MetaSource.ESDE -> SourceInfo(R.string.st_meta_src_esde, R.string.st_meta_src_esde_sub, Icons.Rounded.Description)
     MetaSource.LIBRETRO_DB -> SourceInfo(R.string.st_meta_src_libretro, R.string.st_meta_src_libretro_sub, Icons.Rounded.Fingerprint)
+    MetaSource.HLTB -> SourceInfo(R.string.st_meta_src_hltb, R.string.st_meta_src_hltb_sub, Icons.Rounded.Timer)
 }
 
 /** The string of a field. */

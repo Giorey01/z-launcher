@@ -11,6 +11,7 @@ import dev.zlauncher.ui.settings.toMessage
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -33,12 +34,13 @@ class MetadataCoreTest {
     /** An empty core in a temporary folder. */
     private fun core(): Core = Core(Files.createTempDirectory("zl-meta-test").resolve("data").toString())
 
-    /** The defaults: four sources in order, none off, only missing, Wi-Fi only; a saved choice reads back. */
+    /** The defaults: five sources in order, none off, only missing, Wi-Fi only; a saved choice reads back. */
     @Test
     fun configHasDefaultsAndRoundTrips() {
         val core = core()
         val config = core.metadataConfig()
-        assertEquals(4, config.sourcesOrder.size)
+        assertEquals(5, config.sourcesOrder.size)
+        assertEquals(MetaSource.HLTB, config.sourcesOrder.last())
         assertEquals(MetaSource.ESDE, config.sourcesOrder.first())
         assertTrue(config.disabledSources.isEmpty())
         assertEquals(MetaMode.MISSING_ONLY, config.mode)
@@ -62,9 +64,18 @@ class MetadataCoreTest {
         val listener = Quiet()
         val report = core.runMetadata(MetaTrigger.Manual(null, null), false, listener)
         val waiting = report.sources.filter { it.status == SourceStatus.METERED }.map { it.source }
-        assertEquals(setOf(MetaSource.STEAM_GRID_DB, MetaSource.STEAM_STORE, MetaSource.LIBRETRO_DB), waiting.toSet())
+        assertEquals(
+            setOf(MetaSource.STEAM_GRID_DB, MetaSource.STEAM_STORE, MetaSource.LIBRETRO_DB, MetaSource.HLTB),
+            waiting.toSet(),
+        )
         assertEquals(listOf(MetaSource.ESDE), listener.sources)
         assertEquals(R.string.msg_meta_metered, report.toMessage().res)
         assertFalse(report.sources.any { it.filled > 0u })
+    }
+
+    /** A game HowLongToBeat gave nothing for has no times: the sheet shows no row. */
+    @Test
+    fun unknownGameHasNoHltbTimes() {
+        assertNull(core().gameHltb(1L))
     }
 }
