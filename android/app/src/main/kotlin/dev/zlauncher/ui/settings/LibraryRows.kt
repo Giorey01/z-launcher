@@ -123,11 +123,12 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
             onActivate = ::downloadSteamDetails
         ),
         SettingRow(
-            "libretro_info",
+            "metadata",
             Icons.Rounded.Fingerprint,
-            s(R.string.st_libretro),
-            resultOr("libretro_info", s(R.string.st_libretro_sub)),
-            onActivate = ::fillFromLibretro
+            s(R.string.st_metadata),
+            s(R.string.st_metadata_sub),
+            Control.Chevron,
+            onActivate = { model.push(Page.Metadata) }
         ),
         SettingRow(
             "gamelists",
@@ -185,18 +186,6 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
                     }
                 }
             }
-        }
-    }
-
-    /** Fills the empty game info from libretro-database by checksum and reports how many games it knew. */
-    private fun fillFromLibretro() {
-        if (model.busy) return
-        model.work("libretro_info") {
-            val report = app.zl.core.call { it.fillInfoFromLibretro(ArtDownload()) }
-            UiMessage(
-                R.string.st_libretro_result,
-                listOf(report.matched.toString(), report.notFound.toString(), report.unhashed.toString())
-            )
         }
     }
 

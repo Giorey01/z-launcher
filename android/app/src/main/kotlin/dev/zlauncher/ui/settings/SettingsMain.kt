@@ -82,6 +82,8 @@ private fun pageTitle(model: SettingsModel): String =
         is Page.Packs -> stringResource(packTitleRes(page.category))
         Page.Roots -> stringResource(R.string.st_roots)
         Page.Emulators -> stringResource(R.string.st_emulators)
+        Page.Metadata -> stringResource(R.string.st_metadata)
+        Page.MetaFields -> stringResource(R.string.st_meta_fields_title)
         else -> ""
     }
 
@@ -101,7 +103,10 @@ fun SettingsMain(app: AppViewModel) {
     val theme = LocalZTheme.current
     val model = app.settings
     val context = LocalContext.current
-    val rows = remember(theme.revision, model.data, model.page, model.category, model.result, model.busy) { SettingsRows(app, model, theme, context).build() }
+    val run = model.artDownload
+    val rows = remember(theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport, run?.source, run?.done) {
+        SettingsRows(app, model, theme, context).build()
+    }
     PickerEffects(model)
     CompositionLocalProvider(LocalBackdrop provides null) {
         Box(Modifier.fillMaxSize().background(theme.backgroundBrush())) {

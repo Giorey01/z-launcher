@@ -99,6 +99,8 @@ class SettingsRows(
         is Page.Packs -> ThemeRows(app, model, theme, context).packs(page.category)
         Page.Roots -> LibraryRows(app, model, context).roots()
         Page.Emulators -> LibraryRows(app, model, context).emulators()
+        Page.Metadata -> MetadataRows(app, model, context).root()
+        Page.MetaFields -> MetadataRows(app, model, context).fields()
         else -> emptyList()
     }
 

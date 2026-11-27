@@ -15,6 +15,8 @@ import dev.zlauncher.core.nativecore.HashStatus
 import dev.zlauncher.core.nativecore.InstalledPack
 import dev.zlauncher.core.nativecore.InstalledTheme
 import dev.zlauncher.core.nativecore.LibraryMode
+import dev.zlauncher.core.nativecore.MetaConfig
+import dev.zlauncher.core.nativecore.MetaReport
 import dev.zlauncher.core.nativecore.PlatformEmulatorSetting
 import dev.zlauncher.core.nativecore.RomRoot
 import dev.zlauncher.core.nativecore.SteamAccount
@@ -50,6 +52,12 @@ sealed interface Page {
 
     /** The installed themes and the import actions. */
     data object Themes : Page
+
+    /** The metadata sources: order, switches, mode and the download rule. */
+    data object Metadata : Page
+
+    /** The fields the Chosen fields mode replaces. */
+    data object MetaFields : Page
 
     /** Whether to apply the settings of a theme too. */
     data class ApplyTheme(
@@ -123,6 +131,8 @@ data class SettingsData(
     val hasSgdbKey: Boolean = false,
     /** The Steam account (Web API key set, profile as typed). */
     val steam: SteamAccount = SteamAccount(false, null),
+    /** The metadata choices, `null` until read. */
+    val meta: MetaConfig? = null,
 )
 
 /**
@@ -178,6 +188,9 @@ class SettingsModel(private val app: AppViewModel) {
 
     /** Whether one of the editors (dialogs) is open; the settings keys stay with it then. */
     val editing: Boolean get() = wantSgdbKey || wantSteamAccount
+
+    /** The result of the last metadata run, for the per-source lines; `null` before the first. */
+    var metaReport by mutableStateOf<MetaReport?>(null)
 
     /** The art download running now, `null` when none. */
     var artDownload by mutableStateOf<ArtDownload?>(null)
@@ -295,6 +308,7 @@ class SettingsModel(private val app: AppViewModel) {
                         libraryMode = core.libraryMode(),
                         hasSgdbKey = core.hasSteamgriddbKey(),
                         steam = core.steamAccount(),
+                        meta = core.metadataConfig(),
                     )
                 }
             } catch (e: CoreException) {
