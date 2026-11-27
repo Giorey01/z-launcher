@@ -148,6 +148,8 @@
     <string name="st_library_mode">Modalità libreria</string>
     <string name="st_library_mode_sub">Come la Home mostra i giochi</string>
     <string name="st_emulators">Emulatori</string>
+    <string name="st_hidden_games">Giochi nascosti</string>
+    <string name="st_hidden_games_sub">I giochi che hai nascosto, in entrambe le modalità; con Y ne mostri uno di nuovo</string>
     <string name="st_emulators_sub">Emulatore predefinito di ogni piattaforma</string>
     <string name="st_emulators_none">Nessuno installato</string>
     <string name="st_media">Importa i media</string>

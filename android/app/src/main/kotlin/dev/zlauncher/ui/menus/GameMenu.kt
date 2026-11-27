@@ -49,10 +49,9 @@ import dev.zlauncher.nav.Overlay
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.ui.art.CoverArt
 import dev.zlauncher.ui.home.rememberOverlay
+import dev.zlauncher.nav.HIDDEN_FOLDER
 import dev.zlauncher.ui.theme.LocalZTheme
 
-/** Id of the Hidden Smart Folder (from the core). */
-private const val HIDDEN_FOLDER = "@hidden"
 
 /** Share of the screen width of the entries panel. */
 private const val PANEL_WIDTH = 0.49f

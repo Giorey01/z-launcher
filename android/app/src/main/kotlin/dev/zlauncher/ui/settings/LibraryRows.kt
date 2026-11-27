@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.ViewModule
+import androidx.compose.material.icons.rounded.VisibilityOff
 import dev.zlauncher.R
 import dev.zlauncher.core.NewArt
 import dev.zlauncher.core.RomHashing
@@ -23,6 +24,8 @@ import dev.zlauncher.core.nativecore.LibraryMode
 import dev.zlauncher.core.nativecore.ScanEvent
 import dev.zlauncher.core.nativecore.ScanListener
 import dev.zlauncher.nav.AppViewModel
+import dev.zlauncher.nav.HIDDEN_FOLDER
+import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.UiMessage
 
 /** A scan listener that ignores the progress (the settings only show the result). */
@@ -67,6 +70,14 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
             s(R.string.st_library_mode),
             s(R.string.st_library_mode_sub),
             Control.Dropdown(modeNames, modeIndex) { i -> model.change { it.setLibraryMode(modes[i]) } }
+        )
+        rows += SettingRow(
+            "hidden",
+            Icons.Rounded.VisibilityOff,
+            s(R.string.st_hidden_games),
+            s(R.string.st_hidden_games_sub),
+            Control.Chevron,
+            onActivate = { app.open(Screen.Platform(HIDDEN_FOLDER, s(R.string.folder_hidden))) }
         )
         rows += SettingRow(
             "emus",

@@ -182,6 +182,9 @@ enum class Boot {
 /** Id of the Apps Smart Folder. */
 const val APPS_FOLDER = "@apps"
 
+/** Id of the Hidden Smart Folder (from the core); it lists the hidden games in both library modes. */
+const val HIDDEN_FOLDER = "@hidden"
+
 /** Id of the Emulators Smart Folder. */
 const val EMULATORS_FOLDER = "@emulators"
 

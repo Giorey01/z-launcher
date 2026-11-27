@@ -148,6 +148,8 @@
     <string name="st_library_mode">Library mode</string>
     <string name="st_library_mode_sub">How the Home shows your games</string>
     <string name="st_emulators">Emulators</string>
+    <string name="st_hidden_games">Hidden games</string>
+    <string name="st_hidden_games_sub">Games you hid, in either library mode; Y shows one again</string>
     <string name="st_emulators_sub">Default emulator of each platform</string>
     <string name="st_emulators_none">None installed</string>
     <string name="st_media">Import media</string>
