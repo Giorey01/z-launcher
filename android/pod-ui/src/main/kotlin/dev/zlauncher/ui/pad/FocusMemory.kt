@@ -64,16 +64,29 @@ class FocusMemory {
         return false
     }
 
+    /** Records that the element with [key] has the focus now. */
+    fun noteFocused(key: String) {
+        lastKey = key
+        history.remove(key)
+        history.add(key)
+    }
+
+    /**
+     * The key a header (dock, tab row, pill bar) leads down to: the element of the lazy list or grid below that had the
+     * focus last if it is among the [visible] keys (the ones on screen), else the first of them; `null` when none is shown.
+     */
+    fun entryKey(visible: List<String>): String? = lastWhere { it in visible } ?: visible.firstOrNull()
+
+    /**
+     * The requester of [entryKey]. Given to `focusProperties { down = ... }` of the header, because the geometric search
+     * from a header into a lazy list or grid loses the focus.
+     */
+    fun entryOf(visible: List<String>): FocusRequester = entryKey(visible)?.let(::requesterOf) ?: FocusRequester.Default
+
     /** Wires an element in: it always carries its own requester and reports when it gets the focus. */
     fun track(key: String): Modifier = Modifier
         .focusRequester(requesterOf(key))
-        .onFocusChanged {
-            if (it.isFocused) {
-                lastKey = key
-                history.remove(key)
-                history.add(key)
-            }
-        }
+        .onFocusChanged { if (it.isFocused) noteFocused(key) }
 }
 
 /** Asks this requester for the focus, retrying over the next frames until its element is laid out. */

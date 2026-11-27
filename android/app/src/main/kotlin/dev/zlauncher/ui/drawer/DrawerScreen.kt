@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -37,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +61,7 @@ import dev.zlauncher.nav.Screen
 import dev.zlauncher.ui.AppIcon
 import dev.zlauncher.ui.common.BackPill
 import dev.zlauncher.ui.common.HeaderTitle
+import dev.zlauncher.ui.pad.FocusMemory
 import dev.zlauncher.ui.pad.FocusRestorer
 import dev.zlauncher.ui.pad.PadTile
 import dev.zlauncher.ui.pad.TileSurface
@@ -160,14 +163,16 @@ fun DrawerScreen(app: AppViewModel, folder: Screen.Platform?, vm: DrawerViewMode
     Box(Modifier.fillMaxSize()) {
         ZPanel(Modifier.fillMaxSize(), RectangleShape, elevation = 0.dp) {
             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                val intoGrid = intoGrid(memory, gridState, shownRecent.map { key(it, true) }, displayApps.map { key(it) })
                 DrawerHeader(
+                    intoGrid,
                     title = folder?.let { folderTitle(it) } ?: stringResource(R.string.drawer_title),
                     searching = searching,
                     query = query,
                     onBack = { if (searching) { app.drawerSearching = false; query = "" } else app.back() },
                     onToggleSearch = { app.drawerSearching = !app.drawerSearching }
                 )
-                DrawerBody(displayApps, ui.recent, searching, gridState, memory, app, ui.pinned, letter) { letter = it }
+                DrawerBody(displayApps, shownRecent, searching, gridState, memory, app, ui.pinned, letter) { letter = it }
             }
         }
         if (searching) {
@@ -182,10 +187,20 @@ fun DrawerScreen(app: AppViewModel, folder: Screen.Platform?, vm: DrawerViewMode
     }
     val first = (shownRecent.firstOrNull()?.let { key(it, true) } ?: displayApps.firstOrNull()?.let { key(it) })
     // Not while the keyboard is open: every letter changes the results and would pull the focus off the keyboard.
-    FocusRestorer(memory, app.resumeTick, !ui.loading && !searching, first) { focused ->
+    // Nor while a menu is open: the screen is not focusable then, and the focus must come back when the menu closes.
+    FocusRestorer(memory, app.resumeTick, !ui.loading && !searching && app.overlay == null, first) { focused ->
         gridIndexOf(focused, shownRecent.map { key(it, true) }, displayApps.map { key(it) })?.let { gridState.scrollToItem(it) }
     }
 }
+
+/**
+ * From the header into the grid: the app left last if it is on screen, else the first one shown. Left to the geometric
+ * search the focus got lost on the way into the lazy grid.
+ */
+private fun intoGrid(memory: FocusMemory, state: LazyGridState, recentKeys: List<String>, appKeys: List<String>): Modifier =
+    Modifier.focusProperties {
+        down = memory.entryOf(state.layoutInfo.visibleItemsInfo.mapNotNull { gridKeyAt(it.index, recentKeys, appKeys) })
+    }
 
 /** The id of the focus memory of the drawer, or of the app folder it shows. */
 private fun memoryId(folder: Screen.Platform?): String = folder?.let { "drawer:${it.id}" } ?: "drawer"
@@ -233,12 +248,12 @@ private fun DrawerBody(
 
 /** Header row of the app drawer with back button, title or query, and search button. */
 @Composable
-private fun DrawerHeader(title: String, searching: Boolean, query: String, onBack: () -> Unit, onToggleSearch: () -> Unit) {
+private fun DrawerHeader(intoGrid: Modifier, title: String, searching: Boolean, query: String, onBack: () -> Unit, onToggleSearch: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        BackPill(onClick = onBack)
+        BackPill(intoGrid, onClick = onBack)
         val shown = if (searching) query.ifEmpty { stringResource(R.string.menu_search) } else title
         HeaderTitle(shown, Modifier.padding(start = 12.dp).weight(1f))
-        SearchPill(onClick = onToggleSearch)
+        SearchPill(intoGrid, onClick = onToggleSearch)
     }
 }
 
