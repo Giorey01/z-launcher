@@ -226,7 +226,11 @@ impl Service {
 
     /// The art of a game that the run may write: kind, and whether the game has a file of that
     /// kind already.
-    fn wanted_art(&self, game_id: i64, fill: &Fill) -> Result<Vec<(MediaKind, bool)>, CoreError> {
+    pub(crate) fn wanted_art(
+        &self,
+        game_id: i64,
+        fill: &Fill,
+    ) -> Result<Vec<(MediaKind, bool)>, CoreError> {
         let rows = self.db().game_media(game_id)?;
         let wanted = ART.into_iter().filter_map(|field| {
             let kind = field.media_kind()?;
@@ -309,7 +313,7 @@ impl Service {
 }
 
 /// The field a kind of art fills.
-fn art_field(kind: MediaKind) -> Field {
+pub(crate) fn art_field(kind: MediaKind) -> Field {
     match kind {
         MediaKind::Hero => Field::Hero,
         MediaKind::Logo => Field::Logo,
@@ -330,7 +334,7 @@ fn count(report: &mut ImageScrapeReport, outcome: Outcome) {
 }
 
 /// The image extension of a URL, `png` when it has none that is known.
-fn extension_of(url: &str) -> String {
+pub(crate) fn extension_of(url: &str) -> String {
     let last = url.rsplit('/').next().unwrap_or_default();
     let ext = last
         .split('?')

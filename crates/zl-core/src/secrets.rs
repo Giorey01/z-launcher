@@ -1,4 +1,4 @@
-//! API keys (SteamGridDB, Steam Web API) kept outside the database.
+//! API keys and accounts (SteamGridDB, Steam Web API, ScreenScraper) kept outside the database.
 //!
 //! The app gives the core a [`SecretStore`]: on Android, values encrypted with a key that never
 //! leaves the Keystore. The core asks it for a key only when a call needs it and never writes a
@@ -14,6 +14,10 @@ use crate::Service;
 
 /// Name of the SteamGridDB key in the store.
 pub const SECRET_STEAMGRIDDB: &str = "steamgriddb_key";
+/// Name of the user's ScreenScraper account name in the store.
+pub const SECRET_SCREENSCRAPER_USER: &str = "screenscraper_user";
+/// Name of the user's ScreenScraper password in the store.
+pub const SECRET_SCREENSCRAPER_PASSWORD: &str = "screenscraper_password";
 /// Name of the Steam Web API key in the store.
 pub const SECRET_STEAM_WEB: &str = "steam_web_api_key";
 

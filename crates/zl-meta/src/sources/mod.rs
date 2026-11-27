@@ -2,4 +2,5 @@
 
 pub mod hltb;
 pub mod libretro;
+pub mod screenscraper;
 pub mod steamgriddb;

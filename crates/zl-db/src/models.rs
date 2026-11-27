@@ -248,6 +248,8 @@ pub enum MediaSource {
     SteamGridDb,
     /// A file downloaded from the Steam store (screenshots).
     Steam,
+    /// A file downloaded from ScreenScraper.
+    ScreenScraper,
 }
 
 impl MediaSource {
@@ -259,6 +261,7 @@ impl MediaSource {
             MediaSource::User => "user",
             MediaSource::SteamGridDb => "sgdb",
             MediaSource::Steam => "steam",
+            MediaSource::ScreenScraper => "screenscraper",
         }
     }
 
@@ -270,6 +273,7 @@ impl MediaSource {
             "user" => Ok(MediaSource::User),
             "sgdb" => Ok(MediaSource::SteamGridDb),
             "steam" => Ok(MediaSource::Steam),
+            "screenscraper" => Ok(MediaSource::ScreenScraper),
             other => Err(DbError::InvalidValue(other.to_string())),
         }
     }
@@ -445,6 +449,8 @@ pub enum ScraperSource {
     User,
     /// HowLongToBeat: the times to beat a game.
     Hltb,
+    /// ScreenScraper (`jeuInfos`), matched by ROM digest and file name.
+    ScreenScraper,
 }
 
 impl ScraperSource {
@@ -457,6 +463,7 @@ impl ScraperSource {
             ScraperSource::SteamStore => "steamstore",
             ScraperSource::User => "user",
             ScraperSource::Hltb => "hltb",
+            ScraperSource::ScreenScraper => "screenscraper",
         }
     }
 
@@ -469,6 +476,7 @@ impl ScraperSource {
             "steamstore" => Ok(ScraperSource::SteamStore),
             "user" => Ok(ScraperSource::User),
             "hltb" => Ok(ScraperSource::Hltb),
+            "screenscraper" => Ok(ScraperSource::ScreenScraper),
             other => Err(DbError::InvalidValue(other.to_string())),
         }
     }

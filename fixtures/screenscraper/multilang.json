@@ -1,0 +1,20 @@
+{
+  "response": {
+    "ssuser": { "maxthreads": "2", "requeststoday": "20000", "maxrequestsperday": "20000" },
+    "jeu": {
+      "id": "99",
+      "nom": "Sample Quest",
+      "synopsis": [
+        { "langue": "de", "text": "Ein Testspiel." },
+        { "langue": "ja", "text": "テストゲーム。" }
+      ],
+      "dates": [{ "region": "eu", "text": "1999" }],
+      "joueurs": { "text": "4" },
+      "note": { "text": "0" },
+      "genres": [
+        { "id": "1", "noms": [{ "langue": "fr", "text": "Aventure" }] }
+      ],
+      "medias": []
+    }
+  }
+}

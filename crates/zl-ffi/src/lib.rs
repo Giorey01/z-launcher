@@ -21,6 +21,7 @@ mod orchestrator_api;
 mod organize_api;
 mod pods_api;
 mod scan;
+mod screenscraper_api;
 mod secrets_api;
 mod sessions_api;
 mod steam_api;
@@ -41,6 +42,7 @@ pub use orchestrator_api::{
 pub use organize_api::{CollectionInfo, InstalledApp, SortOrder};
 pub use pods_api::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
 pub use scan::{ScanEvent, ScanIssue, ScanListener, ScanSummary};
+pub use screenscraper_api::{AccountCheck, ScreenScraperState};
 pub use secrets_api::SecretStore;
 pub use sessions_api::{PendingSession, PlayStats, SessionEnd, UsageEvent, UsageKind};
 pub use steam_api::{SteamAccount, SteamImport, SteamProblem};

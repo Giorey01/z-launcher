@@ -115,7 +115,7 @@ fn values_of(entry: &LibretroEntry) -> TextValues {
 /// Whether a game with this earlier answer, and files last hashed at `hashed_at`, is left alone.
 /// A "no match" is asked again once the dat files are newer than the answer, once the matching
 /// logic changed after the answer was given, and in a run that `retry`s no-matches.
-fn settled(
+pub(crate) fn settled(
     record: Option<&LookupRecord>,
     hashed_at: i64,
     dats_at: Option<i64>,

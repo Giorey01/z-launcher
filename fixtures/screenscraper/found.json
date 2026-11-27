@@ -1,0 +1,60 @@
+{
+  "header": { "APIversion": "2.0", "success": "true" },
+  "response": {
+    "ssuser": {
+      "id": "retrofan",
+      "niveau": "1",
+      "maxthreads": "1",
+      "requeststoday": "41",
+      "maxrequestsperday": "20000"
+    },
+    "jeu": {
+      "id": "3",
+      "notgame": false,
+      "nom": "Super Mario Bros.",
+      "noms": [
+        { "region": "jp", "text": "Super Mario Bros. (JP)" },
+        { "region": "us", "text": "Super Mario Bros. (US)" },
+        { "region": "wor", "text": "Super Mario Bros." }
+      ],
+      "synopsis": [
+        { "langue": "en", "text": "A plumber crosses the Mushroom Kingdom to save the princess." },
+        { "langue": "it", "text": "Un idraulico attraversa il Regno dei Funghi per salvare la principessa." },
+        { "langue": "fr", "text": "Un plombier traverse le Royaume Champignon." }
+      ],
+      "dates": [
+        { "region": "us", "text": "1985-10-18" },
+        { "region": "wor", "text": "1985-09-13" }
+      ],
+      "developpeur": { "id": "1", "text": "Nintendo" },
+      "editeur": { "id": "1", "text": "Nintendo" },
+      "joueurs": { "text": "1-2" },
+      "note": { "text": "18" },
+      "genres": [
+        {
+          "id": "7",
+          "noms": [
+            { "langue": "en", "text": "Platform" },
+            { "langue": "it", "text": "Piattaforme" }
+          ]
+        },
+        {
+          "id": "8",
+          "noms": [
+            { "langue": "en", "text": "Platform / Run" },
+            { "langue": "it", "text": "Piattaforme / Corsa" }
+          ]
+        }
+      ],
+      "medias": [
+        { "type": "box-2D", "parent": "jeu", "region": "jp", "url": "https://screenscraper.fr/image.php?box2d-jp" },
+        { "type": "box-2D", "parent": "jeu", "region": "wor", "url": "https://screenscraper.fr/image.php?box2d-wor" },
+        { "type": "ss", "parent": "jeu", "url": "https://screenscraper.fr/image.php?ss1" },
+        { "type": "ss", "parent": "jeu", "url": "https://screenscraper.fr/image.php?ss2" },
+        { "type": "wheel", "parent": "jeu", "region": "us", "url": "https://screenscraper.fr/image.php?wheel-us" },
+        { "type": "fanart", "parent": "jeu", "url": "https://screenscraper.fr/image.php?fanart" },
+        { "type": "box-2D", "parent": "systeme", "region": "wor", "url": "https://screenscraper.fr/image.php?not-a-game" }
+      ]
+    }
+  }
+}

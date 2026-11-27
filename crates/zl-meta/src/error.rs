@@ -16,6 +16,21 @@ pub enum MetaError {
         scraper_id: String,
     },
 
+    /// The source's daily allowance of requests is used up.
+    #[error("Quota exceeded for {scraper_id}")]
+    QuotaExceeded {
+        /// The scraper source identifier.
+        scraper_id: String,
+    },
+
+    /// The source cannot be used now: this build's developer credentials are refused, or the
+    /// service is closed.
+    #[error("{scraper_id} unavailable")]
+    Unavailable {
+        /// The scraper source identifier.
+        scraper_id: String,
+    },
+
     /// No matching metadata found for game query.
     #[error("No metadata found for game")]
     NotFound,

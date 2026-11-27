@@ -25,6 +25,7 @@ pub mod net;
 pub mod organization;
 pub mod platforms;
 pub mod pods;
+pub mod screenscraper;
 pub mod sessions;
 pub mod sounds;
 pub mod steam;

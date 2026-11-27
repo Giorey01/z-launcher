@@ -21,6 +21,7 @@ use crate::error::CoreError;
 use crate::fill::Fill;
 use crate::libretro::now_secs;
 use crate::scrape::{ImageScrapeReport, ScrapeProgress, ScrapeStop, ScrapeTarget};
+use crate::screenscraper::{ScreenScraperReport, ScreenScraperStop};
 use crate::types::ScraperConfig;
 use crate::Service;
 
@@ -52,6 +53,10 @@ pub enum SourceStatus {
     Metered,
     /// Its service kept refusing with "too many requests": the run stopped, try again later.
     RateLimited,
+    /// It cannot be used: this build lacks its developer credentials, or its service is closed.
+    Unavailable,
+    /// Its daily allowance of requests is used up; it asks again the next day.
+    QuotaReached,
 }
 
 /// What one source did in a run.
@@ -140,6 +145,32 @@ fn status_of(stopped: Option<ScrapeStop>) -> SourceStatus {
         Some(ScrapeStop::Offline) => SourceStatus::Offline,
         Some(ScrapeStop::Cancelled) => SourceStatus::Cancelled,
         Some(ScrapeStop::RateLimited) => SourceStatus::RateLimited,
+    }
+}
+
+/// The status a ScreenScraper run that stopped early ends with.
+fn status_of_screenscraper(stopped: Option<ScreenScraperStop>) -> SourceStatus {
+    match stopped {
+        None => SourceStatus::Done,
+        Some(ScreenScraperStop::MissingAccount) => SourceStatus::MissingKey,
+        Some(ScreenScraperStop::AccountRefused) => SourceStatus::KeyRefused,
+        Some(ScreenScraperStop::Unavailable) => SourceStatus::Unavailable,
+        Some(ScreenScraperStop::QuotaReached) => SourceStatus::QuotaReached,
+        Some(ScreenScraperStop::Offline) => SourceStatus::Offline,
+        Some(ScreenScraperStop::Cancelled) => SourceStatus::Cancelled,
+    }
+}
+
+/// The report of ScreenScraper.
+fn from_screenscraper(r: &ScreenScraperReport) -> SourceReport {
+    SourceReport {
+        matched: r.matched,
+        not_found: r.not_found,
+        failed: r.failed,
+        ..SourceReport::new(
+            ScraperSource::ScreenScraper,
+            status_of_screenscraper(r.stopped),
+        )
     }
 }
 
@@ -238,6 +269,11 @@ impl Service {
                     filled: r.updated,
                     ..from_images(source, &r)
                 }
+            }
+            ScraperSource::ScreenScraper => {
+                let r =
+                    self.fill_from_screenscraper_with(target, http, progress, now_secs(), fill)?;
+                from_screenscraper(&r)
             }
             ScraperSource::Esde => self.run_esde(target, fill)?,
             ScraperSource::User => SourceReport::new(source, SourceStatus::Done),

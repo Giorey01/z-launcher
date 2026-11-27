@@ -27,6 +27,8 @@ pub enum MetaSource {
     LibretroDb,
     /// HowLongToBeat: the times to beat each game.
     Hltb,
+    /// ScreenScraper: texts and art by checksum and file name (needs the user's account).
+    ScreenScraper,
 }
 
 impl MetaSource {
@@ -38,6 +40,7 @@ impl MetaSource {
             MetaSource::Esde => ScraperSource::Esde,
             MetaSource::LibretroDb => ScraperSource::LibretroDb,
             MetaSource::Hltb => ScraperSource::Hltb,
+            MetaSource::ScreenScraper => ScraperSource::ScreenScraper,
         }
     }
 
@@ -49,6 +52,7 @@ impl MetaSource {
             ScraperSource::Esde => Some(MetaSource::Esde),
             ScraperSource::LibretroDb => Some(MetaSource::LibretroDb),
             ScraperSource::Hltb => Some(MetaSource::Hltb),
+            ScraperSource::ScreenScraper => Some(MetaSource::ScreenScraper),
             ScraperSource::User => None,
         }
     }
@@ -68,7 +72,8 @@ mirror_enum! {
 mirror_enum! {
     /// How a source ended in a run.
     SourceStatus <=> core::SourceStatus {
-        Done, MissingKey, KeyRefused, Offline, Cancelled, Metered, RateLimited
+        Done, MissingKey, KeyRefused, Offline, Cancelled, Metered, RateLimited,
+        Unavailable, QuotaReached
     }
 }
 
