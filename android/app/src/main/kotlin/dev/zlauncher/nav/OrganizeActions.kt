@@ -227,12 +227,14 @@ class OrganizeActions(private val app: AppViewModel) {
         run(UiMessage(R.string.msg_removed_from_folder, listOf(ids.size.toString(), folderName))) { it.removeFromCollection(from, ids) }
     }
 
-    /** Hides the selected games. */
+    /** Hides the selected games, or shows them again in the Hidden folder. */
     fun hideSelected() {
         val ids = selected.toList()
+        val hide = hideActionIn(folderId) == HideAction.HIDE
         app.overlay = null
         reset()
-        run(UiMessage(R.string.msg_selection_hidden, listOf(ids.size.toString()))) { core -> ids.forEach { core.setHidden(it, true) } }
+        val message = UiMessage(if (hide) R.string.msg_selection_hidden else R.string.msg_selection_shown, listOf(ids.size.toString()))
+        run(message) { core -> ids.forEach { core.setHidden(it, hide) } }
     }
 
     /** Sets the order of the folder on screen, or goes back to its default with `null`. */

@@ -36,7 +36,9 @@ import dev.zlauncher.core.nativecore.CoreException
 import dev.zlauncher.core.nativecore.SortOrder
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.Overlay
+import dev.zlauncher.nav.HideAction
 import dev.zlauncher.nav.Screen
+import dev.zlauncher.nav.hideActionIn
 
 /** Share of the screen width of a menu panel. */
 private const val PANEL_WIDTH = 0.49f
@@ -162,7 +164,10 @@ fun SelectionMenu(app: AppViewModel) {
                 .takeIf { from != null },
             MenuEntry(Icons.Rounded.RemoveCircleOutline, stringResource(R.string.menu_remove_from_folder)) { org.removeFromFolder(ids) }
                 .takeIf { from != null },
-            MenuEntry(Icons.Rounded.VisibilityOff, stringResource(R.string.menu_hide)) { org.hideSelected() },
+            MenuEntry(
+                Icons.Rounded.VisibilityOff,
+                stringResource(if (hideActionIn(org.folderId) == HideAction.SHOW) R.string.menu_unhide else R.string.menu_hide),
+            ) { org.hideSelected() },
             MenuEntry(Icons.Rounded.SelectAll, stringResource(R.string.menu_select_all)) { org.selectAll() },
             MenuEntry(Icons.Rounded.Close, stringResource(R.string.menu_selection_cancel)) {
                 app.overlay = null

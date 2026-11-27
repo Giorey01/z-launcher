@@ -49,7 +49,8 @@ import dev.zlauncher.nav.Overlay
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.ui.art.CoverArt
 import dev.zlauncher.ui.home.rememberOverlay
-import dev.zlauncher.nav.HIDDEN_FOLDER
+import dev.zlauncher.nav.HideAction
+import dev.zlauncher.nav.hideActionIn
 import dev.zlauncher.ui.theme.LocalZTheme
 
 
@@ -203,7 +204,7 @@ private fun mainEntries(
     val unfile = game.appPackage?.let {
         MenuEntry(Icons.Rounded.RemoveCircleOutline, stringResource(R.string.menu_unfile_console)) { app.library.unfileApp(game) }
     }
-    val hidden = app.top.let { it is Screen.Platform && it.id == HIDDEN_FOLDER }
+    val hidden = hideActionIn((app.top as? Screen.Platform)?.id) == HideAction.SHOW
     val hide = MenuEntry(Icons.Rounded.VisibilityOff, stringResource(if (hidden) R.string.menu_unhide else R.string.menu_hide)) {
         app.library.setHidden(game, !hidden)
     }

@@ -505,6 +505,7 @@
     <string name="msg_removed_from_folder">%1$s taken out of %2$s.</string>
     <string name="msg_moved_to_folder">%1$s moved to %2$s.</string>
     <string name="msg_selection_hidden">%1$s games hidden. They stay in the Hidden folder.</string>
+    <string name="msg_selection_shown">%1$s games shown again.</string>
     <string name="info_tab_info">Info</string>
     <string name="info_tab_activity">Activity</string>
     <string name="act_total">Total time</string>
