@@ -18,5 +18,5 @@ pub use client::{HttpClient, HttpResponse};
 pub use download::{Downloader, Progress};
 pub use error::HttpError;
 pub use host::HostPolicy;
-pub use mock::MockHttpClient;
+pub use mock::{MockHttpClient, RecordedRequest};
 pub use ureq_client::UreqClient;

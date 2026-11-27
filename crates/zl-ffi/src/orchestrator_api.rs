@@ -25,6 +25,8 @@ pub enum MetaSource {
     Esde,
     /// libretro-database, matched by the games' checksums.
     LibretroDb,
+    /// HowLongToBeat: the times to beat each game.
+    Hltb,
 }
 
 impl MetaSource {
@@ -35,6 +37,7 @@ impl MetaSource {
             MetaSource::SteamStore => ScraperSource::SteamStore,
             MetaSource::Esde => ScraperSource::Esde,
             MetaSource::LibretroDb => ScraperSource::LibretroDb,
+            MetaSource::Hltb => ScraperSource::Hltb,
         }
     }
 
@@ -45,6 +48,7 @@ impl MetaSource {
             ScraperSource::SteamStore => Some(MetaSource::SteamStore),
             ScraperSource::Esde => Some(MetaSource::Esde),
             ScraperSource::LibretroDb => Some(MetaSource::LibretroDb),
+            ScraperSource::Hltb => Some(MetaSource::Hltb),
             ScraperSource::User => None,
         }
     }
@@ -64,7 +68,7 @@ mirror_enum! {
 mirror_enum! {
     /// How a source ended in a run.
     SourceStatus <=> core::SourceStatus {
-        Done, MissingKey, KeyRefused, Offline, Cancelled, Metered
+        Done, MissingKey, KeyRefused, Offline, Cancelled, Metered, RateLimited
     }
 }
 

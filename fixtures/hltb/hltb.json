@@ -1,0 +1,54 @@
+{
+ "items": {
+  "rdr": {"game_id": 7676, "game_name": "Red Dead Redemption", "game_alias": "", "profile_platform": "Nintendo Switch, PC, PlayStation 3, Xbox 360", "comp_lvl_sp": 1, "comp_lvl_co": 0, "comp_lvl_mp": 0, "comp_main": 63383, "comp_plus": 93159, "comp_100": 167295, "invested_co": 74628, "invested_mp": 68384},
+  "rdr2": {"game_id": 27100, "game_name": "Red Dead Redemption 2", "game_alias": "Red Dead Redemption II", "comp_lvl_sp": 1, "comp_main": 182706},
+  "halo": {"game_id": 4262, "game_name": "Halo 2", "comp_lvl_sp": 1, "comp_lvl_co": 1, "comp_lvl_mp": 1, "comp_main": 32400, "comp_plus": 0, "comp_100": 77400, "invested_co": 46800, "invested_mp": 405000},
+  "mp": {"game_id": 1, "game_name": "Guns of Icarus Online", "comp_lvl_sp": 0, "comp_lvl_co": 1, "comp_lvl_mp": 1, "comp_main": 9000, "invested_co": 0, "invested_mp": 90000},
+  "hgss": {"game_id": 7153, "game_name": "Pokémon HeartGold and SoulSilver", "game_alias": "Pokémon HeartGold/SoulSilver", "comp_lvl_sp": 1, "comp_main": 129600},
+  "pcOnly": {"game_id": 2, "game_name": "Doom", "profile_platform": "PC", "comp_lvl_sp": 1, "comp_main": 3600},
+  "n64": {"game_id": 3, "game_name": "DOOM", "profile_platform": "Nintendo 64, PC", "comp_lvl_sp": 1, "comp_main": 7200},
+  "noFlags": {"game_id": 9999, "game_name": "Pokémon Pokopia", "comp_main": 18000, "comp_plus": 36000, "comp_100": 54000}
+ },
+ "hours": [
+  [63383, 17.5], [93159, 26.0], [600, 0.5], [300, 0.5], [0, null], [null, null]
+ ],
+ "pick": [
+  {"items": ["rdr2", "rdr"], "title": "Red Dead Redemption", "id": 7676, "main": 17.5, "extra": 26.0, "complete": 46.5},
+  {"items": ["halo"], "title": "Halo 2", "id": 4262, "main": 9.0, "complete": 21.5, "coop": 13.0, "vs": 112.5},
+  {"items": ["mp"], "title": "Guns of Icarus Online", "id": 1, "vs": 25.0},
+  {"items": ["rdr2", "rdr"], "title": "Red Dead Redemption II", "id": 27100, "main": 51.0, "why": "aliases"},
+  {"items": ["rdr2"], "title": "Red Dead Redemption", "id": null, "why": "never a sequel"},
+  {"items": ["hgss"], "title": "Pokemon SoulSilver", "id": 7153, "main": 36.0, "why": "paired versions, accents"},
+  {"items": ["pcOnly", "n64"], "title": "Doom", "platform": "Nintendo 64", "id": 3, "main": 2.0, "why": "the console's entry first"},
+  {"items": ["pcOnly", "n64"], "title": "Doom", "id": 2, "main": 1.0, "why": "else the site's order"},
+  {"items": ["rdr"], "title": "", "id": null},
+  {"items": ["noFlags"], "title": "Pokémon Pokopia", "id": 9999, "main": 5.0, "extra": 10.0, "complete": 15.0, "why": "no comp_lvl flags: rows with time show"}
+ ],
+ "names": [
+  {"name": "Jak and Daxter", "alias": null, "names": ["Jak and Daxter"], "why": "a pair needs a shared prefix"},
+  {"name": "Pokémon HeartGold and SoulSilver", "alias": "Pokémon HeartGold/SoulSilver", "names": ["Pokémon HeartGold and SoulSilver", "Pokémon HeartGold/SoulSilver", "Pokémon HeartGold", "Pokémon SoulSilver", "Pokémon HeartGold", "Pokémon SoulSilver"]}
+ ],
+ "platform": [["GameCube", "Nintendo GameCube"], ["PlayStation 3", "PlayStation 3"], ["3DS", "Nintendo 3DS"]],
+ "chunkScripts": {
+  "html": "<script src=\"/_next/static/chunks/a.js\"></script><script src=\"https://x/other.js\"></script>",
+  "scripts": ["/_next/static/chunks/a.js"]
+ },
+ "searchPath": [
+  {"js": "fetch(\"/api/error\",{method:\"POST\"});fetch(\"/api/search/site\",{method:\"POST\",headers:h});fetch(\"/api/search/site/init?t=\"+Date.now())", "found": {"path": "/api/search/site", "strong": true}},
+  {"js": "fetch(`/api/find`,{method:\"POST\"});h[\"x-auth-token\"]=t", "found": {"path": "/api/find", "strong": false}},
+  {"js": "fetch(\"/api/error\",{method:\"POST\"})", "found": null}
+ ],
+ "auth": [
+  {"fields": [["token", "abc"]], "auth": {"token": "abc", "hpKey": null, "hpVal": null}},
+  {"fields": [["token", "abc"], ["hpKey", "k1"], ["hpVal", "v1"]], "auth": {"token": "abc", "hpKey": "k1", "hpVal": "v1"}},
+  {"fields": [["token", "abc"], ["hpKey", "k1"]], "auth": {"token": "abc", "hpKey": "k1", "hpVal": ""}},
+  {"fields": [], "auth": null},
+  {"fields": [["token", ""]], "auth": null}
+ ],
+ "searchBody": {
+  "title": "Baldur's \"Gate\" 3",
+  "honeypot": ["hk", "hv"],
+  "containsTerms": "\"searchTerms\":[\"Baldur's\",\"\\\"Gate\\\"\",\"3\"]",
+  "endsWith": ",\"hk\":\"hv\"}"
+ }
+}

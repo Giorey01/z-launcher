@@ -172,6 +172,28 @@ impl HttpClient for UreqClient {
         Err(HttpError::MaxRetriesExceeded(url.to_string()))
     }
 
+    fn post_json(
+        &self,
+        url: &str,
+        body: &str,
+        headers: &[(&str, &str)],
+    ) -> Result<HttpResponse, HttpError> {
+        let mut req = self.agent.post(url).set("Content-Type", "application/json");
+        if let Some(p) = &self.policy {
+            for (k, v) in &p.headers {
+                req = req.set(k, v);
+            }
+        }
+        for (k, v) in headers {
+            req = req.set(k, v);
+        }
+        match req.send_string(body) {
+            Ok(resp) => self.read_response(resp),
+            Err(ureq::Error::Status(_, resp)) => self.read_response(resp),
+            Err(ureq::Error::Transport(err)) => Err(HttpError::Network(err.to_string())),
+        }
+    }
+
     fn get_bytes(&self, url: &str, headers: &[(&str, &str)]) -> Result<Vec<u8>, HttpError> {
         let mut backoff = Duration::from_millis(cfg::INITIAL_BACKOFF_MS);
         for attempt in 1.. {

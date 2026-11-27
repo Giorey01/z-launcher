@@ -24,6 +24,18 @@ pub enum MetaError {
     #[error("Data parsing error: {0}")]
     Parse(String),
 
+    /// A site answered with a status the caller must judge (a refused token, a moved endpoint).
+    #[error("HTTP status {0}")]
+    Status(u16),
+
+    /// HowLongToBeat gave no search token.
+    #[error("No search token")]
+    NoToken,
+
+    /// A site said "too many requests" (429): nothing more is asked until a pause has passed.
+    #[error("Rate limited")]
+    RateLimited,
+
     /// Underlying database error.
     #[error("Database error: {0}")]
     Db(#[from] zl_db::DbError),

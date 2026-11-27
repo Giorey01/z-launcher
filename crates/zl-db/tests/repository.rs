@@ -565,3 +565,30 @@ fn meta_title_survives_a_rewrite() -> TestResult {
     assert_eq!(loaded.description.as_deref(), Some("later"));
     Ok(())
 }
+
+/// The times of a game are stored and replaced by a newer answer.
+#[test]
+fn hltb_times_round_trip() -> TestResult {
+    let db = Db::open_in_memory()?;
+    let root = db.upsert_root("/roms", true)?;
+    let id = db.upsert_game(&game(root, "gba", "A", "/roms/gba/a.gba"), 1)?;
+    assert_eq!(db.hltb_of(id)?, None);
+    let first = zl_db::HltbTimes {
+        game_id: id,
+        hltb_id: 5,
+        main_hours: Some(10.5),
+        extra_hours: None,
+        complete_hours: Some(40.0),
+        updated_at: 100,
+    };
+    db.set_hltb(&first)?;
+    assert_eq!(db.hltb_of(id)?, Some(first.clone()));
+    let second = zl_db::HltbTimes {
+        hltb_id: 6,
+        main_hours: Some(12.0),
+        ..first
+    };
+    db.set_hltb(&second)?;
+    assert_eq!(db.hltb_of(id)?, Some(second));
+    Ok(())
+}

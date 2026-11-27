@@ -24,6 +24,7 @@ mod error;
 mod esde_import;
 mod fill;
 mod hashing;
+mod hltb;
 mod launch;
 mod library;
 mod libretro;

@@ -443,6 +443,8 @@ pub enum ScraperSource {
     SteamStore,
     /// User manual edit.
     User,
+    /// HowLongToBeat: the times to beat a game.
+    Hltb,
 }
 
 impl ScraperSource {
@@ -454,6 +456,7 @@ impl ScraperSource {
             ScraperSource::LibretroDb => "libretrodb",
             ScraperSource::SteamStore => "steamstore",
             ScraperSource::User => "user",
+            ScraperSource::Hltb => "hltb",
         }
     }
 
@@ -465,6 +468,7 @@ impl ScraperSource {
             "libretrodb" => Ok(ScraperSource::LibretroDb),
             "steamstore" => Ok(ScraperSource::SteamStore),
             "user" => Ok(ScraperSource::User),
+            "hltb" => Ok(ScraperSource::Hltb),
             other => Err(DbError::InvalidValue(other.to_string())),
         }
     }

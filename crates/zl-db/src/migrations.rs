@@ -285,10 +285,24 @@ CREATE TABLE meta_lookups (
 ) WITHOUT ROWID;
 ";
 
+/// Step 13: how long a game takes to beat, from HowLongToBeat: the site's game id and the three
+/// times in hours (main story, main story plus extras, completionist). A time the site lacks is
+/// NULL. One row per game, removed with it.
+const STEP_13: &str = "
+CREATE TABLE game_hltb (
+    game_id INTEGER PRIMARY KEY REFERENCES games(id) ON DELETE CASCADE,
+    hltb_id INTEGER NOT NULL,
+    main_hours REAL,
+    extra_hours REAL,
+    complete_hours REAL,
+    updated_at INTEGER NOT NULL
+);
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
-    STEP_12,
+    STEP_12, STEP_13,
 ];
 
 /// Reads the schema version of the open database.

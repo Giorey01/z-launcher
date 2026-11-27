@@ -17,8 +17,23 @@ type Res<T> = Result<T, CoreError>;
 
 mirror_enum! {
     /// Why an art download ended before the last game.
-    ScrapeStop <=> core::ScrapeStop { MissingKey, KeyRefused, Offline, Cancelled }
+    ScrapeStop <=> core::ScrapeStop { MissingKey, KeyRefused, Offline, Cancelled, RateLimited }
 }
+
+/// How long a game takes to beat according to HowLongToBeat, in hours; a time the site lacks is
+/// `None`.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct HltbTimes {
+    /// The game's id on HowLongToBeat (`howlongtobeat.com/game/<id>`).
+    pub hltb_id: i64,
+    /// Main story.
+    pub main_hours: Option<f64>,
+    /// Main story plus extras.
+    pub extra_hours: Option<f64>,
+    /// Completionist.
+    pub complete_hours: Option<f64>,
+}
+
 mirror_enum! {
     /// The answer of SteamGridDB to a key.
     KeyCheck <=> core::KeyCheck { Valid, Refused, Offline }
@@ -163,6 +178,16 @@ impl Core {
     /// The details of one game (metadata with the user's overrides, and its best art).
     pub fn game_details(&self, game_id: i64) -> Res<GameDetails> {
         Ok(self.service().game_details(game_id)?.into())
+    }
+
+    /// The times to beat a game from HowLongToBeat, `None` when the site gave none.
+    pub fn game_hltb(&self, game_id: i64) -> Res<Option<HltbTimes>> {
+        Ok(self.service().hltb_times(game_id)?.map(|t| HltbTimes {
+            hltb_id: t.hltb_id,
+            main_hours: t.main_hours,
+            extra_hours: t.extra_hours,
+            complete_hours: t.complete_hours,
+        }))
     }
 
     /// Sets or clears the user rating of a game (0.0 to 5.0).

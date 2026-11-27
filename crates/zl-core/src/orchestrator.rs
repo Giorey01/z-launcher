@@ -14,7 +14,7 @@ use std::time::Duration;
 
 use zl_config::{media as media_cfg, steam as steam_cfg};
 use zl_db::ScraperSource;
-use zl_meta::{plan_sources, FillPolicy};
+use zl_meta::{plan_sources, FillPolicy, Pacing};
 use zl_net::HttpClient;
 
 use crate::error::CoreError;
@@ -50,6 +50,8 @@ pub enum SourceStatus {
     Cancelled,
     /// It was left out: it needs the network and downloads wait for an unmetered connection.
     Metered,
+    /// Its service kept refusing with "too many requests": the run stopped, try again later.
+    RateLimited,
 }
 
 /// What one source did in a run.
@@ -137,6 +139,7 @@ fn status_of(stopped: Option<ScrapeStop>) -> SourceStatus {
         Some(ScrapeStop::KeyRefused) => SourceStatus::KeyRefused,
         Some(ScrapeStop::Offline) => SourceStatus::Offline,
         Some(ScrapeStop::Cancelled) => SourceStatus::Cancelled,
+        Some(ScrapeStop::RateLimited) => SourceStatus::RateLimited,
     }
 }
 
@@ -184,7 +187,7 @@ impl Service {
             progress.on_source(source);
             let before = fill.count();
             let mut one = self.run_source(source, &request.target, http, progress, &fill)?;
-            one.filled = fill.count() - before;
+            one.filled += fill.count() - before;
             let stop = one.status == SourceStatus::Cancelled;
             report.sources.push(one);
             if stop {
@@ -227,6 +230,13 @@ impl Service {
                     not_found: r.not_found,
                     failed: r.failed_platforms,
                     ..SourceReport::new(source, status_of(r.stopped))
+                }
+            }
+            ScraperSource::Hltb => {
+                let r = self.fetch_hltb_with(target, http, progress, Pacing::default(), fill)?;
+                SourceReport {
+                    filled: r.updated,
+                    ..from_images(source, &r)
                 }
             }
             ScraperSource::Esde => self.run_esde(target, fill)?,

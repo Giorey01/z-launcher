@@ -6,7 +6,7 @@ use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::sync::mpsc;
 use std::thread;
-use zl_net::{HttpError, UreqClient};
+use zl_net::{HttpClient, HttpError, UreqClient};
 
 /// Answers each connection with the next of `statuses`, sending back what it received
 /// (`content-type` line + body); the URL.
@@ -66,5 +66,19 @@ fn a_refused_post_is_told_and_not_retried() {
         .post_bytes(&url, b"x", "text/plain", &[])
         .unwrap_err();
     assert!(matches!(err, HttpError::Status(403)), "{err}");
+    assert_eq!(rx.try_iter().count(), 1);
+}
+
+#[test]
+fn a_json_post_is_sent_once_and_any_status_is_an_answer() {
+    let (tx, rx) = mpsc::channel();
+    let url = serve(vec![429, 200], tx);
+    let client = UreqClient::new();
+    let answer = client.post_json(&url, r#"{"q":2}"#, &[]).unwrap();
+    assert_eq!(
+        answer.status, 429,
+        "a 429 comes back to the caller, unretried"
+    );
+    assert_eq!(answer.body, r#"application/json|{"q":2}"#);
     assert_eq!(rx.try_iter().count(), 1);
 }

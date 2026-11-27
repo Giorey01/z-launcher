@@ -51,7 +51,7 @@ class ArtDownload : ScrapeListener {
 fun ImageScrapeReport.toMessage(): UiMessage = when (stopped) {
     ScrapeStop.MISSING_KEY -> UiMessage(R.string.msg_sgdb_need_key)
     ScrapeStop.KEY_REFUSED -> UiMessage(R.string.msg_sgdb_key_refused)
-    ScrapeStop.OFFLINE -> UiMessage(R.string.msg_sgdb_offline)
+    ScrapeStop.OFFLINE, ScrapeStop.RATE_LIMITED -> UiMessage(R.string.msg_sgdb_offline)
     ScrapeStop.CANCELLED -> UiMessage(R.string.msg_sgdb_cancelled, listOf(images.toString()))
     null -> UiMessage(
         R.string.msg_sgdb_result,
@@ -61,7 +61,7 @@ fun ImageScrapeReport.toMessage(): UiMessage = when (stopped) {
 
 /** The message that sums up a finished run of Steam store details: how it ended, then the numbers. */
 fun ImageScrapeReport.toSteamDetailsMessage(): UiMessage = when (stopped) {
-    ScrapeStop.OFFLINE -> UiMessage(R.string.msg_steam_store_offline, listOf(updated.toString()))
+    ScrapeStop.OFFLINE, ScrapeStop.RATE_LIMITED -> UiMessage(R.string.msg_steam_store_offline, listOf(updated.toString()))
     ScrapeStop.CANCELLED -> UiMessage(R.string.msg_steam_details_cancelled, listOf(updated.toString()))
     ScrapeStop.MISSING_KEY, ScrapeStop.KEY_REFUSED, null -> UiMessage(
         R.string.msg_steam_details_result,
@@ -79,6 +79,7 @@ fun MetaReport.toMessage(): UiMessage {
         SourceStatus.CANCELLED in statuses -> UiMessage(R.string.msg_meta_cancelled, listOf(filled))
         SourceStatus.KEY_REFUSED in statuses -> UiMessage(R.string.msg_sgdb_key_refused)
         SourceStatus.OFFLINE in statuses -> UiMessage(R.string.msg_meta_offline, listOf(filled))
+        SourceStatus.RATE_LIMITED in statuses -> UiMessage(R.string.msg_meta_rate_limited, listOf(filled))
         SourceStatus.METERED in statuses ->
             UiMessage(R.string.msg_meta_metered, listOf(filled, statuses.count { it == SourceStatus.METERED }.toString()))
         else -> UiMessage(R.string.msg_meta_result, listOf(filled, notFound))

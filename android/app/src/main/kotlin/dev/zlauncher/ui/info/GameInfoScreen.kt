@@ -42,6 +42,7 @@ import dev.zlauncher.R
 import dev.zlauncher.core.nativecore.CoreException
 import dev.zlauncher.core.nativecore.GameDetails
 import dev.zlauncher.core.nativecore.GameEntry
+import dev.zlauncher.core.nativecore.HltbTimes
 import dev.zlauncher.core.nativecore.PlayStats
 import dev.zlauncher.launch.toMessage
 import dev.zlauncher.nav.AppViewModel
@@ -82,12 +83,14 @@ private data class InfoData(
     val details: GameDetails,
     /** Play time. */
     val stats: PlayStats,
+    /** How long the game takes to beat, when HowLongToBeat gave it. */
+    val hltb: HltbTimes?,
 )
 
 /**
  * The sheet of a game: a row of tabs (Info, Activity, then those of the Pods) over the content of the open one (RF-30,
  * RF-31, RF-78). LB and RB, or left and right on the row, change tab. Info has the hero image behind, at the left the logo
- * or title, the facts, the play time, the badges of the Pods, the description and the actions (Play, favourite, the emulator
+ * or title, the facts, the play time, the times to beat from HowLongToBeat, the badges of the Pods, the description and the actions (Play, favourite, the emulator
  * for this game); at the right the trailer, streamed and muted, and the screenshots. A on the trailer or a screenshot
  * opens it full screen; B goes back.
  */
@@ -104,7 +107,7 @@ fun GameInfoScreen(app: AppViewModel, screen: Screen.GameInfo) {
     SideEffect { tabs.resize(total) }
     val data by produceState<InfoData?>(null, game.id, app.resumeTick) {
         value = try {
-            app.zl.core.call { InfoData(it.gameDetails(game.id), it.playStats(game.id)) }
+            app.zl.core.call { InfoData(it.gameDetails(game.id), it.playStats(game.id), it.gameHltb(game.id)) }
         } catch (e: CoreException) {
             app.message = e.toMessage()
             null
@@ -252,6 +255,7 @@ private fun InfoText(
         }
         factsLine(displayDetails)?.let { Text(it, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
         Text(playTimeLine(context, info.stats), color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp)
+        info.hltb?.let { HltbRow(it) }
         if (badges.isNotEmpty()) BadgeRow(badges)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Text(
