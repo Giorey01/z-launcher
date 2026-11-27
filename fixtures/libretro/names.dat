@@ -1,0 +1,78 @@
+clrmamepro (
+	name "Names fixture"
+	description "Names fixture"
+	version "2026.01.01"
+)
+
+game (
+	name "Final Fantasy VII (USA) (Disc 1)"
+	rom ( name "Final Fantasy VII (USA) (Disc 1).bin" size 1000 crc 00001000 )
+)
+game (
+	name "Final Fantasy VII (USA) (Disc 2)"
+	rom ( name "Final Fantasy VII (USA) (Disc 2).bin" size 1001 crc 00001001 )
+)
+game (
+	name "Final Fantasy VII (Europe) (Disc 1)"
+	rom ( name "Final Fantasy VII (Europe) (Disc 1).bin" size 1002 crc 00001002 )
+)
+game (
+	name "Final Fantasy VII (Europe) (Disc 2)"
+	rom ( name "Final Fantasy VII (Europe) (Disc 2).bin" size 1003 crc 00001003 )
+)
+game (
+	name "Final Fantasy VII (Europe) (Disc 3)"
+	rom ( name "Final Fantasy VII (Europe) (Disc 3).bin" size 1004 crc 00001004 )
+)
+game (
+	name "Sonic & Knuckles (World)"
+	rom ( name "Sonic & Knuckles (World).bin" size 1005 crc 00001005 )
+)
+game (
+	name "Zelda - A Link to the Past (USA)"
+	rom ( name "Zelda - A Link to the Past (USA).bin" size 1006 crc 00001006 )
+)
+game (
+	name "Super Game (Europe)"
+	rom ( name "Super Game (Europe).bin" size 1007 crc 00001007 )
+)
+game (
+	name "Super Game (USA)"
+	rom ( name "Super Game (USA).bin" size 1008 crc 00001008 )
+)
+game (
+	name "Super Game (Japan)"
+	rom ( name "Super Game (Japan).bin" size 1009 crc 00001009 )
+)
+game (
+	name "Proto Quest (USA)"
+	rom ( name "Proto Quest (USA).bin" size 1010 crc 0000100A )
+)
+game (
+	name "Proto Quest (USA) (Proto)"
+	rom ( name "Proto Quest (USA) (Proto).bin" size 1011 crc 0000100B )
+)
+game (
+	name "Twin Peaks (USA) (Rev 1)"
+	rom ( name "Twin Peaks (USA) (Rev 1).bin" size 1012 crc 0000100C )
+)
+game (
+	name "Twin Peaks (USA) (Rev 2)"
+	rom ( name "Twin Peaks (USA) (Rev 2).bin" size 1013 crc 0000100D )
+)
+game (
+	name "Rev Game (USA)"
+	rom ( name "Rev Game (USA).bin" size 1014 crc 0000100E )
+)
+game (
+	name "Rev Game (USA) (Rev 1)"
+	rom ( name "Rev Game (USA) (Rev 1).bin" size 1015 crc 0000100F )
+)
+game (
+	name "Solo Game (Japan) (En,Ja)"
+	rom ( name "Solo Game (Japan) (En,Ja).bin" size 1016 crc 00001010 )
+)
+game (
+	name "Tetris (World) (Rev 1)"
+	rom ( name "Tetris (World) (Rev 1).bin" size 1017 crc 00001011 )
+)

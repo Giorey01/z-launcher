@@ -129,7 +129,13 @@ class MetadataRows(private val app: AppViewModel, private val model: SettingsMod
     /** What the last run did with [source], `null` before the first run or when the source did not take part. */
     private fun lastRun(source: MetaSource): String? {
         val report = model.metaReport?.sources?.firstOrNull { it.source == source } ?: return null
-        return s(R.string.st_meta_src_last, report.filled.toInt(), report.notFound.toInt())
+        val filled = report.filled.toInt()
+        val notFound = report.notFound.toInt()
+        return if (report.byName > 0u) {
+            s(R.string.st_meta_src_last_names, filled, notFound, report.byName.toInt())
+        } else {
+            s(R.string.st_meta_src_last, filled, notFound)
+        }
     }
 
     /** Puts [source] at position [choice] (and on), or switches it off when [choice] is the last option. */

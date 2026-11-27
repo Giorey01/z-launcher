@@ -1,0 +1,30 @@
+# One case per line: file name (no extension) <TAB> expected catalogue name.
+# Expected is `!name_ambiguous` or `!name_not_found` when no game must be taken.
+# exact, ignoring case and spacing
+tetris  (world)  (rev 1)	Tetris (World) (Rev 1)
+# exact, with & written as "and" and : for -
+Sonic and Knuckles (World)	Sonic & Knuckles (World)
+Zelda: A Link to the Past (USA)	Zelda - A Link to the Past (USA)
+# base title, tags stripped: the preference World, Europe, USA, Japan
+Super Game	Super Game (Europe)
+Super Game [!]	Super Game (Europe)
+# base title, the region of the file name wins over the preference
+Super Game (Japan) (En)	Super Game (Japan)
+Super Game (USA) (v1.1)	Super Game (USA)
+# a region the catalogue does not have for the title falls back on the preference
+Solo Game (USA)	Solo Game (Japan) (En,Ja)
+# unfinished releases only when the file says so
+Proto Quest (USA) (v1.0)	Proto Quest (USA)
+Proto Quest (USA) (Proto) (v2)	Proto Quest (USA) (Proto)
+# a revision the file lacks: the entry without one
+Rev Game (Europe)	Rev Game (USA)
+# discs
+Final Fantasy VII (Europe) (Disc 2) (En,Fr,De)	Final Fantasy VII (Europe) (Disc 2)
+Final Fantasy VII (USA) (Disc 1)	Final Fantasy VII (USA) (Disc 1)
+Final Fantasy VII (Disc 3)	Final Fantasy VII (Europe) (Disc 3)
+# ambiguous: two revisions, or several discs and no disc number
+Twin Peaks (USA)	!name_ambiguous
+Final Fantasy VII	!name_ambiguous
+# no match
+Unknown Thing (USA)	!name_not_found
+(USA)	!name_not_found

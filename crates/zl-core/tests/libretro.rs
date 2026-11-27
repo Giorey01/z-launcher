@@ -5,7 +5,7 @@ use std::error::Error;
 use std::path::Path;
 
 use zl_config::libretro as cfg;
-use zl_core::{ScrapeProgress, ScrapeStop, ScrapeTarget, Service};
+use zl_core::{MetaTrigger, ScrapeProgress, ScrapeStop, ScrapeTarget, Service};
 use zl_library::NoProgress;
 use zl_meta::sources::libretro::cache::dat_url;
 use zl_net::MockHttpClient;
@@ -203,5 +203,78 @@ fn unhashed_uncovered_and_cancelled() -> Res {
         .requested_urls()
         .iter()
         .all(|u| u.contains("Game%20Boy")));
+    Ok(())
+}
+
+/// A game no digest matches is found by its file name when that is unambiguous: same fields
+/// and protection as a digest match, counted apart; an ambiguous name is not taken.
+#[test]
+fn name_fallback_when_no_digest_matches() -> Res {
+    let dir = tempfile::tempdir()?;
+    let gb = dir.path().join("roms/gb");
+    std::fs::create_dir_all(&gb)?;
+    for file in ["Mystery Tale (Europe) (En,Fr).gb", "Twin Peaks (USA).gb"] {
+        std::fs::write(gb.join(file), file.as_bytes())?;
+    }
+    let svc = Service::open(&dir.path().join("data"))?;
+    svc.add_root(&dir.path().join("roms").to_string_lossy(), None)?;
+    svc.scan(&NoProgress)?;
+    svc.hash_pending(None)?;
+    let main = "game (\n\tname \"Mystery Tale (USA)\"\n\trom ( name \"m.gb\" size 9 crc 0000AAAA )\n)\n\
+                game (\n\tname \"Mystery Tale (Europe)\"\n\trom ( name \"m.gb\" size 9 crc 0000BBBB )\n)\n\
+                game (\n\tname \"Twin Peaks (USA) (Rev 1)\"\n\trom ( name \"t.gb\" size 9 crc 0000CCCC )\n)\n\
+                game (\n\tname \"Twin Peaks (USA) (Rev 2)\"\n\trom ( name \"t.gb\" size 9 crc 0000DDDD )\n)\n";
+    let field = |key: &str| format!("game (\n\t{key} \"From dat\"\n\trom ( crc 0000BBBB )\n)\n");
+    let http = MockHttpClient::new();
+    http.register(&dat_url("metadat/no-intro/Nintendo - Game Boy"), main);
+    http.register(
+        &dat_url("metadat/developer/Nintendo - Game Boy"),
+        &field("developer"),
+    );
+    http.register(
+        &dat_url("metadat/genre/Nintendo - Game Boy"),
+        &field("genre"),
+    );
+    http.register(
+        &dat_url("metadat/publisher/Nintendo - Game Boy"),
+        &field("publisher"),
+    );
+    http.register(
+        &dat_url("metadat/releaseyear/Nintendo - Game Boy"),
+        &field("releaseyear"),
+    );
+    let mystery = id_of(&svc, "Mystery")?;
+    svc.set_game_override(mystery, zl_db::MetaField::Developer, "Mine")?;
+
+    let report = svc.fill_from_libretro_at(&ScrapeTarget::All, &http, &Go, T0)?;
+    assert_eq!((report.matched, report.by_name), (1, 1));
+    assert_eq!((report.ambiguous, report.not_found), (1, 1));
+    let d = svc.game_details(mystery)?;
+    assert_eq!(d.display_title, "Mystery Tale");
+    assert_eq!(d.developer.as_deref(), Some("Mine"));
+    assert_eq!(d.genres.as_deref(), Some("From dat"));
+    Ok(())
+}
+
+/// The automatic after-hashing run leaves a remembered "no match" alone; the user's "Run now"
+/// asks again.
+#[test]
+fn manual_run_retries_no_matches() -> Res {
+    let dir = tempfile::tempdir()?;
+    let svc = library(dir.path())?;
+    let http = catalogue(&svc)?;
+    let run = |trigger: &MetaTrigger| svc.run_metadata(trigger, true, &http, &Go);
+    let libretro = |r: &zl_core::MetaReport| {
+        r.sources
+            .iter()
+            .find(|s| s.source == zl_db::ScraperSource::LibretroDb)
+            .map(|s| s.not_found)
+    };
+    assert_eq!(libretro(&run(&MetaTrigger::AfterHashing)?), Some(1));
+    assert_eq!(libretro(&run(&MetaTrigger::AfterHashing)?), Some(0));
+    assert_eq!(
+        libretro(&run(&MetaTrigger::Manual(ScrapeTarget::All))?),
+        Some(1)
+    );
     Ok(())
 }

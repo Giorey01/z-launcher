@@ -92,6 +92,8 @@ pub struct SourceReport {
     pub status: SourceStatus,
     /// Games it knew.
     pub matched: u32,
+    /// Of those, the games it knew only by their name (no checksum matched).
+    pub by_name: u32,
     /// Fields it wrote (text and images).
     pub filled: u32,
     /// Games it had nothing for.
@@ -151,6 +153,7 @@ fn report_of(r: core::SourceReport) -> Option<SourceReport> {
         source: MetaSource::from_core(r.source)?,
         status: r.status.into(),
         matched: r.matched,
+        by_name: r.by_name,
         filled: r.filled,
         not_found: r.not_found,
         failed: r.failed,

@@ -61,6 +61,8 @@ pub struct SourceReport {
     pub status: SourceStatus,
     /// Games it knew.
     pub matched: u32,
+    /// Of those, the games it knew only by their name (no checksum matched).
+    pub by_name: u32,
     /// Fields it wrote (text fields and images).
     pub filled: u32,
     /// Games it had nothing for.
@@ -76,6 +78,7 @@ impl SourceReport {
             source,
             status,
             matched: 0,
+            by_name: 0,
             filled: 0,
             not_found: 0,
             failed: 0,
@@ -173,7 +176,7 @@ impl Service {
             games: u32::try_from(games.len()).unwrap_or(u32::MAX),
             sources: Vec::new(),
         };
-        let fill = Fill::new(request.policy);
+        let fill = Fill::new(request.policy).retrying(matches!(trigger, MetaTrigger::Manual(_)));
         for source in plan.run {
             if progress.is_cancelled() {
                 break;
@@ -220,6 +223,7 @@ impl Service {
                 let r = self.fill_from_libretro_with(target, http, progress, now_secs(), fill)?;
                 SourceReport {
                     matched: r.matched,
+                    by_name: r.by_name,
                     not_found: r.not_found,
                     failed: r.failed_platforms,
                     ..SourceReport::new(source, status_of(r.stopped))
