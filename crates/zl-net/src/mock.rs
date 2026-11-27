@@ -16,6 +16,29 @@ struct RegisteredResponse {
     headers: HashMap<String, String>,
 }
 
+/// One request the mock received, kept for tests to inspect.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordedRequest {
+    /// `GET` or `POST`.
+    pub method: &'static str,
+    /// The URL asked.
+    pub url: String,
+    /// The headers sent, as given.
+    pub headers: Vec<(String, String)>,
+    /// The body of a POST, empty for a GET.
+    pub body: String,
+}
+
+impl RecordedRequest {
+    /// The value of a header sent with the request, matching the name case-insensitively.
+    pub fn header(&self, name: &str) -> Option<&str> {
+        self.headers
+            .iter()
+            .find(|(k, _)| k.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
+    }
+}
+
 /// Offline HTTP client that responds using registered fixtures.
 #[derive(Default)]
 pub struct MockHttpClient {
@@ -23,6 +46,10 @@ pub struct MockHttpClient {
     responses: Mutex<HashMap<String, RegisteredResponse>>,
     /// Recorded URLs requested during tests.
     history: Mutex<Vec<String>>,
+    /// Every request in full, in order.
+    log: Mutex<Vec<RecordedRequest>>,
+    /// Answers handed out one per request for a URL, the last one repeating.
+    sequences: Mutex<HashMap<String, Vec<(u16, String)>>>,
 }
 
 impl MockHttpClient {
@@ -49,6 +76,74 @@ impl MockHttpClient {
         );
     }
 
+    /// Registers several answers for a URL, handed out one per request; the last one repeats.
+    pub fn register_sequence(&self, url_or_pattern: &str, answers: &[(u16, &str)]) {
+        let mut map = self.sequences.lock().unwrap_or_else(|e| e.into_inner());
+        let list = answers.iter().rev().map(|(s, b)| (*s, b.to_string()));
+        map.insert(url_or_pattern.to_string(), list.collect());
+    }
+
+    /// Every request received, in order, with its headers and body.
+    pub fn requests(&self) -> Vec<RecordedRequest> {
+        self.log.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    /// The next answer of the sequence registered under `pattern`, if there is one.
+    fn next_in_sequence(&self, pattern: &str) -> Option<(u16, String)> {
+        let mut map = self.sequences.lock().unwrap_or_else(|e| e.into_inner());
+        let list = map.get_mut(pattern)?;
+        if list.len() > 1 {
+            list.pop()
+        } else {
+            list.last().cloned()
+        }
+    }
+
+    /// The registered pattern an URL falls under: the URL itself, else the longest pattern it
+    /// contains, so `/api/x/init` wins over `/api/x`.
+    fn pattern_for(&self, url: &str) -> Option<String> {
+        let responses = self.responses.lock().unwrap_or_else(|e| e.into_inner());
+        let sequences = self.sequences.lock().unwrap_or_else(|e| e.into_inner());
+        responses
+            .keys()
+            .chain(sequences.keys())
+            .filter(|pat| url.contains(pat.as_str()))
+            .max_by_key(|pat| pat.len())
+            .cloned()
+    }
+
+    /// Records a request and answers it.
+    fn answer(&self, request: RecordedRequest) -> Result<HttpResponse, HttpError> {
+        let url = request.url.clone();
+        self.history
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push(url.clone());
+        self.log
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push(request);
+        let Some(pattern) = self.pattern_for(&url) else {
+            return Err(HttpError::Status(404));
+        };
+        if let Some((status, body)) = self.next_in_sequence(&pattern) {
+            return Ok(HttpResponse {
+                status,
+                body,
+                headers: HashMap::new(),
+            });
+        }
+        let map = self.responses.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(resp) = map.get(&pattern) else {
+            return Err(HttpError::Status(404));
+        };
+        Ok(HttpResponse {
+            status: resp.status,
+            body: resp.body.clone(),
+            headers: resp.headers.clone(),
+        })
+    }
+
     /// Returns the history of requested URLs.
     pub fn requested_urls(&self) -> Vec<String> {
         self.history
@@ -59,25 +154,26 @@ impl MockHttpClient {
 }
 
 impl HttpClient for MockHttpClient {
-    fn get(&self, url: &str, _headers: &[(&str, &str)]) -> Result<HttpResponse, HttpError> {
-        self.history
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .push(url.to_string());
-        let map = self.responses.lock().unwrap_or_else(|e| e.into_inner());
-        // Exact match first, then prefix/contains match
-        let found = map.get(url).or_else(|| {
-            map.iter()
-                .find(|(pat, _)| url.contains(pat.as_str()))
-                .map(|(_, r)| r)
-        });
-        let Some(resp) = found else {
-            return Err(HttpError::Status(404));
-        };
-        Ok(HttpResponse {
-            status: resp.status,
-            body: resp.body.clone(),
-            headers: resp.headers.clone(),
+    fn get(&self, url: &str, headers: &[(&str, &str)]) -> Result<HttpResponse, HttpError> {
+        self.answer(RecordedRequest {
+            method: "GET",
+            url: url.to_string(),
+            headers: own(headers),
+            body: String::new(),
+        })
+    }
+
+    fn post_json(
+        &self,
+        url: &str,
+        body: &str,
+        headers: &[(&str, &str)],
+    ) -> Result<HttpResponse, HttpError> {
+        self.answer(RecordedRequest {
+            method: "POST",
+            url: url.to_string(),
+            headers: own(headers),
+            body: body.to_string(),
         })
     }
 
@@ -88,4 +184,12 @@ impl HttpClient for MockHttpClient {
         }
         Ok(resp.body.into_bytes())
     }
+}
+
+/// The headers of a call as owned pairs.
+fn own(headers: &[(&str, &str)]) -> Vec<(String, String)> {
+    headers
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect()
 }

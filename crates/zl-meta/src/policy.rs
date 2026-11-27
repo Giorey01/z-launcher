@@ -188,13 +188,15 @@ pub fn needs_network(source: ScraperSource) -> bool {
 }
 
 /// The sources the orchestrator knows, in the order they are asked unless the user changes it:
-/// the user's own gamelists first, then the store, the checksum catalogue, and the art.
+/// the user's own gamelists first, then the store, the checksum catalogue, the art, and last the
+/// times to beat (the slowest source, which asks a website one game at a time).
 pub fn default_source_priority() -> Vec<ScraperSource> {
     vec![
         ScraperSource::Esde,
         ScraperSource::SteamStore,
         ScraperSource::LibretroDb,
         ScraperSource::SteamGridDb,
+        ScraperSource::Hltb,
     ]
 }
 
@@ -318,6 +320,7 @@ mod tests {
                 ScraperSource::SteamGridDb,
                 ScraperSource::Esde,
                 ScraperSource::SteamStore,
+                ScraperSource::Hltb,
             ]
         );
         assert_eq!(normalize_order(&[]), default_source_priority());
@@ -334,7 +337,8 @@ mod tests {
             vec![
                 ScraperSource::Esde,
                 ScraperSource::LibretroDb,
-                ScraperSource::SteamGridDb
+                ScraperSource::SteamGridDb,
+                ScraperSource::Hltb
             ]
         );
         assert!(plan.metered.is_empty());

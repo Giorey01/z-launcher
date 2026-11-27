@@ -9,7 +9,7 @@
 use std::cell::RefCell;
 use std::collections::HashSet;
 
-use zl_db::{GameMeta, MetaOverride, ScraperSource};
+use zl_db::{GameMeta, MetaOverride, ScrapeMode, ScraperSource};
 use zl_meta::{Current, Field, FillPolicy};
 
 use crate::error::CoreError;
@@ -53,6 +53,13 @@ impl Fill {
     /// How many fields were written so far.
     pub(crate) fn count(&self) -> u32 {
         u32::try_from(self.written.borrow().len()).unwrap_or(u32::MAX)
+    }
+
+    /// Whether the run replaces everything, so that even a slow source that already answered a
+    /// game (HowLongToBeat) asks again. `ChosenFields` keeps to the fields it lists, which no
+    /// such source writes.
+    pub(crate) fn refreshes_all(&self) -> bool {
+        self.policy.mode == ScrapeMode::ForceAll
     }
 
     /// Whether the policy asks sources again about games they answered "no match" for.

@@ -17,6 +17,7 @@ pub mod app;
 pub mod appearance;
 pub mod db;
 pub mod hashing;
+pub mod hltb;
 pub mod library;
 pub mod libretro;
 pub mod media;

@@ -51,6 +51,8 @@ pub enum ScrapeStop {
     Offline,
     /// The user cancelled.
     Cancelled,
+    /// A site said "too many requests" again after the pause.
+    RateLimited,
 }
 
 /// The numbers of a run.

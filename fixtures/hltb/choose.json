@@ -1,0 +1,63 @@
+{
+ "cases": [
+  {"name": "one exact entry", "title": "Halo 2", "platform": null,
+   "items": [{"game_id": 1, "game_name": "Halo 2"}], "result": {"found": 1}},
+  {"name": "a game never becomes its sequel", "title": "Red Dead Redemption", "platform": null,
+   "items": [{"game_id": 2, "game_name": "Red Dead Redemption 2"}], "result": "none"},
+  {"name": "two exact entries, only one on the platform", "title": "Doom", "platform": "Nintendo 64",
+   "items": [
+    {"game_id": 3, "game_name": "Doom", "profile_platform": "PC"},
+    {"game_id": 4, "game_name": "Doom", "profile_platform": "Nintendo 64, PC"}],
+   "result": {"found": 4}},
+  {"name": "two different entries on the same platform are ambiguous", "title": "Doom", "platform": "PC",
+   "items": [
+    {"game_id": 3, "game_name": "Doom", "profile_platform": "PC"},
+    {"game_id": 5, "game_name": "DOOM", "profile_platform": "PC, PlayStation 4"}],
+   "result": "ambiguous"},
+  {"name": "same name, platform unknown: the site's order", "title": "Doom", "platform": null,
+   "items": [
+    {"game_id": 3, "game_name": "Doom", "profile_platform": "PC"},
+    {"game_id": 5, "game_name": "DOOM", "profile_platform": "PC, PlayStation 4"}],
+   "result": {"found": 3}},
+  {"name": "same name, none on the platform: the site's order", "title": "Doom", "platform": "Wii",
+   "items": [
+    {"game_id": 3, "game_name": "Doom", "profile_platform": "PC"},
+    {"game_id": 5, "game_name": "DOOM", "profile_platform": "PC"}],
+   "result": {"found": 3}},
+  {"name": "a missing article still matches", "title": "Legend of Zelda Links Awakening", "platform": null,
+   "items": [{"game_id": 6, "game_name": "The Legend of Zelda: Link's Awakening"}], "result": {"found": 6}},
+  {"name": "too different", "title": "Zelda", "platform": null,
+   "items": [{"game_id": 7, "game_name": "Link's Awakening"}], "result": "none"},
+  {"name": "similar entries one letter apart are ambiguous", "title": "Mega Mission Alpha Strike", "platform": null,
+   "items": [
+    {"game_id": 8, "game_name": "Mega Mission Alpha Strikes"},
+    {"game_id": 9, "game_name": "Mega Missions Alpha Strike"}],
+   "result": "ambiguous"},
+  {"name": "a clearly better similar entry wins", "title": "Legend of Zelda Links Awakening", "platform": null,
+   "items": [
+    {"game_id": 6, "game_name": "The Legend of Zelda: Link's Awakening"},
+    {"game_id": 10, "game_name": "The Legend of Zelda: Oracle of Ages"}],
+   "result": {"found": 6}},
+  {"name": "the platform narrows similar entries", "title": "Legend of Zelda Links Awakening", "platform": "Game Boy",
+   "items": [
+    {"game_id": 11, "game_name": "The Legend of Zelda: Link's Awakening", "profile_platform": "Nintendo Switch"},
+    {"game_id": 12, "game_name": "The Legend of Zelda: Links Awakening", "profile_platform": "Game Boy"}],
+   "result": {"found": 12}},
+  {"name": "roman and arabic numbers are the same number", "title": "Final Fantasy VII Remake Intergrade", "platform": null,
+   "items": [{"game_id": 13, "game_name": "Final Fantasy 7 Remake Intergrade"}], "result": {"found": 13}},
+  {"name": "different numbers are different games", "title": "Final Fantasy VII Remake Intergrade", "platform": null,
+   "items": [{"game_id": 14, "game_name": "Final Fantasy 8 Remake Intergrade"}], "result": "none"},
+  {"name": "empty title", "title": " ", "platform": null,
+   "items": [{"game_id": 1, "game_name": "Halo 2"}], "result": "none"},
+  {"name": "no results", "title": "Halo 2", "platform": null, "items": [], "result": "none"}
+ ],
+ "platforms": [
+  {"id": "n64", "site": "Nintendo 64"},
+  {"id": "nds", "site": "Nintendo DS"},
+  {"id": "gc", "site": "Nintendo GameCube"},
+  {"id": "saturn", "site": "Sega Saturn"},
+  {"id": "psx", "site": "PlayStation"},
+  {"id": "windows", "site": "PC"},
+  {"id": "unknown-board", "site": null}
+ ]
+}

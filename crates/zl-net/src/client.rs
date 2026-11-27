@@ -36,4 +36,14 @@ pub trait HttpClient: Send + Sync {
 
     /// Performs a GET request and returns the raw response bytes.
     fn get_bytes(&self, url: &str, headers: &[(&str, &str)]) -> Result<Vec<u8>, HttpError>;
+
+    /// Performs a POST request with a JSON body and returns the text response, whatever its
+    /// status (the caller decides what a 429 or a 403 means). Never retried: the caller owns
+    /// the pacing.
+    fn post_json(
+        &self,
+        url: &str,
+        body: &str,
+        headers: &[(&str, &str)],
+    ) -> Result<HttpResponse, HttpError>;
 }
