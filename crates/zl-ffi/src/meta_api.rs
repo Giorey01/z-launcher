@@ -10,6 +10,7 @@ use zl_net::UreqClient;
 
 use crate::core_object::Core;
 use crate::error::CoreError;
+use crate::orchestrator_api::MetaSource;
 
 /// Result of a core call.
 type Res<T> = Result<T, CoreError>;
@@ -37,27 +38,6 @@ mirror_record! {
         plain not_found: u32,
         /// Games that failed.
         plain failed: u32,
-        /// Why the run ended early.
-        opt stopped: ScrapeStop,
-    }
-}
-mirror_record! {
-    /// The numbers of a run that fills game info from libretro-database.
-    LibretroReport <=> core::LibretroReport {
-        /// Games covered.
-        plain games: u32,
-        /// Games without checksums yet.
-        plain unhashed: u32,
-        /// Games already looked up before.
-        plain skipped: u32,
-        /// Games the catalogue knows.
-        plain matched: u32,
-        /// Fields written.
-        plain filled: u32,
-        /// Games the catalogue does not know.
-        plain not_found: u32,
-        /// Platforms whose files could not be downloaded.
-        plain failed_platforms: u32,
         /// Why the run ended early.
         opt stopped: ScrapeStop,
     }
@@ -111,6 +91,8 @@ pub trait ScrapeListener: Send + Sync {
     fn on_game(&self, done: u32, total: u32);
     /// Whether the user asked to stop.
     fn is_cancelled(&self) -> bool;
+    /// The run moves on to `source`: the games counted by `on_game` restart from zero.
+    fn on_source(&self, source: MetaSource);
 }
 
 /// Adapts the foreign listener to the core's progress trait.
@@ -124,6 +106,12 @@ impl core::ScrapeProgress for Bridge {
     /// Asks Kotlin.
     fn is_cancelled(&self) -> bool {
         self.0.is_cancelled()
+    }
+    /// Forwards to Kotlin.
+    fn on_source(&self, source: zl_db::ScraperSource) {
+        if let Some(source) = MetaSource::from_core(source) {
+            self.0.on_source(source);
+        }
     }
 }
 
@@ -163,38 +151,6 @@ impl Core {
         let report =
             self.service()
                 .scrape_images(&target, &UreqClient::new(), &Bridge(listener), pause)?;
-        Ok(report.into())
-    }
-
-    /// Downloads the missing cover, hero and logo of the games added at or after `since` (Unix
-    /// seconds): what a scan just added. Without a SteamGridDB key the report says so and nothing
-    /// is asked. Blocks: call it off the main thread.
-    pub fn scrape_new_images(
-        &self,
-        since: i64,
-        listener: Arc<dyn ScrapeListener>,
-    ) -> Res<ImageScrapeReport> {
-        let target = core::ScrapeTarget::AddedSince(since);
-        let pause = Duration::from_millis(cfg::SGDB_PAUSE_MS);
-        let report =
-            self.service()
-                .scrape_images(&target, &UreqClient::new(), &Bridge(listener), pause)?;
-        Ok(report.into())
-    }
-
-    /// Fills the empty game info (name, year, developer, publisher, genre) of the library from
-    /// libretro-database, by the games' checksums; downloads the catalogue files of the platforms
-    /// the library has, once per refresh period. Answers are remembered, so it is cheap to call
-    /// again. Blocks: call it off the main thread.
-    pub fn fill_info_from_libretro(
-        &self,
-        listener: Arc<dyn ScrapeListener>,
-    ) -> Res<LibretroReport> {
-        let report = self.service().fill_from_libretro(
-            &core::ScrapeTarget::All,
-            &UreqClient::new(),
-            &Bridge(listener),
-        )?;
         Ok(report.into())
     }
 

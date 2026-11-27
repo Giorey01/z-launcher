@@ -15,6 +15,7 @@ zl-core = { path = "../zl-core" }
 zl-db = { path = "../zl-db" }
 zl-library = { path = "../zl-library" }
 zl-media = { path = "../zl-media" }
+zl-meta = { path = "../zl-meta" }
 zl-net = { path = "../zl-net" }
 zl-platforms = { path = "../zl-platforms" }
 zl-sessions = { path = "../zl-sessions" }
