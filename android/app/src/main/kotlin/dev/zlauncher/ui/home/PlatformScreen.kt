@@ -76,6 +76,8 @@ fun PlatformScreen(
     SideEffect { app.organize.shown = list }
     DisposableEffect(screen.id) { onDispose { app.organize.reset() } }
     val gridState = rememberLazyGridState()
+    val leads = app.zl.pods.platformGridLeadSlots(screen.id)
+    val gridKeys = leads.map { "lead:${it.podId}:${it.label}" } + list.map { gameKey(it.id) }
     val dockOnTop = LocalZTheme.current.settings.dockOnTop
     val dock: @Composable () -> Unit = {
         Dock(
@@ -84,10 +86,11 @@ fun PlatformScreen(
             { app.open(Screen.Drawer) },
             { app.launchApp(it.packageName) },
             { app.hero = HeroTarget.Platform(screen.id, screen.name) },
-            dockOnTop
+            dockOnTop,
+            // As in the Home: the geometric search lost the focus between the dock and the lazy grid.
+            toGrid = { gridEntry(memory, gridKeys, gridState) },
         )
     }
-    val leads = app.zl.pods.platformGridLeadSlots(screen.id)
     val defaultKey = leads.firstOrNull()?.let { "lead:${it.podId}:${it.label}" } ?: list.firstOrNull()?.let { gameKey(it.id) }
     Column(Modifier.fillMaxSize()) {
         if (dockOnTop) dock()
