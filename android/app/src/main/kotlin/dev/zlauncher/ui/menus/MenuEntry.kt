@@ -2,6 +2,14 @@ package dev.zlauncher.ui.menus
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,11 +65,28 @@ data class MenuEntry(
 /** Thickness of the separator between rows. */
 private val SEPARATOR = 1.5.dp
 
+/** Smallest height a row shrinks to so that a long menu fits the screen before it has to scroll. */
+private val MIN_ROW = 44.dp
+
+/** Space kept above and below the panel, besides the system bars and the display cutout. */
+private val EDGE_GAP = 8.dp
+
+/**
+ * The height of a row so that [count] rows and their separators fit in [available]: [wanted] when they do, else the
+ * rows shrink down to [MIN_ROW] (below that the panel scrolls).
+ */
+fun fittedRowHeight(count: Int, wanted: Dp, available: Dp): Dp {
+    if (count <= 0) return wanted
+    val room = (available - SEPARATOR * (count - 1)) / count
+    return minOf(wanted, maxOf(room, minOf(MIN_ROW, wanted)))
+}
+
 /**
  * A menu: a themed panel of [shape] with the entries one under the other, dark separators between them, and the
  * cursor brackets around the focused row. The cursor is drawn outside the panel's clip so it may overhang the
  * edge, as it does in the reference. The first row takes the focus when the menu appears or when [resetKey]
- * changes (a submenu replaced the entries). [rowHeight] is the height of a row.
+ * changes (a submenu replaced the entries). [rowHeight] is the height a row would like: the panel stays inside the
+ * system bars, shrinks the rows to fit and, when even the smallest rows do not, scrolls with the focus.
  */
 @Composable
 fun MenuPanel(
@@ -78,18 +103,21 @@ fun MenuPanel(
         focused = 0
         first.requestSoon()
     }
-    Box(modifier) {
+    BoxWithConstraints(modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = EDGE_GAP)) {
+        val row = fittedRowHeight(entries.size, rowHeight, maxHeight)
+        val scroll = rememberScrollState()
         ZPanel(Modifier.fillMaxWidth(), shape, elevation) {
-            Column {
+            Column(Modifier.verticalScroll(scroll)) {
                 entries.forEachIndexed { index, entry ->
                     if (index > 0) Box(Modifier.fillMaxWidth().height(SEPARATOR).background(LocalZTheme.current.innerDark))
-                    MenuRow(entry, rowHeight, if (index == 0) Modifier.focusRequester(first) else Modifier) { focused = index }
+                    MenuRow(entry, row, if (index == 0) Modifier.focusRequester(first) else Modifier) { focused = index }
                 }
             }
         }
         if (focused in entries.indices) {
-            Box(Modifier.offset(y = (rowHeight + SEPARATOR) * focused).fillMaxWidth().height(rowHeight)) {
-                FocusCursor(Modifier.matchParentSize(), 4.dp, rowHeight / 2 + 4.dp)
+            val step = with(LocalDensity.current) { ((row + SEPARATOR) * focused).roundToPx() }
+            Box(Modifier.offset { IntOffset(0, step - scroll.value) }.fillMaxWidth().height(row)) {
+                FocusCursor(Modifier.matchParentSize(), 4.dp, row / 2 + 4.dp)
             }
         }
     }
