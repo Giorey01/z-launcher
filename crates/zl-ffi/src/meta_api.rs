@@ -42,6 +42,27 @@ mirror_record! {
     }
 }
 mirror_record! {
+    /// The numbers of a run that fills game info from libretro-database.
+    LibretroReport <=> core::LibretroReport {
+        /// Games covered.
+        plain games: u32,
+        /// Games without checksums yet.
+        plain unhashed: u32,
+        /// Games already looked up before.
+        plain skipped: u32,
+        /// Games the catalogue knows.
+        plain matched: u32,
+        /// Fields written.
+        plain filled: u32,
+        /// Games the catalogue does not know.
+        plain not_found: u32,
+        /// Platforms whose files could not be downloaded.
+        plain failed_platforms: u32,
+        /// Why the run ended early.
+        opt stopped: ScrapeStop,
+    }
+}
+mirror_record! {
     /// Everything known about one game, for the game info card.
     GameDetails <=> core::GameDetails {
         /// Row id.
@@ -158,6 +179,22 @@ impl Core {
         let report =
             self.service()
                 .scrape_images(&target, &UreqClient::new(), &Bridge(listener), pause)?;
+        Ok(report.into())
+    }
+
+    /// Fills the empty game info (name, year, developer, publisher, genre) of the library from
+    /// libretro-database, by the games' checksums; downloads the catalogue files of the platforms
+    /// the library has, once per refresh period. Answers are remembered, so it is cheap to call
+    /// again. Blocks: call it off the main thread.
+    pub fn fill_info_from_libretro(
+        &self,
+        listener: Arc<dyn ScrapeListener>,
+    ) -> Res<LibretroReport> {
+        let report = self.service().fill_from_libretro(
+            &core::ScrapeTarget::All,
+            &UreqClient::new(),
+            &Bridge(listener),
+        )?;
         Ok(report.into())
     }
 

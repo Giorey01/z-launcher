@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
+import dev.zlauncher.core.RomHashing
 import dev.zlauncher.core.nativecore.AssetCategory
 import dev.zlauncher.core.nativecore.CocoonDataDir
 import dev.zlauncher.core.nativecore.CoreException
@@ -271,7 +272,7 @@ class SettingsModel(private val app: AppViewModel) {
         app.viewModelScope.launch {
             try {
                 val running = hashStatus?.run?.let { it != HashRun.IDLE } ?: false
-                app.zl.core.call { if (running) it.stopHashing() else it.startHashing(null) }
+                app.zl.core.call { if (running) it.stopHashing() else it.startHashing(RomHashing.listener(app.zl)) }
             } catch (e: CoreException) {
                 app.message = e.toMessage()
             }

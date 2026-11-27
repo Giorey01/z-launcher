@@ -1,0 +1,14 @@
+clrmamepro (
+	name "Nintendo - Game Boy"
+)
+
+game (
+	comment "Tetris (World) (Rev 1)"
+	genre "Puzzle"
+	rom ( crc 46DF91AD )
+)
+game (
+	comment "Two Parts (Europe)"
+	genre "Adventure"
+	rom ( crc 33333333 )
+)

@@ -24,6 +24,7 @@ mod error;
 mod hashing;
 mod launch;
 mod library;
+mod libretro;
 mod media;
 mod meta;
 mod music;
@@ -62,6 +63,7 @@ pub use appearance_types::{
 };
 pub use error::CoreError;
 pub use hashing::{HashEvent, HashObserver, HashReport, HashRun, HashStatus, RomHash};
+pub use libretro::LibretroReport;
 pub use media::{GameMedia, MediaCount, MediaImportReport, MediaItem, MediaSources};
 pub use music::music_queue;
 pub use platform_root::PlatformRoot;

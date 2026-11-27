@@ -40,6 +40,7 @@ mod db;
 mod emulators;
 mod error;
 mod games;
+mod lookups;
 mod media;
 mod meta;
 pub mod migrations;
@@ -53,6 +54,7 @@ mod settings;
 pub use collections::Collection;
 pub use db::Db;
 pub use error::DbError;
+pub use lookups::LookupRecord;
 pub use models::{
     Counts, ExistingGame, Game, GameFile, GameKind, GameMeta, GameQuery, MediaKind, MediaRow,
     MediaSource, MetaField, MetaOverride, NewGame, NewMedia, NewRomHash, PlatformCount, RomHash,

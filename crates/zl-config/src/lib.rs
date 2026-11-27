@@ -18,6 +18,7 @@ pub mod appearance;
 pub mod db;
 pub mod hashing;
 pub mod library;
+pub mod libretro;
 pub mod media;
 pub mod net;
 pub mod organization;

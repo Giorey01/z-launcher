@@ -375,6 +375,8 @@ pub struct MetaOverride {
 pub struct GameMeta {
     /// The game row id.
     pub game_id: i64,
+    /// Name of the game as a catalogue lists it (no user choice; a user title is an override).
+    pub title: Option<String>,
     /// Synopsis or description.
     pub description: Option<String>,
     /// Release date (e.g. YYYY-MM-DD or YYYY).
@@ -435,6 +437,8 @@ pub enum ScraperSource {
     SteamGridDb,
     /// EmulationStation ES-DE gamelist.xml.
     Esde,
+    /// libretro-database dat files, matched by ROM digest.
+    LibretroDb,
     /// User manual edit.
     User,
 }
@@ -445,6 +449,7 @@ impl ScraperSource {
         match self {
             ScraperSource::SteamGridDb => "steamgriddb",
             ScraperSource::Esde => "esde",
+            ScraperSource::LibretroDb => "libretrodb",
             ScraperSource::User => "user",
         }
     }
@@ -454,6 +459,7 @@ impl ScraperSource {
         match text {
             "steamgriddb" => Ok(ScraperSource::SteamGridDb),
             "esde" => Ok(ScraperSource::Esde),
+            "libretrodb" => Ok(ScraperSource::LibretroDb),
             "user" => Ok(ScraperSource::User),
             other => Err(DbError::InvalidValue(other.to_string())),
         }

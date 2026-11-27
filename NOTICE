@@ -38,3 +38,13 @@ HatchZip - MIT OR Apache-2.0
   https://github.com/xevrion/hatchzip
   Used: two RAR 4 test archives (fixtures/archive/rar/rar4-volumes and rar4-solid, made with
   RAR 6.24), read by the tests of crates/zl-archive.
+
+libretro-database - CC-BY-SA-4.0 (data)
+  https://github.com/libretro/libretro-database
+  Used: the dat files (metadat/no-intro, metadat/redump and the per-field metadat/genre, developer,
+  publisher, releaseyear), downloaded by the app at run time and kept on the device, never shipped
+  in this repository; the game names, years, developers, publishers and genres they list are shown
+  as game info. The dat files derive from the No-Intro and Redump catalogues. The parser and
+  the matching in crates/zl-meta/src/sources/libretro are original code; the files in
+  fixtures/libretro are hand-written excerpts in the same format. Share-alike applies to the data
+  files themselves, which the app does not modify.

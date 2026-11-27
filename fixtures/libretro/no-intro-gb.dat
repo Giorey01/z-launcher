@@ -1,0 +1,27 @@
+clrmamepro (
+	name "Nintendo - Game Boy"
+	description "Nintendo - Game Boy"
+	version "2026.01.01"
+	extensions "gb"
+)
+
+game (
+	name "Tetris (World) (Rev 1)"
+	region "World"
+	rom ( name "Tetris (World) (Rev 1).gb" size 32768 crc 46DF91AD md5 982ED5D2B12A0377EB14BCDC4123744E sha1 74ECC7FD2FBA4CD6AD1F6A8E8A1CC6B1A2E1D5F0 )
+)
+game (
+	name "Quote \"Quest\" (USA)"
+	region "USA"
+	rom ( name "Quote \"Quest\" (USA).gb" size 65536 crc AABBCCDD md5 00112233445566778899AABBCCDDEEFF sha1 0123456789ABCDEF0123456789ABCDEF01234567 )
+)
+game (
+	name "Back\\Slash (Japan) (En,Ja)"
+	rom ( name "Back\\Slash.gb" size 1024 crc 11111111 )
+)
+game (
+	name "Two Parts (Europe)"
+	rom ( name "Two Parts (Europe) (Disc 1).gb" size 2048 crc 22222222 md5 22222222222222222222222222222222 )
+	rom ( name "Two Parts (Europe) (Disc 2).gb" size 4096 crc 33333333 )
+	release ( name "x" region "EU" )
+)

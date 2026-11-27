@@ -50,6 +50,7 @@ fn on_steam_cdn(url: &str) -> bool {
 fn meta_of(game_id: i64, app: &StoreApp) -> GameMeta {
     GameMeta {
         game_id,
+        title: None,
         description: app.description.clone(),
         release_date: app.release_date.clone(),
         developer: app.developer.clone(),

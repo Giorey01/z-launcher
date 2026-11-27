@@ -301,6 +301,9 @@
     <string name="st_sgdb_download">Download images</string>
     <string name="st_sgdb_download_sub">Covers, heroes and logos from SteamGridDB for the games that lack them. Press again to stop.</string>
     <string name="st_sgdb_progress">Downloading: %1$d of %2$d games. Press again to stop.</string>
+    <string name="st_libretro">Find game info from checksums</string>
+    <string name="st_libretro_sub">Names, years, developers and genres from the libretro database, matched by checksum (needs the ROM checksums); downloads the lists once a month</string>
+    <string name="st_libretro_result">%1$s games recognised, %2$s not in the database, %3$s still waiting for their checksums.</string>
     <string name="st_gamelists">Import game info from ES-DE</string>
     <string name="st_gamelists_sub">Descriptions, years, developers and genres from the ES-DE gamelists</string>
     <string name="st_gamelists_result">%1$s games updated from ES-DE.</string>

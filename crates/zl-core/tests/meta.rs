@@ -85,7 +85,8 @@ fn test_scraper_config_roundtrip() -> TestResult {
     let dir = tempfile::tempdir()?;
     let service = Service::open(dir.path())?;
     let config = service.scraper_config()?;
-    assert_eq!(config.sources_order.len(), 1);
+    assert_eq!(config.sources_order, zl_meta::default_source_priority());
+    assert_eq!(config.sources_order.len(), 2);
     assert!(!config.overwrite_protected);
 
     let mut new_config = config;
