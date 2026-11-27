@@ -189,6 +189,14 @@ class SettingsModel(private val app: AppViewModel) {
     /** Whether one of the editors (dialogs) is open; the settings keys stay with it then. */
     val editing: Boolean get() = wantSgdbKey || wantSteamAccount
 
+    /** Closes the open editor (B); `false` when none is open, so the screen goes back. */
+    fun closeEditor(): Boolean {
+        val open = editing
+        wantSgdbKey = false
+        wantSteamAccount = false
+        return open
+    }
+
     /** The result of the last metadata run, for the per-source lines; `null` before the first. */
     var metaReport by mutableStateOf<MetaReport?>(null)
 

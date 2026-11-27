@@ -152,7 +152,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             return true
         }
         // A dialog of the Pod screen or a settings subpage closes before the screen does.
-        val handledInside = (top == Screen.PodManagement && podManager.dismissDialog()) ||
+        val handledInside = (top == Screen.Settings && settings.closeEditor()) ||
+            (top == Screen.PodManagement && podManager.dismissDialog()) ||
             (top == Screen.Settings && settings.pop()) ||
             (top is Screen.GameInfo && infoTabs.dismissDialog())
         val screen = if (handledInside) null else stack.removeLastOrNull()

@@ -70,16 +70,17 @@ fun ScreenRoot(app: AppViewModel, role: Role, displayId: Int) {
                 NowPlayingScreen(app, playing)
                 return@Surface
             }
+            when (role) {
+                Role.GRID -> GridRoot(app)
+                Role.HERO -> HeroRoot(app)
+                Role.SINGLE -> SingleRoot(app)
+            }
+            // Drawn after the screens, in this window, so the pad reaches it and B closes only it.
             if (app.settings.wantSgdbKey && role != Role.HERO) {
                 SgdbKeyDialog(app) { app.settings.wantSgdbKey = false }
             }
             if (app.settings.wantSteamAccount && role != Role.HERO) {
                 SteamAccountDialog(app) { app.settings.wantSteamAccount = false }
-            }
-            when (role) {
-                Role.GRID -> GridRoot(app)
-                Role.HERO -> HeroRoot(app)
-                Role.SINGLE -> SingleRoot(app)
             }
         }
     }
