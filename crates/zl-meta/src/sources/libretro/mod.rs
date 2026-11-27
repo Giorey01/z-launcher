@@ -1,13 +1,16 @@
 //! libretro-database as an offline metadata source: games are recognised by the digest of their
-//! ROM files, with no search by name, and get the catalogue name, year, developer, publisher and
-//! genre. The data (CC-BY-SA-4.0, see `NOTICE`) is downloaded once per platform and kept on disk.
+//! ROM files; only a game no digest matches (a compressed or encrypted dump) is looked for by
+//! the name of its file, and only when that is unambiguous. They get the catalogue name, year,
+//! developer, publisher and genre. The data (CC-BY-SA-4.0, see `NOTICE`) is downloaded once per platform and kept on disk.
 //!
 //! `dat` reads the files, `systems` says which files belong to a platform, `cache` fetches and
-//! stores them, `index` finds a game by digest. [`LibretroDb::index_for`] ties them together.
+//! stores them, `index` finds a game by digest, or by name (`names`) when no digest matches.
+//! [`LibretroDb::index_for`] ties them together.
 
 pub mod cache;
 pub mod dat;
 pub mod index;
+pub mod names;
 pub mod systems;
 
 use std::path::Path;
@@ -16,6 +19,7 @@ use zl_net::HttpClient;
 
 pub use cache::DatCache;
 pub use index::{Index, LibretroEntry, RomKey};
+pub use names::NameMatch;
 pub use systems::system_of;
 
 use crate::error::MetaError;

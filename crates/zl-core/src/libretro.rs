@@ -8,13 +8,17 @@
 //! override) is never touched, and neither is one a source of higher priority wrote in the run. What was asked is recorded per game: "no match" is remembered and
 //! asked again only when the game's files were hashed again or the dat files were refreshed;
 //! a platform that could not be downloaded is counted but records nothing.
+//!
+//! A game no digest matches is looked for by the name of its file or folder (the discs' names for
+//! a multi-disc game); only an unambiguous name counts, and it fills the same fields under the
+//! same policy as a digest match. `by_name` counts those.
 
 use std::collections::BTreeMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use zl_config::libretro as cfg;
-use zl_db::{LookupRecord, RomHash, ScraperSource};
-use zl_meta::{system_of, FillPolicy, Index, LibretroDb, LibretroEntry, RomKey};
+use zl_db::{GameKind, LookupRecord, RomHash, ScraperSource};
+use zl_meta::{system_of, FillPolicy, Index, LibretroDb, LibretroEntry, NameMatch, RomKey};
 use zl_net::HttpClient;
 
 use crate::error::CoreError;
@@ -32,8 +36,12 @@ pub struct LibretroReport {
     pub unhashed: u32,
     /// Games already looked up and not worth asking again.
     pub skipped: u32,
-    /// Games the catalogue knows.
+    /// Games the catalogue knows (by digest or by name).
     pub matched: u32,
+    /// Of those, the games no digest matched and the name of the file did.
+    pub by_name: u32,
+    /// Games left without a match because several catalogue entries fit their name equally.
+    pub ambiguous: u32,
     /// Fields written (title, year, developer, publisher, genre).
     pub filled: u32,
     /// Games the catalogue does not know (remembered).
@@ -73,6 +81,23 @@ fn keys_of(rows: &[RomHash]) -> Vec<RomKey> {
     }
     keys.retain(|k| k.sha1.is_some() || k.md5.is_some() || k.crc32.is_some());
     keys
+}
+
+/// The names a game is looked up by, best first: for a multi-disc game the names of its disc
+/// files (so `(Disc 1)` picks the disc entry), then always its title (the file or folder name,
+/// the playlist's for an `.m3u`), all without extension.
+fn names_of(game: &GameEntry, files: &[zl_db::GameFile]) -> Vec<String> {
+    let mut names = Vec::new();
+    if game.kind == GameKind::Multidisc {
+        names.extend(files.iter().filter_map(|f| {
+            let stem = std::path::Path::new(&f.path).file_stem()?;
+            Some(stem.to_string_lossy().into_owned())
+        }));
+    }
+    names.push(game.title.clone());
+    let mut seen = std::collections::HashSet::new();
+    names.retain(|n| seen.insert(n.clone()));
+    names
 }
 
 /// What the catalogue knows of a game, as text values.
@@ -200,7 +225,8 @@ impl Service {
             {
                 report.skipped += 1;
             } else {
-                work.push((game.id, keys, hashed_at));
+                let names = names_of(game, &self.db().game_files(game.id)?);
+                work.push((game.id, keys, names, hashed_at));
             }
         }
         if work.is_empty() {
@@ -214,7 +240,7 @@ impl Service {
                 return Ok(true);
             }
         };
-        for (game_id, keys, hashed_at) in work {
+        for (game_id, keys, names, hashed_at) in work {
             if run.progress.is_cancelled() {
                 return Ok(false);
             }
@@ -223,7 +249,7 @@ impl Service {
                 report.skipped += 1;
                 continue;
             }
-            self.look_up(game_id, &keys, &index, run, report)?;
+            self.look_up(game_id, (&keys, &names), &index, run, report)?;
         }
         Ok(true)
     }
@@ -232,13 +258,28 @@ impl Service {
     fn look_up(
         &self,
         game_id: i64,
-        keys: &[RomKey],
+        (keys, names): (&[RomKey], &[String]),
         index: &Index,
         run: &Run<'_>,
         report: &mut LibretroReport,
     ) -> Result<(), CoreError> {
         let source = ScraperSource::LibretroDb;
-        let Some(entry) = index.find(keys) else {
+        let by_digest = index.find(keys);
+        let entry = match by_digest {
+            Some(entry) => Some(entry),
+            None => match index.find_by_names(names) {
+                NameMatch::Found(entry) => {
+                    report.by_name += 1;
+                    Some(entry)
+                }
+                NameMatch::Ambiguous => {
+                    report.ambiguous += 1;
+                    None
+                }
+                NameMatch::NotFound => None,
+            },
+        };
+        let Some(entry) = entry else {
             report.not_found += 1;
             self.db()
                 .record_meta_lookup(game_id, source.as_str(), false, run.now)?;

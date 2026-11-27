@@ -7,7 +7,7 @@ use zl_config::libretro as cfg;
 use zl_meta::sources::libretro::cache::{dat_url, DatCache};
 use zl_meta::sources::libretro::dat::{parse_dat, DatError};
 use zl_meta::sources::libretro::systems::{known_platforms, system_of};
-use zl_meta::sources::libretro::{LibretroDb, RomKey};
+use zl_meta::sources::libretro::{Index, LibretroDb, NameMatch, RomKey};
 use zl_meta::MetaError;
 use zl_net::MockHttpClient;
 
@@ -249,5 +249,42 @@ fn broken_download_is_not_cached() -> TestResult {
         Err(MetaError::Parse(code)) if code == "dat_unterminated_string"
     ));
     assert!(!dir.path().join("metadat/redump/Cut.dat").exists());
+    Ok(())
+}
+
+/// Every case of `names-cases.tsv` against the games of `names.dat`: the name of a file picks
+/// the expected catalogue game, or says why none.
+#[test]
+fn names_cases_from_the_fixture() -> TestResult {
+    let dat = parse_dat(&fixture("names.dat")?)?;
+    let index = Index::build(&[dat], &[], 0);
+    let mut seen = 0;
+    for line in fixture("names-cases.tsv")?.lines() {
+        if line.starts_with('#') || line.trim().is_empty() {
+            continue;
+        }
+        let (name, expected) = line.split_once('\t').ok_or("case without a tab")?;
+        let got = match index.find_by_name(name) {
+            NameMatch::Found(entry) => entry.title.clone(),
+            other => format!("!{}", other.code()),
+        };
+        assert_eq!(got, expected, "name {name:?}");
+        seen += 1;
+    }
+    assert_eq!(seen, 18);
+    Ok(())
+}
+
+/// Several names of one game: the first single answer wins, an ambiguous one does not hide a
+/// later match, and with none the outcome is ambiguous when any name was.
+#[test]
+fn names_are_tried_in_order() -> TestResult {
+    let index = Index::build(&[parse_dat(&fixture("names.dat")?)?], &[], 0);
+    let names = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    let found = index.find_by_names(&names(&["Twin Peaks (USA)", "Super Game (USA)"]));
+    assert!(matches!(found, NameMatch::Found(e) if e.title == "Super Game (USA)"));
+    let none = index.find_by_names(&names(&["Nothing", "Twin Peaks (USA)"]));
+    assert_eq!(none.code(), "name_ambiguous");
+    assert_eq!(index.find_by_names(&names(&[])).code(), "name_not_found");
     Ok(())
 }

@@ -554,6 +554,7 @@
     <string name="st_meta_src_libretro">libretro database</string>
     <string name="st_meta_src_libretro_sub">Names, years, developers and genres by checksum (needs the ROM checksums)</string>
     <string name="st_meta_src_last">%1$d fields filled, %2$d games not found in the last run</string>
+    <string name="st_meta_src_last_names">%1$d fields filled, %2$d games not found, %3$d matched by name in the last run</string>
     <string name="st_meta_priority_n">Priority %1$d</string>
     <string name="st_meta_off">Off</string>
     <string name="st_meta_wifi">Download only on Wi-Fi</string>

@@ -19,5 +19,5 @@ pub use policy::{
     decide, default_source_priority, needs_network, normalize_order, plan_sources, Current, Field,
     FillPolicy, SourcePlan,
 };
-pub use sources::libretro::{system_of, Index, LibretroDb, LibretroEntry, RomKey};
+pub use sources::libretro::{system_of, Index, LibretroDb, LibretroEntry, NameMatch, RomKey};
 pub use sources::steamgriddb::{pick_game, pick_image, SgdbGame, SgdbImage, SteamGridDb};

@@ -1,4 +1,4 @@
-//! The games of one platform, searchable by digest.
+//! The games of one platform, searchable by digest and, as a fallback, by name.
 //!
 //! Built from the platform's hash dat files (name, size, CRC32, MD5, SHA1 of each ROM) and its
 //! per-field files (genre, developer, publisher, release year), which carry only a CRC32 and are
@@ -8,6 +8,7 @@
 use std::collections::HashMap;
 
 use super::dat::Dat;
+use super::names::{choose, normalize, parse_name, NameMatch, NameParts};
 
 /// What libretro-database knows about a game.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -48,6 +49,12 @@ pub struct Index {
     by_md5: HashMap<String, usize>,
     /// Position in `entries` by CRC32 and size.
     by_crc_size: HashMap<(String, u64), usize>,
+    /// Each game's name taken apart, parallel to `entries`.
+    parts: Vec<NameParts>,
+    /// Position in `entries` by the whole normalised name (the first game of a name keeps it).
+    by_full_name: HashMap<String, usize>,
+    /// Positions in `entries` by base title (the name without its tags), one per distinct name.
+    by_base: HashMap<String, Vec<usize>>,
     /// When the oldest of the files it was built from was downloaded, Unix seconds.
     pub fetched_at: i64,
 }
@@ -102,6 +109,7 @@ impl Index {
                 publisher: lookup(get("publisher"), &crcs),
                 genre: lookup(get("genre"), &crcs),
             });
+            index.add_name(at, title);
             for rom in &game.roms {
                 index.add_rom(at, rom.sha1.as_ref(), rom.md5.as_ref());
                 if let (Some(crc), Some(size)) = (&rom.crc, rom.size) {
@@ -121,6 +129,17 @@ impl Index {
         if let Some(md5) = md5 {
             self.by_md5.entry(md5.clone()).or_insert(at);
         }
+    }
+
+    /// Records the name of the game at `at` for the search by name.
+    fn add_name(&mut self, at: usize, title: &str) {
+        let parts = parse_name(title);
+        let full = normalize(title);
+        if let std::collections::hash_map::Entry::Vacant(e) = self.by_full_name.entry(full) {
+            e.insert(at);
+            self.by_base.entry(parts.base.clone()).or_default().push(at);
+        }
+        self.parts.push(parts);
     }
 
     /// How many games the index holds.
@@ -152,5 +171,44 @@ impl Index {
     /// The game any of the files of a library game matches, trying the files in order.
     pub fn find(&self, keys: &[RomKey]) -> Option<&LibretroEntry> {
         keys.iter().find_map(|key| self.find_one(key))
+    }
+}
+
+impl Index {
+    /// The game a file or folder name means (see [`super::names`]): the whole name first, then
+    /// the base title among the entries that share it. `name` has no extension.
+    pub fn find_by_name(&self, name: &str) -> NameMatch<&LibretroEntry> {
+        if let Some(at) = self.by_full_name.get(&normalize(name)) {
+            return NameMatch::Found(&self.entries[*at]);
+        }
+        let file = parse_name(name);
+        let Some(positions) = self
+            .by_base
+            .get(&file.base)
+            .filter(|_| !file.base.is_empty())
+        else {
+            return NameMatch::NotFound;
+        };
+        let candidates: Vec<(usize, &NameParts)> =
+            positions.iter().map(|&i| (i, &self.parts[i])).collect();
+        match choose(&file, &candidates) {
+            NameMatch::Found(at) => NameMatch::Found(&self.entries[at]),
+            NameMatch::Ambiguous => NameMatch::Ambiguous,
+            NameMatch::NotFound => NameMatch::NotFound,
+        }
+    }
+
+    /// The game any of `names` means, trying them in order: the first single answer wins; else
+    /// ambiguous if any name was, else not found.
+    pub fn find_by_names(&self, names: &[String]) -> NameMatch<&LibretroEntry> {
+        let mut outcome = NameMatch::NotFound;
+        for name in names {
+            match self.find_by_name(name) {
+                found @ NameMatch::Found(_) => return found,
+                NameMatch::Ambiguous => outcome = NameMatch::Ambiguous,
+                NameMatch::NotFound => {}
+            }
+        }
+        outcome
     }
 }
