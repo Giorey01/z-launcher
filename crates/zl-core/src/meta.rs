@@ -34,9 +34,10 @@ impl Service {
         let plat_name = self.platform_name(&plat_id);
 
         let title_override = overrides.iter().find(|o| o.field == MetaField::Title);
-        let disp_title = match title_override {
-            Some(ov) => ov.value.clone(),
-            None => display_title(&game.title),
+        let disp_title = match (title_override, &meta.title) {
+            (Some(ov), _) => ov.value.clone(),
+            (None, Some(catalogue)) if !catalogue.trim().is_empty() => display_title(catalogue),
+            _ => display_title(&game.title),
         };
 
         Ok(build_game_details(
@@ -288,6 +289,7 @@ fn same_stem(a: &str, b: &str) -> bool {
 fn meta_of(game_id: i64, entry: GamelistEntry) -> GameMeta {
     GameMeta {
         game_id,
+        title: None,
         description: entry.desc,
         release_date: entry.release_date.map(|d| esde_date(&d)),
         developer: entry.developer,

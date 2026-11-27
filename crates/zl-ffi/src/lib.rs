@@ -32,7 +32,9 @@ pub use appearance::*;
 pub use core_object::Core;
 pub use error::CoreError;
 pub use hash_api::{HashEvent, HashListener, HashReport, HashRun, HashStatus, RomHash};
-pub use meta_api::{GameDetails, ImageScrapeReport, KeyCheck, ScrapeListener, ScrapeStop};
+pub use meta_api::{
+    GameDetails, ImageScrapeReport, KeyCheck, LibretroReport, ScrapeListener, ScrapeStop,
+};
 pub use organize_api::{CollectionInfo, InstalledApp, SortOrder};
 pub use pods_api::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
 pub use scan::{ScanEvent, ScanIssue, ScanListener, ScanSummary};

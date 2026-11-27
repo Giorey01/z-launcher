@@ -301,6 +301,9 @@
     <string name="st_sgdb_download">Scarica immagini</string>
     <string name="st_sgdb_download_sub">Copertine, hero e loghi da SteamGridDB per i giochi che non li hanno. Premi di nuovo per fermare.</string>
     <string name="st_sgdb_progress">Scaricamento: %1$d di %2$d giochi. Premi di nuovo per fermare.</string>
+    <string name="st_libretro">Trova info giochi dai checksum</string>
+    <string name="st_libretro_sub">Nomi, anni, sviluppatori e generi dal database libretro, riconosciuti dal checksum (servono i checksum delle ROM); scarica le liste una volta al mese</string>
+    <string name="st_libretro_result">%1$s giochi riconosciuti, %2$s non presenti nel database, %3$s in attesa dei checksum.</string>
     <string name="st_gamelists">Importa info giochi da ES-DE</string>
     <string name="st_gamelists_sub">Descrizioni, anni, sviluppatori e generi dai gamelist di ES-DE</string>
     <string name="st_gamelists_result">%1$s giochi aggiornati da ES-DE.</string>
