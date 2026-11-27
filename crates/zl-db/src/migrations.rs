@@ -270,9 +270,25 @@ CREATE TABLE session_excluded_apps (
 ) WITHOUT ROWID;
 ";
 
+/// Step 12: the catalogue name of a game (`game_meta.title`, kept when another source rewrites the
+/// row) and the record of what each offline lookup found (`meta_lookups`): one row per game and
+/// source saying it matched or did not, and when, so a game with no match is not asked again at
+/// every scan. Only definite answers are stored, never errors.
+const STEP_12: &str = "
+ALTER TABLE game_meta ADD COLUMN title TEXT;
+CREATE TABLE meta_lookups (
+    game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    source TEXT NOT NULL,
+    matched INTEGER NOT NULL CHECK (matched IN (0,1)),
+    checked_at INTEGER NOT NULL,
+    PRIMARY KEY (game_id, source)
+) WITHOUT ROWID;
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
+    STEP_12,
 ];
 
 /// Reads the schema version of the open database.

@@ -9,22 +9,24 @@ use crate::error::DbError;
 use crate::models::{GameMeta, MetaField, MetaOverride};
 
 /// Columns of `game_meta` in standard order.
-const META_COLUMNS: &str = "game_id, description, release_date, developer, publisher, genres, \
+const META_COLUMNS: &str =
+    "game_id, title, description, release_date, developer, publisher, genres, \
                             players, rating, source, scraped_at";
 
 /// Maps a database row to [`GameMeta`].
 fn meta_from_row(row: &Row<'_>) -> Result<GameMeta, DbError> {
     Ok(GameMeta {
         game_id: row.get(0)?,
-        description: row.get(1)?,
-        release_date: row.get(2)?,
-        developer: row.get(3)?,
-        publisher: row.get(4)?,
-        genres: row.get(5)?,
-        players: row.get(6)?,
-        rating: row.get(7)?,
-        source: row.get(8)?,
-        scraped_at: row.get(9)?,
+        title: row.get(1)?,
+        description: row.get(2)?,
+        release_date: row.get(3)?,
+        developer: row.get(4)?,
+        publisher: row.get(5)?,
+        genres: row.get(6)?,
+        players: row.get(7)?,
+        rating: row.get(8)?,
+        source: row.get(9)?,
+        scraped_at: row.get(10)?,
     })
 }
 
@@ -66,9 +68,10 @@ impl Db {
             }
             db.conn.execute(
                 "INSERT INTO game_meta (game_id, description, release_date, developer, publisher,
-                                        genres, players, rating, source, scraped_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, unixepoch())
+                                        genres, players, rating, source, scraped_at, title)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, unixepoch(), ?10)
                  ON CONFLICT(game_id) DO UPDATE SET
+                     title = coalesce(excluded.title, title),
                      description = excluded.description,
                      release_date = excluded.release_date,
                      developer = excluded.developer,
@@ -88,6 +91,7 @@ impl Db {
                     meta.players,
                     meta.rating,
                     meta.source,
+                    meta.title,
                 ],
             )?;
             Ok(())

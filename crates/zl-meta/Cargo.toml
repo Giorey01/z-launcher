@@ -16,6 +16,7 @@ zl-net = { path = "../zl-net" }
 
 [dev-dependencies]
 tempfile = { workspace = true }
+zl-platforms = { path = "../zl-platforms" }
 
 [lints]
 workspace = true

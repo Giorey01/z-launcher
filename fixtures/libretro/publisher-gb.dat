@@ -1,0 +1,9 @@
+clrmamepro (
+	name "Nintendo - Game Boy"
+)
+
+game (
+	comment "Tetris (World) (Rev 1)"
+	publisher "Nintendo"
+	rom ( crc 46DF91AD )
+)

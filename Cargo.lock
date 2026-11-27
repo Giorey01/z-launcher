@@ -2144,6 +2144,7 @@ dependencies = [
  "zl-db",
  "zl-media",
  "zl-net",
+ "zl-platforms",
 ]
 
 [[package]]

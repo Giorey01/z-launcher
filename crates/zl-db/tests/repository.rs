@@ -262,6 +262,7 @@ fn meta_crud_and_overrides() -> TestResult {
 
     let meta = GameMeta {
         game_id: id,
+        title: None,
         description: Some("Scraped synopsis".to_string()),
         release_date: Some("2001-03-21".to_string()),
         developer: Some("Original Dev".to_string()),
@@ -521,5 +522,46 @@ fn migration_to_manual_sessions_preserves_sessions() -> TestResult {
         source: SessionSource::Manual,
     })?;
     assert_eq!(db.play_stats(1)?.sessions, 2);
+    Ok(())
+}
+
+/// A lookup answer is stored per game and source, replaced by a newer one, and removed with the game.
+#[test]
+fn meta_lookups_are_recorded_per_source() -> TestResult {
+    let db = Db::open_in_memory()?;
+    let root = db.upsert_root("/roms", true)?;
+    let id = db.upsert_game(&game(root, "gba", "A", "/roms/gba/a.gba"), 1)?;
+    db.record_meta_lookup(id, "libretrodb", false, 100)?;
+    db.record_meta_lookup(id, "other", true, 5)?;
+    let found = db.meta_lookups("libretrodb")?;
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[&id].checked_at, 100);
+    assert!(!found[&id].matched);
+    db.record_meta_lookup(id, "libretrodb", true, 200)?;
+    let found = db.meta_lookups("libretrodb")?;
+    assert!(found[&id].matched);
+    assert_eq!(found[&id].checked_at, 200);
+    Ok(())
+}
+
+/// A title saved once survives a later save that has none (another source rewriting the row).
+#[test]
+fn meta_title_survives_a_rewrite() -> TestResult {
+    let db = Db::open_in_memory()?;
+    let root = db.upsert_root("/roms", true)?;
+    let id = db.upsert_game(&game(root, "gba", "A", "/roms/gba/a.gba"), 1)?;
+    let mut meta = GameMeta {
+        game_id: id,
+        title: Some("Catalogue Name".into()),
+        source: "libretrodb".into(),
+        ..GameMeta::default()
+    };
+    db.save_game_meta(&meta, false)?;
+    meta.title = None;
+    meta.description = Some("later".into());
+    db.save_game_meta(&meta, false)?;
+    let loaded = db.raw_game_meta(id)?.ok_or("meta")?;
+    assert_eq!(loaded.title.as_deref(), Some("Catalogue Name"));
+    assert_eq!(loaded.description.as_deref(), Some("later"));
     Ok(())
 }
