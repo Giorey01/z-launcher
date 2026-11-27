@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.zlauncher.core.nativecore.GameEntry
@@ -64,24 +65,34 @@ fun GameGrid(
         OneRow(nonEmpties, spec) { cell, _ -> RenderCell(app, cell, memory) }
         return
     }
-    LazyVerticalGrid(
-        GridCells.Fixed(if (spec.rows == 0) GAME_COLUMNS else spec.gameColumns),
-        Modifier.fillMaxSize().padding(horizontal = 5.dp),
-        state,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 6.dp),
-        horizontalArrangement = Arrangement.Start,
-    ) {
-        items(allCells, key = {
-            when (it) {
-                is Cell.Lead -> "lead:${it.item.podId}:${it.item.label}"
-                is Cell.Game -> it.game.id
-                is Cell.Empty -> -1L - it.index
+    val columns = if (spec.rows == 0) GAME_COLUMNS else spec.gameColumns
+    val keys = remember(leads, games) { leads.map { leadKey(it) } + games.map { gameKey(it.id) } }
+    val pager = rememberGridPager(state, memory, keys, columns)
+    PagingFrame(pager) {
+        LazyVerticalGrid(
+            GridCells.Fixed(columns),
+            Modifier.fillMaxSize().padding(start = 5.dp, end = pager.endGap(5.dp)),
+            state,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 6.dp),
+            horizontalArrangement = Arrangement.Start,
+            userScrollEnabled = pager == null,
+        ) {
+            items(allCells, key = {
+                when (it) {
+                    is Cell.Lead -> leadKey(it.item)
+                    is Cell.Game -> it.game.id
+                    is Cell.Empty -> -1L - it.index
+                }
+            }) { cell ->
+                RenderCell(app, cell, memory)
             }
-        }) { cell ->
-            RenderCell(app, cell, memory)
+            pageFiller(pager, allCells.size)
         }
     }
 }
+
+/** Focus key of a Pod lead tile. */
+private fun leadKey(item: LeadTileSlotItem): String = "lead:${item.podId}:${item.label}"
 
 /** Draws one cell inside the grid. */
 @Composable
@@ -90,7 +101,7 @@ private fun RenderCell(app: AppViewModel, cell: Cell, memory: FocusMemory) {
         is Cell.Lead -> LeadTile(
             cell.item,
             { app.open(Screen.Pod(cell.item.podId, cell.item.route)) },
-            Modifier.then(memory.track("lead:${cell.item.podId}:${cell.item.label}")),
+            Modifier.then(memory.track(leadKey(cell.item))),
         )
         is Cell.Game -> GameTile(
             cell.game,
