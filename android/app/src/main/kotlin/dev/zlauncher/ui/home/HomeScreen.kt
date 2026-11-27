@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -153,13 +154,19 @@ private fun PlatformGrid(
     }
     val columns = if (spec.rows == 0) PLATFORM_COLUMNS else spec.platformColumns
     val topPadding = if (spec.rows == 0) 29.dp else 4.dp
-    LazyVerticalGrid(
-        GridCells.Fixed(columns),
-        Modifier.fillMaxSize(),
-        state,
-        contentPadding = PaddingValues(top = topPadding)
-    ) {
-        items(platforms, key = { it.id }) { platform -> tile(platform, Modifier) }
+    val keys = remember(platforms) { platforms.map { platformKey(it.id) } }
+    val pager = rememberGridPager(state, memory, keys, columns)
+    PagingFrame(pager) {
+        LazyVerticalGrid(
+            GridCells.Fixed(columns),
+            Modifier.fillMaxSize().padding(end = pager.endGap(0.dp)),
+            state,
+            contentPadding = PaddingValues(top = topPadding),
+            userScrollEnabled = pager == null,
+        ) {
+            items(platforms, key = { it.id }) { platform -> tile(platform, Modifier) }
+            pageFiller(pager, platforms.size)
+        }
     }
 }
 
