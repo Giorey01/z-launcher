@@ -1,5 +1,6 @@
 package dev.zlauncher
 
+import dev.zlauncher.core.nativecore.AccountCheck
 import dev.zlauncher.core.nativecore.Core
 import dev.zlauncher.core.nativecore.FillField
 import dev.zlauncher.core.nativecore.MetaMode
@@ -39,8 +40,8 @@ class MetadataCoreTest {
     fun configHasDefaultsAndRoundTrips() {
         val core = core()
         val config = core.metadataConfig()
-        assertEquals(5, config.sourcesOrder.size)
-        assertEquals(MetaSource.HLTB, config.sourcesOrder.last())
+        assertEquals(6, config.sourcesOrder.size)
+        assertEquals(MetaSource.SCREEN_SCRAPER, config.sourcesOrder.last())
         assertEquals(MetaSource.ESDE, config.sourcesOrder.first())
         assertTrue(config.disabledSources.isEmpty())
         assertEquals(MetaMode.MISSING_ONLY, config.mode)
@@ -65,7 +66,7 @@ class MetadataCoreTest {
         val report = core.runMetadata(MetaTrigger.Manual(null, null), false, listener)
         val waiting = report.sources.filter { it.status == SourceStatus.METERED }.map { it.source }
         assertEquals(
-            setOf(MetaSource.STEAM_GRID_DB, MetaSource.STEAM_STORE, MetaSource.LIBRETRO_DB, MetaSource.HLTB),
+            setOf(MetaSource.STEAM_GRID_DB, MetaSource.STEAM_STORE, MetaSource.LIBRETRO_DB, MetaSource.HLTB, MetaSource.SCREEN_SCRAPER),
             waiting.toSet(),
         )
         assertEquals(listOf(MetaSource.ESDE), listener.sources)
@@ -77,5 +78,31 @@ class MetadataCoreTest {
     @Test
     fun unknownGameHasNoHltbTimes() {
         assertNull(core().gameHltb(1L))
+    }
+
+    /** ScreenScraper without the build's developer credentials is unavailable and a run reports it without asking. */
+    @Test
+    fun screenScraperIsUnavailableWithoutDeveloperCredentials() {
+        val core = core()
+        assertFalse(core.screenscraperState().available)
+        assertFalse(core.setScreenscraperDeveloper("", "", "ZLauncher"))
+        assertEquals(AccountCheck.UNAVAILABLE, core.checkScreenscraperAccount("someone", "secret"))
+        val config = core.metadataConfig()
+        core.setMetadataConfig(config.copy(disabledSources = config.sourcesOrder.filter { it != MetaSource.SCREEN_SCRAPER }))
+        val report = core.runMetadata(MetaTrigger.Manual(null, null), true, Quiet())
+        assertEquals(listOf(SourceStatus.UNAVAILABLE), report.sources.map { it.status })
+    }
+
+    /** The account is stored through the core, only its name comes back, and a bad value is refused. */
+    @Test
+    fun screenScraperAccountRoundTrips() {
+        val core = core()
+        assertTrue(core.setScreenscraperDeveloper("dev", "devpw", "ZLauncher"))
+        assertTrue(core.screenscraperState().available)
+        core.setScreenscraperAccount("retro", "secret")
+        assertEquals("retro", core.screenscraperState().user)
+        assertTrue(runCatching { core.setScreenscraperAccount("   ", "x") }.isFailure)
+        core.setScreenscraperAccount(null, null)
+        assertEquals(null, core.screenscraperState().user)
     }
 }

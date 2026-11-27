@@ -7,6 +7,12 @@ plugins {
     alias(libs.plugins.zl.detekt)
 }
 
+/** A credential from a Gradle property or an environment variable, as the text of a Java string literal. */
+fun credential(property: String, env: String, default: String = ""): String {
+    val value = providers.gradleProperty(property).orNull ?: System.getenv(env) ?: default
+    return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+}
+
 android {
     namespace = "dev.zlauncher"
     compileSdk = 35
@@ -20,6 +26,13 @@ android {
         resourceConfigurations += listOf("en", "it")
         // The Rust core (core/native) is built for arm64 only.
         ndk { abiFilters += "arm64-v8a" }
+        // ScreenScraper developer credentials: never in the repository. A maintainer gives them with the Gradle
+        // properties zl.screenscraper.devid / .devpassword / .softname (for example in ~/.gradle/gradle.properties)
+        // or the environment variables ZL_SS_DEVID / ZL_SS_DEVPASSWORD / ZL_SS_SOFTNAME. Without them the build
+        // works and the source reports itself unavailable (docs/SCREENSCRAPER.md).
+        buildConfigField("String", "SS_DEVID", credential("zl.screenscraper.devid", "ZL_SS_DEVID"))
+        buildConfigField("String", "SS_DEVPASSWORD", credential("zl.screenscraper.devpassword", "ZL_SS_DEVPASSWORD"))
+        buildConfigField("String", "SS_SOFTNAME", credential("zl.screenscraper.softname", "ZL_SS_SOFTNAME", "ZLauncher"))
     }
     // `oss` is the default build. `full` adds nothing yet: the dimension exists so a build with
     // extra modules can add its own sources and dependencies to that flavor without touching `oss`.
@@ -55,7 +68,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     // libzl_ffi.so, built by :core:native (cargo-ndk) before the native libraries are merged.
     sourceSets.getByName("main").jniLibs.srcDir(project(":core:native").layout.buildDirectory.dir("jniLibs"))
 }

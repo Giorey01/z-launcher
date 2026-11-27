@@ -7,6 +7,8 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Timer
@@ -19,7 +21,9 @@ import dev.zlauncher.core.nativecore.MetaConfig
 import dev.zlauncher.core.nativecore.MetaMode
 import dev.zlauncher.core.nativecore.MetaSource
 import dev.zlauncher.core.nativecore.MetaTrigger
+import dev.zlauncher.core.nativecore.SourceStatus
 import dev.zlauncher.nav.AppViewModel
+import dev.zlauncher.nav.UiMessage
 
 /** Id of the "Run now" row. */
 private const val RUN_ROW = "meta_run"
@@ -34,6 +38,7 @@ private fun infoOf(source: MetaSource): SourceInfo = when (source) {
     MetaSource.ESDE -> SourceInfo(R.string.st_meta_src_esde, R.string.st_meta_src_esde_sub, Icons.Rounded.Description)
     MetaSource.LIBRETRO_DB -> SourceInfo(R.string.st_meta_src_libretro, R.string.st_meta_src_libretro_sub, Icons.Rounded.Fingerprint)
     MetaSource.HLTB -> SourceInfo(R.string.st_meta_src_hltb, R.string.st_meta_src_hltb_sub, Icons.Rounded.Timer)
+    MetaSource.SCREEN_SCRAPER -> SourceInfo(R.string.st_meta_src_ss, R.string.st_meta_src_ss_sub, Icons.Rounded.Search)
 }
 
 /** The string of a field. */
@@ -75,6 +80,7 @@ class MetadataRows(private val app: AppViewModel, private val model: SettingsMod
     fun root(): List<SettingRow> {
         val config = model.data.meta ?: return listOf(runRow())
         val rows = config.sourcesOrder.map { sourceRow(it, config) }.toMutableList()
+        rows += screenScraperRow()
         rows += SettingRow(
             "meta_wifi",
             Icons.Rounded.Wifi,
@@ -128,15 +134,41 @@ class MetadataRows(private val app: AppViewModel, private val model: SettingsMod
         )
     }
 
+    /**
+     * The ScreenScraper account: says whether this build can use the source and which account is stored; A opens the
+     * editor (or explains why it cannot be used).
+     */
+    private fun screenScraperRow(): SettingRow {
+        val state = model.data.screenScraper
+        val user = state.user
+        val subtitle = when {
+            !state.available -> s(R.string.st_ss_unavailable)
+            user != null -> s(R.string.st_ss_set, user)
+            else -> s(R.string.st_ss_unset)
+        }
+        return SettingRow(
+            "meta_ss_account",
+            Icons.Rounded.Person,
+            s(R.string.st_ss_title),
+            subtitle,
+            Control.Chevron,
+            onActivate = {
+                if (state.available) model.wantScreenScraper = true else app.message = UiMessage(R.string.msg_ss_unavailable)
+            }
+        )
+    }
+
     /** What the last run did with [source], `null` before the first run or when the source did not take part. */
     private fun lastRun(source: MetaSource): String? {
         val report = model.metaReport?.sources?.firstOrNull { it.source == source } ?: return null
         val filled = report.filled.toInt()
         val notFound = report.notFound.toInt()
-        return if (report.byName > 0u) {
-            s(R.string.st_meta_src_last_names, filled, notFound, report.byName.toInt())
-        } else {
-            s(R.string.st_meta_src_last, filled, notFound)
+        return when {
+            report.status == SourceStatus.UNAVAILABLE -> s(R.string.st_meta_src_unavailable)
+            report.status == SourceStatus.QUOTA_REACHED -> s(R.string.st_meta_src_quota, filled)
+            report.status == SourceStatus.MISSING_KEY -> s(R.string.st_meta_src_needs_key)
+            report.byName > 0u -> s(R.string.st_meta_src_last_names, filled, notFound, report.byName.toInt())
+            else -> s(R.string.st_meta_src_last, filled, notFound)
         }
     }
 
@@ -201,6 +233,7 @@ class MetadataRows(private val app: AppViewModel, private val model: SettingsMod
                 model.work(RUN_ROW) {
                     try {
                         val unmetered = Connection.unmetered(context)
+                        app.zl.core.call { it.setMetadataLanguage(context.resources.configuration.locales[0].language) }
                         val trigger = MetaTrigger.Manual(null, null)
                         val report = app.zl.core.call { it.runMetadata(trigger, unmetered, download) }
                         model.metaReport = report

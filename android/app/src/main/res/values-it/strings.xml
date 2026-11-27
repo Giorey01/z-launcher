@@ -597,5 +597,24 @@
     <string name="msg_meta_offline">Nessuna connessione a una fonte. %1$s campi riempiti.</string>
     <string name="msg_meta_metered">%1$s campi riempiti. %2$s fonti aspettano il Wi-Fi.</string>
     <string name="msg_meta_rate_limited">HowLongToBeat chiede di rallentare. %1$s campi riempiti; riprova più tardi.</string>
+    <string name="st_meta_src_ss">ScreenScraper</string>
+    <string name="st_meta_src_ss_sub">Descrizioni, generi, giocatori, voto, copertine, screenshot, loghi e fanart tramite checksum (serve il tuo account ScreenScraper)</string>
+    <string name="st_meta_src_unavailable">Non disponibile in questa versione, o il servizio è chiuso</string>
+    <string name="st_meta_src_quota">Quota giornaliera esaurita. %1$d campi riempiti, riprende domani</string>
+    <string name="st_meta_src_needs_key">Serve prima il tuo account o la tua chiave</string>
+    <string name="st_ss_title">Account ScreenScraper</string>
+    <string name="st_ss_help">Usa l\'account gratuito creato su screenscraper.fr: decide quante richieste puoi fare al giorno.</string>
+    <string name="st_ss_user_label">Nome utente</string>
+    <string name="st_ss_pass_label">Password</string>
+    <string name="st_ss_pass_label_set">Password (lascia vuoto per tenere quella salvata)</string>
+    <string name="st_ss_unavailable">Non disponibile in questa versione</string>
+    <string name="st_ss_unset">Nessun account impostato</string>
+    <string name="st_ss_set">Account: %1$s</string>
+    <string name="msg_ss_unavailable">ScreenScraper non è disponibile in questa versione, oppure il servizio è chiuso in questo momento.</string>
+    <string name="msg_ss_refused">ScreenScraper ha rifiutato questo nome utente o questa password.</string>
+    <string name="msg_ss_saved">Account ScreenScraper salvato.</string>
+    <string name="msg_ss_saved_unchecked">Account salvato. ScreenScraper non è raggiungibile per controllarlo.</string>
+    <string name="msg_ss_malformed">Questo nome utente o questa password non si possono usare.</string>
+    <string name="msg_meta_quota">Quota giornaliera di ScreenScraper esaurita, riprende domani. %1$s campi riempiti.</string>
     <string name="msg_meta_nothing">Tutte le fonti sono spente.</string>
 </resources>

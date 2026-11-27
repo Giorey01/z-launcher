@@ -78,6 +78,7 @@ fun MetaReport.toMessage(): UiMessage {
         statuses.isEmpty() -> UiMessage(R.string.msg_meta_nothing)
         SourceStatus.CANCELLED in statuses -> UiMessage(R.string.msg_meta_cancelled, listOf(filled))
         SourceStatus.KEY_REFUSED in statuses -> UiMessage(R.string.msg_sgdb_key_refused)
+        SourceStatus.QUOTA_REACHED in statuses -> UiMessage(R.string.msg_meta_quota, listOf(filled))
         SourceStatus.OFFLINE in statuses -> UiMessage(R.string.msg_meta_offline, listOf(filled))
         SourceStatus.RATE_LIMITED in statuses -> UiMessage(R.string.msg_meta_rate_limited, listOf(filled))
         SourceStatus.METERED in statuses ->

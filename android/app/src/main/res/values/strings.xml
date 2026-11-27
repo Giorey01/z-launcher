@@ -597,5 +597,24 @@
     <string name="msg_meta_offline">No connection to a source. %1$s fields filled.</string>
     <string name="msg_meta_metered">%1$s fields filled. %2$s sources are waiting for Wi-Fi.</string>
     <string name="msg_meta_rate_limited">HowLongToBeat asks to slow down. %1$s fields filled; try again later.</string>
+    <string name="st_meta_src_ss">ScreenScraper</string>
+    <string name="st_meta_src_ss_sub">Descriptions, genres, players, rating, covers, screenshots, logos and fan art by checksum (needs your ScreenScraper account)</string>
+    <string name="st_meta_src_unavailable">Not available in this build, or the service is closed</string>
+    <string name="st_meta_src_quota">Daily quota used up. %1$d fields filled, it resumes tomorrow</string>
+    <string name="st_meta_src_needs_key">Needs your account or key first</string>
+    <string name="st_ss_title">ScreenScraper account</string>
+    <string name="st_ss_help">Use the free account you made on screenscraper.fr: it sets how many requests you can make each day.</string>
+    <string name="st_ss_user_label">User name</string>
+    <string name="st_ss_pass_label">Password</string>
+    <string name="st_ss_pass_label_set">Password (leave empty to keep the saved one)</string>
+    <string name="st_ss_unavailable">Not available in this build</string>
+    <string name="st_ss_unset">No account set</string>
+    <string name="st_ss_set">Account: %1$s</string>
+    <string name="msg_ss_unavailable">ScreenScraper is not available in this build, or the service is closed right now.</string>
+    <string name="msg_ss_refused">ScreenScraper refused this user name or password.</string>
+    <string name="msg_ss_saved">ScreenScraper account saved.</string>
+    <string name="msg_ss_saved_unchecked">Account saved. ScreenScraper could not be reached to check it.</string>
+    <string name="msg_ss_malformed">That user name or password cannot be used.</string>
+    <string name="msg_meta_quota">ScreenScraper daily quota used up, it resumes tomorrow. %1$s fields filled.</string>
     <string name="msg_meta_nothing">Every source is switched off.</string>
 </resources>
