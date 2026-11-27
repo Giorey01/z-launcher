@@ -19,6 +19,8 @@
 
     <!-- Usage access (granted by the user in the system settings): play time from the app usage events (RF-40). -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- Uninstall from the Y menu of an app: the system asks the user to confirm. -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <!-- Only the apps with a launcher activity are visible (RF-06); QUERY_ALL_PACKAGES is not needed. -->
     <queries>

@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.Text
@@ -19,12 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.zlauncher.R
+import dev.zlauncher.apps.AppSystemActions
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.Overlay
 import dev.zlauncher.nav.Screen
@@ -43,7 +47,8 @@ private val ICON = 97.dp
 /**
  * The Y menu of an app in the drawer: the icon and label at the left, the entries at the right. Pin adds the app
  * to the dock or removes it; Move to a console opens the list of consoles to file it under (a recomp or a port
- * then sits with that console's games). B closes the menu.
+ * then sits with that console's games); App info opens the system page of the app (cache, data, permissions);
+ * Uninstall asks the system to remove it, and is missing for system apps. B closes the menu.
  */
 @Composable
 fun AppMenu(app: AppViewModel, menu: Overlay.AppMenu) {
@@ -54,11 +59,12 @@ fun AppMenu(app: AppViewModel, menu: Overlay.AppMenu) {
     val file = MenuEntry(Icons.Rounded.SportsEsports, stringResource(R.string.menu_file_console), submenu = true) {
         app.open(Screen.ConsolePicker(menu.packageName, menu.label))
     }
+    val entries = listOf(pin, file) + systemEntries(app, menu.packageName)
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f))) {
         Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Preview(menu.packageName, menu.label, Modifier.weight(1f))
             MenuPanel(
-                listOf(pin, file),
+                entries,
                 ROW,
                 menu.packageName,
                 RoundedCornerShape(28.dp),
@@ -66,6 +72,22 @@ fun AppMenu(app: AppViewModel, menu: Overlay.AppMenu) {
             )
         }
     }
+}
+
+/** App info, and Uninstall when Android allows it; both close the menu, the list is read again on return. */
+@Composable
+private fun systemEntries(app: AppViewModel, packageName: String): List<MenuEntry> {
+    val context = LocalContext.current
+    val info = MenuEntry(Icons.Rounded.Info, stringResource(R.string.menu_app_info)) {
+        app.overlay = null
+        AppSystemActions.openDetails(context, packageName)
+    }
+    if (!AppSystemActions.canUninstall(context, packageName)) return listOf(info)
+    val remove = MenuEntry(Icons.Rounded.Delete, stringResource(R.string.menu_uninstall)) {
+        app.overlay = null
+        AppSystemActions.uninstall(context, packageName)
+    }
+    return listOf(info, remove)
 }
 
 /** The app's icon and its label under it. */

@@ -318,6 +318,8 @@
     <string name="menu_pin_dock">Pin to the dock</string>
     <string name="menu_unpin_dock">Remove from the dock</string>
     <string name="menu_file_console">Move to a console…</string>
+    <string name="menu_app_info">App info (cache, data)</string>
+    <string name="menu_uninstall">Uninstall</string>
     <string name="menu_unfile_console">Remove from the console</string>
     <string name="console_picker_title">Move %1$s to a console</string>
     <string name="console_picker_hint">The app shows up with the games of the console you pick, and starts as itself.</string>

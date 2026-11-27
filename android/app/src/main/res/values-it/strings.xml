@@ -318,6 +318,8 @@
     <string name="menu_pin_dock">Aggiungi al dock</string>
     <string name="menu_unpin_dock">Togli dal dock</string>
     <string name="menu_file_console">Sposta in una console…</string>
+    <string name="menu_app_info">Info app (cache, dati)</string>
+    <string name="menu_uninstall">Disinstalla</string>
     <string name="menu_unfile_console">Togli dalla console</string>
     <string name="console_picker_title">Sposta %1$s in una console</string>
     <string name="console_picker_hint">L\'app compare tra i giochi della console che scegli e si avvia da sola.</string>
