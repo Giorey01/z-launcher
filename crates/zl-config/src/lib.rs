@@ -23,6 +23,7 @@ pub mod hltb;
 pub mod library;
 pub mod libretro;
 pub mod media;
+pub mod meta;
 pub mod net;
 pub mod organization;
 pub mod platforms;

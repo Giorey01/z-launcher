@@ -102,6 +102,7 @@ class SettingsRows(
         Page.Emulators -> LibraryRows(app, model, context).emulators()
         Page.Metadata -> MetadataRows(app, model, context).root()
         Page.MetaFields -> MetadataRows(app, model, context).fields()
+        is Page.Unmatched -> MetadataRows(app, model, context).unmatched()
         else -> emptyList()
     }
 

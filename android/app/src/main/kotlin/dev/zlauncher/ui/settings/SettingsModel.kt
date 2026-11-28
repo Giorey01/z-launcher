@@ -18,9 +18,11 @@ import dev.zlauncher.core.nativecore.LibraryMode
 import dev.zlauncher.core.nativecore.MetaConfig
 import dev.zlauncher.core.nativecore.ScreenScraperState
 import dev.zlauncher.core.nativecore.MetaReport
+import dev.zlauncher.core.nativecore.MetaSource
 import dev.zlauncher.core.nativecore.PlatformEmulatorSetting
 import dev.zlauncher.core.nativecore.RomRoot
 import dev.zlauncher.core.nativecore.SteamAccount
+import dev.zlauncher.core.nativecore.UnmatchedGame
 import dev.zlauncher.launch.toMessage
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.UiMessage
@@ -59,6 +61,12 @@ sealed interface Page {
 
     /** The fields the Chosen fields mode replaces. */
     data object MetaFields : Page
+
+    /** The games one metadata source did not find, by console. */
+    data class Unmatched(
+        /** The source. */
+        val source: MetaSource,
+    ) : Page
 
     /** Whether to apply the settings of a theme too. */
     data class ApplyTheme(
@@ -134,6 +142,8 @@ data class SettingsData(
     val steam: SteamAccount = SteamAccount(false, null),
     /** The metadata choices, `null` until read. */
     val meta: MetaConfig? = null,
+    /** The games the source of the open [Page.Unmatched] page did not find; empty on any other page. */
+    val unmatched: List<UnmatchedGame> = emptyList(),
     /** Whether ScreenScraper can be used in this build, and the stored account's name. */
     val screenScraper: ScreenScraperState = ScreenScraperState(false, null),
 )
@@ -310,6 +320,7 @@ class SettingsModel(private val app: AppViewModel) {
 
     /** Reads the data the lists need from the core again. */
     fun reload() {
+        val open = page
         app.viewModelScope.launch {
             try {
                 val packages = app.zl.apps.list().map { it.packageName }
@@ -325,6 +336,7 @@ class SettingsModel(private val app: AppViewModel) {
                         steam = core.steamAccount(),
                         meta = core.metadataConfig(),
                         screenScraper = core.screenscraperState(),
+                        unmatched = (open as? Page.Unmatched)?.let { core.unmatchedGames(it.source) }.orEmpty(),
                     )
                 }
             } catch (e: CoreException) {

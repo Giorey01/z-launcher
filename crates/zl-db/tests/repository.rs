@@ -544,6 +544,44 @@ fn meta_lookups_are_recorded_per_source() -> TestResult {
     Ok(())
 }
 
+/// The unmatched games of a source are those it answered "no" for, sorted by platform and title;
+/// the field sources are kept per game and field, replaced by a newer write.
+#[test]
+fn unmatched_games_and_field_sources() -> TestResult {
+    let db = Db::open_in_memory()?;
+    let root = db.upsert_root("/roms", true)?;
+    let b = db.upsert_game(&game(root, "gba", "Beta", "/roms/gba/b.gba"), 1)?;
+    let a = db.upsert_game(&game(root, "gba", "alpha", "/roms/gba/a.gba"), 1)?;
+    let n = db.upsert_game(&game(root, "nes", "Zed", "/roms/nes/z.nes"), 1)?;
+    let known = db.upsert_game(&game(root, "gba", "Known", "/roms/gba/k.gba"), 1)?;
+    for (id, matched) in [(b, false), (a, false), (n, false), (known, true)] {
+        db.record_meta_lookup(id, "hltb", matched, 50)?;
+    }
+    db.record_meta_lookup(b, "other", false, 50)?;
+    let got: Vec<_> = db
+        .unmatched_games("hltb")?
+        .into_iter()
+        .map(|g| (g.platform_id, g.title, g.checked_at))
+        .collect();
+    let want = [
+        ("gba", "alpha", 50),
+        ("gba", "Beta", 50),
+        ("nes", "Zed", 50),
+    ];
+    assert_eq!(got.len(), want.len());
+    for (got, want) in got.iter().zip(want) {
+        assert_eq!((got.0.as_str(), got.1.as_str(), got.2), want);
+    }
+    db.record_field_source(a, "genres", "libretrodb", 1)?;
+    db.record_field_source(a, "genres", "esde", 2)?;
+    db.record_field_source(a, "developer", "esde", 2)?;
+    let sources = db.field_sources(a)?;
+    assert_eq!(sources["genres"], "esde");
+    assert_eq!(sources.len(), 2);
+    assert!(db.field_sources(b)?.is_empty());
+    Ok(())
+}
+
 /// The catalogue name of a game is kept per game, replaced by a newer one, and removed with the
 /// game; the media table accepts the sources of the later migrations.
 #[test]

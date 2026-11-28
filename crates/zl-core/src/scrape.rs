@@ -85,15 +85,47 @@ pub enum KeyCheck {
     Offline,
 }
 
-/// Receives the progress of a run and can cancel it. Called on the running thread.
+/// What one source is doing in a metadata run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SourceState {
+    /// It is going through the games.
+    Running,
+    /// It was left out: it needs the network and downloads wait for an unmetered connection.
+    WaitingForWifi,
+    /// Its daily allowance of requests is used up.
+    QuotaReached,
+    /// Its service kept refusing with "too many requests".
+    RateLimited,
+    /// It cannot be used: this build lacks its credentials, or its service is closed.
+    Unavailable,
+    /// It went through every game.
+    Done,
+    /// It stopped on a problem: no key, a refused key, or the network.
+    Failed,
+    /// The user stopped the run.
+    Cancelled,
+}
+
+/// Receives the progress of a run and can cancel it. Called on the running threads: a metadata
+/// run calls it from several at once, so an implementation must be ready for that.
 pub trait ScrapeProgress: Send + Sync {
-    /// `done` of `total` games are finished.
+    /// `done` of `total` games are finished (a run of one source).
     fn on_game(&self, done: u32, total: u32);
     /// Whether the user asked to stop.
     fn is_cancelled(&self) -> bool;
-    /// The orchestrator moves on to `source`; the games counted by [`ScrapeProgress::on_game`]
-    /// restart from zero. A run of one source never calls it.
-    fn on_source(&self, _source: ScraperSource) {}
+    /// A metadata run: `source` has gone through `done` of its `total` games and is in `state`.
+    /// Sent when a source starts, as it moves (not more often than the configured interval) and
+    /// when it ends.
+    fn on_source_progress(
+        &self,
+        _source: ScraperSource,
+        _done: u32,
+        _total: u32,
+        _state: SourceState,
+    ) {
+    }
+    /// A metadata run: `done` of `total` games are finished, summed over the sources that run.
+    fn on_overall_progress(&self, _done: u32, _total: u32) {}
 }
 
 /// What happened to one game.

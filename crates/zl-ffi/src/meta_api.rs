@@ -10,7 +10,7 @@ use zl_net::UreqClient;
 
 use crate::core_object::Core;
 use crate::error::CoreError;
-use crate::orchestrator_api::MetaSource;
+use crate::orchestrator_api::{MetaSource, SourceState};
 
 /// Result of a core call.
 type Res<T> = Result<T, CoreError>;
@@ -106,8 +106,11 @@ pub trait ScrapeListener: Send + Sync {
     fn on_game(&self, done: u32, total: u32);
     /// Whether the user asked to stop.
     fn is_cancelled(&self) -> bool;
-    /// The run moves on to `source`: the games counted by `on_game` restart from zero.
-    fn on_source(&self, source: MetaSource);
+    /// A metadata run: `source` has gone through `done` of its `total` games and is in `state`.
+    /// Called from several threads, one per source.
+    fn on_source_progress(&self, source: MetaSource, done: u32, total: u32, state: SourceState);
+    /// A metadata run: `done` of `total` games are finished, summed over the running sources.
+    fn on_overall_progress(&self, done: u32, total: u32);
 }
 
 /// Adapts the foreign listener to the core's progress trait.
@@ -123,10 +126,20 @@ impl core::ScrapeProgress for Bridge {
         self.0.is_cancelled()
     }
     /// Forwards to Kotlin.
-    fn on_source(&self, source: zl_db::ScraperSource) {
+    fn on_source_progress(
+        &self,
+        source: zl_db::ScraperSource,
+        done: u32,
+        total: u32,
+        state: core::SourceState,
+    ) {
         if let Some(source) = MetaSource::from_core(source) {
-            self.0.on_source(source);
+            self.0.on_source_progress(source, done, total, state.into());
         }
+    }
+    /// Forwards to Kotlin.
+    fn on_overall_progress(&self, done: u32, total: u32) {
+        self.0.on_overall_progress(done, total);
     }
 }
 

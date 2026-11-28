@@ -55,6 +55,12 @@ sealed interface Control {
         val onSelect: (Int) -> Unit,
     ) : Control
 
+    /** A bar under the title that shows how far a long job has got; it takes no input. */
+    data class Progress(
+        /** Fraction done, 0 to 1. */
+        val fraction: Float,
+    ) : Control
+
     /** A text at the right (a value that is only shown, or a check mark with [text] `✓`). */
     data class Value(
         /** The text. */

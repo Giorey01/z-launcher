@@ -84,6 +84,7 @@ private fun pageTitle(model: SettingsModel): String =
         Page.Emulators -> stringResource(R.string.st_emulators)
         Page.Metadata -> stringResource(R.string.st_metadata)
         Page.MetaFields -> stringResource(R.string.st_meta_fields_title)
+        is Page.Unmatched -> stringResource(R.string.st_meta_unmatched_title, stringResource(metaSourceName(page.source)))
         else -> ""
     }
 
@@ -104,7 +105,7 @@ fun SettingsMain(app: AppViewModel) {
     val model = app.settings
     val context = LocalContext.current
     val run = model.artDownload
-    val rows = remember(theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport, run?.source, run?.done) {
+    val rows = remember(theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport, run?.revision, run?.done) {
         SettingsRows(app, model, theme, context).build()
     }
     PickerEffects(model)

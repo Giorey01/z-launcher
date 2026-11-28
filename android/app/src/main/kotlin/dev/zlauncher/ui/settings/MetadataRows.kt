@@ -24,9 +24,14 @@ import dev.zlauncher.core.nativecore.MetaConfig
 import dev.zlauncher.core.nativecore.MetaMode
 import dev.zlauncher.core.nativecore.MetaSource
 import dev.zlauncher.core.nativecore.MetaTrigger
+import dev.zlauncher.core.nativecore.SourceState
 import dev.zlauncher.core.nativecore.SourceStatus
 import dev.zlauncher.nav.AppViewModel
+import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.UiMessage
+
+/** Percent of a whole, for the overall bar. */
+private const val PERCENT = 100L
 
 /** Id of the "Run now" row. */
 private const val RUN_ROW = "meta_run"
@@ -46,6 +51,21 @@ private fun infoOf(source: MetaSource): SourceInfo = when (source) {
     MetaSource.GAME_TDB -> SourceInfo(R.string.st_meta_src_gametdb, R.string.st_meta_src_gametdb_sub, Icons.Rounded.Album)
     MetaSource.SWITCH -> SourceInfo(R.string.st_meta_src_switch, R.string.st_meta_src_switch_sub, Icons.Rounded.Gamepad)
 }
+
+/** The name of what a source is doing. */
+private fun stateName(state: SourceState): Int = when (state) {
+    SourceState.RUNNING -> R.string.st_meta_state_running
+    SourceState.WAITING_FOR_WIFI -> R.string.st_meta_state_wifi
+    SourceState.QUOTA_REACHED -> R.string.st_meta_state_quota
+    SourceState.RATE_LIMITED -> R.string.st_meta_state_rate
+    SourceState.UNAVAILABLE -> R.string.st_meta_state_unavailable
+    SourceState.DONE -> R.string.st_meta_state_done
+    SourceState.FAILED -> R.string.st_meta_state_failed
+    SourceState.CANCELLED -> R.string.st_meta_state_cancelled
+}
+
+/** The name of a source, for titles outside this file. */
+internal fun metaSourceName(source: MetaSource): Int = infoOf(source).name
 
 /** The string of a field. */
 private fun nameOf(field: FillField): Int = when (field) {
@@ -85,7 +105,9 @@ class MetadataRows(private val app: AppViewModel, private val model: SettingsMod
     /** The rows of the page; empty until the core's answer arrives. */
     fun root(): List<SettingRow> {
         val config = model.data.meta ?: return listOf(runRow())
-        val rows = config.sourcesOrder.map { sourceRow(it, config) }.toMutableList()
+        val rows = mutableListOf<SettingRow>()
+        overallRow()?.let { rows += it }
+        rows += config.sourcesOrder.map { sourceRow(it, config) }
         rows += screenScraperRow()
         rows += SettingRow(
             "meta_wifi",
@@ -104,6 +126,35 @@ class MetadataRows(private val app: AppViewModel, private val model: SettingsMod
             onActivate = { model.push(Page.MetaFields) }
         )
         rows += runRow()
+        return rows
+    }
+
+    /**
+     * The games the source of the open page did not find, a heading per console and a row per game. A opens the game
+     * sheet, where the title can be fixed; "Run now" then asks the source again.
+     */
+    fun unmatched(): List<SettingRow> {
+        val games = model.data.unmatched
+        if (games.isEmpty()) {
+            return listOf(SettingRow("unm_none", Icons.Rounded.Search, s(R.string.st_meta_unmatched_none)))
+        }
+        val rows = mutableListOf<SettingRow>()
+        var console: String? = null
+        for (item in games) {
+            val game = item.game
+            if (game.platformId != console) {
+                console = game.platformId
+                rows += SettingRow("unm_head_$console", Icons.Rounded.Gamepad, game.platformName, s(R.string.st_meta_unmatched_open))
+            }
+            rows += SettingRow(
+                "unm_${game.id}",
+                Icons.Rounded.Search,
+                game.displayTitle,
+                null,
+                Control.Chevron,
+                onActivate = { app.open(Screen.GameInfo(game)) }
+            )
+        }
         return rows
     }
 
@@ -135,8 +186,9 @@ class MetadataRows(private val app: AppViewModel, private val model: SettingsMod
             "meta_src_${source.name}",
             info.icon,
             s(info.name),
-            lastRun(source) ?: s(info.sub),
-            Control.Dropdown(options, selected) { choice -> place(source, choice, config) }
+            progressLine(source) ?: s(R.string.st_meta_src_unmatched_hint, lastRun(source) ?: s(info.sub)),
+            Control.Dropdown(options, selected) { choice -> place(source, choice, config) },
+            onSecondary = { model.push(Page.Unmatched(source)) }
         )
     }
 
@@ -162,6 +214,33 @@ class MetadataRows(private val app: AppViewModel, private val model: SettingsMod
                 if (state.available) model.wantScreenScraper = true else app.message = UiMessage(R.string.msg_ss_unavailable)
             }
         )
+    }
+
+    /** The run going on now, `null` when none. */
+    private fun running(): ArtDownload? = model.artDownload?.takeIf { model.resultRowRunning == RUN_ROW }
+
+    /** The overall bar, shown at the top of the page while a run goes on. */
+    private fun overallRow(): SettingRow? {
+        val (done, total) = running()?.overall ?: return null
+        val percent = if (total > 0) (done * PERCENT / total).toInt() else 0
+        return SettingRow(
+            "meta_overall",
+            Icons.Rounded.Download,
+            s(R.string.st_meta_overall, percent),
+            s(R.string.st_meta_overall_sub, done, total),
+            Control.Progress(if (total > 0) done.toFloat() / total else 0f)
+        )
+    }
+
+    /** What [source] is doing in the run going on now: its own count and its state; `null` outside a run. */
+    private fun progressLine(source: MetaSource): String? {
+        val run = running()?.sources?.get(source) ?: return null
+        val state = s(stateName(run.state))
+        return if (run.total > 0 && run.state != SourceState.WAITING_FOR_WIFI) {
+            s(R.string.st_meta_src_progress, state, run.done, run.total)
+        } else {
+            state
+        }
     }
 
     /** What the last run did with [source], `null` before the first run or when the source did not take part. */
@@ -214,14 +293,12 @@ class MetadataRows(private val app: AppViewModel, private val model: SettingsMod
         onActivate = ::run
     )
 
-    /** The line under "Run now": the source and games done while it runs, else the last result. */
+    /** The line under "Run now": the stop hint while it runs, else the last result. */
     private fun runSubtitle(): String {
-        val running = model.artDownload?.takeIf { model.resultRowRunning == RUN_ROW }
-        val source = running?.source
-        val done = running?.done
+        val running = running()
         val message = model.result?.takeIf { model.resultRow == RUN_ROW }
         return when {
-            source != null -> s(R.string.st_meta_progress, s(infoOf(source).name), done?.first ?: 0, done?.second ?: 0)
+            running?.overall != null -> s(R.string.st_meta_progress)
             model.busy && model.resultRowRunning == RUN_ROW -> s(R.string.st_working)
             else -> message?.let { formatUiMessage(context, it) } ?: s(R.string.st_meta_run_sub)
         }

@@ -34,6 +34,7 @@ mod libretro;
 mod media;
 mod meta;
 mod meta_config;
+mod meta_progress;
 mod music;
 mod orchestrator;
 mod platform_root;
@@ -58,6 +59,7 @@ mod theme_select;
 mod theme_store;
 mod thumbnails_meta;
 mod types;
+mod unmatched;
 mod user_settings;
 
 use std::path::{Path, PathBuf};
@@ -83,7 +85,9 @@ pub use music::music_queue;
 pub use orchestrator::{MetaReport, MetaTrigger, SourceReport, SourceStatus};
 pub use platform_root::PlatformRoot;
 pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
-pub use scrape::{ImageScrapeReport, KeyCheck, ScrapeProgress, ScrapeStop, ScrapeTarget};
+pub use scrape::{
+    ImageScrapeReport, KeyCheck, ScrapeProgress, ScrapeStop, ScrapeTarget, SourceState,
+};
 pub use screenscraper::{AccountCheck, ScreenScraperReport, ScreenScraperState, ScreenScraperStop};
 pub use search::FuzzySearch;
 pub use secrets::{MemorySecrets, SecretStore};
@@ -94,6 +98,7 @@ pub use types::{
     InstalledView, LibraryMode, Plan, PlatformEmulatorSetting, PlatformEntry, ProposedDefault,
     RootInfo, ScraperConfig, SortOrder,
 };
+pub use unmatched::UnmatchedGame;
 
 /// The service: an open library database and the platform data, shared by every call.
 pub struct Service {

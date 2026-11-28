@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -113,7 +114,17 @@ private fun InlineControl(row: SettingRow) {
     when (val control = row.control) {
         is Control.Slider -> SliderControl(control)
         is Control.Swatches -> SwatchesControl(control)
+        is Control.Progress -> ProgressBar(control.fraction)
         else -> Unit
+    }
+}
+
+/** A thin bar filled with the accent up to [fraction]. */
+@Composable
+private fun ProgressBar(fraction: Float) {
+    val theme = LocalZTheme.current
+    Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(6.dp).background(theme.innerDark, CircleShape)) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(6.dp).background(theme.accentBrush(), CircleShape))
     }
 }
 
