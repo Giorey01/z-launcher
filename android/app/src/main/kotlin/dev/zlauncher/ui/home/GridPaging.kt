@@ -135,9 +135,13 @@ class GridPager(
     /** Distance in px between two rows: measured on two visible rows (it includes any spacing), else the row height. */
     private fun rowStride(): Int {
         val items = grid.layoutInfo.visibleItemsInfo
-        val first = items.firstOrNull() ?: return 0
-        val next = items.firstOrNull { it.index / columns > first.index / columns } ?: return first.size.height
-        return (next.offset.y - first.offset.y) / (next.index / columns - first.index / columns)
+        val first = items.firstOrNull()
+        val next = first?.let { f -> items.firstOrNull { it.index / columns > f.index / columns } }
+        return when {
+            first == null -> 0
+            next == null -> first.size.height
+            else -> (next.offset.y - first.offset.y) / (next.index / columns - first.index / columns)
+        }
     }
 
     /** Animates the grid so the first row of [page] is at the top, in [PAGE_TURN_MS], then snaps the last pixels. */
@@ -189,7 +193,8 @@ fun rememberGridPager(grid: LazyGridState, memory: FocusMemory, keys: List<Strin
     val rows = pager.rows
     LaunchedEffect(on, focused, rows) {
         // A page turn in progress already goes to the page of the focused cell: do not restart it.
-        if (on && focused >= 0 && rows > 0 && !grid.isScrollInProgress) pager.scrollToPage(pageOf(focused, columns, rows))
+        val ready = on && focused >= 0 && rows > 0
+        if (ready && !grid.isScrollInProgress) pager.scrollToPage(pageOf(focused, columns, rows))
     }
     return pager.takeIf { on }
 }
@@ -214,6 +219,7 @@ private val PagerBringIntoView = object : BringIntoViewSpec {
 }
 
 /** Wraps a grid: turns the page on D-pad presses past its edge and draws the page arrows over its right side. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PagingFrame(pager: GridPager?, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val scope = rememberCoroutineScope()
