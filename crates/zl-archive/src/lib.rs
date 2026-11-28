@@ -8,8 +8,11 @@
     clippy::cognitive_complexity
 )]
 
+mod entries;
 mod options;
 pub mod rar;
+
+pub use entries::{list, read_entry, EntryInfo};
 
 use options::{zip_entry_path, Meter};
 pub use options::{ExtractOptions, Progress};
