@@ -6,6 +6,7 @@ import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.zlauncher.R
+import dev.zlauncher.core.CoreProvider
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.raPlatforms
 import dev.zlauncher.pods.Pod
@@ -26,7 +27,7 @@ internal const val ROUTE_MATCH = "match"
  * The built-in Achievements Pod (RF-32, RF-53 to RF-56, RF-79): a tab on the game's sheet with the achievements of the
  * game (RetroAchievements through its hash, Steam through its app id), a badge with the count ("12/40"), the screens
  * of the RetroAchievements account and of the match by hand, and, after a session, a notice for what was won
- * ([AchievementsWatcher]). It uses the same slots as a Pod from outside; the core it reads is [BuiltinCore].
+ * ([AchievementsWatcher]). It uses the same slots as a Pod from outside; the core it reads comes from [BuiltinServices].
  */
 class AchievementsPod : Pod {
     override val id: String = POD_ID
@@ -34,13 +35,17 @@ class AchievementsPod : Pod {
 
     override fun title(context: Context): String = context.getString(R.string.pod_ach_title)
 
-    override fun slots(): List<PodSlot> = listOf(
+    override fun slots(context: Context): List<PodSlot> =
+        slotsWith { game -> badgeOf(context.builtinServices().core, game) }
+
+    /** The slots of the Pod; [badge] gives the text of the badge of a game (the app reads it from the core). */
+    internal fun slotsWith(badge: suspend (GameEntry) -> String?): List<PodSlot> = listOf(
         PodSlot.GameTab(
             label = "Achievements",
             condition = { hasAchievements(it.platformId, consolePlatforms) },
             content = { host, game -> AchievementsTab(host, game) },
         ),
-        PodSlot.GameBadge { game -> badgeOf(game) },
+        PodSlot.GameBadge(badge),
         PodSlot.SettingsSection("RetroAchievements", PodRoute(ROUTE_ACCOUNT)),
     )
 
@@ -58,7 +63,7 @@ class AchievementsPod : Pod {
         const val POD_ID = "builtin.achievements"
 
         /** The count for the badge of [game] from the last reading ("12/40"); no network. */
-        private suspend fun badgeOf(game: GameEntry): String? =
-            if (hasAchievements(game.platformId, consolePlatforms)) BuiltinCore.call { it.achievementsBadge(game.id) } else null
+        private suspend fun badgeOf(core: CoreProvider, game: GameEntry): String? =
+            if (hasAchievements(game.platformId, consolePlatforms)) core.call { it.achievementsBadge(game.id) } else null
     }
 }

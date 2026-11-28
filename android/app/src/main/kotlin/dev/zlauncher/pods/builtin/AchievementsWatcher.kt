@@ -19,7 +19,7 @@ object AchievementsWatcher {
     suspend fun afterSession(app: AppViewModel, gameId: Long) {
         val theme = app.theme.value ?: return
         val language = steamLanguage(Locale.getDefault().language)
-        val news = runCatching { BuiltinCore.call { it.achievementsAfterSession(gameId, language) } }.getOrNull().orEmpty()
+        val news = runCatching { app.zl.core.call { it.achievementsAfterSession(gameId, language) } }.getOrNull().orEmpty()
         val context: Context = app.zl
         val text = unlockToast(
             news,
@@ -32,9 +32,9 @@ object AchievementsWatcher {
     }
 
     /** Reads the achievements of [gameId] (the cache answers when it is fresh) so the session has a reading to compare with. */
-    suspend fun beforeSession(gameId: Long) {
+    suspend fun beforeSession(app: AppViewModel, gameId: Long) {
         val language = steamLanguage(Locale.getDefault().language)
-        runCatching { BuiltinCore.call { it.achievements(gameId, language, false) } }
+        runCatching { app.zl.core.call { it.achievements(gameId, language, false) } }
     }
 
     /** A host for the Pod over the app, to show the notice with. */

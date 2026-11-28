@@ -1,7 +1,5 @@
 package dev.zlauncher.pods.builtin
 
-import dev.zlauncher.core.CoreProvider
-import dev.zlauncher.core.nativecore.Core
 import dev.zlauncher.core.nativecore.NewUnlock
 
 /** Platform that holds the Steam games. A format fact (the folder of the `.steamappid` files). */
@@ -12,19 +10,6 @@ const val NEWS_MAX_TITLES = 3
 
 /** Share of 100 in a percentage. */
 private const val PERCENT = 100
-
-/**
- * The core for the Pods built into the launcher (the Achievements Pod). It is set once by the application; a Pod
- * from outside has no such door and goes through `PodHost`.
- */
-object BuiltinCore {
-    /** The provider the application opened; `null` before it did (and in tests that do not need it). */
-    @Volatile
-    var provider: CoreProvider? = null
-
-    /** Runs [block] on the core; `null` when there is no provider. Core errors propagate. */
-    suspend fun <T> call(block: (Core) -> T): T? = provider?.call(block)
-}
 
 /** The Steam name of the language of the app: the texts of Steam achievements come in it. */
 fun steamLanguage(language: String): String = if (language.lowercase().startsWith("it")) "italian" else "english"

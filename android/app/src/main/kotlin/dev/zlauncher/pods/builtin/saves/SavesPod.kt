@@ -10,7 +10,6 @@ import dev.zlauncher.pods.Pod
 import dev.zlauncher.pods.PodHost
 import dev.zlauncher.pods.PodRoute
 import dev.zlauncher.pods.PodSlot
-import java.util.Locale
 
 /**
  * What the screens of the saves vault ask the back key to do first: close their open dialog. The launcher's back
@@ -35,13 +34,13 @@ class SavesPod : Pod {
 
     override fun title(context: Context): String = context.getString(R.string.saves_title)
 
-    override fun slots(): List<PodSlot> {
-        val label = if (Locale.getDefault().language == "it") "Salvataggi" else "Saves"
-        return listOf(
-            PodSlot.StartMenu(label, Icons.Rounded.Save, PodRoute("main")),
-            PodSlot.GameTab(label, content = { host, game -> SavesTab(host, game) }),
-        )
-    }
+    override fun slots(context: Context): List<PodSlot> = slotsLabeled(title(context))
+
+    /** The slots of the Pod, both named [label] (the app gives the title in its language). */
+    internal fun slotsLabeled(label: String): List<PodSlot> = listOf(
+        PodSlot.StartMenu(label, Icons.Rounded.Save, PodRoute("main")),
+        PodSlot.GameTab(label, content = { host, game -> SavesTab(host, game) }),
+    )
 
     @Composable
     override fun Content(host: PodHost, route: PodRoute) {

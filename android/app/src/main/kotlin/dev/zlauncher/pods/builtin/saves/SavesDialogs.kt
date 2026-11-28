@@ -146,7 +146,6 @@ private fun VersionDialog(state: SavesState, d: SavesDialog.Version) {
 @Composable
 private fun UnreachableDialog(state: SavesState, emulator: SaveEmulator, pickers: Pickers) {
     val context = LocalContext.current
-    val app = state.application()
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     val close = { state.dialog = null }
@@ -163,7 +162,7 @@ private fun UnreachableDialog(state: SavesState, emulator: SaveEmulator, pickers
             )
             "SHIZUKU_NO_PERMISSION" -> PadButton(
                 stringResource(R.string.saves_request_shizuku),
-                { app.shizuku.requestPermission { state.reload() }; close() },
+                { state.requestShizuku(); close() },
                 main,
             )
             "SHIZUKU_NOT_INSTALLED", "SHIZUKU_NOT_RUNNING" -> PadButton(
