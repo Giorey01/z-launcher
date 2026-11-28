@@ -1,0 +1,225 @@
+//! The PC games half of the [`Core`] object: examining a folder with an exe, adding it as a game
+//! of the "PC" folder, and the settings of the pipeline (default client, storage folder of each
+//! client, copy instead of move). The contract is in `docs/spec/pc-games.md`.
+
+use std::path::Path;
+use std::sync::Arc;
+
+use zl_core as core;
+
+use crate::core_object::Core;
+use crate::error::CoreError;
+use crate::scan::{Bridge, ScanListener};
+
+/// Result of a core call.
+type Res<T> = Result<T, CoreError>;
+
+/// An executable of a game folder that is a Windows image.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PcExecutable {
+    /// Absolute path.
+    pub path: String,
+    /// Path inside the game folder, with `/` separators.
+    pub relative: String,
+    /// 32 or 64 (PE32 or PE32+).
+    pub bits: u8,
+    /// `x86`, `x64`, `arm64` or `other`.
+    pub machine: String,
+}
+
+impl From<core::PcExecutable> for PcExecutable {
+    /// Paths as text, the machine by its code.
+    fn from(e: core::PcExecutable) -> Self {
+        PcExecutable {
+            path: e.path.to_string_lossy().into_owned(),
+            relative: e.relative,
+            bits: e.pe.bits,
+            machine: e.pe.machine.as_str().to_string(),
+        }
+    }
+}
+
+/// What a folder holds, for the exe picker.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PcFolderExam {
+    /// The title: the folder's name, cleaned.
+    pub title: String,
+    /// The executables that can be the game, in order (empty when `code` is `no_executable` or
+    /// `not_pe`).
+    pub executables: Vec<PcExecutable>,
+    /// `None` when exactly one executable is left; else `no_executable`, `not_pe` or
+    /// `ambiguous_executable` (the user picks from `executables`).
+    pub code: Option<String>,
+}
+
+/// What to add.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PcGameRequest {
+    /// The game folder (absolute path).
+    pub folder: String,
+    /// The exe to run, a path inside `folder`, when it was already chosen.
+    pub exe: Option<String>,
+    /// The title; the cleaned folder name when absent or blank.
+    pub title: Option<String>,
+    /// The client (emulator id); the default client of the settings when absent.
+    pub client: Option<String>,
+}
+
+impl From<PcGameRequest> for core::PcGameRequest {
+    /// Field by field.
+    fn from(r: PcGameRequest) -> Self {
+        core::PcGameRequest {
+            folder: r.folder,
+            exe: r.exe,
+            title: r.title,
+            client: r.client,
+        }
+    }
+}
+
+/// The result of adding a game.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum PcAddResult {
+    /// The game is in the library.
+    Added {
+        /// Its id.
+        game_id: i64,
+    },
+    /// Nothing was added.
+    Refused {
+        /// `no_executable`, `ambiguous_executable`, `not_pe`, `client_missing`,
+        /// `client_unsupported`, `storage_not_set`, `storage_unreachable`, `move_failed` or
+        /// `already_added`.
+        code: String,
+        /// For `ambiguous_executable`: what to choose from.
+        candidates: Vec<PcExecutable>,
+        /// For `already_added`: the game that has the exe.
+        game_id: Option<i64>,
+    },
+}
+
+impl From<core::PcAddOutcome> for PcAddResult {
+    /// The code of the error, with the candidates or the game it carries.
+    fn from(o: core::PcAddOutcome) -> Self {
+        match o {
+            core::PcAddOutcome::Added { game_id } => PcAddResult::Added { game_id },
+            core::PcAddOutcome::Refused { error } => {
+                let code = error.code().to_string();
+                let (candidates, game_id) = match error {
+                    core::PcError::AmbiguousExecutable { candidates } => {
+                        (candidates.into_iter().map(Into::into).collect(), None)
+                    }
+                    core::PcError::AlreadyAdded { game_id } => (Vec::new(), Some(game_id)),
+                    _ => (Vec::new(), None),
+                };
+                PcAddResult::Refused {
+                    code,
+                    candidates,
+                    game_id,
+                }
+            }
+        }
+    }
+}
+
+/// A client that can run PC games from an exe, installed on the device.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PcClient {
+    /// Emulator id (`droiddeck`).
+    pub id: String,
+    /// Display name.
+    pub name: String,
+    /// How games are put into it (`scanned_folder`).
+    pub strategy: String,
+    /// Its games storage folder, when the user set one.
+    pub storage: Option<String>,
+}
+
+impl From<core::PcClient> for PcClient {
+    /// The strategy by its code.
+    fn from(c: core::PcClient) -> Self {
+        PcClient {
+            id: c.id,
+            name: c.name,
+            strategy: c.strategy.as_str().to_string(),
+            storage: c.storage,
+        }
+    }
+}
+
+#[uniffi::export]
+impl Core {
+    /// Looks at a game folder: its executables (installers dropped, headers read) and the title.
+    /// Works on any folder; it changes nothing.
+    pub fn examine_pc_folder(&self, folder: String) -> PcFolderExam {
+        let path = Path::new(&folder);
+        match core::examine_folder(path) {
+            Ok(exam) => {
+                let code = (exam.executables.len() > 1).then(|| "ambiguous_executable".into());
+                PcFolderExam {
+                    title: exam.title,
+                    executables: exam.executables.into_iter().map(Into::into).collect(),
+                    code,
+                }
+            }
+            Err(e) => PcFolderExam {
+                title: core::title_of_folder(path),
+                executables: Vec::new(),
+                code: Some(e.code().to_string()),
+            },
+        }
+    }
+
+    /// Adds a PC game from a folder (examine, place the folder in the client's storage, write
+    /// `windows/<Title>.localgameid`, rescan). A refusal is a `PcAddResult::Refused` with its
+    /// code; `CoreError` is for what broke. Blocks (it may copy a whole game): call it off the
+    /// main thread.
+    pub fn add_pc_game(
+        &self,
+        request: PcGameRequest,
+        listener: Arc<dyn ScanListener>,
+    ) -> Res<PcAddResult> {
+        let outcome = self
+            .service()
+            .add_pc_game(&request.into(), &Bridge(listener))?;
+        Ok(outcome.into())
+    }
+
+    /// The installed clients that have a PC import strategy, with their storage folder.
+    pub fn pc_clients(&self, packages: Vec<String>) -> Res<Vec<PcClient>> {
+        let clients = self.service().pc_clients(&packages)?;
+        Ok(clients.into_iter().map(Into::into).collect())
+    }
+
+    /// The client used for non-Steam games when none is chosen for the game.
+    pub fn pc_default_client(&self) -> Res<Option<String>> {
+        Ok(self.service().pc_default_client()?)
+    }
+
+    /// Sets (or with `None` clears) the default client; a client without a strategy is
+    /// `InvalidInput`.
+    pub fn set_pc_default_client(&self, client: Option<String>) -> Res<()> {
+        Ok(self.service().set_pc_default_client(client.as_deref())?)
+    }
+
+    /// The games storage folder the user set for `client`.
+    pub fn pc_storage(&self, client: String) -> Res<Option<String>> {
+        Ok(self.service().pc_storage(&client)?)
+    }
+
+    /// Sets (or with `None` clears) the games storage folder of `client`; a client without a
+    /// strategy is `InvalidInput`.
+    pub fn set_pc_storage(&self, client: String, path: Option<String>) -> Res<()> {
+        Ok(self.service().set_pc_storage(&client, path.as_deref())?)
+    }
+
+    /// Whether adding a game copies its folder instead of moving it.
+    pub fn pc_copy_instead_of_move(&self) -> Res<bool> {
+        Ok(self.service().pc_copy_instead_of_move()?)
+    }
+
+    /// Turns copy-instead-of-move on or off.
+    pub fn set_pc_copy_instead_of_move(&self, copy: bool) -> Res<()> {
+        Ok(self.service().set_pc_copy_instead_of_move(copy)?)
+    }
+}

@@ -44,6 +44,7 @@ mod missing;
 mod music;
 mod orchestrator;
 mod overlay;
+mod pc_games;
 mod platform_root;
 mod platform_settings;
 mod pods;
@@ -103,6 +104,10 @@ pub use media::{GameMedia, MediaCount, MediaImportReport, MediaItem, MediaSource
 pub use music::music_queue;
 pub use orchestrator::{MetaReport, MetaTrigger, SourceReport, SourceStatus};
 pub use overlay::OverlayChoice;
+pub use pc_games::{
+    examine_folder, title_of_folder, FolderExam, Machine, PcAddOutcome, PcClient, PcError,
+    PcExecutable, PcGameRequest, PeInfo,
+};
 pub use platform_root::PlatformRoot;
 pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
 pub use saves_types::{

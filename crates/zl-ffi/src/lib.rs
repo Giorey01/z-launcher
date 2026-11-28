@@ -24,6 +24,7 @@ mod meta_api;
 mod orchestrator_api;
 mod organize_api;
 mod overlay_api;
+mod pc_games_api;
 mod pods_api;
 mod saves_api;
 mod scan;
@@ -60,6 +61,7 @@ pub use orchestrator_api::{
 };
 pub use organize_api::{CollectionInfo, InstalledApp, SortOrder};
 pub use overlay_api::{OverlayChoice, TodayPlay, TodaySession};
+pub use pc_games_api::{PcAddResult, PcClient, PcExecutable, PcFolderExam, PcGameRequest};
 pub use pods_api::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
 pub use scan::{ScanEvent, ScanIssue, ScanListener, ScanSummary};
 pub use screenscraper_api::{AccountCheck, ScreenScraperState};

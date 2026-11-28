@@ -1,0 +1,54 @@
+{
+  "_doc": "Cases of the PC games pipeline (docs/spec/pc-games.md). `folder` is relative to fixtures/pc_games/folders. `examine` is the result of examining the folder: `code` is the error code (absent when exactly one exe is left, `ambiguous_executable` when several are), `title` the cleaned folder name, `executables` the candidates in order (path relative to the folder, bits, machine). Read by the Rust tests and, through the FFI, by the Kotlin ones.",
+  "examine": [
+    {
+      "folder": "single/Super_Meat_Boy",
+      "title": "Super Meat Boy",
+      "executables": [{ "relative": "Game.exe", "bits": 64, "machine": "x64" }]
+    },
+    {
+      "folder": "nested/Old Game (v1.0)",
+      "title": "Old Game",
+      "executables": [{ "relative": "bin/Old.exe", "bits": 32, "machine": "x86" }]
+    },
+    {
+      "folder": "several/Two Exes",
+      "code": "ambiguous_executable",
+      "title": "Two Exes",
+      "executables": [
+        { "relative": "Game.exe", "bits": 32, "machine": "x86" },
+        { "relative": "bin/Game64.exe", "bits": 64, "machine": "x64" }
+      ]
+    },
+    { "folder": "installers_only/Setup Only", "code": "no_executable", "title": "Setup Only", "executables": [] },
+    { "folder": "not_pe/Fake Game", "code": "not_pe", "title": "Fake Game", "executables": [] },
+    { "folder": "empty/No Exe", "code": "no_executable", "title": "No Exe", "executables": [] }
+  ],
+  "add": [
+    {
+      "name": "one exe, game folder already in the client's storage",
+      "folder": "single/Super_Meat_Boy",
+      "client": "droiddeck",
+      "storage": "in_place",
+      "game_file": "Super Meat Boy.localgameid",
+      "exe_in_tag": "{storage}/Super_Meat_Boy/Game.exe"
+    },
+    {
+      "name": "nested exe, title given",
+      "folder": "nested/Old Game (v1.0)",
+      "client": "droiddeck",
+      "title": "Old Game: Remastered",
+      "storage": "separate",
+      "game_file": "Old Game Remastered.localgameid",
+      "exe_in_tag": "{storage}/Old Game (v1.0)/bin/Old.exe"
+    }
+  ],
+  "launch": {
+    "_doc": "Plan of a game added with client droiddeck: the client's own profile, chosen by the pc_client tag, with the exe from the tag as a file:// URI (spaces and non-ASCII characters percent-encoded) as data.",
+    "packages": ["com.droiddeck.launcher"],
+    "emulator": "droiddeck",
+    "profile": "droiddeck-exe",
+    "by": "pc_client",
+    "action": "android.intent.action.VIEW"
+  }
+}
