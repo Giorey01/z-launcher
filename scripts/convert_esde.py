@@ -15,8 +15,12 @@ import sys
 import xml.etree.ElementTree as ET
 from collections import OrderedDict
 
+from saves_data import add_saves
+
 SCHEMA = 1
 VERSION = 2
+# emulators.json carries the save locations (scripts/saves_data.py) since its version 3.
+EMULATORS_VERSION = 3
 
 # ES-DE system name -> id Cocoon (cartella). Nomi non presenti qui e non nella lista Cocoon
 # restano col proprio nome e `cocoon: false`.
@@ -322,6 +326,7 @@ def main():
     add_upstream(emulators)
     apply_observed(emulators)
     add_grants(emulators)
+    add_saves(emulators)
     finalize_platforms(platforms)
     prefs = {}
     ids = {e["id"] for e in emulators}
@@ -334,7 +339,7 @@ def main():
             "sources": ["ES-DE (MIT) es_systems.xml / es_find_rules.xml for Android"]}
     write(outdir + "/platforms.json", {**head, "platforms": sorted(platforms.values(), key=lambda p: p["id"]),
                                          "folders": FOLDERS})
-    write(outdir + "/emulators.json", {**head, "default_preference": [{"emulator": "retroarch"}],
+    write(outdir + "/emulators.json", {**head, "version": EMULATORS_VERSION, "default_preference": [{"emulator": "retroarch"}],
                                          "preferences": prefs, "emulators": emulators})
     for u in unsupported:
         print("non convertito:", u, file=sys.stderr)

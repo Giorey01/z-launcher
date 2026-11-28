@@ -229,6 +229,9 @@ pub struct Emulator {
     /// RetroArch cores by platform id, preferred first.
     #[serde(default)]
     pub cores: BTreeMap<String, Vec<Core>>,
+    /// Where it keeps its saves (RF-57); absent when the database does not know.
+    #[serde(default)]
+    pub saves: Option<crate::saves::SaveData>,
 }
 
 /// An entry of a preference list: an emulator, and for RetroArch which core.
