@@ -40,12 +40,13 @@ class BuiltinPodProviderTest {
     }
 
     @Test
-    fun logPodDeclaresStartMenuSlot() {
+    fun logPodDeclaresStartMenuAndOverlaySlots() {
         val logPod = LogPod()
         assertEquals("builtin.log", logPod.id)
         val slots = logPod.slots()
-        assertEquals(1, slots.size)
+        assertEquals(2, slots.size)
         assertTrue(slots.any { it is PodSlot.StartMenu && it.route == PodRoute("main") })
+        assertTrue(slots.any { it is PodSlot.Overlay && it.id == "today" })
     }
 
     @Test

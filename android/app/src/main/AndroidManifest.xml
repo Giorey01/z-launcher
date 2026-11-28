@@ -26,6 +26,9 @@
     <!-- Brightness slider: the system setting, when the user allows it from the system screen. -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
 
+    <!-- "Display over other apps" (granted by the user in the system settings): the bubble of the overlays on a single screen. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <!-- Usage access (granted by the user in the system settings): play time from the app usage events (RF-40). -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- Uninstall from the Y menu of an app: the system asks the user to confirm. -->
@@ -91,6 +94,17 @@
             android:name=".pods.work.PodWorkService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <!-- The Quick Settings tile that opens the overlays during a game; the system binds it only while the panel is open. -->
+        <service
+            android:name=".overlay.OverlayTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_overlay_tile"
+            android:label="@string/overlay_tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <!-- The notifications of the status panel: runs only when the user grants the notification access. -->
         <service
             android:name=".status.StatusNotificationService"

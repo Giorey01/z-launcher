@@ -32,6 +32,10 @@ object DisplayRoles {
         manager.displays.filter { it.state == Display.STATE_ON || it.state == Display.STATE_UNKNOWN }
             .filter { docking != ExternalDisplayDocking.NEVER_DOCK || !isExternal(it) }
 
+    /** Whether the dual-screen mode is chosen and there are two displays or more to share it. */
+    fun isDual(settings: UserSettings, candidates: List<Display>): Boolean =
+        settings.screenMode == ScreenMode.DUAL && candidates.size >= 2
+
     /** Whether [display] looks like an external screen by its name. */
     private fun isExternal(display: Display): Boolean = EXTERNAL_NAME_HINTS.any { display.name.contains(it, ignoreCase = true) }
 
@@ -43,7 +47,7 @@ object DisplayRoles {
      * and the larger the hero (swapped by `reverse_display_roles`), otherwise one display does everything.
      */
     fun resolve(settings: UserSettings, candidates: List<Display>, currentId: Int): Role {
-        if (settings.screenMode != ScreenMode.DUAL || candidates.size < 2) return Role.SINGLE
+        if (!isDual(settings, candidates)) return Role.SINGLE
         val sorted = candidates.sortedBy(::area)
         val grid = if (settings.reverseDisplayRoles) sorted.last() else sorted.first()
         return if (grid.displayId == currentId) Role.GRID else Role.HERO
@@ -54,7 +58,7 @@ object DisplayRoles {
      * the `launch_screen` setting names; `null` (the launcher's own display) otherwise.
      */
     fun launchDisplay(settings: UserSettings, candidates: List<Display>): Int? {
-        if (settings.screenMode != ScreenMode.DUAL || candidates.size < 2) return null
+        if (!isDual(settings, candidates)) return null
         val wanted = if (settings.launchScreen == LaunchScreen.HERO) Role.HERO else Role.GRID
         return candidates.firstOrNull { resolve(settings, candidates, it.displayId) == wanted }?.displayId
     }

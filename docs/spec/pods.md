@@ -1,4 +1,4 @@
-# Pod: il contratto (versione 2, `api` = 3)
+# Pod: il contratto (versione 2, `api` = 4)
 
 Un **Pod** è un componente che si aggiunge al front-end del launcher: ha schermate e logica
 proprie, ma si disegna solo con i componenti del launcher e vive dentro il suo processo. Può
@@ -102,7 +102,7 @@ Campi sconosciuti si ignorano (compatibilità in avanti). I valori sono questi:
 | `id` | obbligatorio; minuscole, cifre, `.`, `-`, `_`; 1–64 caratteri | `MISSING_FIELD`, `BAD_ID` |
 | `name` | obbligatorio; 1–40 caratteri, senza controlli | `MISSING_FIELD`, `BAD_NAME` |
 | `version` | obbligatorio; `MAJOR.MINOR.PATCH`, tre numeri interi senza segno (niente prerelease) | `BAD_VERSION` |
-| `api` | obbligatorio, intero; deve stare tra `API_MIN` e `API_CURRENT` (oggi `1` e `3`) | `API_TOO_NEW`, `API_TOO_OLD` |
+| `api` | obbligatorio, intero; deve stare tra `API_MIN` e `API_CURRENT` (oggi `1` e `4`) | `API_TOO_NEW`, `API_TOO_OLD` |
 | `author.name` | obbligatorio; 1–60 caratteri | `MISSING_FIELD` |
 | `author.signer` | obbligatorio; impronta intera, 64 cifre esadecimali minuscole | `BAD_SIGNER` |
 | `entry` | obbligatorio; nome di classe Java pienamente qualificato che implementa `PodProvider` | `BAD_ENTRY` |
@@ -225,6 +225,7 @@ l'host chiama `Pod.Content(host, route)`. Il manifest elenca i tipi di slot che 
 | `home_shortcut` | Scorciatoia nella Home | etichetta, icona, route |
 | `game_tab` | Tab nella scheda del gioco, dopo Info e Activity (api 3) | etichetta, condizione sul gioco, contenuto Compose in funzione del gioco |
 | `game_badge` | Badge con un testo breve nella scheda del gioco (api 3) | testo in funzione del gioco (può sospendere; `null` o vuoto: nessun badge) |
+| `overlay` | Pannello mostrato mentre un gioco è in primo piano (api 4, `docs/spec/overlay.md`) | id, etichetta, vista compatta, vista espansa |
 
 **Regole di disegno**
 
@@ -274,10 +275,22 @@ Sempre disponibili: `theme`, `play(action)`, `toast(testo, suono)`, `strings`, `
   lancia `PermissionNotDeclared`), ma un Pod ostile non è fermato da questo. L'interfaccia di
   installazione lo dice in chiaro (§11).
 
-**Eventi** (`PodHost.events`): `GameStarted(game)`, `GameEnded(game, seconds)` (arriva ai Pod
-che hanno una schermata o un tab aperti quando il launcher registra la sessione),
-`LibraryChanged(platformIds)`, `ThemeChanged(theme)`. Quelli di gioco e libreria richiedono
-`library.read`. Un'eccezione nel gestore di un evento conta come guasto.
+**Eventi** (`PodHost.events`): `GameStarted(game, emulator, display)` (api 4 aggiunge il pacchetto
+dell'emulatore e l'id del display; un Pod di api 3 legge solo `game`), `GameEnded(game, seconds)`
+(quando il launcher registra la sessione), `LibraryChanged(platformIds)`, `ThemeChanged(theme)`.
+Gli eventi di gioco arrivano ai Pod che hanno una schermata o un tab aperti e, dall'api 4, ai Pod
+con un overlay attivo durante tutto il gioco, a schermata aperta o no. Quelli di gioco e libreria
+richiedono `library.read`. Un'eccezione nel gestore di un evento conta come guasto.
+
+**Overlay** (api 4, `docs/spec/overlay.md`). Il Pod dichiara `PodSlot.Overlay(id, label, compact,
+expanded)`: `label` si risolve nella lingua dell'app (`Context`), le due viste sono composable di
+`pod-ui` che ricevono `PodHost` e `OverlaySession` (gioco, pacchetto dell'emulatore, display,
+ora di avvio). Il Pod non conosce la superficie: dashboard sul secondo schermo o bolla sopra il gioco.
+La chiave di un overlay è `<id del Pod>:<id dell'overlay>`; un id fuori dalle regole degli id dei
+Pod o ripetuto si scarta, e le impostazioni dell'utente (acceso/spento, ordine) usano quella chiave.
+Al massimo `MAX_OVERLAYS` (8) overlay in tutto (`zl-config::overlay`). Nella bolla la vista espansa
+ha un'altezza fissa e il foglio scorre: va bene anche una lista pigra. Un Pod di api 3 continua a
+funzionare: gli slot nuovi sono aggiunte, nessun metodo è cambiato.
 
 ## 9. Il contratto Kotlin
 
