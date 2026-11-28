@@ -594,6 +594,10 @@ pub struct ThemeIssue {
     pub code: IssueCode,
     /// JSON path or file path inside the package.
     pub location: String,
+    /// 1-based line of a syntax error, 0 when the problem has no line.
+    pub line: u32,
+    /// 1-based column of a syntax error, 0 when the problem has no line.
+    pub column: u32,
 }
 
 /// What an import did.

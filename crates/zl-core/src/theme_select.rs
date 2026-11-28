@@ -329,6 +329,8 @@ fn issues_of(source: &str, issues: &[zl_theme::Issue]) -> Vec<ThemeIssue> {
             severity: i.severity,
             code: i.code,
             location: i.location.clone(),
+            line: i.line,
+            column: i.column,
         })
         .collect()
 }

@@ -122,8 +122,9 @@ const KNOWN_KEYS: &[&str] = &[
 pub fn parse_manifest(text: &str) -> ManifestOutcome {
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let mut reader = Reader::default();
-    let Ok(Value::Object(obj)) = serde_json::from_str::<Value>(text) else {
-        reader.error(IssueCode::InvalidJson, "$".to_string());
+    let parsed = serde_json::from_str::<Value>(text);
+    let Ok(Value::Object(obj)) = parsed else {
+        reader.invalid_json(parsed);
         return ManifestOutcome {
             manifest: None,
             issues: reader.issues,

@@ -121,8 +121,9 @@ fn read_meta(path: &Path) -> (Option<PackMeta>, Vec<Issue>) {
     let text = String::from_utf8_lossy(&bytes);
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
     let mut reader = Reader::default();
-    let Ok(Value::Object(obj)) = serde_json::from_str::<Value>(text) else {
-        reader.error(IssueCode::InvalidJson, "$".to_string());
+    let parsed = serde_json::from_str::<Value>(text);
+    let Ok(Value::Object(obj)) = parsed else {
+        reader.invalid_json(parsed);
         return (None, prefixed(reader.issues));
     };
     let meta = parse_meta(&obj, &mut reader);
@@ -133,7 +134,10 @@ fn read_meta(path: &Path) -> (Option<PackMeta>, Vec<Issue>) {
 fn prefixed(issues: Vec<Issue>) -> Vec<Issue> {
     issues
         .into_iter()
-        .map(|i| Issue::new(i.severity, i.code, format!("metadata.json:{}", i.location)))
+        .map(|i| {
+            Issue::new(i.severity, i.code, format!("metadata.json:{}", i.location))
+                .at(i.line as usize, i.column as usize)
+        })
         .collect()
 }
 

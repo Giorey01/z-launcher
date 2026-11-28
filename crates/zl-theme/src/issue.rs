@@ -50,6 +50,10 @@ pub struct Issue {
     pub code: IssueCode,
     /// A JSON path (`$.settings.icon_scale`) or a path relative to the theme folder.
     pub location: String,
+    /// 1-based line in the file when the parser knows it (a JSON syntax error), else 0.
+    pub line: u32,
+    /// 1-based column on that line, 0 when unknown.
+    pub column: u32,
 }
 
 impl Issue {
@@ -59,6 +63,15 @@ impl Issue {
             severity,
             code,
             location: location.into(),
+            line: 0,
+            column: 0,
         }
+    }
+
+    /// The same issue with the place in the file where the parser stopped.
+    pub fn at(mut self, line: usize, column: usize) -> Self {
+        self.line = u32::try_from(line).unwrap_or(u32::MAX);
+        self.column = u32::try_from(column).unwrap_or(u32::MAX);
+        self
     }
 }

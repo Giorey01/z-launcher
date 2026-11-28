@@ -83,6 +83,7 @@ private fun pageTitle(model: SettingsModel): String =
         Page.Roots -> stringResource(R.string.st_roots)
         Page.Emulators -> stringResource(R.string.st_emulators)
         Page.MissingGames -> stringResource(R.string.st_missing_games)
+        is Page.ThemeIssues -> page.title
         Page.Metadata -> stringResource(R.string.st_metadata)
         Page.MetaFields -> stringResource(R.string.st_meta_fields_title)
         else -> ""

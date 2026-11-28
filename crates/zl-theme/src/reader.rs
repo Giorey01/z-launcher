@@ -31,6 +31,16 @@ impl Reader {
             .push(Issue::new(Severity::Error, code, location));
     }
 
+    /// Records that the text is not a JSON object: the syntax error's line and column when serde knows them.
+    pub fn invalid_json(&mut self, parsed: Result<Value, serde_json::Error>) {
+        let (line, column) = match parsed {
+            Err(e) => (e.line(), e.column()),
+            Ok(_) => (1, 1),
+        };
+        self.issues
+            .push(Issue::new(Severity::Error, IssueCode::InvalidJson, "$").at(line, column));
+    }
+
     /// Reads a string field; any other JSON type is a `WrongType` warning and yields `None`.
     pub fn string(&mut self, obj: &Map<String, Value>, path: &str, key: &str) -> Option<String> {
         match obj.get(key)? {

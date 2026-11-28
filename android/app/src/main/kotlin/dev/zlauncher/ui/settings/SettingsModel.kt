@@ -87,6 +87,12 @@ sealed interface Page {
     /** Games that disappeared from disk (RF-03). */
     data object MissingGames : Page
 
+    /** The problems the validator found in a theme, a pack or an import (RF-49), under [title]. */
+    data class ThemeIssues(
+        /** Name of the theme or pack the list is about. */
+        val title: String,
+    ) : Page
+
     /** Glass options (blur, refraction, rim highlight, etc.). */
     data object GlassOptions : Page
 
@@ -142,6 +148,8 @@ data class SettingsData(
     val screenScraper: ScreenScraperState = ScreenScraperState(false, null),
     /** Games a scan no longer found, by console. */
     val missingGames: List<GameEntry> = emptyList(),
+    /** How many validator problems each installed theme or pack has, by id; those without are left out. */
+    val themeIssueCounts: Map<String, Int> = emptyMap(),
 )
 
 /**
@@ -209,6 +217,9 @@ class SettingsModel(private val app: AppViewModel) {
         wantScreenScraper = false
         return open
     }
+
+    /** The validator problems of the last import and of the theme being looked at (RF-49). */
+    val problems = ThemeProblems()
 
     /** The result of the last metadata run, for the per-source lines; `null` before the first. */
     var metaReport by mutableStateOf<MetaReport?>(null)
@@ -332,12 +343,19 @@ class SettingsModel(private val app: AppViewModel) {
                         meta = core.metadataConfig(),
                         screenScraper = core.screenscraperState(),
                         missingGames = core.missingGames(),
+                        themeIssueCounts = issueCounts(core),
                     )
                 }
             } catch (e: CoreException) {
                 app.message = e.toMessage()
             }
         }
+    }
+
+    /** The validator problems of each installed theme and pack, counted by id. */
+    private fun issueCounts(core: dev.zlauncher.core.nativecore.Core): Map<String, Int> {
+        val ids = core.installedThemes().map { it.id } + core.installedPacks().map { it.id }
+        return ids.associateWith { core.themeIssues(it).size }.filterValues { it > 0 }
     }
 
     /** Runs a change in the core, then reloads the theme and the lists. [block] runs off the main thread. */
@@ -360,7 +378,18 @@ class SettingsModel(private val app: AppViewModel) {
             app.zl.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
             val report = app.zl.core.call { it.importThemeZip(file.absolutePath) }
             file.delete()
-            UiMessage(dev.zlauncher.R.string.st_import_done, listOf(report.themesAdded.size.toString(), report.packsAdded.size.toString()))
+            importMessage(report)
+        }
+    }
+
+    /** What an import says: the counts, and how many problems the validator found (listed on the themes page). */
+    fun importMessage(report: dev.zlauncher.core.nativecore.ImportReport): UiMessage {
+        problems.imported = report.issues
+        val counts = listOf(report.themesAdded.size.toString(), report.packsAdded.size.toString())
+        return if (report.issues.isEmpty()) {
+            UiMessage(dev.zlauncher.R.string.st_import_done, counts)
+        } else {
+            UiMessage(dev.zlauncher.R.string.st_import_done_problems, counts + report.issues.size.toString())
         }
     }
 

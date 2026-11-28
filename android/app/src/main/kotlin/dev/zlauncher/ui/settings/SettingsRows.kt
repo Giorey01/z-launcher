@@ -100,6 +100,7 @@ class SettingsRows(
         Page.Roots -> LibraryRows(app, model, context).roots()
         Page.Emulators -> LibraryRows(app, model, context).emulators()
         Page.MissingGames -> MissingRows(app, model, context).page()
+        is Page.ThemeIssues -> ProblemRows(app, model, context).page()
         Page.Metadata -> MetadataRows(app, model, context).root()
         Page.MetaFields -> MetadataRows(app, model, context).fields()
         else -> emptyList()
