@@ -375,10 +375,46 @@ CREATE TABLE meta_field_sources (
 ) WITHOUT ROWID;
 ";
 
+/// Step 18: achievements. `achievement_games` keeps, per game, the RetroAchievements hash of its
+/// main file (current while the file's size and mtime are unchanged) and the game of the site it
+/// matched, by hash or chosen by hand; `achievement_cache` keeps the last reading of the
+/// achievements of a game per service (our JSON of the set), to draw them without the network and
+/// to see what a session unlocked; `ra_game_lists` keeps the RetroAchievements game list of a
+/// console, for matching by hand. All three go with the game or are replaceable.
+const STEP_18: &str = "
+CREATE TABLE achievement_games (
+    game_id INTEGER PRIMARY KEY REFERENCES games(id) ON DELETE CASCADE,
+    console_id INTEGER NOT NULL,
+    ra_hash TEXT,
+    hash_error TEXT,
+    file_path TEXT,
+    file_size INTEGER,
+    file_mtime INTEGER,
+    ra_game_id INTEGER,
+    match_source TEXT CHECK (match_source IN ('hash','manual')),
+    checked_at INTEGER NOT NULL
+);
+CREATE INDEX achievement_games_hash ON achievement_games(ra_hash);
+CREATE TABLE achievement_cache (
+    game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    source TEXT NOT NULL CHECK (source IN ('ra','steam')),
+    fetched_at INTEGER NOT NULL,
+    total INTEGER NOT NULL,
+    unlocked INTEGER NOT NULL,
+    body TEXT NOT NULL,
+    PRIMARY KEY (game_id, source)
+) WITHOUT ROWID;
+CREATE TABLE ra_game_lists (
+    console_id INTEGER PRIMARY KEY,
+    fetched_at INTEGER NOT NULL,
+    body TEXT NOT NULL
+);
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
-    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17,
+    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18,
 ];
 
 /// Reads the schema version of the open database.

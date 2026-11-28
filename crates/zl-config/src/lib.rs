@@ -13,6 +13,7 @@
     clippy::cognitive_complexity
 )]
 
+pub mod achievements;
 pub mod app;
 pub mod appearance;
 pub mod controller;

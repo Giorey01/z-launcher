@@ -13,6 +13,8 @@
     clippy::cognitive_complexity
 )]
 
+mod achievements;
+mod achievements_match;
 mod activity;
 mod app_folders;
 mod app_games;
@@ -69,6 +71,7 @@ use zl_config::app::DATABASE_FILE_NAME;
 use zl_db::Db;
 use zl_platforms::PlatformDb;
 
+pub use achievements::{AchievementsProblem, AchievementsView, NewUnlock, RaAccount};
 pub use activity::GameActivity;
 pub use appearance_types::{
     argb, AnimationSpeed, ButtonGlyphs, CocoonDataDir, ExternalDisplayDocking, FolderArt,

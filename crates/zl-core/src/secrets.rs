@@ -18,6 +18,8 @@ pub const SECRET_STEAMGRIDDB: &str = "steamgriddb_key";
 pub const SECRET_SCREENSCRAPER_USER: &str = "screenscraper_user";
 /// Name of the user's ScreenScraper password in the store.
 pub const SECRET_SCREENSCRAPER_PASSWORD: &str = "screenscraper_password";
+/// Name of the user's RetroAchievements Web API key in the store.
+pub const SECRET_RA_KEY: &str = "retroachievements_key";
 /// Name of the Steam Web API key in the store.
 pub const SECRET_STEAM_WEB: &str = "steam_web_api_key";
 

@@ -11,6 +11,7 @@
 
 #[macro_use]
 mod mirror;
+mod achievements_api;
 mod appearance;
 mod appearance_api;
 mod core_object;
@@ -30,6 +31,10 @@ mod types;
 
 uniffi::setup_scaffolding!();
 
+pub use achievements_api::{
+    Achievement, AchievementSet, AchievementSource, AchievementsProblem, AchievementsView,
+    NewUnlock, RaAccount, RaGameHit,
+};
 pub use appearance::*;
 pub use core_object::Core;
 pub use error::CoreError;

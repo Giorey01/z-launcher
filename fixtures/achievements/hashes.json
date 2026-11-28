@@ -1,0 +1,93 @@
+{
+  "recipe": "Byte i of the body is (i*131 + (i>>8)*17 + seed) & 255. The ROM is prefix_hex followed by the body. transform v64 swaps every pair of bytes of the whole ROM (the format of a V64 dumper). expect is the MD5 RetroAchievements uses, worked out with Python's hashlib from the rule in note (or of the whole ROM when there is none).",
+  "cases": [
+    {
+      "name": "gb whole file",
+      "platform": "gb",
+      "console": 4,
+      "prefix_hex": "",
+      "body_size": 32768,
+      "seed": 1,
+      "transform": "none",
+      "expect": "381341600ecb892c9034e36402ce051d",
+      "note": "a Game Boy ROM hashes whole"
+    },
+    {
+      "name": "genesis whole file",
+      "platform": "genesis",
+      "console": 1,
+      "prefix_hex": "",
+      "body_size": 131072,
+      "seed": 2,
+      "transform": "none",
+      "expect": "38074fb710d4620127a7dce178f5c11b",
+      "note": ""
+    },
+    {
+      "name": "nes without the iNES header",
+      "platform": "nes",
+      "console": 7,
+      "prefix_hex": "4e45531a020100000000000000000000",
+      "body_size": 40960,
+      "seed": 3,
+      "transform": "none",
+      "expect": "f6af5006fd8a6d56a6ab477f5649ac9f",
+      "note": "16 byte iNES header, 2 PRG banks of 16 KiB and 1 CHR bank of 8 KiB: the hash is of the banks"
+    },
+    {
+      "name": "snes plain",
+      "platform": "snes",
+      "console": 3,
+      "prefix_hex": "",
+      "body_size": 262144,
+      "seed": 4,
+      "transform": "none",
+      "expect": "73924466efeeaf337cce1cfe32f7d24f",
+      "note": ""
+    },
+    {
+      "name": "snes with a 512 byte copier header",
+      "platform": "snes",
+      "console": 3,
+      "prefix_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "body_size": 262144,
+      "seed": 4,
+      "transform": "none",
+      "expect": "73924466efeeaf337cce1cfe32f7d24f",
+      "note": "size mod 8 KiB is 512: the copier header is skipped, so it hashes as the plain one"
+    },
+    {
+      "name": "lynx without the LYNX header",
+      "platform": "atarilynx",
+      "console": 13,
+      "prefix_hex": "4c594e58000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "body_size": 65536,
+      "seed": 5,
+      "transform": "none",
+      "expect": "4cf1f21687a52d9dd2588f86d27abd16",
+      "note": "64 byte header"
+    },
+    {
+      "name": "n64 big endian (z64)",
+      "platform": "n64",
+      "console": 2,
+      "prefix_hex": "80371240",
+      "body_size": 8188,
+      "seed": 6,
+      "transform": "none",
+      "expect": "ef63748351193da49e7eef2534fa0273",
+      "note": ""
+    },
+    {
+      "name": "n64 byte swapped (v64) hashes as z64",
+      "platform": "n64",
+      "console": 2,
+      "prefix_hex": "80371240",
+      "body_size": 8188,
+      "seed": 6,
+      "transform": "v64",
+      "expect": "ef63748351193da49e7eef2534fa0273",
+      "note": ""
+    }
+  ]
+}

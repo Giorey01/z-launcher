@@ -35,6 +35,7 @@
     clippy::cognitive_complexity
 )]
 
+mod achievements;
 mod collections;
 mod db;
 mod emulators;
@@ -53,6 +54,7 @@ mod roots;
 mod sessions;
 mod settings;
 
+pub use achievements::{AchievementGame, CachedAchievements};
 pub use collections::Collection;
 pub use db::Db;
 pub use error::DbError;

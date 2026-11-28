@@ -1,0 +1,2 @@
+rcheevos v11.6.0 (commit 3106e6d3d274b63c59976cb07dda94a292ab45ca), MIT, https://github.com/RetroAchievements/rcheevos
+Vendored without changes: include/rc_hash.h, rc_consoles.h, rc_export.h, src/rhash/*, src/rc_compat.*. Built by crates/zl-achievements/build.rs.

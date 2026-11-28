@@ -4,6 +4,7 @@ import dev.zlauncher.pods.PodRegistry
 import dev.zlauncher.pods.PodRoute
 import dev.zlauncher.pods.PodSlot
 import dev.zlauncher.pods.PodWithMetadata
+import dev.zlauncher.pods.builtin.AchievementsPod
 import dev.zlauncher.pods.builtin.BuiltinPodProvider
 import dev.zlauncher.pods.builtin.LogPod
 import dev.zlauncher.pods.builtin.ThemeHubPod
@@ -16,12 +17,13 @@ import org.junit.Test
 class BuiltinPodProviderTest {
 
     @Test
-    fun builtinPodProviderGivesThemeHubAndLogPods() {
+    fun builtinPodProviderGivesThemeHubLogAndAchievementsPods() {
         val provider = BuiltinPodProvider()
         val pods = provider.pods()
-        assertEquals(2, pods.size)
+        assertEquals(3, pods.size)
         assertTrue(pods.any { it is ThemeHubPod })
         assertTrue(pods.any { it is LogPod })
+        assertTrue(pods.any { it is AchievementsPod })
     }
 
     @Test
@@ -48,9 +50,18 @@ class BuiltinPodProviderTest {
         val provider = BuiltinPodProvider()
         val entries = provider.pods().map { PodWithMetadata(it, emptySet(), emptySet(), isExternal = false) }
         val registry = PodRegistry.from(entries)
-        assertEquals(2, registry.pods.size)
+        assertEquals(3, registry.pods.size)
         assertNotNull(registry.find("builtin.themehub"))
         assertNotNull(registry.find("builtin.log"))
+        assertNotNull(registry.find("builtin.achievements"))
         assertEquals(0, registry.problems.size)
+    }
+
+    @Test
+    fun achievementsPodDeclaresTheTabTheBadgeAndTheAccountRow() {
+        val slots = AchievementsPod().slots()
+        assertTrue(slots.any { it is PodSlot.GameTab && it.label == "Achievements" })
+        assertTrue(slots.any { it is PodSlot.GameBadge })
+        assertTrue(slots.any { it is PodSlot.SettingsSection && it.route == PodRoute("account") })
     }
 }

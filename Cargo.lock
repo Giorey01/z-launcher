@@ -2016,6 +2016,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "zl-achievements"
+version = "0.2.0"
+dependencies = [
+ "cc",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "zip",
+ "zl-config",
+ "zl-net",
+]
+
+[[package]]
 name = "zl-archive"
 version = "0.2.0"
 dependencies = [
@@ -2043,6 +2057,7 @@ dependencies = [
  "thiserror",
  "unicode-normalization",
  "zip",
+ "zl-achievements",
  "zl-config",
  "zl-db",
  "zl-hash",
@@ -2077,6 +2092,7 @@ dependencies = [
  "thiserror",
  "uniffi",
  "zip",
+ "zl-achievements",
  "zl-archive",
  "zl-config",
  "zl-core",

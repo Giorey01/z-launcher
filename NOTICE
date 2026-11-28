@@ -97,3 +97,17 @@ libretro-thumbnails (https://github.com/libretro-thumbnails/libretro-thumbnails)
   this use should be confirmed with its maintainers. The naming rule and the name matching in
   crates/zl-meta/src/sources/thumbnails are original code; the files in
   fixtures/libretro-thumbnails are hand-written in the same shape.
+
+rcheevos (https://github.com/RetroAchievements/rcheevos) - MIT License
+  Copyright (c) 2018 RetroAchievements.org
+  Used: the ROM hashing code (include/rc_hash.h, rc_consoles.h, rc_export.h, src/rhash/*,
+  src/rc_compat.*), vendored unchanged in third_party/rcheevos (licence text in
+  third_party/rcheevos/LICENSE, version in third_party/rcheevos/SOURCE.txt) and built into the
+  core by crates/zl-achievements. It gives the hash RetroAchievements identifies a game by.
+
+RetroAchievements (https://retroachievements.org) - web service
+  Used: its Web API (game by hash, game list of a console, the achievements of a game with the
+  user's progress) and its badge images, asked at the user's request with the user's own account
+  name and API key, which stay in the device's key store. Nothing from the service is shipped in
+  this repository. The fixtures in fixtures/achievements/ra are hand-written in the shape of its
+  answers. The name and logo of RetroAchievements are not used.

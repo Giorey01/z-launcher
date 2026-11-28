@@ -19,6 +19,7 @@ import dev.zlauncher.core.nativecore.SoundAction
 import dev.zlauncher.launch.LaunchFailure
 import dev.zlauncher.launch.toMessage
 import dev.zlauncher.pods.PodHostRegistry
+import dev.zlauncher.pods.builtin.AchievementsWatcher
 import dev.zlauncher.ui.info.InfoTabs
 import dev.zlauncher.ui.pad.FocusMemory
 import dev.zlauncher.ui.settings.ArtDownload
@@ -181,6 +182,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     podHosts.announceGameEnded(end.gameId, end.seconds) { id ->
                         zl.core.call { core -> core.games(null) }.firstOrNull { it.id == id }
                     }
+                    // RF-55: what the session unlocked, as a notice with the theme's sound.
+                    AchievementsWatcher.afterSession(this@AppViewModel, end.gameId)
                 }
             } catch (e: CoreException) {
                 message = e.toMessage()
@@ -289,6 +292,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val packages = zl.apps.list().map { it.packageName }
                 handle(game, zl.core.call { it.planLaunch(game.id, packages) }, displayId)
+                // The reading before the session, to tell afterwards what it unlocked (RF-55).
+                AchievementsWatcher.beforeSession(game.id)
             } catch (e: CoreException) {
                 message = e.toMessage()
             }
