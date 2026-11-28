@@ -176,11 +176,6 @@ fn system_pairs(s: &UserSettings) -> Vec<(&'static str, String)> {
         ),
         ("launch_screen", s.launch_screen.as_str().into()),
         ("app_icon_pack", s.app_icon_pack.clone().unwrap_or_default()),
-        (
-            "retroachievements_enabled",
-            flag(s.retroachievements_enabled),
-        ),
-        ("discord_presence_enabled", flag(s.discord_presence_enabled)),
     ]
 }
 
@@ -261,10 +256,6 @@ fn read_rest(r: &Reader<'_>, base: UserSettings) -> Result<UserSettings, CoreErr
             ButtonGlyphs::parse_text,
         )?,
         app_icon_pack: r.text("app_icon_pack")?.filter(|t| !t.is_empty()),
-        retroachievements_enabled: r
-            .flag("retroachievements_enabled", base.retroachievements_enabled)?,
-        discord_presence_enabled: r
-            .flag("discord_presence_enabled", base.discord_presence_enabled)?,
         ..base
     })
 }
@@ -393,8 +384,6 @@ mod tests {
             discrete_paging: false,
             single_screen_rows: 4,
             animation_speed: AnimationSpeed::Fast,
-            retroachievements_enabled: true,
-            discord_presence_enabled: true,
             app_icon_pack: Some("org.example.pack".to_string()),
             now_playing_dimming: 0.75,
             now_playing_saturation: 0.25,
@@ -408,8 +397,6 @@ mod tests {
         assert!(!loaded.discrete_paging);
         assert_eq!(loaded.single_screen_rows, 4);
         assert_eq!(loaded.animation_speed, AnimationSpeed::Fast);
-        assert!(loaded.retroachievements_enabled);
-        assert!(loaded.discord_presence_enabled);
         assert_eq!(loaded.app_icon_pack.as_deref(), Some("org.example.pack"));
         assert!((loaded.now_playing_dimming - 0.75).abs() < 1e-4);
         assert!((loaded.now_playing_saturation - 0.25).abs() < 1e-4);

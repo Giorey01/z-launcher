@@ -80,11 +80,6 @@ impl PlatformDb {
             None => Some(data),
         }
     }
-
-    /// The emulators that have save data, in database order.
-    pub fn emulators_with_saves(&self) -> impl Iterator<Item = &Emulator> {
-        self.emulators().iter().filter(|e| e.saves.is_some())
-    }
 }
 
 /// Builds a [`DbError::Invalid`].

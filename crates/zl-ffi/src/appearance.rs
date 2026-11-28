@@ -70,10 +70,6 @@ mirror_enum! {
     WallpaperKind <=> core::WallpaperKind { Image, Gif, Video }
 }
 mirror_enum! {
-    /// Which image of a folder is replaced.
-    FolderSlot <=> core::FolderSlot { Icon, Hero, Logo }
-}
-mirror_enum! {
     /// One display or two.
     ScreenMode <=> core::ScreenMode { Dual, Single }
 }
@@ -265,10 +261,6 @@ mirror_record! {
         plain launch_screen: LaunchScreen,
         /// Selected app icon pack id (`None` for Default).
         opt app_icon_pack: String,
-        /// RetroAchievements account integration enabled.
-        plain retroachievements_enabled: bool,
-        /// Discord Rich Presence enabled.
-        plain discord_presence_enabled: bool,
     }
 }
 
@@ -434,15 +426,6 @@ mirror_record! {
     }
 }
 mirror_record! {
-    /// The selected theme and layer packs.
-    ThemeSelection <=> core::ThemeSelection {
-        /// Selected theme; `None` is the built-in one.
-        opt theme_id: String,
-        /// The four layers.
-        list layers: LayerChoice,
-    }
-}
-mirror_record! {
     /// A problem in a theme or pack: a code and where, never a sentence.
     ThemeIssue <=> core::ThemeIssue {
         /// Theme or pack id.
@@ -488,15 +471,6 @@ mirror_record! {
     }
 }
 mirror_record! {
-    /// Where media is read from.
-    MediaSources <=> core::MediaSources {
-        /// Cocoon data folder chosen by the user; `None` looks at the detected ones.
-        opt cocoon_dir: String,
-        /// ES-DE folder (the one with `settings/`).
-        plain esde_root: String,
-    }
-}
-mirror_record! {
     /// Files stored by an import for one source and kind.
     MediaCount <=> core::MediaCount {
         /// Source.
@@ -516,40 +490,6 @@ mirror_record! {
         list counts: MediaCount,
         /// Files that matched no game.
         plain unmatched: u32,
-    }
-}
-mirror_record! {
-    /// One media file of a game.
-    MediaItem <=> core::MediaItem {
-        /// What it shows.
-        plain kind: MediaKind,
-        /// Absolute path.
-        plain path: String,
-        /// Where it comes from.
-        plain source: MediaSource,
-        /// The user's choice.
-        plain protected: bool,
-    }
-}
-mirror_record! {
-    /// The media of a game: the best file of each kind and the full list.
-    GameMedia <=> core::GameMedia {
-        /// Cover.
-        opt icon: String,
-        /// Hero image.
-        opt hero: String,
-        /// Logo.
-        opt logo: String,
-        /// Screenshots, best first.
-        list screenshots: String,
-        /// Video.
-        opt video: String,
-        /// 3D box.
-        opt box3d: String,
-        /// Title screen.
-        opt titlescreen: String,
-        /// Every file, best first within each kind.
-        list items: MediaItem,
     }
 }
 mirror_record! {

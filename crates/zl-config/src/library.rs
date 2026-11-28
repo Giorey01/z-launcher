@@ -17,9 +17,6 @@ pub const MAX_REPORTED_ISSUES: usize = 200;
 /// under a few KiB; a bigger file is not one and is treated as a plain ROM.
 pub const MAX_SHEET_BYTES: u64 = 1024 * 1024;
 
-/// Largest tag file the scanner reads, in bytes (they hold a handful of short lines).
-pub const MAX_TAG_FILE_BYTES: u64 = 64 * 1024;
-
 /// Sub-folder names (lower-case) the scanner never enters, at any depth below a platform folder.
 /// They hold updates and DLC of Switch games and similar add-ons, which are not games to list.
 /// Matching ignores case.

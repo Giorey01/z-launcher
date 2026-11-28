@@ -1,13 +1,11 @@
 //! The theme, settings and media half of the [`Core`] object.
 
-use zl_db::MediaKind as DbMediaKind;
-
 use crate::appearance::{
     AnimationSpeed, AssetCategory, ButtonGlyphs, CocoonDataDir, CursorStyle, DockIconShape,
-    ExternalDisplayDocking, FolderArt, FolderSlot, GameMedia, HeroDisplayStyle, HeroGradientStyle,
-    IconStyle, ImportReport, InstalledPack, InstalledTheme, LaunchScreen, MediaImportReport,
-    MediaKind, MediaSources, MusicMode, OverlayArt, PlatformEmulatorSetting, ResolvedTheme,
-    ScreenMode, SingleRowStyle, SurfaceMaterial, ThemeIssue, ThemeSelection, UserSettings,
+    ExternalDisplayDocking, FolderArt, HeroDisplayStyle, HeroGradientStyle, IconStyle,
+    ImportReport, InstalledPack, InstalledTheme, LaunchScreen, MediaImportReport, MusicMode,
+    OverlayArt, PlatformEmulatorSetting, ResolvedTheme, ScreenMode, SingleRowStyle,
+    SurfaceMaterial, ThemeIssue,
 };
 use crate::core_object::Core;
 use crate::error::CoreError;
@@ -58,11 +56,6 @@ impl Core {
             .collect()
     }
 
-    /// The selected theme and the pack in use for each layer.
-    pub fn theme_selection(&self) -> ThemeSelection {
-        self.service().theme_selection().into()
-    }
-
     /// The problems of an installed theme or pack, as codes and locations.
     pub fn theme_issues(&self, id: String) -> Vec<ThemeIssue> {
         self.service()
@@ -110,33 +103,6 @@ impl Core {
     /// Mask and overlay for the covers of a platform, the `global` ones when it has none.
     pub fn icon_overlay(&self, platform_id: String) -> OverlayArt {
         self.service().icon_overlay(&platform_id).into()
-    }
-
-    /// Replaces one image of a smart folder (or, with `by_platform`, of a platform folder) with a
-    /// picked file, which wins over every theme and pack; `None` removes the replacement.
-    pub fn set_user_folder_art(
-        &self,
-        name: String,
-        by_platform: bool,
-        slot: FolderSlot,
-        source_path: Option<String>,
-    ) -> Res<()> {
-        Ok(self.service().set_user_folder_art(
-            &name,
-            by_platform,
-            slot.into(),
-            source_path.as_deref(),
-        )?)
-    }
-
-    /// All the look-and-sound settings, defaults applied.
-    pub fn user_settings(&self) -> Res<UserSettings> {
-        Ok(self.service().user_settings()?.into())
-    }
-
-    /// Stores all the settings (numbers are limited to their ranges).
-    pub fn set_user_settings(&self, settings: UserSettings) -> Res<()> {
-        Ok(self.service().set_user_settings(&settings.into())?)
     }
 
     /// Sets (or with `None` clears) the accent colour (`0xAARRGGBB`).
@@ -335,27 +301,6 @@ impl Core {
         Ok(())
     }
 
-    /// Sets the app icon pack id (`None` for default).
-    pub fn set_app_icon_pack(&self, pack_id: Option<String>) -> Res<()> {
-        self.service()
-            .update_user_settings(|s| s.app_icon_pack = pack_id)?;
-        Ok(())
-    }
-
-    /// Enables or disables RetroAchievements integration.
-    pub fn set_retroachievements_enabled(&self, on: bool) -> Res<()> {
-        self.service()
-            .update_user_settings(|s| s.retroachievements_enabled = on)?;
-        Ok(())
-    }
-
-    /// Enables or disables Discord Rich Presence integration.
-    pub fn set_discord_presence_enabled(&self, on: bool) -> Res<()> {
-        self.service()
-            .update_user_settings(|s| s.discord_presence_enabled = on)?;
-        Ok(())
-    }
-
     /// Sets dock icon shape.
     pub fn set_dock_icon_shape(&self, shape: DockIconShape) -> Res<()> {
         self.service()
@@ -490,39 +435,10 @@ impl Core {
         Ok(rows.into_iter().map(Into::into).collect())
     }
 
-    /// Where media is read from.
-    pub fn media_sources(&self) -> Res<MediaSources> {
-        Ok(self.service().media_sources()?.into())
-    }
-
-    /// Sets where media is read from; `None` restores the default of each.
-    pub fn set_media_sources(
-        &self,
-        cocoon_dir: Option<String>,
-        esde_root: Option<String>,
-    ) -> Res<()> {
-        Ok(self
-            .service()
-            .set_media_sources(cocoon_dir.as_deref(), esde_root.as_deref())?)
-    }
-
     /// Reads the Cocoon and ES-DE media and stores what matches a game. The user's choices are
     /// never touched.
     pub fn import_media(&self) -> Res<MediaImportReport> {
         Ok(self.service().import_media()?.into())
-    }
-
-    /// The media of a game: best file of each kind and the full list.
-    pub fn game_media(&self, game_id: i64) -> Res<GameMedia> {
-        Ok(self.service().game_media(game_id)?.into())
-    }
-
-    /// Sets the user's file for one kind of a game (protected from imports); `None` clears it.
-    pub fn set_game_media(&self, game_id: i64, kind: MediaKind, path: Option<String>) -> Res<()> {
-        let kind: DbMediaKind = kind.into();
-        Ok(self
-            .service()
-            .set_game_media(game_id, kind, path.as_deref())?)
     }
 }
 
