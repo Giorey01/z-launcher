@@ -37,7 +37,7 @@ Poppins typeface - SIL Open Font License 1.1
 HatchZip - MIT OR Apache-2.0
   https://github.com/xevrion/hatchzip
   Used: two RAR 4 test archives (fixtures/archive/rar/rar4-volumes and rar4-solid, made with
-  RAR 6.24), read by the tests of crates/zl-archive.
+  RAR 6.24), read by the tests of crates/zl-archive and crates/zl-hash.
 
 libretro-database - CC-BY-SA-4.0 (data)
   https://github.com/libretro/libretro-database
