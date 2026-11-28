@@ -20,6 +20,12 @@
 pub mod console;
 mod ffi;
 pub mod hash;
+pub mod model;
+pub mod ra;
+pub mod steam;
 
 pub use console::console_of;
 pub use hash::{hash_buffer, hash_file, hash_rom, HashFailure};
+pub use model::{Achievement, AchievementSet, Source};
+pub use ra::{search, RaClient, RaError, RaGameHit};
+pub use steam::{SteamAchError, SteamAchievements};
