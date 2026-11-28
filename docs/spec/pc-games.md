@@ -1,6 +1,6 @@
 # Giochi PC da un exe (bozza)
 
-Stato: **approvata**; per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
+Stato: **approvata**; passo 1 di §8 fatto nel core e nella FFI (`zl-core/src/pc_games/`, `zl-ffi`); per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
 dall'utente come principale, Shizuku come seconda); il file del gioco resta `.localgameid` (§4). Requisito nuovo da aggiungere alla
 roadmap (area Lancio, accanto a RF-11).
 
@@ -23,8 +23,10 @@ L'esito è sempre strutturato: `Added { game_id }` oppure un codice (§6). L'app
 ## 2. Il flusso
 
 1. **Esame della cartella.** Si elencano gli `.exe` (radice e sottocartelle immediate). Si
-   scartano gli installatori e i disinstallatori (`unins*`, `setup*`, `vc_redist*`, `dxsetup*`:
-   elenco in `zl-config`). Se resta un exe solo è quello; se ne restano più, l'utente sceglie
+   scartano gli installatori e i disinstallatori (`unins*`, `setup*`, `vc_redist*`, `dxsetup*`, più `vcredist*`, `dotnetfx*`,
+`oalinst*`, `unitycrashhandler*`, `crashreporter*`, `crashhandler*`: elenco in `zl-config`). Un
+exe scelto esplicitamente vale anche se il nome sembra un installatore. Gli exe senza
+intestazione PE valida non sono candidati: se non ne resta nessuno l'esito è `not_pe`. Se resta un exe solo è quello; se ne restano più, l'utente sceglie
    (dalla UI) o vale quello passato dal Pod; se nessuno, errore `no_executable`. Dall'intestazione
    PE si legge se è a 32 o 64 bit (serve ad alcuni client).
 2. **Titolo.** Quello dato, altrimenti il nome della cartella ripulito (come per le ROM).
@@ -90,9 +92,14 @@ il contenitore da usare (per gioco o predefinito). DroidDeck e GameNative prepar
 
 - `localgameid` c'è solo se il client ha un id (GameNative, GameHub): così Cocoon ed ES-DE lo
   leggono come oggi. Le altre chiavi sono nostre; gli altri launcher le ignorano.
+- Un `.localgameid` senza la riga `localgameid` ma con `exe` e `pc_client` è valido per lo
+  scanner (`TagKind::PcExe` in `zl-tags`); con una sola delle due righe resta un file non valido.
 - `exe` è il percorso Android; il percorso Windows (`D:\...`) lo calcola il core dalle unità del
   client al momento del lancio, non si salva.
-- I profili leggono le chiavi con `{tags.exe}`, `{tags.pc_container}` (RF-09). Servono profili
+- I profili leggono le chiavi con `{tags.exe}`, `{tags.pc_container}` (RF-09); per consegnare un
+  percorso come URI c'è `{tag_uri.exe}` (`file://` codificato).
+- `pc_client` ha la precedenza sull'ordine della piattaforma al lancio (non sull'override del
+  gioco): `by` = `pc_client`. Servono profili
   nuovi: `droiddeck-exe` (`VIEW`, dato = exe), `winnative-boot`, `winlator-shortcut`.
 - Il file è l'unico record, come per `.localgameid` delle app (platforms.md): sopravvive a rescan,
   backup e reinstallazioni.
@@ -108,7 +115,10 @@ tile è per dopo.
 `no_executable`, `ambiguous_executable` (serve la scelta), `not_pe` (il file non è un exe
 Windows), `client_missing`, `client_unsupported`, `storage_unreachable` (la cartella del client
 non è scrivibile: si propone Shizuku o un'altra cartella), `no_container` (WinNative e Winlator
-senza contenitore scelto), `move_failed`, `already_added` (stesso exe già in libreria).
+senza contenitore scelto), `move_failed`, `already_added` (stesso exe già in libreria),
+`storage_not_set` (il client vuole una cartella di giochi e l'utente non l'ha indicata; aggiunto
+nel passo 1). `client_missing` vale anche quando non c'è né un client dato né il predefinito;
+`client_unsupported` per un client sconosciuto o senza `pc_import`.
 
 ## 7. Dove sta il codice
 
