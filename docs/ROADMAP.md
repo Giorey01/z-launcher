@@ -106,11 +106,11 @@ Pod pubblici che vivono in questa repo e usano lo stesso contratto dei Pod ester
 
 | ID | Pod | Requisito | Rel. | Stato |
 | --- | --- | --- | --- | --- |
-| RF-32 | Achievements | Tab Achievements nella scheda del gioco (slot RF-78) | 1.0 |  |
-| RF-53 | Achievements | Hash compatibile con RetroAchievements per le piattaforme supportate | 1.0 |  |
-| RF-54 | Achievements | Trofei, percentuale, Hardcore e Softcore; abbinamento manuale | 1.0 |  |
-| RF-55 | Achievements | Avviso con suono al rientro dalla sessione (RF-80) | 1.0 |  |
-| RF-56 | Achievements | Achievement Steam dall'appid | 1.0 |  |
+| RF-32 | Achievements | Tab Achievements nella scheda del gioco (slot RF-78) | 1.0 | Fatto (Pod integrato `builtin.achievements`, tab nella scheda); non provato su dispositivo |
+| RF-53 | Achievements | Hash compatibile con RetroAchievements per le piattaforme supportate | 1.0 | Fatto (rcheevos 11.6 vendorizzato; dischi CHD, 7z e RAR no); non provato su dispositivo |
+| RF-54 | Achievements | Trofei, percentuale, Hardcore e Softcore; abbinamento manuale | 1.0 | Fatto (percentuale, punti, Hardcore e Softcore, abbinamento a mano); non provato su dispositivo |
+| RF-55 | Achievements | Avviso con suono al rientro dalla sessione (RF-80) | 1.0 | Fatto (avviso con suono al rientro); non provato su dispositivo |
+| RF-56 | Achievements | Achievement Steam dall'appid | 1.0 | Fatto (Steam Web API con la chiave dell'utente); non provato su dispositivo |
 | RF-33 | Saves | Tab Saves nella scheda del gioco (slot RF-78) | 1.0 | Fatto, da provare sul Thor |
 | RF-57 | Saves | Posizione dei salvataggi per emulatore, nei dati del Pod | 1.0 | Fatto, da provare sul Thor |
 | RF-58 | Saves | Snapshot versionati con SHA-256, versioni fissate, snapshot a fine sessione | 1.0 | Fatto, da provare sul Thor |
