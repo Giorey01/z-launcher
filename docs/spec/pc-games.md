@@ -1,0 +1,139 @@
+# Giochi PC da un exe (bozza)
+
+Stato: **bozza da approvare**, nessun codice scritto. Requisito nuovo da aggiungere alla
+roadmap (area Lancio, accanto a RF-11).
+
+Un gioco Windows portable (una cartella con un `.exe`) diventa un gioco della cartella "PC" senza
+passi a mano: il launcher lo registra nel client PC scelto, prepara ciò che serve per lanciarlo e
+scrive il file del gioco in `windows/`. Il lancio passa poi per i profili di `emulators.json`
+come per ogni altro gioco.
+
+## 1. Da dove si entra
+
+La pipeline è una sola, nel core (`zl-core`, modulo `pc_games`), e ha due ingressi:
+
+| Ingresso | Chi | Come |
+| --- | --- | --- |
+| "Aggiungi gioco" nella cartella "PC" | l'utente | selettore di file navigabile col pad, sceglie un `.exe` |
+| `PodHost.addPcGame(cartella, exe?, titolo?)` | un Pod (per esempio uno che scarica giochi) | chiamata dell'API dei Pod, nuova versione |
+
+L'esito è sempre strutturato: `Added { game_id }` oppure un codice (§6). L'app lo traduce.
+
+## 2. Il flusso
+
+1. **Esame della cartella.** Si elencano gli `.exe` (radice e sottocartelle immediate). Si
+   scartano gli installatori e i disinstallatori (`unins*`, `setup*`, `vc_redist*`, `dxsetup*`:
+   elenco in `zl-config`). Se resta un exe solo è quello; se ne restano più, l'utente sceglie
+   (dalla UI) o vale quello passato dal Pod; se nessuno, errore `no_executable`. Dall'intestazione
+   PE si legge se è a 32 o 64 bit (serve ad alcuni client).
+2. **Titolo.** Quello dato, altrimenti il nome della cartella ripulito (come per le ROM).
+3. **Client.** Quello per gioco se scelto, altrimenti il **predefinito delle impostazioni**
+   (Impostazioni → PC → Client per i giochi non Steam). Si propongono solo i client installati
+   che hanno una strategia (§3).
+4. **Posizione.** Se il client vuole la cartella in un posto preciso (§3), la si sposta lì
+   (rinomina sullo stesso volume, altrimenti copia verificata e poi cancellazione). Lo
+   spostamento si chiede all'utente una volta, con l'opzione "copia invece di spostare".
+5. **Registrazione** nel client con la sua strategia.
+6. **File del gioco** in `windows/` della prima cartella giochi attiva (§4), poi rescan: il gioco
+   compare in "PC".
+7. **Metadati** con l'orchestratore che c'è già, per titolo (§5).
+
+## 3. Le strategie dei client
+
+Ogni client ha una strategia, scritta come dato accanto al suo emulatore in `emulators.json`
+(campo nuovo `pc_import`), più il codice che la esegue nel core. Il lancio resta un profilo.
+
+| Client | Strategia | Cosa fa il core | Profilo di lancio |
+| --- | --- | --- | --- |
+| DroidDeck | `scanned_folder` | mette la cartella nella memoria giochi che DroidDeck scansiona; nessun id | `VIEW` sull'exe: DroidDeck avvia il gioco della sua libreria che contiene quel file |
+| GameNative | `scanned_folder_with_id` | mette la cartella in `GameNative/CustomGames/` e scrive `.gamenative` con un id scelto da noi | `LAUNCH_GAME`, `game_source=CUSTOM_GAME`, `app_id` |
+| WinNative | `boot_exe` | nessuna registrazione; serve un contenitore scelto dall'utente | `container_id` + `boot_exe` (percorso Windows dell'exe) |
+| Winlator cmod | `desktop_shortcut` | scrive un collegamento `.desktop` in una cartella pubblica | `shortcut_path` + `container_id` |
+| GameHub Lite | `manual_id` | apre GameHub sulla sua aggiunta; l'utente incolla l'id che GameHub mostra | `LAUNCH_GAME` con `localGameId` (profilo esistente) |
+
+Comportamento dei client, letto nei loro sorgenti pubblici (nessun codice preso):
+
+- **DroidDeck.** Le sottocartelle immediate della sua memoria giochi diventano da sole giochi
+  "aggiunti". Di serie quella memoria è la cartella dell'app su microSD/USB
+  (`<volume>/Android/data/com.droiddeck.launcher/files/steam`), che un'altra app non può
+  scrivere da Android 11 senza Shizuku. Due vie: (a) l'utente sceglie in DroidDeck una cartella
+  pubblica come memoria giochi e indica la stessa cartella da noi; (b) con Shizuku (già usato da
+  RF-81) si scrive nella cartella di serie. L'id del gioco lo calcola DroidDeck da un percorso
+  interno, quindi non lo si conosce: per questo si lancia con `VIEW` sull'exe. Un exe che non è
+  in libreria non parte: se DroidDeck non ha ancora scansionato, il primo lancio fallisce.
+- **GameNative.** Una cartella in uno dei suoi `CustomGames` è un gioco; l'id sta nel file
+  nascosto `.gamenative` (`{"appId": N}`) e se c'è viene usato. Al primo avvio GameNative
+  **sposta** la cartella nella sua memoria interna (l'id resta). La build `modern` non ha
+  l'accesso a tutti i file: forse non legge una cartella scritta da noi.
+- **WinNative.** Lancia un exe dato col percorso Windows dentro un contenitore esistente, senza
+  registrarlo. Unità di serie: `D:` = Download, `F:` = radice della memoria. La cartella del
+  gioco deve stare sotto una di queste.
+- **Winlator cmod.** Un collegamento `.desktop` letto da qualunque percorso; serve l'accesso a
+  tutti i file e un contenitore esistente. Unità di serie: `D:` = Download.
+- **GameHub Lite.** Nessun modo per un'altra app di aggiungere un gioco.
+
+I contenitori (versione di Wine o Proton, DXVK, VKD3D) **non** li prepariamo noi nella prima
+versione: stanno nei dati privati dei client. Per WinNative e Winlator l'utente sceglie una volta
+il contenitore da usare (per gioco o predefinito). DroidDeck e GameNative preparano il loro da soli.
+
+## 4. Il file del gioco
+
+`windows/<Titolo>.localgameid`, righe `[chiave] valore` come gli altri file tag:
+
+```
+[localgameid] 1234567
+[exe] /storage/ABCD-1234/Games/Gioco/bin/Gioco.exe
+[pc_client] gamenative
+[pc_container] 2
+```
+
+- `localgameid` c'è solo se il client ha un id (GameNative, GameHub): così Cocoon ed ES-DE lo
+  leggono come oggi. Le altre chiavi sono nostre; gli altri launcher le ignorano.
+- `exe` è il percorso Android; il percorso Windows (`D:\...`) lo calcola il core dalle unità del
+  client al momento del lancio, non si salva.
+- I profili leggono le chiavi con `{tags.exe}`, `{tags.pc_container}` (RF-09). Servono profili
+  nuovi: `droiddeck-exe` (`VIEW`, dato = exe), `winnative-boot`, `winlator-shortcut`.
+- Il file è l'unico record, come per `.localgameid` delle app (platforms.md): sopravvive a rescan,
+  backup e reinstallazioni.
+
+## 5. Metadati
+
+Il titolo va all'orchestratore (RF-18) come per gli altri giochi `windows`. Se l'exe ha nelle
+risorse un nome di prodotto si usa come secondo tentativo. L'icona dell'exe come ripiego per la
+tile è per dopo.
+
+## 6. Codici di errore
+
+`no_executable`, `ambiguous_executable` (serve la scelta), `not_pe` (il file non è un exe
+Windows), `client_missing`, `client_unsupported`, `storage_unreachable` (la cartella del client
+non è scrivibile: si propone Shizuku o un'altra cartella), `no_container` (WinNative e Winlator
+senza contenitore scelto), `move_failed`, `already_added` (stesso exe già in libreria).
+
+## 7. Dove sta il codice
+
+| Parte | Dove |
+| --- | --- |
+| Esame della cartella, intestazione PE, strategie, file del gioco | `crates/zl-core` (`pc_games/`), con i tipi in un crate piccolo se crescono |
+| Elenchi regolabili (exe da scartare, nomi delle unità di serie) | `zl-config` |
+| Strategia e unità di ogni client | `data/emulators.json` (`pc_import`) |
+| Selettore dell'exe, impostazioni, scelta del contenitore | app (Compose) |
+| `PodHost.addPcGame` | `pod-api`, nuova versione dell'API |
+| Scrittura con Shizuku | app, lo stesso ponte di RF-81 |
+| Casi di prova (cartelle con più exe, intestazioni PE, file del gioco attesi) | `fixtures/pc_games/` |
+
+## 8. Ordine
+
+1. Core: esame della cartella e PE, file del gioco, strategia `scanned_folder` (DroidDeck), profilo
+   `droiddeck-exe`; impostazione del client predefinito; "Aggiungi gioco" nella cartella "PC".
+2. `PodHost.addPcGame`.
+3. Strategie `boot_exe` (WinNative) e `desktop_shortcut` (Winlator), con la scelta del contenitore.
+4. `scanned_folder_with_id` (GameNative) e `manual_id` (GameHub).
+5. Shizuku per le cartelle private dei client.
+
+## 9. Da provare sul dispositivo
+
+- DroidDeck: scansiona una cartella pubblica scelta come memoria giochi? Quando (all'apertura, a
+  ogni lancio)? `VIEW` su un exe con `file://` e con `content://` da un'altra app.
+- GameNative build `modern`: legge una cartella scritta da noi in `GameNative/CustomGames`?
+- WinNative: `boot_exe` da un'app terza; percorsi con spazi.
+- Winlator: `.desktop` fuori dalla cartella privata, percorsi con spazi.
