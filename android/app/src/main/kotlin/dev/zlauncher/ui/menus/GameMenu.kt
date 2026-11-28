@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Star
@@ -77,6 +78,7 @@ private enum class MenuLevel {
     Displays,
     Rating,
     Folders,
+    Jingle,
 }
 
 /**
@@ -116,6 +118,7 @@ private fun entries(
     MenuLevel.Displays -> targetEntries(app, menu.game, targets)
     MenuLevel.Rating -> ratingEntries(app, menu.game.id)
     MenuLevel.Folders -> folderRows(app, menu.game)
+    MenuLevel.Jingle -> jingleEntries(app, menu.game)
     MenuLevel.Main -> mainEntries(app, menu, targets, setLevel)
 }
 
@@ -216,7 +219,8 @@ private fun mainEntries(
         }
     }
     val organize = organizeEntries(app, game, setLevel)
-    return listOfNotNull(launch, info, favorite, rating, edit.takeIf { game.appPackage == null }, art) + organize + pods + listOfNotNull(hide, unfile)
+    val jingle = MenuEntry(Icons.Rounded.MusicNote, stringResource(R.string.menu_jingle), submenu = true) { setLevel(MenuLevel.Jingle) }
+    return listOfNotNull(launch, info, favorite, rating, edit.takeIf { game.appPackage == null }, art, jingle) + organize + pods + listOfNotNull(hide, unfile)
 }
 
 /** The displays that are on, the larger as the top screen. */

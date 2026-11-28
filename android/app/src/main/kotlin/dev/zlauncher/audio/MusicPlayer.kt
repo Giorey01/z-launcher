@@ -5,7 +5,10 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import dev.zlauncher.core.nativecore.MusicFades
 import dev.zlauncher.core.nativecore.MusicSetup
 import dev.zlauncher.core.nativecore.musicQueue
 import java.time.LocalTime
@@ -20,6 +23,8 @@ private const val TAG = "ZMusic"
  * visible ([setVisible]) and no game or app started from the launcher is in front ([leave], until a
  * home screen is resumed: on a dual-screen device the other screen stays visible under the game).
  * It also yields the audio focus: an app that takes it (an emulator) silences the music.
+ * When a game starts the music fades out over [fades] (RF-52) and keeps playing under the game's own start until
+ * the fade ends; when the launcher returns it fades back in.
  */
 class MusicPlayer(context: Context) {
     /** The system's audio, for the focus. */
@@ -53,6 +58,24 @@ class MusicPlayer(context: Context) {
     /** The player of the current track, `null` while silent. */
     private var player: MediaPlayer? = null
 
+    /** The fade times, from the core's settings of the build; no fade until they are known. */
+    @Volatile
+    var fades: MusicFades = MusicFades(0u, 0u)
+
+    /** The level of the fade, 1 is the music volume and 0 is silence. */
+    private var level = 1f
+
+    /** Where the fade is going: 1, 0, or `null` when it is not moving. */
+    private var fadeTarget: Float? = null
+
+    /** The thread the fade steps run on. */
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** One step of the fade; schedules the next until the target is reached. */
+    private val fadeStep = object : Runnable {
+        override fun run() = stepFade()
+    }
+
     /** Seed of the shuffle, one per process so a session keeps its order. */
     private val seed = System.nanoTime().toULong()
 
@@ -61,7 +84,7 @@ class MusicPlayer(context: Context) {
     fun apply(music: MusicSetup, musicVolume: Float) {
         setup = music
         volume = musicVolume.coerceIn(0f, 1f)
-        player?.setVolume(volume, volume)
+        applyLevel()
         val next = queueNow()
         if (next != queue) {
             queue = next
@@ -78,11 +101,11 @@ class MusicPlayer(context: Context) {
         refresh()
     }
 
-    /** A game or an app is being started from the launcher: silence until [back]. */
+    /** A game or an app is being started from the launcher: the music fades out and stays silent until [back]. */
     @Synchronized
     fun leave() {
         away = true
-        refresh()
+        if (player?.isPlaying == true && fades.outMs > 0u) startFade(0f, fades.outMs) else refresh()
     }
 
     /** A home screen of the launcher is in front again. */
@@ -91,7 +114,57 @@ class MusicPlayer(context: Context) {
         if (!away) return
         away = false
         focusLost = false
-        refresh()
+        if (fades.inMs > 0u) {
+            level = 0f
+            applyLevel()
+            refresh()
+            startFade(1f, fades.inMs)
+        } else {
+            stopFade()
+            refresh()
+        }
+    }
+
+    /** Moves the fade to [target] over [ms] milliseconds, from where it is. */
+    private fun startFade(target: Float, ms: UInt) {
+        fadeTarget = target
+        fadeStepSize = FADE_TICK_MS.toFloat() / ms.toFloat()
+        handler.removeCallbacks(fadeStep)
+        handler.post(fadeStep)
+    }
+
+    /** How much the level moves in one tick of the current fade. */
+    private var fadeStepSize = 1f
+
+    /** Ends any fade at full level. */
+    private fun stopFade() {
+        handler.removeCallbacks(fadeStep)
+        fadeTarget = null
+        level = 1f
+        applyLevel()
+    }
+
+    /** One tick: moves the level toward the target; at silence the music pauses, as it would have without the fade. */
+    @Synchronized
+    private fun stepFade() {
+        val target = fadeTarget ?: return
+        level = if (target > level) minOf(target, level + fadeStepSize) else maxOf(target, level - fadeStepSize)
+        applyLevel()
+        if (level == target) {
+            fadeTarget = null
+            if (target == 0f) {
+                player?.takeIf { it.isPlaying }?.pause()
+                refresh()
+            }
+        } else {
+            handler.postDelayed(fadeStep, FADE_TICK_MS)
+        }
+    }
+
+    /** Sets the player's volume to the music volume times the fade level. */
+    private fun applyLevel() {
+        val v = volume * level
+        player?.setVolume(v, v)
     }
 
     /** Whether the music may play now. */
@@ -99,6 +172,7 @@ class MusicPlayer(context: Context) {
 
     /** Plays or pauses as [audible] says; the scheduled track may have changed while silent. */
     private fun refresh() {
+        if (!audible() && fadeTarget == 0f) return
         if (!audible()) {
             player?.takeIf { it.isPlaying }?.pause()
             audio.abandonAudioFocusRequest(focus)
@@ -147,7 +221,7 @@ class MusicPlayer(context: Context) {
         setDataSource(path)
         // A single track loops; a list goes to the next one.
         isLooping = queue.size == 1
-        setVolume(volume, volume)
+        setVolume(volume * level, volume * level)
         setOnCompletionListener { next() }
         prepare()
         start()
@@ -170,6 +244,9 @@ class MusicPlayer(context: Context) {
 /** How the music plays: on the media volume, as music. */
 private fun attributes(): AudioAttributes =
     AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
+
+/** Time between two steps of a fade, in milliseconds. */
+private const val FADE_TICK_MS = 30L
 
 /** Minutes in an hour, for the minute of the day. */
 private const val MINUTES_PER_HOUR = 60

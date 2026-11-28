@@ -119,6 +119,7 @@ fun GameInfoScreen(app: AppViewModel, screen: Screen.GameInfo) {
     val badges by produceState(emptyList<GameBadgeItem>(), game.id, app.resumeTick) {
         value = withContext(Dispatchers.Default) { app.zl.pods.gameBadges(game) }
     }
+    JingleOnOpen(app, game.id)
     var viewer by remember { mutableStateOf<Viewer?>(null) }
     val memory = app.memory("info:" + game.id)
     Box(Modifier.fillMaxSize().background(Color.Black)) {

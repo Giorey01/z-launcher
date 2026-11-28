@@ -418,6 +418,14 @@
     <string name="info_hash_err_unsupported">Format not supported</string>
     <string name="info_hash_err_empty">Empty file</string>
     <string name="info_hash_err_other">Could not be hashed</string>
+    <string name="menu_jingle">Jingle</string>
+    <string name="menu_jingle_game">Pick a jingle for this game</string>
+    <string name="menu_jingle_console">Pick a jingle for every %1$s game</string>
+    <string name="menu_jingle_remove_game">Remove this game\'s jingle</string>
+    <string name="menu_jingle_remove_console">Remove the console\'s jingle</string>
+    <string name="msg_jingle_saved">Jingle saved; it plays when the game\'s page opens</string>
+    <string name="msg_jingle_removed">Jingle removed</string>
+    <string name="msg_jingle_bad">Could not use that file: it must be audio (mp3, ogg, wav, m4a, flac or opus) of up to 4 MB</string>
     <string name="info_no_description">No description yet. Settings, Library: Details from the Steam store, or import the ES-DE gamelists.</string>
     <string name="info_time_device">%1$s on this device</string>
     <string name="info_time_steam">%1$s on Steam</string>

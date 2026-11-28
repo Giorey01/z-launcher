@@ -377,7 +377,6 @@ fun formatUiMessage(context: Context, message: UiMessage): String {
  */
 private val NOT_WIRED = setOf(
     "app_icon_pack", // Android icon packs are not loaded yet
-    "jingles", // no background music or jingle player yet
     "anim", // the animation speed is not applied to any animation
     "fullscreen_folders", // folders always open the same way
     "refraction", "highlight", "tiles", // glass options the surfaces do not draw

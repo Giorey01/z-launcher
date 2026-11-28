@@ -19,6 +19,7 @@ pub mod db;
 pub mod gametdb;
 pub mod hashing;
 pub mod hltb;
+pub mod jingles;
 pub mod library;
 pub mod libretro;
 pub mod media;

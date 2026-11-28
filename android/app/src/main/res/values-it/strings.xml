@@ -418,6 +418,14 @@
     <string name="info_hash_err_unsupported">Formato non supportato</string>
     <string name="info_hash_err_empty">File vuoto</string>
     <string name="info_hash_err_other">Non è stato possibile calcolarlo</string>
+    <string name="menu_jingle">Jingle</string>
+    <string name="menu_jingle_game">Scegli un jingle per questo gioco</string>
+    <string name="menu_jingle_console">Scegli un jingle per ogni gioco %1$s</string>
+    <string name="menu_jingle_remove_game">Togli il jingle di questo gioco</string>
+    <string name="menu_jingle_remove_console">Togli il jingle della console</string>
+    <string name="msg_jingle_saved">Jingle salvato; suona quando si apre la pagina del gioco</string>
+    <string name="msg_jingle_removed">Jingle tolto</string>
+    <string name="msg_jingle_bad">Non posso usare quel file: deve essere audio (mp3, ogg, wav, m4a, flac o opus) fino a 4 MB</string>
     <string name="info_no_description">Ancora nessuna descrizione. Impostazioni, Libreria: Dettagli dallo Steam Store, oppure importa le gamelist di ES-DE.</string>
     <string name="info_time_device">%1$s su questo dispositivo</string>
     <string name="info_time_steam">%1$s su Steam</string>

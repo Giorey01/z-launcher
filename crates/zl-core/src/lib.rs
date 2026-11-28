@@ -27,6 +27,7 @@ mod fill;
 mod gametdb_meta;
 mod hashing;
 mod hltb;
+mod jingles;
 mod launch;
 mod library;
 mod libretro;
@@ -76,6 +77,7 @@ pub use appearance_types::{
 };
 pub use error::CoreError;
 pub use hashing::{HashEvent, HashObserver, HashReport, HashRun, HashStatus, RomHash};
+pub use jingles::{JingleSource, JingleTarget};
 pub use libretro::LibretroReport;
 pub use media::{GameMedia, MediaCount, MediaImportReport, MediaItem, MediaSources};
 pub use music::music_queue;

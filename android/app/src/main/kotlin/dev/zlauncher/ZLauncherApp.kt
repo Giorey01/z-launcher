@@ -11,6 +11,7 @@ import coil.decode.ImageDecoderDecoder
 import dev.zlauncher.apps.InstalledApps
 import dev.zlauncher.apps.RecentApps
 import dev.zlauncher.audio.DefaultMusic
+import dev.zlauncher.audio.JinglePlayer
 import dev.zlauncher.audio.MusicPlayer
 import dev.zlauncher.audio.MusicVisibility
 import dev.zlauncher.audio.SoundFx
@@ -55,7 +56,9 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner {
 
     /** The background music of the theme, playing while a launcher screen is visible. */
     lateinit var music: MusicPlayer
-        private set
+
+    /** The jingle of the game whose page is open (RF-52). */
+    val jingle = JinglePlayer()
 
     /** The resolved theme shared by all screens. */
     lateinit var themeStore: ThemeStore

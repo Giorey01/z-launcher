@@ -31,6 +31,7 @@ class ThemeStore(private val core: CoreProvider, private val art: ArtResolver, p
     suspend fun reload() {
         val resolved = core.call { it.activeTheme() }
         art.reset()
+        music.fades = core.call { it.musicFades() }
         val next = resolved.toZTheme(++revision)
         sound.apply(next)
         music.apply(resolved.music, next.settings.musicVolume)
