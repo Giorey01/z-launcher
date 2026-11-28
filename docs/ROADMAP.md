@@ -56,9 +56,9 @@ Per chiudere la 0.1 resta la prova sul dispositivo di ciò che è segnato "non p
 | RF-29 | Home | Onboarding: permessi, cartelle, modalità, emulatori | 0.1 | Fatto |
 | RF-30 | Scheda gioco | Tab Info: descrizione, screenshot, trailer, badge HLTB, scelta di emulatore e display | 0.1 | Parziale: descrizione, dati, ore, screenshot, trailer in streaming, emulatore per gioco; HLTB e display no |
 | RF-31 | Scheda gioco | Tab Activity: ore, sessioni, media, grafico settimanale | 0.1 | Fatto (totali, media, elenco, grafico delle ultime 12 settimane); non provato su dispositivo |
-| RF-35 | Controller | Navigazione completa da D-Pad e stick, senza punti morti | 0.1 | Parziale: D-pad, A, B, Start provati; lo stick non ha gestione propria (si conta sulla conversione in D-pad di Android), da provare |
-| RF-36 | Controller | Mappa di default: A conferma, B indietro, Y menu, X ricerca (cassetto) o ordinamenti (piattaforma), LB social, RB stato, Start impostazioni | 0.1 | Parziale: A, B, X, Y, Start (menu), LB/RB tra le piattaforme; pannelli e Start→impostazioni no |
-| RF-37 | Controller | Glifi Nintendo, Xbox e PlayStation, automatici o manuali, e Corner Hints | 0.1 | Parziale: Corner Hints con le sigle; glifi per marca no |
+| RF-35 | Controller | Navigazione completa da D-Pad e stick, senza punti morti | 0.1 | Fatto (stick sinistro gestito dal launcher: soglie e ripetizione come il D-pad, in `zl-config`); stick destro per lo scorrimento no; da provare sul dispositivo |
+| RF-36 | Controller | Mappa di default: A conferma, B indietro, Y menu, X ricerca (cassetto) o ordinamenti (piattaforma), LB social, RB stato, Start impostazioni | 0.1 | Parziale: A, B, X, Y, LB/RB tra le piattaforme, Start apre le impostazioni (il menu Start passa a Select); pannelli social e stato no |
+| RF-37 | Controller | Glifi Nintendo, Xbox e PlayStation, automatici o manuali, e Corner Hints | 0.1 | Fatto (glifi Xbox, PlayStation e Nintendo disegnati da noi, scelti dal controller in uso o a mano; "Nintendo (conferma con A)" scambia A con B e X con Y); da provare con più controller |
 | RF-38 | Controller | Remapping con profili per controller | 1.0 |  |
 | RF-39 | Controller | Tastiera, touch e pinch come alternative | 1.0 | Parziale: tastiera a schermo per il pad, Invio, touch; pinch no |
 | RF-40 | Sessioni | Tracciamento delle sessioni dall'uso delle app, al secondo, con pausa e ripresa | 0.1 | Fatto (eventi di `UsageStatsManager` se c'è il permesso, altrimenti stima dal lancio al ritorno); ore Steam importate a parte |

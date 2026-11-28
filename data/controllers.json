@@ -1,0 +1,23 @@
+{
+  "default": "xbox",
+  "rules": [
+    { "name": "ayn", "family": "xbox" },
+    { "name": "ultimate", "family": "xbox" },
+    { "name": "8bitdo", "family": "nintendo" },
+    { "vendor": 1356, "family": "playstation" },
+    { "vendor": 1406, "family": "nintendo" },
+    { "vendor": 11720, "family": "nintendo" },
+    { "vendor": 1118, "family": "xbox" },
+    { "vendor": 10462, "family": "xbox" },
+    { "vendor": 1133, "family": "xbox" },
+    { "vendor": 5426, "family": "xbox" },
+    { "vendor": 8406, "family": "xbox" },
+    { "name": "dualshock", "family": "playstation" },
+    { "name": "dualsense", "family": "playstation" },
+    { "name": "wireless controller", "family": "playstation" },
+    { "name": "pro controller", "family": "nintendo" },
+    { "name": "joy-con", "family": "nintendo" },
+    { "name": "switch", "family": "nintendo" },
+    { "name": "xbox", "family": "xbox" }
+  ]
+}

@@ -33,6 +33,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.zlauncher.ui.glyphs.LocalGlyphStyle
+import dev.zlauncher.ui.glyphs.PadKey
 import dev.zlauncher.R
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.pods.PodAction
@@ -154,7 +156,7 @@ private fun InstalledDetails(focus: PodFocus.Installed) {
     pod.description?.let { Paragraph(it) }
     Fact(stringResource(R.string.pod_details_signer), formatSignerFingerprint(pod.signer))
     Permissions(pod.permissions)
-    Paragraph(stringResource(R.string.pod_details_hint_installed))
+    Paragraph(stringResource(R.string.pod_details_hint_installed, LocalGlyphStyle.current.name(PadKey.A)))
 }
 
 /** A Pod built into the launcher. */

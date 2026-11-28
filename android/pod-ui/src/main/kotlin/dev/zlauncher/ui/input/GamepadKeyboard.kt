@@ -42,6 +42,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.zlauncher.ui.glyphs.GlyphMark
+import dev.zlauncher.ui.glyphs.PadKey
 import dev.zlauncher.core.nativecore.SoundAction
 import dev.zlauncher.ui.pad.LocalPlay
 import dev.zlauncher.ui.pad.requestSoon
@@ -52,7 +54,7 @@ import dev.zlauncher.ui.theme.ZPanel
 private data class KeySpec(
     val label: String,
     val hint: String? = null,
-    val badge: String? = null,
+    val badge: PadKey? = null,
     val icon: ImageVector? = null,
     val weight: Float = 1f,
     val action: KeyAction = KeyAction.Char(label),
@@ -81,11 +83,11 @@ private val ROW_2 = listOf(
     KeySpec("a", hint = "à"), KeySpec("s", hint = "ś"), KeySpec("d", hint = "ď"),
     KeySpec("f"), KeySpec("g", hint = "ğ"), KeySpec("h"), KeySpec("j"),
     KeySpec("k"), KeySpec("l", hint = "ł"),
-    KeySpec("", badge = "B", icon = Icons.AutoMirrored.Rounded.Backspace, weight = 1.2f, action = KeyAction.Backspace)
+    KeySpec("", badge = PadKey.B, icon = Icons.AutoMirrored.Rounded.Backspace, weight = 1.2f, action = KeyAction.Backspace)
 )
 
 private val ROW_3 = listOf(
-    KeySpec("", badge = "L1", icon = Icons.Rounded.ArrowUpward, weight = 1.1f, action = KeyAction.Shift),
+    KeySpec("", badge = PadKey.LB, icon = Icons.Rounded.ArrowUpward, weight = 1.1f, action = KeyAction.Shift),
     KeySpec("z", hint = "ź"), KeySpec("x"), KeySpec("c", hint = "ç"),
     KeySpec("v"), KeySpec("b"), KeySpec("n", hint = "ñ"), KeySpec("m"),
     KeySpec(","), KeySpec(".")
@@ -161,13 +163,13 @@ private fun KeyboardActionBar() {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         ActionChip(label = "Paste", icon = Icons.Rounded.ContentPaste)
-        ActionChip(label = "Accents", badge = "R1")
+        ActionChip(label = "Accents", badge = PadKey.RB)
     }
 }
 
 /** Action chip button in keyboard header. */
 @Composable
-private fun ActionChip(label: String, icon: ImageVector? = null, badge: String? = null) {
+private fun ActionChip(label: String, icon: ImageVector? = null, badge: PadKey? = null) {
     Row(
         Modifier
             .clip(RoundedCornerShape(12.dp))
@@ -178,7 +180,7 @@ private fun ActionChip(label: String, icon: ImageVector? = null, badge: String? 
     ) {
         badge?.let {
             Box(Modifier.size(16.dp).background(Color.Black.copy(alpha = 0.35f), CircleShape), contentAlignment = Alignment.Center) {
-                Text(it, color = Color.White.copy(alpha = 0.8f), fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                GlyphMark(it, Color.White.copy(alpha = 0.8f), 16.dp)
             }
         }
         icon?.let { Icon(it, null, Modifier.size(14.dp), tint = Color.White.copy(alpha = 0.8f)) }
@@ -201,8 +203,8 @@ private fun KeyRow(keys: List<KeySpec>, caps: Boolean, onAction: (KeyAction) -> 
 @Composable
 private fun BottomControlRow(onAction: (KeyAction) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        KeyTile(KeySpec("?1", badge = "L2", weight = 1.3f, action = KeyAction.Char("?")), false, Modifier.weight(1.3f), onAction)
-        KeyTile(KeySpec("", badge = "Y", weight = 4.5f, action = KeyAction.Space), false, Modifier.weight(4.5f), onAction)
+        KeyTile(KeySpec("?1", badge = PadKey.LT, weight = 1.3f, action = KeyAction.Char("?")), false, Modifier.weight(1.3f), onAction)
+        KeyTile(KeySpec("", badge = PadKey.Y, weight = 4.5f, action = KeyAction.Space), false, Modifier.weight(4.5f), onAction)
         KeyTile(KeySpec("", icon = Icons.Rounded.Check, weight = 1.5f, action = KeyAction.Confirm), false, Modifier.weight(1.5f), onAction)
     }
 }
@@ -265,7 +267,7 @@ private fun androidx.compose.foundation.layout.BoxScope.KeyContent(spec: KeySpec
 
 /** Small controller badge chip on top right of a key. */
 @Composable
-private fun KeyBadge(badge: String, modifier: Modifier = Modifier) {
+private fun KeyBadge(badge: PadKey, modifier: Modifier = Modifier) {
     Box(
         modifier
             .padding(top = 3.dp, end = 3.dp)
@@ -273,6 +275,6 @@ private fun KeyBadge(badge: String, modifier: Modifier = Modifier) {
             .background(Color.Black.copy(alpha = 0.35f), CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        Text(badge, color = Color.White.copy(alpha = 0.75f), fontSize = 7.sp, fontWeight = FontWeight.Bold)
+        GlyphMark(badge, Color.White.copy(alpha = 0.75f), 14.dp)
     }
 }

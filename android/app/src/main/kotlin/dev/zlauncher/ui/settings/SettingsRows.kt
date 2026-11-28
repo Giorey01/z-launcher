@@ -42,6 +42,7 @@ import dev.zlauncher.R
 import dev.zlauncher.core.nativecore.AssetCategory
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.core.nativecore.CursorStyle
+import dev.zlauncher.core.nativecore.ButtonGlyphs
 import dev.zlauncher.core.nativecore.ExternalDisplayDocking
 import dev.zlauncher.core.nativecore.IconStyle
 import dev.zlauncher.core.nativecore.LaunchScreen
@@ -234,6 +235,17 @@ class SettingsRows(
                 "now_playing", Icons.Rounded.Animation, R.string.st_now_playing_style,
                 R.string.st_now_playing_style_sub, Page.NowPlaying,
             ),
+        ) + personalizationToggles(st)
+    }
+
+    /** The switches at the end of Personalization and the controller glyph rows. */
+    private fun personalizationToggles(st: UserSettings): List<SettingRow> {
+        val glyphsMeta = RowMeta("glyphs", Icons.Rounded.Gamepad, R.string.st_button_glyphs, R.string.st_button_glyphs_sub)
+        val glyphLabels = listOf(
+            R.string.st_glyphs_auto, R.string.st_glyphs_xbox, R.string.st_glyphs_playstation, R.string.st_glyphs_nintendo,
+            R.string.st_glyphs_nintendo_labels,
+        )
+        return listOf(
             toggle(
                 RowMeta(
                     "fullscreen_folders", Icons.Rounded.AspectRatio,
@@ -252,6 +264,7 @@ class SettingsRows(
                 RowMeta("hints", Icons.Rounded.Gamepad, R.string.st_corner_hints, R.string.st_corner_hints_sub),
                 st.cornerHints,
             ) { c, v -> c.setCornerHints(v) },
+            choice(glyphsMeta, ButtonGlyphs.entries, glyphLabels, st.buttonGlyphs) { c, v -> c.setButtonGlyphs(v) },
         )
     }
 

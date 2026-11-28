@@ -98,6 +98,37 @@ pub fn default_pod_index_url() -> String {
     zl_config::pods::DEFAULT_INDEX_URL.to_string()
 }
 
+/// The family of face-button glyphs for a controller, from its vendor id, product id and name.
+#[uniffi::export]
+pub fn glyph_family(vendor: u32, product: u32, name: String) -> GlyphFamily {
+    zl_core::glyph_family(vendor, product, &name).into()
+}
+
+/// How the left stick turns into focus moves: the thresholds and the repeat timing.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct StickTuning {
+    /// How far an axis must lean (0-1) to count as pressed.
+    pub press: f32,
+    /// How far it must come back (0-1) to count as released.
+    pub release: f32,
+    /// Milliseconds before the first repeat of a held direction.
+    pub repeat_delay_ms: u64,
+    /// Milliseconds between the repeats after the first.
+    pub repeat_rate_ms: u64,
+}
+
+/// The left stick's thresholds and repeat timing, from the shared configuration.
+#[uniffi::export]
+pub fn stick_tuning() -> StickTuning {
+    use zl_config::controller as c;
+    StickTuning {
+        press: c::STICK_PRESS_THRESHOLD,
+        release: c::STICK_RELEASE_THRESHOLD,
+        repeat_delay_ms: c::STICK_REPEAT_DELAY_MS,
+        repeat_rate_ms: c::STICK_REPEAT_RATE_MS,
+    }
+}
+
 /// The tree URI the system folder picker should start at for a folder path, if it is on a
 /// storage volume.
 #[uniffi::export]
@@ -120,6 +151,14 @@ mod tests {
     fn version_is_the_package_version() {
         assert_eq!(core_version(), env!("CARGO_PKG_VERSION"));
         assert!(!core_version().is_empty());
+    }
+
+    /// The stick tuning keeps a gap between pressing and releasing, or a held stick would flicker.
+    #[test]
+    fn stick_tuning_has_hysteresis() {
+        let t = stick_tuning();
+        assert!(t.release > 0.0 && t.release < t.press && t.press <= 1.0);
+        assert!(t.repeat_rate_ms > 0 && t.repeat_rate_ms < t.repeat_delay_ms);
     }
 
     /// The exported folder name is the one defined in the configuration crate.

@@ -150,6 +150,22 @@ text_enum! {
     }
 }
 
+text_enum! {
+    /// Which face-button glyphs the app draws in its hints.
+    ButtonGlyphs {
+        /// The family of the controller that was used last.
+        Automatic => "AUTOMATIC",
+        /// Xbox letters.
+        Xbox => "XBOX",
+        /// PlayStation symbols.
+        PlayStation => "PLAYSTATION",
+        /// Nintendo letters, in the Nintendo positions; confirm is the bottom button (printed B).
+        Nintendo => "NINTENDO",
+        /// Nintendo letters; confirm is the button printed A, on the right (A and B, X and Y swap).
+        NintendoLabels => "NINTENDO_LABELS",
+    }
+}
+
 /// The settings of the look and the sound that the user can change, with defaults applied. A
 /// theme's own values reach this record only when the user applies the theme's settings.
 #[derive(Debug, Clone, PartialEq)]
@@ -233,6 +249,8 @@ pub struct UserSettings {
     pub discrete_paging: bool,
     /// Animation speed of the UI.
     pub animation_speed: AnimationSpeed,
+    /// Face-button glyphs of the hints.
+    pub button_glyphs: ButtonGlyphs,
     /// Dimming factor of the now playing screen, 0-1.
     pub now_playing_dimming: f32,
     /// Brightness of the secondary screen's interface, 0.2-1 (1: as drawn).
@@ -306,6 +324,8 @@ impl UserSettings {
         self.discrete_paging = defaults::DISCRETE_PAGING;
         self.animation_speed =
             AnimationSpeed::parse_text(defaults::ANIMATION_SPEED).unwrap_or(AnimationSpeed::Normal);
+        self.button_glyphs =
+            ButtonGlyphs::parse_text(defaults::BUTTON_GLYPHS).unwrap_or(ButtonGlyphs::Automatic);
         self.now_playing_dimming = defaults::NOW_PLAYING_DIMMING;
         self.secondary_brightness = defaults::SECONDARY_BRIGHTNESS;
         self.now_playing_saturation = defaults::NOW_PLAYING_SATURATION;
@@ -369,6 +389,7 @@ impl UserSettings {
             show_battery_percentage: true,
             discrete_paging: true,
             animation_speed: AnimationSpeed::Normal,
+            button_glyphs: ButtonGlyphs::Automatic,
             now_playing_dimming: 0.0,
             secondary_brightness: 0.0,
             now_playing_saturation: 0.0,

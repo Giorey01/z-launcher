@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import dev.zlauncher.ui.glyphs.LocalGlyphStyle
+import dev.zlauncher.ui.glyphs.PadKey
 import dev.zlauncher.R
 import dev.zlauncher.nav.UiMessage
 import dev.zlauncher.ui.pad.PadButton
@@ -38,7 +40,7 @@ fun PermissionStep(granted: Boolean, error: UiMessage?, onOpenSettings: () -> Un
 @Composable
 fun DoneStep(onFinish: () -> Unit) {
     val focus = remember { FocusRequester() }
-    StepFrame(stringResource(R.string.ob_done_title), stringResource(R.string.ob_done_body), focus) {
+    StepFrame(stringResource(R.string.ob_done_title), stringResource(R.string.ob_done_body, LocalGlyphStyle.current.name(PadKey.A)), focus) {
         PadButton(stringResource(R.string.ob_done_go), onFinish, Modifier.focusRequester(focus))
     }
 }

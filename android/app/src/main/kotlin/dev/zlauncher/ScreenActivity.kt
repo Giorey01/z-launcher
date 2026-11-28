@@ -7,12 +7,14 @@ import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.view.Display
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +36,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import dev.zlauncher.core.nativecore.SoundAction
 import dev.zlauncher.display.DisplayRoles
 import dev.zlauncher.display.Role
+import dev.zlauncher.input.ControllerTracker
+import dev.zlauncher.input.GamepadShortcuts
+import dev.zlauncher.input.StickInput
+import dev.zlauncher.input.resolveGlyphStyle
+import dev.zlauncher.input.withStyle
 import dev.zlauncher.launch.LaunchExecutor
 import dev.zlauncher.launch.LaunchFailure
 import dev.zlauncher.nav.AppViewModel
@@ -45,6 +52,8 @@ import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.UiEvent
 import dev.zlauncher.nav.isAppFolder
 import dev.zlauncher.ui.ScreenRoot
+import dev.zlauncher.ui.glyphs.GlyphStyle
+import dev.zlauncher.ui.glyphs.LocalGlyphStyle
 import dev.zlauncher.ui.settings.SettingsKeys
 import dev.zlauncher.ui.theme.ZLauncherTheme
 import kotlinx.coroutines.flow.collectLatest
@@ -62,6 +71,12 @@ abstract class ScreenActivity : ComponentActivity() {
     protected val app: AppViewModel by lazy {
         ViewModelProvider(application as ZLauncherApp, ViewModelProvider.AndroidViewModelFactory(application))[AppViewModel::class.java]
     }
+
+    /** Moves the focus with the left stick (sends D-pad key events to this window). */
+    private val stick = StickInput { dispatchKeyEvent(it) }
+
+    /** What the buttons the focus system does not use do. */
+    private val shortcuts by lazy { GamepadShortcuts(app) }
 
     /** What this window shows now. */
     var role by mutableStateOf(Role.SINGLE)
@@ -91,6 +106,7 @@ abstract class ScreenActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         getSystemService(DisplayManager::class.java).registerDisplayListener(displayListener, null)
+        ControllerTracker.scan()
         hideSystemBars()
         setContent {
             val theme by app.theme.collectAsState()
@@ -108,12 +124,14 @@ abstract class ScreenActivity : ComponentActivity() {
             }
             LaunchedEffect(computed) { onRoleChanged(computed) }
             theme?.let {
-                ZLauncherTheme(it) {
-                    ScreenRoot(app, role, displayId)
-                    // The second screen beside the game, darkened as the settings say (the touches go through).
-                    val veil = 1f - it.settings.secondaryBrightness
-                    if (displayId != Display.DEFAULT_DISPLAY && veil > 0f) {
-                        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = veil)))
+                CompositionLocalProvider(LocalGlyphStyle provides glyphStyle()) {
+                    ZLauncherTheme(it) {
+                        ScreenRoot(app, role, displayId)
+                        // The second screen beside the game, darkened as the settings say (the touches go through).
+                        val veil = 1f - it.settings.secondaryBrightness
+                        if (displayId != Display.DEFAULT_DISPLAY && veil > 0f) {
+                            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = veil)))
+                        }
                     }
                 }
             }
@@ -216,6 +234,32 @@ abstract class ScreenActivity : ComponentActivity() {
         if (host != null && host !== this && role == Role.HERO) {
             return host.dispatchKeyEvent(event)
         }
+        ControllerTracker.note(event.device)
+        return dispatchStyled(event.withStyle(glyphStyle()))
+    }
+
+    /** Sends the stick's motion to the window that takes the input; the motion itself still goes on to the views. */
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        val host = inputHost?.get()
+        if (host != null && host !== this && role == Role.HERO) return host.dispatchGenericMotionEvent(ev)
+        stick.onMotion(ev)
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
+    /** A window that goes to the background lets go of a held stick direction. */
+    override fun onPause() {
+        stick.reset()
+        super.onPause()
+    }
+
+    /** The style of the hints now: the setting, or the controller used last on Automatic. */
+    private fun glyphStyle(): GlyphStyle {
+        val settings = app.theme.value?.settings ?: return GlyphStyle.Default
+        return resolveGlyphStyle(settings.buttonGlyphs, ControllerTracker.family)
+    }
+
+    /** Offers a key (already mapped to the style) to the shortcuts, then to the views. */
+    private fun dispatchStyled(event: KeyEvent): Boolean {
         val inSettings = app.top == Screen.Settings && !app.settings.editing
         val consumed = (app.organize.grabbed != null && OrganizeKeys.handle(app, event)) ||
             (inSettings && event.action == KeyEvent.ACTION_DOWN && SettingsKeys.handle(app, event)) ||
@@ -223,68 +267,11 @@ abstract class ScreenActivity : ComponentActivity() {
         return if (consumed) true else super.dispatchKeyEvent(event)
     }
 
-    /** Gamepad buttons the focus system does not use: B is back, Start opens the Start menu. */
+    /** Gamepad buttons the focus system does not use: B is back, Start the settings, Select the Start menu. */
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (event.repeatCount > 0) return super.onKeyDown(keyCode, event)
-        val handled = handleGamepadButton(keyCode)
+        val handled = shortcuts.handle(keyCode)
         return if (handled) true else super.onKeyDown(keyCode, event)
-    }
-
-    /** Handles launcher gamepad shortcuts. */
-    private fun handleGamepadButton(keyCode: Int): Boolean = when (keyCode) {
-        KeyEvent.KEYCODE_BUTTON_B -> true.also { goBack() }
-        KeyEvent.KEYCODE_BUTTON_START -> if (app.boot == Boot.Ready) true.also { toggleStartMenu() } else false
-        KeyEvent.KEYCODE_BUTTON_L1 -> handleBumper(-1)
-        KeyEvent.KEYCODE_BUTTON_R1 -> handleBumper(1)
-        KeyEvent.KEYCODE_BUTTON_X -> handleX()
-        else -> false
-    }
-
-    /** X toggles search when inside the app drawer. */
-    private fun handleX(): Boolean {
-        val top = app.top
-        return when {
-            top is Screen.Drawer || top?.isAppFolder() == true -> {
-                app.drawerSearching = !app.drawerSearching
-                app.play(SoundAction.OPEN_EDIT)
-                true
-            }
-            top is Screen.Platform && app.overlay == null && app.organize.grabbed == null -> {
-                app.overlay = Overlay.SortMenu
-                app.play(SoundAction.OPEN_EDIT)
-                true
-            }
-            else -> false
-        }
-    }
-
-    /** Steps platforms when in a folder, tabs in the Pod screen and in a game's sheet. */
-    private fun handleBumper(delta: Int): Boolean = when {
-        app.top is Screen.Platform && app.overlay == null -> {
-            app.stepPlatform(delta)
-            true
-        }
-        app.top is Screen.GameInfo -> {
-            if (app.infoTabs.step(delta)) app.play(SoundAction.NAVIGATE)
-            true
-        }
-        app.top == Screen.PodManagement -> {
-            app.podManager.stepTab(delta)
-            app.play(SoundAction.NAVIGATE)
-            true
-        }
-        else -> false
-    }
-
-    /** B: close the menu or leave the screen (never the Home). */
-    private fun goBack() {
-        if (app.back()) app.play(SoundAction.BACK)
-    }
-
-    /** Start opens the Start menu on the Home and closes it when it is open. */
-    private fun toggleStartMenu() {
-        if (app.top != null) return
-        app.overlay = if (app.overlay == Overlay.StartMenu) null else Overlay.StartMenu.also { app.play(SoundAction.OPEN_EDIT) }
     }
 
     /** Starts the companion window on the other display when the dual-screen mode needs one. */

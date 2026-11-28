@@ -3,7 +3,7 @@
 use zl_db::MediaKind as DbMediaKind;
 
 use crate::appearance::{
-    AnimationSpeed, AssetCategory, CocoonDataDir, CursorStyle, DockIconShape,
+    AnimationSpeed, AssetCategory, ButtonGlyphs, CocoonDataDir, CursorStyle, DockIconShape,
     ExternalDisplayDocking, FolderArt, FolderSlot, GameMedia, HeroDisplayStyle, HeroGradientStyle,
     IconStyle, ImportReport, InstalledPack, InstalledTheme, LaunchScreen, MediaImportReport,
     MediaKind, MediaSources, MusicMode, OverlayArt, PlatformEmulatorSetting, ResolvedTheme,
@@ -300,6 +300,13 @@ impl Core {
         Ok(())
     }
 
+    /// Sets the face-button glyphs of the hints.
+    pub fn set_button_glyphs(&self, glyphs: ButtonGlyphs) -> Res<()> {
+        self.service()
+            .update_user_settings(|s| s.button_glyphs = glyphs.into())?;
+        Ok(())
+    }
+
     /// Sets dimming factor for now playing.
     pub fn set_now_playing_dimming(&self, value: f32) -> Res<()> {
         self.service()
@@ -575,6 +582,26 @@ mod tests {
         assert!(theme.settings.dock_on_top);
         assert!(!theme.settings.discrete_paging);
         assert_eq!(theme.settings.animation_speed, AnimationSpeed::Fast);
+        Ok(())
+    }
+
+    /// Tests that the glyph family and the Nintendo confirm choice are stored and read back.
+    #[test]
+    fn core_set_button_glyphs() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let core = Core::new(dir.path().to_string_lossy().into_owned())?;
+        assert_eq!(
+            core.active_theme()?.settings.button_glyphs,
+            ButtonGlyphs::Automatic
+        );
+        core.set_button_glyphs(ButtonGlyphs::PlayStation)?;
+        assert_eq!(
+            core.active_theme()?.settings.button_glyphs,
+            ButtonGlyphs::PlayStation
+        );
+        core.set_button_glyphs(ButtonGlyphs::NintendoLabels)?;
+        let settings = core.active_theme()?.settings;
+        assert_eq!(settings.button_glyphs, ButtonGlyphs::NintendoLabels);
         Ok(())
     }
 

@@ -94,6 +94,14 @@ mirror_enum! {
     AnimationSpeed <=> core::AnimationSpeed { Normal, Fast, Off }
 }
 mirror_enum! {
+    /// Which face-button glyphs the hints draw.
+    ButtonGlyphs <=> core::ButtonGlyphs { Automatic, Xbox, PlayStation, Nintendo, NintendoLabels }
+}
+mirror_enum! {
+    /// The family of a controller's face buttons.
+    GlyphFamily <=> core::GlyphFamily { Xbox, Playstation, Nintendo }
+}
+mirror_enum! {
     /// What a media file shows.
     MediaKind <=> DbMediaKind {
         Icon, Hero, Logo, Screenshot, Video, Box3d, TitleScreen, BackCover, MixImage,
@@ -243,6 +251,8 @@ mirror_record! {
         plain discrete_paging: bool,
         /// Animation speed of the UI.
         plain animation_speed: AnimationSpeed,
+        /// Face-button glyphs of the hints.
+        plain button_glyphs: ButtonGlyphs,
         /// Dimming factor of the now playing screen, 0-1.
         plain now_playing_dimming: f32,
         /// Brightness of the secondary screen's interface, 0.2-1 (1: as drawn).

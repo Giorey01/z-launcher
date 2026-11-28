@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Shape
+import dev.zlauncher.ui.glyphs.GlyphMark
+import dev.zlauncher.ui.glyphs.PadKey
 import dev.zlauncher.ui.pad.FocusCursor
 import dev.zlauncher.ui.pad.PadTile
 import dev.zlauncher.ui.pad.TileSurface
@@ -56,8 +58,8 @@ data class MenuEntry(
     val label: String,
     /** Shows a right arrow: the entry opens a submenu. */
     val submenu: Boolean = false,
-    /** Optional gamepad button hint, e.g. "Y", "R1", "X". */
-    val badge: String? = null,
+    /** Optional gamepad button hint, drawn in the glyphs of the controller in use. */
+    val badge: PadKey? = null,
     /** What A does. */
     val onSelect: () -> Unit,
 )
@@ -153,17 +155,12 @@ private fun MenuRow(entry: MenuEntry, height: Dp, modifier: Modifier, onFocused:
 
 /** A small circle badge showing the button shortcut of an entry. */
 @Composable
-private fun MenuBadge(badge: String) {
+private fun MenuBadge(badge: PadKey) {
     val theme = LocalZTheme.current
     Box(
         Modifier.size(24.dp).background(Color.Black.copy(alpha = 0.28f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            badge,
-            color = theme.textPrimary.copy(alpha = 0.55f),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-        )
+        GlyphMark(badge, theme.textPrimary.copy(alpha = 0.55f), 24.dp)
     }
 }

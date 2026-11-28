@@ -60,7 +60,7 @@
     <string name="ob_role_set">Imposta come Home</string>
     <string name="ob_role_skip">Non ora</string>
     <string name="ob_done_title">Tutto pronto</string>
-    <string name="ob_done_body">La libreria è pronta. Premi A su un gioco per giocare.</string>
+    <string name="ob_done_body">La libreria è pronta. Premi %1$s su un gioco per giocare.</string>
     <string name="ob_done_go">Vai alla Home</string>
     <plurals name="games_count">
         <item quantity="one">%d gioco</item>
@@ -137,6 +137,13 @@
     <string name="st_hero_hltb_sub">Tempo per finire il gioco selezionato, sulla sua grafica</string>
     <string name="st_corner_hints">Mostra sempre i suggerimenti dei tasti</string>
     <string name="st_corner_hints_sub">Suggerimenti dei tasti nelle intestazioni</string>
+    <string name="st_button_glyphs">Glifi dei tasti</string>
+    <string name="st_button_glyphs_sub">Lettere o simboli dei suggerimenti; Automatico segue il controller in uso</string>
+    <string name="st_glyphs_auto">Automatico</string>
+    <string name="st_glyphs_xbox">Xbox</string>
+    <string name="st_glyphs_playstation">PlayStation</string>
+    <string name="st_glyphs_nintendo">Nintendo</string>
+    <string name="st_glyphs_nintendo_labels">Nintendo (conferma con A)</string>
     <string name="st_dock_top">Dock in alto</string>
     <string name="st_dock_top_sub">Mette il dock sopra la griglia</string>
     <string name="st_sfx">Effetti sonori</string>
@@ -468,7 +475,7 @@
     <string name="pod_refresh_store_sub">Rilegge l\'indice dello store</string>
     <string name="pod_details_permissions">Permessi</string>
     <string name="pod_details_signer">Firmatario</string>
-    <string name="pod_details_hint_installed">Premi A per le azioni: apri, spegni o accendi, disinstalla.</string>
+    <string name="pod_details_hint_installed">Premi %1$s per le azioni: apri, spegni o accendi, disinstalla.</string>
     <string name="pod_summary">%1$d installati · %2$d attivi</string>
     <string name="pod_external_details">Da spenta, i Pod esterni installati non si caricano e le loro voci non compaiono. I Pod integrati funzionano sempre. Il cambio vale dal prossimo avvio del launcher.</string>
     <string name="pod_open">Apri</string>

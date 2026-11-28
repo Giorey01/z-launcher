@@ -60,7 +60,7 @@
     <string name="ob_role_set">Set as Home</string>
     <string name="ob_role_skip">Not now</string>
     <string name="ob_done_title">All set</string>
-    <string name="ob_done_body">Your library is ready. Press A on a game to play it.</string>
+    <string name="ob_done_body">Your library is ready. Press %1$s on a game to play it.</string>
     <string name="ob_done_go">Go to the Home</string>
     <plurals name="games_count">
         <item quantity="one">%d game</item>
@@ -137,6 +137,13 @@
     <string name="st_hero_hltb_sub">Time to beat the selected game, over its art</string>
     <string name="st_corner_hints">Always show corner hints</string>
     <string name="st_corner_hints_sub">Button hints in the headers</string>
+    <string name="st_button_glyphs">Button glyphs</string>
+    <string name="st_button_glyphs_sub">Letters or symbols of the button hints; Automatic follows the controller in use</string>
+    <string name="st_glyphs_auto">Automatic</string>
+    <string name="st_glyphs_xbox">Xbox</string>
+    <string name="st_glyphs_playstation">PlayStation</string>
+    <string name="st_glyphs_nintendo">Nintendo</string>
+    <string name="st_glyphs_nintendo_labels">Nintendo (confirm with A)</string>
     <string name="st_dock_top">Dock on top</string>
     <string name="st_dock_top_sub">Put the dock above the grid</string>
     <string name="st_sfx">Sound effects</string>
@@ -468,7 +475,7 @@
     <string name="pod_refresh_store_sub">Read the store index again</string>
     <string name="pod_details_permissions">Permissions</string>
     <string name="pod_details_signer">Signer</string>
-    <string name="pod_details_hint_installed">Press A for its actions: open, turn off or on, uninstall.</string>
+    <string name="pod_details_hint_installed">Press %1$s for its actions: open, turn off or on, uninstall.</string>
     <string name="pod_summary">%1$d installed · %2$d active</string>
     <string name="pod_external_details">When off, installed external Pods are not loaded and their entries do not appear. Built-in Pods always work. A change takes effect at the next start of the launcher.</string>
     <string name="pod_open">Open</string>

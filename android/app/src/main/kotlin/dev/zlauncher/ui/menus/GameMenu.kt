@@ -51,6 +51,7 @@ import dev.zlauncher.ui.art.CoverArt
 import dev.zlauncher.ui.home.rememberOverlay
 import dev.zlauncher.nav.HideAction
 import dev.zlauncher.nav.hideActionIn
+import dev.zlauncher.ui.glyphs.PadKey
 import dev.zlauncher.ui.theme.LocalZTheme
 
 
@@ -193,7 +194,7 @@ private fun mainEntries(
     val rating = MenuEntry(Icons.Rounded.Star, stringResource(R.string.menu_rating), submenu = true) {
         setLevel(MenuLevel.Rating)
     }
-    val edit = MenuEntry(Icons.Rounded.Edit, stringResource(R.string.menu_edit), badge = "Y") {
+    val edit = MenuEntry(Icons.Rounded.Edit, stringResource(R.string.menu_edit), badge = PadKey.Y) {
         app.overlay = null
         app.chooseEmulator(game)
     }

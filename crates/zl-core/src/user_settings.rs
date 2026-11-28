@@ -6,7 +6,8 @@ use zl_db::Db;
 use zl_theme::StringEnum;
 
 use crate::appearance_types::{
-    AnimationSpeed, ExternalDisplayDocking, LaunchScreen, ScreenMode, SingleRowStyle, UserSettings,
+    AnimationSpeed, ButtonGlyphs, ExternalDisplayDocking, LaunchScreen, ScreenMode, SingleRowStyle,
+    UserSettings,
 };
 use crate::error::CoreError;
 use crate::Service;
@@ -162,6 +163,7 @@ fn system_pairs(s: &UserSettings) -> Vec<(&'static str, String)> {
         ("show_battery_percentage", flag(s.show_battery_percentage)),
         ("discrete_paging", flag(s.discrete_paging)),
         ("animation_speed", s.animation_speed.as_str().into()),
+        ("button_glyphs", s.button_glyphs.as_str().into()),
         ("now_playing_dimming", s.now_playing_dimming.to_string()),
         ("secondary_brightness", s.secondary_brightness.to_string()),
         (
@@ -252,6 +254,11 @@ fn read_rest(r: &Reader<'_>, base: UserSettings) -> Result<UserSettings, CoreErr
             "animation_speed",
             base.animation_speed,
             AnimationSpeed::parse_text,
+        )?,
+        button_glyphs: r.text_choice(
+            "button_glyphs",
+            base.button_glyphs,
+            ButtonGlyphs::parse_text,
         )?,
         app_icon_pack: r.text("app_icon_pack")?.filter(|t| !t.is_empty()),
         retroachievements_enabled: r

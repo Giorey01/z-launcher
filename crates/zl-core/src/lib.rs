@@ -19,6 +19,7 @@ mod app_games;
 mod appearance_types;
 mod art_files;
 mod collections;
+mod controllers;
 mod default_sounds;
 mod detect;
 mod error;
@@ -68,11 +69,12 @@ use zl_platforms::PlatformDb;
 
 pub use activity::GameActivity;
 pub use appearance_types::{
-    argb, AnimationSpeed, CocoonDataDir, ExternalDisplayDocking, FolderArt, FolderSlot,
-    ImportReport, InstalledPack, InstalledTheme, LaunchScreen, LayerChoice, MusicSetup, OverlayArt,
-    PackRef, ResolvedTheme, ScheduleTrack, ScreenMode, SingleRowStyle, SoundEntry, ThemeColors,
-    ThemeIssue, ThemeSelection, UserSettings, Wallpaper, WallpaperKind,
+    argb, AnimationSpeed, ButtonGlyphs, CocoonDataDir, ExternalDisplayDocking, FolderArt,
+    FolderSlot, ImportReport, InstalledPack, InstalledTheme, LaunchScreen, LayerChoice, MusicSetup,
+    OverlayArt, PackRef, ResolvedTheme, ScheduleTrack, ScreenMode, SingleRowStyle, SoundEntry,
+    ThemeColors, ThemeIssue, ThemeSelection, UserSettings, Wallpaper, WallpaperKind,
 };
+pub use controllers::{glyph_family, GlyphFamily};
 pub use error::CoreError;
 pub use hashing::{HashEvent, HashObserver, HashReport, HashRun, HashStatus, RomHash};
 pub use libretro::LibretroReport;

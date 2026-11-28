@@ -45,6 +45,7 @@ import dev.zlauncher.nav.HeroTarget
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.ui.common.BackPill
 import dev.zlauncher.ui.common.ButtonChip
+import dev.zlauncher.ui.glyphs.PadKey
 import dev.zlauncher.ui.common.FaintPill
 import dev.zlauncher.ui.common.HeaderTitle
 import dev.zlauncher.ui.pad.FocusRestorer
@@ -119,7 +120,7 @@ fun PlatformScreen(
 private fun FolderHeader(title: String, organize: OrganizeActions, order: SortOrder, modifier: Modifier = Modifier) {
     val theme = LocalZTheme.current
     Row(modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (theme.settings.cornerHints) FaintPill { ButtonChip("LB") }
+        if (theme.settings.cornerHints) FaintPill { ButtonChip(PadKey.LB) }
         BackPill(Modifier.padding(start = 6.dp))
         HeaderTitle(title, Modifier.padding(start = 14.dp).weight(1f))
         FaintPill(Modifier.padding(end = 6.dp)) {
@@ -142,7 +143,7 @@ private fun FolderHeader(title: String, organize: OrganizeActions, order: SortOr
             Icon(Icons.Rounded.Tune, null, Modifier.size(17.dp), tint = theme.textPrimary.copy(alpha = 0.6f))
         }
         if (theme.settings.cornerHints) {
-            ButtonChip("RB", Modifier.background(theme.textPrimary.copy(alpha = 0.10f), CircleShape), 31.dp)
+            ButtonChip(PadKey.RB, Modifier.background(theme.textPrimary.copy(alpha = 0.10f), CircleShape), 31.dp)
         }
     }
 }

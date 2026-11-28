@@ -1,0 +1,16 @@
+{
+  "comment": "Controllers as Android reports them: vendor id, product id, device name -> the glyph family.",
+  "cases": [
+    { "vendor": 1118, "product": 746, "name": "Xbox Wireless Controller", "family": "xbox" },
+    { "vendor": 1356, "product": 3302, "name": "Wireless Controller", "family": "playstation" },
+    { "vendor": 1356, "product": 2508, "name": "DualSense Wireless Controller", "family": "playstation" },
+    { "vendor": 1406, "product": 8201, "name": "Pro Controller", "family": "nintendo" },
+    { "vendor": 11720, "product": 24577, "name": "8BitDo SN30 Pro", "family": "nintendo" },
+    { "vendor": 11720, "product": 12306, "name": "8BitDo Ultimate Wireless Controller", "family": "xbox" },
+    { "vendor": 0, "product": 0, "name": "AYN Thor Gamepad", "family": "xbox" },
+    { "vendor": 0, "product": 0, "name": "ayn-controller", "family": "xbox" },
+    { "vendor": 9999, "product": 1, "name": "Pro Controller", "family": "nintendo" },
+    { "vendor": 9999, "product": 1, "name": "Generic Gamepad", "family": "xbox" },
+    { "vendor": 1356, "product": 1, "name": "", "family": "playstation" }
+  ]
+}

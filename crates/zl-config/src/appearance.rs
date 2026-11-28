@@ -169,6 +169,8 @@ pub const SHOW_BATTERY_PERCENTAGE: bool = true;
 pub const DISCRETE_PAGING: bool = true;
 /// Default UI animation speed mode.
 pub const ANIMATION_SPEED: &str = "NORMAL";
+/// Default family of the button glyphs: `AUTOMATIC` follows the controller that was used last.
+pub const BUTTON_GLYPHS: &str = "AUTOMATIC";
 /// Default now playing dimming (0.0 to 1.0).
 pub const NOW_PLAYING_DIMMING: f32 = 0.5;
 /// Default now playing saturation (0.0 to 1.0).
