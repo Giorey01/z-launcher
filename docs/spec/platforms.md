@@ -130,6 +130,39 @@ profilo), id di emulatori, profili e core senza `/` né spazi (servono alla chia
 `}` senza `{` nei template, preferenze che puntano a piattaforme, emulatori e core esistenti.
 Un tag, un URI o un percorso ROM vuoti (o solo spazi) valgono come mancanti: mai una stringa vuota.
 
+### Fonte delle release (`release`, RF-12)
+
+Campo facoltativo di un emulatore: dove il progetto pubblica l'APK più recente, così il gestore
+(Impostazioni, Emulatori, Aggiornamenti) può dire se c'è una versione nuova e scaricarla. Senza
+`release` l'emulatore non compare nell'elenco: succede quando il progetto non pubblica un APK
+(solo store) e non si usano mai copie di terzi. Campi comuni:
+
+- `package`: il pacchetto che l'APK installa, uno dei `packages` dell'emulatore. Le varianti
+  firmate in modo diverso (Play Store, `legacy`) non sono sostituibili tra loro: si sceglie quella
+  che il progetto firma per il canale diretto e lo si dice in `note`.
+- `kind`: `github`, `forgejo` o `index`.
+- `version_pattern`: espressione regolare che trova la versione in un tag e nel `versionName`
+  installato; senza, la prima sequenza di numeri separati da punti (`v1.20.4` dà `1.20.4`).
+  Versioni che non si leggono danno lo stato "sconosciuto", mai un aggiornamento inventato.
+- `verified`: l'indirizzo e il nome dell'asset sono stati provati sulla fonte viva.
+- `note`: cosa deve sapere chi aggiorna a mano.
+
+Per tipo:
+
+- `github`: `repo` (`proprietario/nome`), `asset` (espressione regolare del nome del file arm64),
+  `prereleases` (falso di default). Si usa `releases/latest`, o l'ultima release se `prereleases`
+  è vero. L'API dà lo SHA-256 di ogni asset (`digest`): il download lo verifica.
+- `forgejo`: come `github` più `host` (senza schema); stessa forma dell'API v1 di Forgejo e Gitea,
+  senza checksum.
+- `index`: `index_url` (pagina che elenca le versioni), `list_pattern` (espressione regolare con
+  un gruppo che cattura una versione), `download_url` (con `{version}` al posto della versione). La
+  versione più alta trovata vince. Senza checksum.
+
+Le richieste sono condizionali (`ETag`, `If-None-Match`) e la risposta si tiene in cache per
+`CACHE_TTL_SECS` (`zl-config/src/emulators.rs`). Un `release` incoerente (pacchetto che
+l'emulatore non ha, repository mal formato, indirizzo non `https`, `download_url` senza
+`{version}`) è `Invalid{bad_release_source}` e l'aggiornamento della lista viene rifiutato.
+
 ## Ordine di scelta (RF-08)
 
 1. override del gioco; 2. default della piattaforma; 3. regola per estensione (suffisso più lungo:
@@ -184,7 +217,7 @@ sono concessi.
 `duplicate_emulator_id`, `duplicate_profile_id`, `bad_or_duplicate_platform_name`, `bad_extension`,
 `bad_package`, `unknown_platform`, `unknown_flag`, `bad_template`, `rom_access_mismatch`,
 `core_use_mismatch`, `no_core_for_platform`, `bad_id`, `unknown_preference_emulator`,
-`unknown_preference_core`, `unknown_preference_platform`.
+`unknown_preference_core`, `unknown_preference_platform`, `bad_release_source`.
 `LaunchError`: `unknown_platform`, `unknown_emulator`, `unknown_profile`, `unknown_package`,
 `profile_platform_mismatch`, `unknown_variable`, `bad_template`, `missing_variable`, `missing_tag`,
 `invalid_integer`, `no_core`, `unknown_core`.

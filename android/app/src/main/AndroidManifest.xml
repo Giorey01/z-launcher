@@ -33,6 +33,8 @@
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <!-- Uninstall from the Y menu of an app: the system asks the user to confirm. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Emulator manager (RF-12): hands a downloaded APK to the system installer, which asks the user to confirm. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Only the apps with a launcher activity are visible (RF-06); QUERY_ALL_PACKAGES is not needed. -->
     <queries>

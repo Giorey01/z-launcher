@@ -11,6 +11,7 @@ serde_json = { workspace = true }
 zl-achievements = { path = "../zl-achievements" }
 zl-config = { path = "../zl-config" }
 zl-db = { path = "../zl-db" }
+zl-emulators = { path = "../zl-emulators" }
 zl-hash = { path = "../zl-hash" }
 zl-library = { path = "../zl-library" }
 zl-media = { path = "../zl-media" }
@@ -26,6 +27,7 @@ serde = { workspace = true }
 unicode-normalization = { workspace = true }
 
 [dev-dependencies]
+ring = { workspace = true }
 serde_json = { workspace = true }
 tempfile = { workspace = true }
 zip = { workspace = true }

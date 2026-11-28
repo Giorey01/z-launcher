@@ -24,6 +24,7 @@ import dev.zlauncher.core.nativecore.PlatformEmulatorSetting
 import dev.zlauncher.core.nativecore.RomRoot
 import dev.zlauncher.core.nativecore.SteamAccount
 import dev.zlauncher.core.nativecore.UnmatchedGame
+import dev.zlauncher.emulators.EmulatorUpdates
 import dev.zlauncher.launch.toMessage
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.UiMessage
@@ -94,6 +95,9 @@ sealed interface Page {
 
     /** Games that disappeared from disk (RF-03). */
     data object MissingGames : Page
+
+    /** The emulators with their installed and latest versions (RF-12). */
+    data object EmulatorUpdates : Page
 
     /** The problems the validator found in a theme, a pack or an import (RF-49), under [title]. */
     data class ThemeIssues(
@@ -219,12 +223,16 @@ class SettingsModel(private val app: AppViewModel) {
     /** Set while the ScreenScraper account editor is open. */
     var wantScreenScraper by mutableStateOf(false)
 
+    /** The emulator manager: versions, checks, downloads (RF-12). */
+    val updates = EmulatorUpdates(app)
+
     /** Whether one of the editors (dialogs) is open; the settings keys stay with it then. */
-    val editing: Boolean get() = wantSgdbKey || wantSteamAccount || wantScreenScraper
+    val editing: Boolean get() = wantSgdbKey || wantSteamAccount || wantScreenScraper || updates.dialog != null
 
     /** Closes the open editor (B); `false` when none is open, so the screen goes back. */
     fun closeEditor(): Boolean {
         val open = editing
+        updates.close()
         wantSgdbKey = false
         wantSteamAccount = false
         wantScreenScraper = false
@@ -264,6 +272,7 @@ class SettingsModel(private val app: AppViewModel) {
         resultRow = null
         reload()
         refreshHash()
+        updates.load()
     }
 
     /** Selects a category (the rail) and shows its root list. */

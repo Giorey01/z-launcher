@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 3,
+ "version": 4,
  "sources": [
   "ES-DE (MIT) es_systems.xml / es_find_rules.xml for Android"
  ],
@@ -354,7 +354,14 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "release": {
+    "package": "aenu.aps3e",
+    "kind": "github",
+    "repo": "aenu1/aps3e",
+    "asset": "^[\\d.]+\\.apk$",
+    "verified": true
+   }
   },
   {
    "id": "armsx1",
@@ -687,6 +694,14 @@
    ],
    "saves": {
     "inherit": "lime3ds"
+   },
+   "release": {
+    "package": "org.azahar_emu.azahar",
+    "kind": "github",
+    "repo": "azahar-emu/azahar",
+    "asset": "^azahar-android-vanilla-.*\\.apk$",
+    "note": "The vanilla flavor, not the Play Store one: it is signed by the project.",
+    "verified": true
    }
   },
   {
@@ -1698,6 +1713,15 @@
       ]
      }
     ]
+   },
+   "release": {
+    "package": "dev.eden.eden_emulator",
+    "kind": "forgejo",
+    "host": "git.eden-emu.dev",
+    "repo": "eden-emu/eden",
+    "asset": "^Eden-Android-.*-standard\\.apk$",
+    "verified": true,
+    "note": "The standard build; the legacy one has its own package."
    }
   },
   {
@@ -2060,6 +2084,13 @@
       ]
      }
     ]
+   },
+   "release": {
+    "package": "com.flycast.emulator",
+    "kind": "github",
+    "repo": "flyinghead/flycast",
+    "asset": "^flycast-.*\\.apk$",
+    "verified": true
    }
   },
   {
@@ -2508,7 +2539,14 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "release": {
+    "package": "app.gamenative",
+    "kind": "github",
+    "repo": "utkarshdalal/GameNative",
+    "asset": "^gamenative-v[\\d.]+\\.apk$",
+    "verified": true
+   }
   },
   {
    "id": "gba-emu",
@@ -2831,7 +2869,14 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "release": {
+    "package": "ru.playsoftware.j2meloader",
+    "kind": "github",
+    "repo": "nikita36078/J2ME-Loader",
+    "asset": "^J2ME_Loader-.*-open-release\\.apk$",
+    "verified": true
+   }
   },
   {
    "id": "jl-mod",
@@ -5267,6 +5312,13 @@
       ]
      }
     ]
+   },
+   "release": {
+    "package": "me.magnum.melonds",
+    "kind": "github",
+    "repo": "rafaelvcaetano/melonDS-android",
+    "asset": "^app-gitHub-prod-release\\.apk$",
+    "verified": true
    }
   },
   {
@@ -5359,7 +5411,14 @@
      "verified": false,
      "source": "manual"
     }
-   ]
+   ],
+   "release": {
+    "package": "com.limelight",
+    "kind": "github",
+    "repo": "moonlight-stream/moonlight-android",
+    "asset": "^app-nonRoot-release\\.apk$",
+    "verified": true
+   }
   },
   {
    "id": "msx-emu",
@@ -8706,6 +8765,15 @@
       "platforms": []
      }
     ]
+   },
+   "release": {
+    "package": "com.retroarch.aarch64",
+    "kind": "index",
+    "index_url": "https://buildbot.libretro.com/stable/",
+    "list_pattern": "/stable/(\\d+\\.\\d+\\.\\d+)/",
+    "download_url": "https://buildbot.libretro.com/stable/{version}/android/RetroArch_aarch64.apk",
+    "verified": true,
+    "note": "Stable build of the official buildbot; it publishes no checksum."
    }
   },
   {
@@ -9122,7 +9190,14 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "release": {
+    "package": "com.izzy2lost.super3",
+    "kind": "github",
+    "repo": "izzy2lost/Super3",
+    "asset": "^app-release\\.apk$",
+    "verified": true
+   }
   },
   {
    "id": "swan-emu",
@@ -9274,6 +9349,13 @@
       ]
      }
     ]
+   },
+   "release": {
+    "package": "org.vita3k.emulator",
+    "kind": "github",
+    "repo": "Vita3K/Vita3K-Android",
+    "asset": "^vita3k-android-release-.*\\.apk$",
+    "verified": true
    }
   },
   {
@@ -9377,7 +9459,14 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "release": {
+    "package": "com.winlator.cmod",
+    "kind": "github",
+    "repo": "coffincolors/winlator",
+    "asset": "^Winlator-Cmod-.*\\.apk$",
+    "verified": true
+   }
   },
   {
    "id": "winlator-glibc",

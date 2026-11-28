@@ -18,6 +18,7 @@ pub mod app;
 pub mod appearance;
 pub mod controller;
 pub mod db;
+pub mod emulators;
 pub mod gametdb;
 pub mod hashing;
 pub mod hltb;

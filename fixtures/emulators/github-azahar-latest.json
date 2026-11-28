@@ -1,0 +1,28 @@
+{
+ "tag_name": "2127.0.1",
+ "name": "Azahar 2127.0.1",
+ "body": "This update is an amendment to Azahar 2127.0 that fixes two prominent issues which were discovered post-release.\r\n\r\n- One is an issue which could prevent certain ROM types from being correctly recognized in Azahar's user interface in certain scenarios.\r\n- The other is a problem which prevented the universal macOS build of Azahar from loading correctly on ARM64 (aka \"Apple Silicon\") devices.\r\n\r\nUsers on desktop platforms (Windows, macOS, Linux) are encouraged to update to avoid these issues.\r\n\r\nWe encourage more users to try out our future release candidates before the stable release to help us catch problems like these ahead of time.\r\n\r\n---\r\n\r\nAzahar 2127.0 is arguably the single largest update we have ever published, and is a truly monumental release.\r\n\r\nIt includes countless improvements, fixes and new features, including long-awaited additions such as per-game setting support on Andro",
+ "published_at": "2026-11-24T22:55:12Z",
+ "prerelease": false,
+ "draft": false,
+ "assets": [
+  {
+   "name": "azahar-android-googleplay-2127.0.1.aab",
+   "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.0.1/azahar-android-googleplay-2127.0.1.aab",
+   "size": 82390173,
+   "digest": "sha256:37567ea28109eeac7697123f07c6fa27427bc7b7e19626bcb65e3880b34a4177"
+  },
+  {
+   "name": "azahar-android-googleplay-2127.0.1.apk",
+   "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.0.1/azahar-android-googleplay-2127.0.1.apk",
+   "size": 51193435,
+   "digest": "sha256:0bc8c6a97d6d57071e86ea3ae1fd8d908b73af4f8fb2554e487c9b26d5155105"
+  },
+  {
+   "name": "azahar-android-vanilla-2127.0.1.apk",
+   "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.0.1/azahar-android-vanilla-2127.0.1.apk",
+   "size": 51193451,
+   "digest": "sha256:54b22d5c6c25383944b99806b8722fd0f738e42eaccd8cea9fc11695081ef196"
+  }
+ ]
+}

@@ -236,6 +236,9 @@ pub struct Emulator {
     /// Where it keeps its saves (RF-57); absent when the database does not know.
     #[serde(default)]
     pub saves: Option<crate::saves::SaveData>,
+    /// Where its releases are published (RF-12); absent when no official APK is published.
+    #[serde(default)]
+    pub release: Option<crate::release::ReleaseSource>,
 }
 
 /// An entry of a preference list: an emulator, and for RetroArch which core.

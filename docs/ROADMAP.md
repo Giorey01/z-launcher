@@ -39,7 +39,7 @@ Il Pod Musica (RF-82…85) e un Pod Discord sono rimandati: non si cominciano pr
 | RF-09 | Lancio | Variabili nei profili, come `{rom}`, `{core}` e `{tags.NOME}` | 0.1 | Fatto |
 | RF-10 | Lancio | Rilevamento degli emulatori installati e proposta automatica nell'onboarding | 0.1 | Fatto |
 | RF-11 | Lancio | Lancio di giochi PC con profili per GameNative, GameHub, Winlator e DroidDeck | 1.0 | Parziale: profili di tutti e quattro, giochi Steam e Windows in una sola cartella "PC"; DroidDeck non provato su dispositivo |
-| RF-12 | Lancio | Gestore emulatori: segnala gli aggiornamenti e scarica le release ufficiali | 1.0 |  |
+| RF-12 | Lancio | Gestore emulatori: segnala gli aggiornamenti e scarica le release ufficiali | 1.0 | Fatto nel codice: fonti ufficiali come dati in `emulators.json` (`release`: GitHub, Forgejo, indice di download; 12 emulatori, tutte provate sulla fonte viva), confronto delle versioni, ETag e cache, download con ripresa e SHA-256 quando la fonte lo dà, installazione con il PackageInstaller (conferma dell'utente, mai disinstalla), Impostazioni, Emulatori, Aggiornamenti con installa per quelli mancanti e controllo giornaliero opzionale su Wi-Fi (spento di default); non provato su dispositivo |
 | RF-13 | Organizzazione | Smart Folders: Preferiti, Recenti, Più giocati, Mai giocati, Nuovi, App, Emulatori, Per piattaforma | 0.1 | Fatto (anche Più giocati, Nuovi, App, Emulatori) |
 | RF-14 | Organizzazione | Simple Mode, con tutti i giochi nella Home | 0.1 | Fatto |
 | RF-15 | Organizzazione | Cartelle manuali e lo stesso gioco in più cartelle | 0.1 | Fatto |

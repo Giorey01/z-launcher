@@ -92,7 +92,7 @@ class SettingsRows(
     fun build(): List<SettingRow> = allRows().filter { it.id !in NOT_WIRED }
 
     /** Every row of the current page, before the ones that do nothing yet are left out. */
-    private fun allRows(): List<SettingRow> = subpageRows() ?: metadataRows() ?: when (val page = model.page) {
+    private fun allRows(): List<SettingRow> = subpageRows() ?: metadataRows() ?: systemRows() ?: when (val page = model.page) {
         Page.Root -> root()
         Page.Themes -> ThemeRows(app, model, theme, context).themes()
         is Page.ApplyTheme -> ThemeRows(app, model, theme, context).apply(page)
@@ -101,9 +101,15 @@ class SettingsRows(
         Page.Roots -> LibraryRows(app, model, context).roots()
         Page.Emulators -> LibraryRows(app, model, context).emulators()
         Page.MissingGames -> MissingRows(app, model, context).page()
-        Page.Overlay -> OverlayRows(app, context).build()
         is Page.ThemeIssues -> ProblemRows(app, model, context).page()
         else -> emptyList()
+    }
+
+    /** The rows of a system page (overlay, emulator updates), or null when the current page is not one. */
+    private fun systemRows(): List<SettingRow>? = when (model.page) {
+        Page.Overlay -> OverlayRows(app, context).build()
+        Page.EmulatorUpdates -> EmulatorUpdateRows(model, context).page()
+        else -> null
     }
 
     /** The rows of a metadata page, or null when the current page is not one. */

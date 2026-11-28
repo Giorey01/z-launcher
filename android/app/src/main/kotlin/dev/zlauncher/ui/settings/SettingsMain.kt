@@ -74,7 +74,7 @@ private fun personalizationSubpageTitle(page: Page): String? = when (page) {
 /** Title of a page: the category name on the root, the page's own name on a subpage. */
 @Composable
 private fun pageTitle(model: SettingsModel): String =
-    personalizationSubpageTitle(model.page) ?: metadataPageTitle(model.page) ?: when (val page = model.page) {
+    personalizationSubpageTitle(model.page) ?: metadataPageTitle(model.page) ?: systemPageTitle(model.page) ?: when (val page = model.page) {
         Page.Root -> stringResource(R.string.st_title)
         Page.Themes -> stringResource(R.string.st_theme)
         is Page.ApplyTheme -> page.name
@@ -83,10 +83,17 @@ private fun pageTitle(model: SettingsModel): String =
         Page.Roots -> stringResource(R.string.st_roots)
         Page.Emulators -> stringResource(R.string.st_emulators)
         Page.MissingGames -> stringResource(R.string.st_missing_games)
-        Page.Overlay -> stringResource(R.string.st_overlay)
         is Page.ThemeIssues -> page.title
         else -> ""
     }
+
+/** Title of a system page (overlay, emulator updates), or null when [page] is not one. */
+@Composable
+private fun systemPageTitle(page: Page): String? = when (page) {
+    Page.Overlay -> stringResource(R.string.st_overlay)
+    Page.EmulatorUpdates -> stringResource(R.string.st_emu_updates)
+    else -> null
+}
 
 /** Title of a metadata page, or null when [page] is not one. */
 @Composable
@@ -114,7 +121,11 @@ fun SettingsMain(app: AppViewModel) {
     val model = app.settings
     val context = LocalContext.current
     val run = model.artDownload
-    val rows = remember(theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport, run?.revision, run?.done) {
+    val up = model.updates
+    val rows = remember(
+        theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport,
+        up.items, up.checking, up.autoCheck, run?.revision, run?.done
+    ) {
         SettingsRows(app, model, theme, context).build()
     }
     PickerEffects(model)
