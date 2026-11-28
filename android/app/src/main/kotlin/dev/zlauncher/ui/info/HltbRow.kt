@@ -48,6 +48,11 @@ fun formatHours(hours: Double, locale: Locale): String {
     return format.format(hours)
 }
 
+/** "Main story 20 h": the name of [item] and its hours in [locale], the one wording of the sheet and the hero. */
+@Composable
+fun hltbText(item: HltbTime, locale: Locale): String =
+    stringResource(item.label) + " " + stringResource(R.string.info_hltb_hours, formatHours(item.hours, locale))
+
 /** The HowLongToBeat times as small rounded badges ("Main story 20 h"); nothing when the game has none. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -57,9 +62,8 @@ fun HltbRow(times: HltbTimes) {
     val locale = Locale.getDefault()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (item in items) {
-            val text = stringResource(item.label) + " " + stringResource(R.string.info_hltb_hours, formatHours(item.hours, locale))
             Text(
-                text,
+                hltbText(item, locale),
                 color = Color.White,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,

@@ -132,7 +132,14 @@ private fun GameHero(game: GameEntry) {
         if (theme.settings.heroGradientStyle == HeroGradientStyle.BLACK_GRADIENT && game.hero != null) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))))
         }
-        GameFacts(game.id, Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp, start = 32.dp, end = 32.dp))
+        Column(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp, start = 32.dp, end = 32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            HeroHltb(game.id)
+            GameFacts(game.id)
+        }
         BoxWithConstraints(
             Modifier.fillMaxWidth().fillMaxHeight(LOGO_AREA_HEIGHT).align(Alignment.TopCenter),
             contentAlignment = Alignment.Center,

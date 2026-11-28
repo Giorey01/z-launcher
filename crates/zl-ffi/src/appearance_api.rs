@@ -223,6 +223,13 @@ impl Core {
         Ok(())
     }
 
+    /// Shows the HowLongToBeat times over the game art on the top screen or not.
+    pub fn set_hero_show_hltb(&self, on: bool) -> Res<()> {
+        self.service()
+            .update_user_settings(|s| s.hero_show_hltb = on)?;
+        Ok(())
+    }
+
     /// Puts the dock at the top of the screen or not.
     pub fn set_dock_on_top(&self, on: bool) -> Res<()> {
         self.service()

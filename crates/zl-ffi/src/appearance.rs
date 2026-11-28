@@ -209,6 +209,8 @@ mirror_record! {
         plain dock_on_top: bool,
         /// Always show the corner hints.
         plain corner_hints: bool,
+        /// Show the HowLongToBeat times over the game art on the top screen.
+        plain hero_show_hltb: bool,
         /// Open folders full screen.
         plain fullscreen_folders: bool,
         /// Accent colour picked by the user (`0xAARRGGBB`); replaces the theme's accent.

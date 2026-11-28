@@ -117,6 +117,8 @@ pub const HIDE_DOCK_BACKGROUND: bool = false;
 pub const DOCK_ON_TOP: bool = true;
 /// Default for always showing the corner hints (controller button glyphs).
 pub const CORNER_HINTS: bool = false;
+/// Default for showing the HowLongToBeat times over the game art on the top screen.
+pub const HERO_SHOW_HLTB: bool = true;
 /// Default for opening folders full screen.
 pub const FULLSCREEN_FOLDERS: bool = false;
 

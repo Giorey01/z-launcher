@@ -131,6 +131,7 @@ fn look_pairs(s: &UserSettings) -> Vec<(&'static str, String)> {
         ("hide_dock_background", flag(s.hide_dock_background)),
         ("dock_on_top", flag(s.dock_on_top)),
         ("corner_hints", flag(s.corner_hints)),
+        ("hero_show_hltb", flag(s.hero_show_hltb)),
         ("fullscreen_folders", flag(s.fullscreen_folders)),
     ]
 }
@@ -220,6 +221,7 @@ fn read_rest(r: &Reader<'_>, base: UserSettings) -> Result<UserSettings, CoreErr
         hide_dock_background: r.flag("hide_dock_background", base.hide_dock_background)?,
         dock_on_top: r.flag("dock_on_top", base.dock_on_top)?,
         corner_hints: r.flag("corner_hints", base.corner_hints)?,
+        hero_show_hltb: r.flag("hero_show_hltb", base.hero_show_hltb)?,
         fullscreen_folders: r.flag("fullscreen_folders", base.fullscreen_folders)?,
         accent_override: r.text("accent_override")?.and_then(|t| t.parse().ok()),
         screen_mode: r.text_choice("screen_mode", base.screen_mode, ScreenMode::parse_text)?,

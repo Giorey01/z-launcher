@@ -133,6 +133,8 @@
     <string name="st_pack_folders">Smart folders</string>
     <string name="st_pack_sounds">Sounds</string>
     <string name="st_pack_follow">Follow the theme</string>
+    <string name="st_hero_hltb">Show HowLongToBeat times on the top screen</string>
+    <string name="st_hero_hltb_sub">Time to beat the selected game, over its art</string>
     <string name="st_corner_hints">Always show corner hints</string>
     <string name="st_corner_hints_sub">Button hints in the headers</string>
     <string name="st_dock_top">Dock on top</string>

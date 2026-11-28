@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.PhotoSizeSelectLarge
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.ViewCarousel
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.ViewStream
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.ZoomIn
@@ -233,6 +234,10 @@ class PersonalizationSubRows(
                 SubMeta("game_logo", Icons.Rounded.PhotoSizeSelectLarge, R.string.st_hero_logo_size),
                 SliderSpec(st.heroLogoScale, LOGO_SCALE_MIN, LOGO_SCALE_MAX),
             ) { v -> model.change { it.setHeroLogoScale(v) } },
+            toggleRow(
+                SubMeta("hero_hltb", Icons.Rounded.Timer, R.string.st_hero_hltb, R.string.st_hero_hltb_sub),
+                st.heroShowHltb,
+            ) { v -> model.change { it.setHeroShowHltb(v) } },
             sliderRow(
                 SubMeta("folder_logo", Icons.Rounded.PhotoSizeSelectLarge, R.string.st_hero_folder_logo_size),
                 SliderSpec(st.heroFolderLogoScale, LOGO_SCALE_MIN, LOGO_SCALE_MAX),

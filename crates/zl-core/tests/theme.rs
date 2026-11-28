@@ -471,3 +471,14 @@ fn group_folder_art_falls_back_to_its_platforms() -> Res {
     assert_eq!(pc.logo, None);
     Ok(())
 }
+
+/// The top-screen HowLongToBeat times are on by default and the choice survives a reload.
+#[test]
+fn hero_hltb_setting() -> Res {
+    let (_dir, svc) = fresh()?;
+    assert!(svc.user_settings()?.hero_show_hltb);
+    let s = svc.update_user_settings(|s| s.hero_show_hltb = false)?;
+    assert!(!s.hero_show_hltb);
+    assert!(!svc.user_settings()?.hero_show_hltb);
+    Ok(())
+}

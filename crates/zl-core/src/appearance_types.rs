@@ -198,6 +198,8 @@ pub struct UserSettings {
     pub dock_on_top: bool,
     /// Always show the corner hints.
     pub corner_hints: bool,
+    /// Show the HowLongToBeat times over the game art on the top screen.
+    pub hero_show_hltb: bool,
     /// Open folders full screen.
     pub fullscreen_folders: bool,
     /// Accent colour picked by the user (`0xAARRGGBB`); replaces the theme's accent and
@@ -288,6 +290,7 @@ impl UserSettings {
         self.hide_dock_background = defaults::HIDE_DOCK_BACKGROUND;
         self.dock_on_top = defaults::DOCK_ON_TOP;
         self.corner_hints = defaults::CORNER_HINTS;
+        self.hero_show_hltb = defaults::HERO_SHOW_HLTB;
         self.fullscreen_folders = defaults::FULLSCREEN_FOLDERS;
         self.screen_mode =
             ScreenMode::parse_text(defaults::SCREEN_MODE).unwrap_or(ScreenMode::Dual);
@@ -349,6 +352,7 @@ impl UserSettings {
             hide_dock_background: false,
             dock_on_top: false,
             corner_hints: false,
+            hero_show_hltb: false,
             fullscreen_folders: false,
             accent_override: None,
             screen_mode: ScreenMode::Dual,
