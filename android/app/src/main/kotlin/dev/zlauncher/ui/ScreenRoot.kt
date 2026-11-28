@@ -36,6 +36,7 @@ import dev.zlauncher.ui.menus.SortMenu
 import dev.zlauncher.ui.menus.GameMenu
 import dev.zlauncher.ui.nowplaying.NowPlayingScreen
 import dev.zlauncher.ui.menus.StartMenu
+import dev.zlauncher.ui.status.StatusPanel
 import dev.zlauncher.nav.Overlay
 import dev.zlauncher.ui.onboarding.OnboardingScreen
 import dev.zlauncher.ui.pad.ProvidePlay
@@ -114,16 +115,21 @@ fun GridContent(app: AppViewModel, single: Boolean) {
             Boot.Ready -> ReadyScreens(app, single)
         }
     }
-    if (!single) {
-        when (val menu = app.overlay) {
-            null -> Unit
-            is Overlay.GameMenu -> GameMenu(app, menu)
-            Overlay.StartMenu -> StartMenu(app)
-            is Overlay.AppMenu -> AppMenu(app, menu)
-            Overlay.SortMenu -> SortMenu(app)
-            Overlay.SelectionMenu -> SelectionMenu(app)
-            is Overlay.FolderMenu -> FolderTileMenu(app, menu)
-        }
+    if (!single) OpenOverlay(app)
+}
+
+/** The menu or panel that is open over the screens, if any. */
+@Composable
+internal fun OpenOverlay(app: AppViewModel) {
+    when (val menu = app.overlay) {
+        null -> Unit
+        is Overlay.GameMenu -> GameMenu(app, menu)
+        Overlay.StartMenu -> StartMenu(app)
+        Overlay.StatusPanel -> StatusPanel(app)
+        is Overlay.AppMenu -> AppMenu(app, menu)
+        Overlay.SortMenu -> SortMenu(app)
+        Overlay.SelectionMenu -> SelectionMenu(app)
+        is Overlay.FolderMenu -> FolderTileMenu(app, menu)
     }
 }
 

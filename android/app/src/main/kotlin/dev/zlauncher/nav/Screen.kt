@@ -87,6 +87,9 @@ sealed interface Overlay {
         val folder: dev.zlauncher.core.nativecore.PlatformEntry,
     ) : Overlay
 
+    /** The status panel (RF-68): device controls and notifications, a sheet along the right edge. */
+    data object StatusPanel : Overlay
+
     /** The Start menu: Apps, Sort, Settings. */
     data object StartMenu : Overlay
 
