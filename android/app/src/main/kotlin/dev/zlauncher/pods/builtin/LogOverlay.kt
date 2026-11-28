@@ -72,7 +72,7 @@ private fun TodayPanel(host: PodHost, session: OverlaySession) {
     val today by produceState<TodayPlay?>(null, session) {
         val now = System.currentTimeMillis()
         value = runCatching {
-            BuiltinCore.call { it.todayPlay(now / MS, TimeZone.getDefault().getOffset(now) / MS) }
+            context.builtinServices().core.call { it.todayPlay(now / MS, TimeZone.getDefault().getOffset(now) / MS) }
         }.getOrNull()
     }
     val play = today ?: return
