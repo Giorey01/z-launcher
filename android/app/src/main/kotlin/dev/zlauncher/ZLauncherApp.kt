@@ -11,6 +11,7 @@ import coil.decode.ImageDecoderDecoder
 import dev.zlauncher.apps.InstalledApps
 import dev.zlauncher.apps.RecentApps
 import dev.zlauncher.audio.DefaultMusic
+import dev.zlauncher.backup.BackupManager
 import dev.zlauncher.audio.JinglePlayer
 import dev.zlauncher.audio.MusicPlayer
 import dev.zlauncher.audio.SoundLatency
@@ -112,6 +113,7 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner {
             }
         }
         reloadPods()
+        CoroutineScope(Dispatchers.IO).launch { BackupManager(this@ZLauncherApp, core).runIfDue() }
     }
 
     /** Reloads the Pod registry with active installed external pods (if enabled) and built-ins. */

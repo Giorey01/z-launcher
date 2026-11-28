@@ -26,6 +26,7 @@ fun CoreException.toMessage(): UiMessage = when (this) {
     is CoreException.DockFull -> UiMessage(R.string.msg_dock_full)
     is CoreException.Io -> UiMessage(R.string.msg_invalid_input)
     is CoreException.Saves -> dev.zlauncher.pods.builtin.saves.savesMessage(code)
+    is CoreException.Backup -> dev.zlauncher.backup.backupMessage(code, subject)
     is CoreException.Pod -> UiMessage(R.string.msg_pod, listOf(issues.joinToString(", ")))
 }
 

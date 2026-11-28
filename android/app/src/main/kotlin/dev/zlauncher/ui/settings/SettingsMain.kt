@@ -83,6 +83,7 @@ private fun pageTitle(model: SettingsModel): String =
         Page.Roots -> stringResource(R.string.st_roots)
         Page.Emulators -> stringResource(R.string.st_emulators)
         Page.MissingGames -> stringResource(R.string.st_missing_games)
+        Page.Backup -> stringResource(R.string.st_backup)
         is Page.ThemeIssues -> page.title
         else -> ""
     }
@@ -113,10 +114,15 @@ fun SettingsMain(app: AppViewModel) {
     val model = app.settings
     val context = LocalContext.current
     val run = model.artDownload
-    val rows = remember(theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport, run?.revision, run?.done) {
+    val backup = model.backup
+    val rows = remember(
+        theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport,
+        run?.revision, run?.done, backup.revision, backup.progress,
+    ) {
         SettingsRows(app, model, theme, context).build()
     }
     PickerEffects(model)
+    BackupPickerEffect(model.backup)
     CompositionLocalProvider(LocalBackdrop provides null) {
         Box(Modifier.fillMaxSize().background(theme.backgroundBrush())) {
             val bandBrush = Brush.verticalGradient(

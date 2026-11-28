@@ -84,7 +84,7 @@ Il Pod Musica (RF-82…85) e un Pod Discord sono rimandati: non si cominciano pr
 | RF-67 | Steam e PC | Libreria Steam, ore e artwork con la Web API ufficiale | 1.0 | Parziale: giochi posseduti e ore importati con la chiave dell'utente; artwork da SteamGridDB |
 | RF-68 | Pannelli | Pannello rapido (R1, RB sui pad Xbox): la pillola di stato (R1, Wi-Fi, batteria, ora) in alto a destra si apre verso il basso in una scheda di circa il 40% della larghezza: interruttori tondi (Wi-Fi, Bluetooth, Non disturbare, doppio/singolo schermo, impostazioni), cursori di luminosità e volume, notifiche con icona, testo ed età | 1.0 | Fatto: R1 lo apre da Home e cassetto (nelle cartelle piattaforma R1 resta il cambio piattaforma) sullo schermo grande, o sulla griglia in schermo singolo; direzionale tra interruttori, cursori (sinistra/destra) e notifiche (A apre, X scarta), B o R1 chiude; Wi-Fi e Bluetooth aprono i pannelli di sistema |
 | RF-69 | Pannelli | Pannello social (LB): amici Steam e Discord in sola lettura, conversazioni Android con risposta rapida | 1.0 |  |
-| RF-71 | Sistema | Backup e ripristino di tutta la configurazione | 1.0 |  |
+| RF-71 | Sistema | Backup e ripristino di tutta la configurazione | 1.0 | Fatto (ZIP con manifest e SHA-256, ripristino verificato con copia di sicurezza e rimappatura dei percorsi, backup settimanale opzionale, segreti esclusi; vedi `spec/backup.md`); non provato su dispositivo |
 | RF-72 | Sistema | Sync in LAN verso il PC di salvataggi, screenshot e backup | 1.0 |  |
 | RF-74 | Sistema | Interfaccia in italiano e inglese | 0.1 | Fatto |
 

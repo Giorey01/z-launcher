@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BlurOn
@@ -101,6 +102,7 @@ class SettingsRows(
         Page.Roots -> LibraryRows(app, model, context).roots()
         Page.Emulators -> LibraryRows(app, model, context).emulators()
         Page.MissingGames -> MissingRows(app, model, context).page()
+        Page.Backup -> BackupRows(model, context).page()
         is Page.ThemeIssues -> ProblemRows(app, model, context).page()
         else -> emptyList()
     }
@@ -341,6 +343,10 @@ class SettingsRows(
             SettingRow(
                 "pods", Icons.Rounded.Extension, s(R.string.pod_screen_title), s(R.string.pod_screen_sub),
                 Control.Chevron, onActivate = { app.open(Screen.PodManagement) },
+            ),
+            SettingRow(
+                "backup", Icons.Rounded.Save, s(R.string.st_backup), s(R.string.st_backup_sub),
+                Control.Chevron, onActivate = { model.push(Page.Backup) },
             ),
             SettingRow("setup", Icons.Rounded.RestartAlt, s(R.string.st_setup), s(R.string.st_setup_sub), Control.Chevron, onActivate = { app.reopenSetup() }),
         )

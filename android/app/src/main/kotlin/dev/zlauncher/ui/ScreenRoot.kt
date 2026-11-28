@@ -46,6 +46,7 @@ import dev.zlauncher.ui.picker.EmulatorPickerScreen
 import dev.zlauncher.ui.settings.SettingsAside
 import dev.zlauncher.ui.settings.SettingsMain
 import dev.zlauncher.ui.settings.ScreenScraperDialog
+import dev.zlauncher.ui.settings.BackupDialogs
 import dev.zlauncher.ui.settings.SgdbKeyDialog
 import dev.zlauncher.ui.settings.SteamAccountDialog
 import dev.zlauncher.ui.single.SingleRoot
@@ -83,6 +84,7 @@ fun ScreenRoot(app: AppViewModel, role: Role, displayId: Int) {
             if (app.settings.wantSteamAccount && role != Role.HERO) {
                 SteamAccountDialog(app) { app.settings.wantSteamAccount = false }
             }
+            if (role != Role.HERO) BackupDialogs(app.settings.backup)
             if (app.settings.wantScreenScraper && role != Role.HERO) {
                 ScreenScraperDialog(app) { app.settings.wantScreenScraper = false }
             }
