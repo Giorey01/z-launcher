@@ -1,6 +1,6 @@
 # Giochi PC da un exe (bozza)
 
-Stato: **approvata**; passo 1 di §8 fatto nel core e nella FFI (`zl-core/src/pc_games/`, `zl-ffi`); per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
+Stato: **approvata**; passo 1 di §8 fatto nel core, nella FFI (`zl-core/src/pc_games/`, `zl-ffi`) e nell'app (`pcgames/`, `ui/pcgames/`, Impostazioni); per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
 dall'utente come principale, Shizuku come seconda); il file del gioco resta `.localgameid` (§4). Requisito nuovo da aggiungere alla
 roadmap (area Lancio, accanto a RF-11).
 
