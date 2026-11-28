@@ -1,29 +1,50 @@
 package dev.zlauncher.ui.settings
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.zlauncher.R
 import dev.zlauncher.core.nativecore.ImageScrapeReport
 import dev.zlauncher.core.nativecore.MetaReport
 import dev.zlauncher.core.nativecore.MetaSource
+import dev.zlauncher.core.nativecore.SourceState
 import dev.zlauncher.core.nativecore.SourceStatus
 import dev.zlauncher.core.nativecore.ScrapeListener
 import dev.zlauncher.core.nativecore.ScrapeStop
 import dev.zlauncher.nav.UiMessage
 import java.util.concurrent.atomic.AtomicBoolean
 
+/** What one source of a metadata run is doing: its own games done and total, and its state. */
+data class SourceRun(
+    /** Games the source has gone through. */
+    val done: Int,
+    /** Games it has to go through. */
+    val total: Int,
+    /** Running, waiting for Wi-Fi, out of quota, done, failed... */
+    val state: SourceState,
+)
+
 /**
- * The state of one metadata or art run: the source being asked, the games done so far and the cancel request. The core calls
- * [onGame] and [isCancelled] from its worker thread; Compose state may be written from there.
+ * The state of one metadata or art run: the progress of each source and of the whole, the games done so far of an art
+ * download and the cancel request. The core calls these from its worker threads (a metadata run has one per source);
+ * Compose state may be written from there.
  */
 class ArtDownload : ScrapeListener {
     /** Games finished so far, `null` before the first one. */
     var done by mutableStateOf<Pair<Int, Int>?>(null)
         private set
 
-    /** The source being asked, `null` for a run of one source or before the first. */
-    var source by mutableStateOf<MetaSource?>(null)
+    /** Each source of a metadata run with its own progress; empty for an art download. */
+    val sources = mutableStateMapOf<MetaSource, SourceRun>()
+
+    /** Games done and to do over all the sources of a metadata run, `null` outside one. */
+    var overall by mutableStateOf<Pair<Int, Int>?>(null)
+        private set
+
+    /** Counts the events of a metadata run, so the rows are drawn again when one comes. */
+    var revision by mutableIntStateOf(0)
         private set
 
     /** Set when the user asked to stop. */
@@ -37,10 +58,16 @@ class ArtDownload : ScrapeListener {
         this.done = done.toInt() to total.toInt()
     }
 
-    /** The run moves on to [source]: its games count from zero. */
-    override fun onSource(source: MetaSource) {
-        this.source = source
-        done = null
+    /** [source] is at [done] of [total] games and in [state]. */
+    override fun onSourceProgress(source: MetaSource, done: UInt, total: UInt, state: SourceState) {
+        sources[source] = SourceRun(done.toInt(), total.toInt(), state)
+        revision++
+    }
+
+    /** The sum over the sources. */
+    override fun onOverallProgress(done: UInt, total: UInt) {
+        overall = done.toInt() to total.toInt()
+        revision++
     }
 
     /** Whether the run should stop. */

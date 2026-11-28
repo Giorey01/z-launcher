@@ -7,7 +7,9 @@ import dev.zlauncher.core.nativecore.MetaMode
 import dev.zlauncher.core.nativecore.MetaSource
 import dev.zlauncher.core.nativecore.MetaTrigger
 import dev.zlauncher.core.nativecore.ScrapeListener
+import dev.zlauncher.core.nativecore.SourceState
 import dev.zlauncher.core.nativecore.SourceStatus
+import dev.zlauncher.ui.settings.ArtDownload
 import dev.zlauncher.ui.settings.toMessage
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
@@ -20,16 +22,18 @@ import org.junit.Test
 class MetadataCoreTest {
     /** A listener that never cancels and records the sources it was told about. */
     private class Quiet : ScrapeListener {
-        /** The sources announced, in order. */
+        /** The sources announced as running, in order. */
         val sources = mutableListOf<MetaSource>()
 
         override fun onGame(done: UInt, total: UInt) = Unit
 
         override fun isCancelled(): Boolean = false
 
-        override fun onSource(source: MetaSource) {
-            sources += source
+        override fun onSourceProgress(source: MetaSource, done: UInt, total: UInt, state: SourceState) {
+            if (state == SourceState.RUNNING && source !in sources) sources += source
         }
+
+        override fun onOverallProgress(done: UInt, total: UInt) = Unit
     }
 
     /** An empty core in a temporary folder. */
@@ -72,6 +76,19 @@ class MetadataCoreTest {
         assertEquals(listOf(MetaSource.ESDE), listener.sources)
         assertEquals(R.string.msg_meta_metered, report.toMessage().res)
         assertFalse(report.sources.any { it.filled > 0u })
+    }
+
+    /** The state holder of the page gets a row per source, with the waiting ones marked, and the overall sum. */
+    @Test
+    fun artDownloadKeepsOneRowPerSource() {
+        val core = core()
+        val download = ArtDownload()
+        core.runMetadata(MetaTrigger.Manual(null, null), false, download)
+        assertEquals(SourceState.DONE, download.sources[MetaSource.ESDE]?.state)
+        assertEquals(SourceState.WAITING_FOR_WIFI, download.sources[MetaSource.LIBRETRO_DB]?.state)
+        assertEquals(MetaSource.entries.size, download.sources.size)
+        val overall = download.overall
+        assertTrue(overall != null && overall.first == overall.second)
     }
 
     /** A game HowLongToBeat gave nothing for has no times: the sheet shows no row. */
