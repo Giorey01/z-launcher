@@ -2044,6 +2044,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "zl-backup"
+version = "0.2.0"
+dependencies = [
+ "ring",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "zip",
+ "zl-archive",
+ "zl-config",
+ "zl-db",
+]
+
+[[package]]
 name = "zl-config"
 version = "0.2.0"
 
@@ -2059,6 +2074,7 @@ dependencies = [
  "unicode-normalization",
  "zip",
  "zl-achievements",
+ "zl-backup",
  "zl-config",
  "zl-db",
  "zl-emulators",

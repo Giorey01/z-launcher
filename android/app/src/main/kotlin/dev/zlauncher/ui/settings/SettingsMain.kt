@@ -87,11 +87,12 @@ private fun pageTitle(model: SettingsModel): String =
         else -> ""
     }
 
-/** Title of a system page (overlay, emulator updates), or null when [page] is not one. */
+/** Title of a system page (overlay, emulator updates, backup), or null when [page] is not one. */
 @Composable
 private fun systemPageTitle(page: Page): String? = when (page) {
     Page.Overlay -> stringResource(R.string.st_overlay)
     Page.EmulatorUpdates -> stringResource(R.string.st_emu_updates)
+    Page.Backup -> stringResource(R.string.st_backup)
     else -> null
 }
 
@@ -122,13 +123,15 @@ fun SettingsMain(app: AppViewModel) {
     val context = LocalContext.current
     val run = model.artDownload
     val up = model.updates
+    val backup = model.backup
     val rows = remember(
         theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport,
-        up.items, up.checking, up.autoCheck, run?.revision, run?.done
+        up.items, up.checking, up.autoCheck, run?.revision, run?.done, backup.revision, backup.progress,
     ) {
         SettingsRows(app, model, theme, context).build()
     }
     PickerEffects(model)
+    BackupPickerEffect(model.backup)
     CompositionLocalProvider(LocalBackdrop provides null) {
         Box(Modifier.fillMaxSize().background(theme.backgroundBrush())) {
             val bandBrush = Brush.verticalGradient(

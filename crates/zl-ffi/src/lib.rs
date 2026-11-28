@@ -14,6 +14,7 @@ mod mirror;
 mod achievements_api;
 mod appearance;
 mod appearance_api;
+mod backup_api;
 mod core_object;
 mod emulators_api;
 mod error;
@@ -40,6 +41,11 @@ pub use achievements_api::{
     NewUnlock, RaAccount, RaGameHit,
 };
 pub use appearance::*;
+pub use backup_api::{
+    backup_file_name, backup_is_due, backups_to_delete, default_backup_dir, list_backups,
+    BackupGroup, BackupInfo, BackupKind, BackupListener, BackupName, BackupPhase, BackupPlan,
+    BackupRestoreReport, BackupSummary, BackupUnmapped, BackupUnmappedKind, RestorePlan,
+};
 pub use core_object::Core;
 pub use emulators_api::{
     ApkDownloadError, EmulatorPackage, EmulatorUpdate, LatestRelease, UpdateMode, UpdateProblem,

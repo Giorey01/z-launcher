@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "name": "same device: nothing moves",
+      "old": { "data_dir": "/data/user/0/app/files", "storage_roots": ["/storage/emulated/0", "/storage/1A2B-3C4D"] },
+      "new": { "data_dir": "/data/user/0/app/files", "storage_roots": ["/storage/emulated/0", "/storage/1A2B-3C4D"] },
+      "paths": [
+        { "path": "/storage/emulated/0/Games/snes/a.sfc", "expect": "unchanged" },
+        { "path": "/storage/1A2B-3C4D/Games/snes/a.sfc", "expect": "unchanged" },
+        { "path": "/data/user/0/app/files/media/sgdb/1.png", "expect": "unchanged" }
+      ]
+    },
+    {
+      "name": "new device: data folder and a replaced card",
+      "old": { "data_dir": "/data/user/0/app/files", "storage_roots": ["/storage/emulated/0", "/storage/1A2B-3C4D"] },
+      "new": { "data_dir": "/data/user/10/app/files", "storage_roots": ["/storage/emulated/0", "/storage/9F8E-7D6C"] },
+      "paths": [
+        { "path": "/data/user/0/app/files/media/sgdb/1.png", "expect": { "to": "/data/user/10/app/files/media/sgdb/1.png" } },
+        { "path": "/storage/emulated/0/Games", "expect": "unchanged" },
+        { "path": "/storage/1A2B-3C4D/Games/snes/a.sfc", "expect": { "to": "/storage/9F8E-7D6C/Games/snes/a.sfc" } },
+        { "path": "/storage/1A2B-3C4D", "expect": { "to": "/storage/9F8E-7D6C" } },
+        { "path": "/storage/1A2B-3C4DX/Games", "expect": "unchanged" },
+        { "path": "content://tree/primary%3AGames", "expect": "unchanged" }
+      ]
+    },
+    {
+      "name": "internal storage spelled differently",
+      "old": { "data_dir": "/data/user/0/app/files", "storage_roots": ["/storage/emulated/0"] },
+      "new": { "data_dir": "/data/user/0/app/files", "storage_roots": ["/storage/emulated/10"] },
+      "paths": [
+        { "path": "/storage/emulated/0/Games/gba/b.gba", "expect": { "to": "/storage/emulated/10/Games/gba/b.gba" } }
+      ]
+    },
+    {
+      "name": "card missing: the folder is unmapped",
+      "old": { "data_dir": "/data/user/0/app/files", "storage_roots": ["/storage/emulated/0", "/storage/1A2B-3C4D"] },
+      "new": { "data_dir": "/data/user/0/app/files", "storage_roots": ["/storage/emulated/0"] },
+      "paths": [
+        { "path": "/storage/1A2B-3C4D/Games/snes/a.sfc", "expect": { "unmapped": "/storage/1A2B-3C4D" } },
+        { "path": "/storage/emulated/0/Games/snes/a.sfc", "expect": "unchanged" }
+      ]
+    },
+    {
+      "name": "two cards gone and two new: no guess",
+      "old": { "data_dir": "/d", "storage_roots": ["/storage/emulated/0", "/storage/AAAA-1111", "/storage/BBBB-2222"] },
+      "new": { "data_dir": "/d", "storage_roots": ["/storage/emulated/0", "/storage/CCCC-3333", "/storage/DDDD-4444"] },
+      "paths": [
+        { "path": "/storage/AAAA-1111/Games", "expect": { "unmapped": "/storage/AAAA-1111" } },
+        { "path": "/storage/BBBB-2222/Games", "expect": { "unmapped": "/storage/BBBB-2222" } }
+      ]
+    }
+  ]
+}

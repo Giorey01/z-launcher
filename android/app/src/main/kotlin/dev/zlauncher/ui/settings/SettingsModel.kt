@@ -93,6 +93,9 @@ sealed interface Page {
     /** The default emulator of each platform. */
     data object Emulators : Page
 
+    /** Backup and restore of the whole configuration (RF-71). */
+    data object Backup : Page
+
     /** Games that disappeared from disk (RF-03). */
     data object MissingGames : Page
 
@@ -226,13 +229,19 @@ class SettingsModel(private val app: AppViewModel) {
     /** The emulator manager: versions, checks, downloads (RF-12). */
     val updates = EmulatorUpdates(app)
 
-    /** Whether one of the editors (dialogs) is open; the settings keys stay with it then. */
-    val editing: Boolean get() = wantSgdbKey || wantSteamAccount || wantScreenScraper || updates.dialog != null
+    /** The backup page's state (RF-71). */
+    val backup = BackupModel(app)
+
+    /** Whether one of the editors (dialogs) is open or a backup job runs; the settings keys stay with it then. */
+    val editing: Boolean
+        get() = wantSgdbKey || wantSteamAccount || wantScreenScraper || updates.dialog != null ||
+            backup.dialog != null || backup.running
 
     /** Closes the open editor (B); `false` when none is open, so the screen goes back. */
     fun closeEditor(): Boolean {
         val open = editing
         updates.close()
+        backup.dismiss()
         wantSgdbKey = false
         wantSteamAccount = false
         wantScreenScraper = false
@@ -350,6 +359,7 @@ class SettingsModel(private val app: AppViewModel) {
     /** Reads the data the lists need from the core again. */
     fun reload() {
         val open = page
+        if (open == Page.Backup) backup.refresh()
         app.viewModelScope.launch {
             try {
                 val packages = app.zl.apps.list().map { it.packageName }

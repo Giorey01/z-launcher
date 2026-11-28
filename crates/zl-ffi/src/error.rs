@@ -53,6 +53,14 @@ pub enum CoreError {
         /// Stable code of the problem.
         code: String,
     },
+    /// A backup or a restore failed; `code` is the code of `docs/spec/backup.md`.
+    #[error("backup {code} {subject}")]
+    Backup {
+        /// Stable code of the problem (`damaged`, `newer_format`, `busy`...).
+        code: String,
+        /// What the code is about, possibly empty.
+        subject: String,
+    },
     /// A Pod operation failed.
     #[error("pod {issues:?}")]
     Pod {
@@ -75,6 +83,7 @@ impl From<ServiceError> for CoreError {
             ServiceError::DockFull => CoreError::DockFull,
             ServiceError::Io => CoreError::Io,
             ServiceError::Saves { code } => CoreError::Saves { code },
+            ServiceError::Backup { code, subject } => CoreError::Backup { code, subject },
             ServiceError::Pod { issues } => CoreError::Pod { issues },
         }
     }

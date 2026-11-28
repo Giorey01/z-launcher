@@ -54,6 +54,15 @@ pub enum CoreError {
         /// Stable code of the problem.
         code: String,
     },
+    /// A backup or a restore failed; `code` is the code of `docs/spec/backup.md` and `subject`
+    /// the entry it is about (empty when none).
+    #[error("backup {code} {subject}")]
+    Backup {
+        /// Stable code of the problem (`damaged`, `newer_format`, `busy`...).
+        code: String,
+        /// What the code is about, possibly empty.
+        subject: String,
+    },
     /// A Pod operation failed; `issues` contains the structured issue codes.
     #[error("pod {issues:?}")]
     Pod {
@@ -68,6 +77,16 @@ impl From<DbError> for CoreError {
         match e {
             DbError::NewerSchema { .. } => CoreError::DatabaseTooNew,
             _ => CoreError::Database,
+        }
+    }
+}
+
+impl From<zl_backup::BackupError> for CoreError {
+    /// Keeps the code and the entry of the failure.
+    fn from(e: zl_backup::BackupError) -> Self {
+        CoreError::Backup {
+            code: e.code().to_string(),
+            subject: e.subject().to_string(),
         }
     }
 }
