@@ -117,7 +117,7 @@ fn fixtures_match_the_expected_digests() {
 /// A stop request ends the work with `Cancelled`, whatever the container.
 #[test]
 fn stop_request_cancels() {
-    for name in ["plain.bin", "set.zip", "set.7z"] {
+    for name in ["plain.bin", "set.zip", "set.7z", "set.rar"] {
         let err = hash_file(&dir().join(name), &Limits::default(), &|| true).unwrap_err();
         assert!(matches!(err, HashError::Cancelled), "{name}: {err}");
     }
@@ -132,7 +132,7 @@ fn limits_are_enforced() {
         max_entry_bytes: 100,
         ..Limits::default()
     };
-    for name in ["plain.bin", "set.zip", "set.7z"] {
+    for name in ["plain.bin", "set.zip", "set.7z", "set.rar"] {
         let err = hash_file(&dir().join(name), &small, &|| false).unwrap_err();
         assert_eq!(err.code(), "too_large", "{name}");
     }
@@ -151,6 +151,12 @@ fn limits_are_enforced() {
     let seven = hash_file(&dir().join("set.7z"), &cap, &|| false).unwrap();
     assert!(seven.truncated);
     assert_eq!(seven.entries.len(), 1);
+    // The RAR holds two entries of at most 100 bytes (80 and 96); the other four are skipped.
+    let rar = hash_file(&dir().join("set.rar"), &one, &|| false).unwrap();
+    assert_eq!((rar.entries.len(), rar.skipped), (2, 4));
+    let rar_cap = hash_file(&dir().join("set.rar"), &cap, &|| false).unwrap();
+    assert!(rar_cap.truncated);
+    assert_eq!(rar_cap.entries.len(), 1);
 }
 
 /// A file that does not exist is an I/O error, which a later run may retry.
@@ -159,4 +165,78 @@ fn missing_file_is_transient() {
     let err = hash_file(&dir().join("nope.bin"), &Limits::default(), &|| false).unwrap_err();
     assert!(err.is_transient());
     assert_eq!(err.code(), "io");
+}
+
+/// The RAR sets made by the official RAR (RAR 4 volumes and solid, RAR 5 solid volumes) hash to
+/// the files `rar.json` lists, each read through its first volume.
+#[test]
+fn real_rar_sets_list_the_files_unrar_found() {
+    let base = dir().join("../archive");
+    let text = std::fs::read_to_string(base.join("rar.json")).unwrap();
+    let json: serde_json::Value = serde_json::from_str(&text).unwrap();
+    for case in json["cases"].as_array().unwrap() {
+        if !case["password"].is_null() {
+            continue;
+        }
+        let name = case["name"].as_str().unwrap();
+        let first = base.join(
+            case["first"]
+                .as_str()
+                .unwrap()
+                .trim_start_matches("archive/"),
+        );
+        let done = hash_file(&first, &Limits::default(), &|| false).unwrap();
+        let mut got: Vec<String> = done.entries.iter().map(|e| e.entry.clone()).collect();
+        let mut want: Vec<String> = case["files"].as_object().unwrap().keys().cloned().collect();
+        got.sort();
+        want.sort();
+        assert_eq!(got, want, "{name}");
+        assert_eq!(done.container.as_str(), "rar", "{name}");
+    }
+}
+
+/// An encrypted set is `password`, a later volume does not start a set, and a RAR whose data
+/// was changed after it was written fails its own checksum as `damaged`.
+#[test]
+fn rar_failures_have_their_codes() {
+    let base = dir().join("../archive/rar");
+    let limits = Limits::default();
+    let locked = hash_file(&base.join("rar5-password/set.part1.rar"), &limits, &|| {
+        false
+    });
+    assert_eq!(locked.unwrap_err().code(), "password");
+    let later = hash_file(&base.join("rar5-volumes/set.part2.rar"), &limits, &|| false);
+    assert_eq!(later.unwrap_err().code(), "unsupported");
+
+    let tmp = tempfile::tempdir().unwrap();
+    let mut bytes = std::fs::read(dir().join("set.rar")).unwrap();
+    let at = bytes.windows(4).position(|w| w == b"NES\x1a").unwrap() + 20;
+    bytes[at] ^= 0xff;
+    let broken = tmp.path().join("broken.rar");
+    std::fs::write(&broken, &bytes).unwrap();
+    let err = hash_file(&broken, &limits, &|| false).unwrap_err();
+    assert_eq!(err.code(), "damaged");
+    assert!(!err.is_transient());
+
+    let text = tmp.path().join("fake.rar");
+    std::fs::write(&text, b"this is not a RAR archive at all").unwrap();
+    assert_eq!(
+        hash_file(&text, &limits, &|| false).unwrap_err().code(),
+        "damaged"
+    );
+}
+
+/// A stop request in the middle of a large RAR ends the work with `Cancelled` and does not leave
+/// the decoding thread waiting.
+#[test]
+fn stop_in_the_middle_of_a_rar() {
+    let first = dir().join("../archive/rar/rar5-single/set.rar");
+    let asked = std::cell::Cell::new(0u32);
+    let stop = || {
+        asked.set(asked.get() + 1);
+        asked.get() > 3
+    };
+    let err = hash_file(&first, &Limits::default(), &stop).unwrap_err();
+    assert!(matches!(err, HashError::Cancelled), "{err}");
+    assert!(asked.get() > 3);
 }

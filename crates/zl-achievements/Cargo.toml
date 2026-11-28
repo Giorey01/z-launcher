@@ -8,8 +8,9 @@ license.workspace = true
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+tempfile = { workspace = true }
 thiserror = { workspace = true }
-zip = { workspace = true }
+zl-archive = { path = "../zl-archive" }
 zl-config = { path = "../zl-config" }
 zl-net = { path = "../zl-net" }
 
@@ -17,7 +18,10 @@ zl-net = { path = "../zl-net" }
 cc = "1.1"
 
 [dev-dependencies]
-tempfile = { workspace = true }
+zip = { workspace = true }
+crc32fast = "1.4"
+# Writes the 7z of the tests.
+sevenz-rust2 = { version = "0.25", features = ["compress"] }
 
 [lints]
 workspace = true

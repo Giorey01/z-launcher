@@ -9,6 +9,7 @@
 
 mod consume;
 mod output;
+mod stream;
 mod volumes;
 
 use crate::ArchiveError;
@@ -18,6 +19,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 
+pub use stream::{members, stream, Member};
 pub use volumes::{
     is_first_volume, is_first_volume_name, is_rar_name, is_split_volume_name, split_volume_count,
 };

@@ -1,6 +1,6 @@
 [package]
 name = "zl-hash"
-description = "CRC32, MD5 and SHA1 of ROM files, also inside zip and 7z archives and from the header of CHD images"
+description = "CRC32, MD5 and SHA1 of ROM files, also inside zip, 7z and RAR archives and from the header of CHD images"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true

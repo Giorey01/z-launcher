@@ -8,7 +8,9 @@
 
 use std::path::{Path, PathBuf};
 
-use zl_achievements::{console_of, hash_rom, search, AchievementSet, RaClient, RaGameHit, Source};
+use zl_achievements::{
+    console_of, hash_rom_in, search, AchievementSet, RaClient, RaGameHit, Source,
+};
 use zl_config::achievements as cfg;
 use zl_db::{AchievementGame, Game};
 use zl_net::HttpClient;
@@ -150,10 +152,12 @@ impl Service {
             .as_ref()
             .filter(|r| r.match_source.as_deref() == Some(BY_HAND));
         let (hash, error) = match &file {
-            Some(path) => match hash_rom(console, path) {
-                Ok(hash) => (Some(hash), None),
-                Err(failure) => (None, Some(failure.code().to_string())),
-            },
+            Some(path) => {
+                match hash_rom_in(console, path, &self.data_dir.join(cfg::DISC_SCRATCH_FOLDER)) {
+                    Ok(hash) => (Some(hash), None),
+                    Err(failure) => (None, Some(failure.code().to_string())),
+                }
+            }
             None => (None, Some("unreadable".to_string())),
         };
         let row = AchievementGame {

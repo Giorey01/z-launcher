@@ -2020,11 +2020,14 @@ name = "zl-achievements"
 version = "0.2.0"
 dependencies = [
  "cc",
+ "crc32fast",
  "serde",
  "serde_json",
+ "sevenz-rust2",
  "tempfile",
  "thiserror",
  "zip",
+ "zl-archive",
  "zl-config",
  "zl-net",
 ]

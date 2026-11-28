@@ -512,7 +512,7 @@ pub struct NewRomHash {
     pub file_size: i64,
     /// Modification time of the file when it was hashed, Unix milliseconds.
     pub file_mtime: i64,
-    /// How the file stores its content: `raw`, `zip`, `7z` or `chd`.
+    /// How the file stores its content: `raw`, `zip`, `7z`, `rar` or `chd`.
     pub container: String,
     /// Size of the content in bytes.
     pub size: i64,
@@ -548,7 +548,7 @@ pub struct RomHash {
     pub file_size: i64,
     /// Modification time of the file when it was hashed, Unix milliseconds.
     pub file_mtime: i64,
-    /// `raw`, `zip`, `7z` or `chd`.
+    /// `raw`, `zip`, `7z`, `rar` or `chd`.
     pub container: String,
     /// Size of the content in bytes.
     pub size: i64,
