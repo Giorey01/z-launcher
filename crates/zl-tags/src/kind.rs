@@ -9,6 +9,9 @@ pub enum TagKind {
     SteamAppId,
     /// `.localgameid` file with a `localgameid` key: an Android package name.
     LocalGameId,
+    /// `.localgameid` file with no `localgameid` key but an `exe` and a `pc_client` key: a PC
+    /// game added from an exe (`docs/spec/pc-games.md`) for a client that gives it no id.
+    PcExe,
     /// `.dpt` file with a `scummvm_id` key: a ScummVM game id.
     ScummvmId,
     /// `.dpt` file with a `vita_game_id` key: a Vita game id.
@@ -37,6 +40,7 @@ impl TagKind {
     pub fn key(self) -> Option<&'static str> {
         match self {
             TagKind::SteamAppId => Some("steamappid"),
+            TagKind::PcExe => Some("exe"),
             TagKind::LocalGameId => Some("localgameid"),
             TagKind::ScummvmId => Some("scummvm_id"),
             TagKind::VitaGameId => Some("vita_game_id"),
@@ -54,7 +58,10 @@ impl TagFile {
     pub fn kind(&self, platform: Option<&str>) -> TagKind {
         match self.extension.as_str() {
             "steamappid" => self.require(TagKind::SteamAppId),
-            "localgameid" => self.require(TagKind::LocalGameId),
+            "localgameid" => match self.require(TagKind::LocalGameId) {
+                TagKind::Other if self.has_pc_exe() => TagKind::PcExe,
+                kind => kind,
+            },
             "moonlight" => self.require(TagKind::MoonlightId),
             "xcloud" => self.require(TagKind::XcloudTitleId),
             "dpt" => self.dpt_kind(platform),
@@ -68,6 +75,11 @@ impl TagFile {
             Some(key) if self.get(key).is_some() => kind,
             _ => TagKind::Other,
         }
+    }
+
+    /// Whether the file has the `exe` and `pc_client` keys of a PC game (case-insensitive).
+    fn has_pc_exe(&self) -> bool {
+        self.get("exe").is_some() && self.get("pc_client").is_some()
     }
 
     /// Resolves the shared `.dpt` extension by key, then by platform folder.

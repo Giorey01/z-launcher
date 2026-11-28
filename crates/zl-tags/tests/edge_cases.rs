@@ -78,3 +78,24 @@ fn read_tag_file_decodes_utf16_from_disk() -> Result<(), Box<dyn std::error::Err
     assert!(parsed.issues.is_empty());
     Ok(())
 }
+
+/// A `.localgameid` with `exe` and `pc_client` and no `localgameid` is a PC game; with only one
+/// of the two keys it is still invalid, and a normal one keeps its kind.
+#[test]
+fn a_pc_game_file_needs_both_its_keys() {
+    let kind = |text: &str| {
+        parse_tag_file("Game.localgameid", text)
+            .file
+            .kind(Some("windows"))
+    };
+    assert_eq!(
+        kind("[exe] /g/Game.exe\n[pc_client] droiddeck\n"),
+        TagKind::PcExe
+    );
+    assert_eq!(kind("[exe] /g/Game.exe\n"), TagKind::Other);
+    assert_eq!(kind("[pc_client] droiddeck\n"), TagKind::Other);
+    assert_eq!(
+        kind("[localgameid] 12\n[exe] /g/Game.exe\n"),
+        TagKind::LocalGameId
+    );
+}
