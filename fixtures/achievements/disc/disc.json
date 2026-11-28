@@ -1,0 +1,6 @@
+{
+  "platform": "psx",
+  "console": 12,
+  "cue": "psx.cue",
+  "expect": "cae3021727bc3761663407b1f8b21624"
+}
