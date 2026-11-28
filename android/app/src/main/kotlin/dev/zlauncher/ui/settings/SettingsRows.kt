@@ -101,6 +101,7 @@ class SettingsRows(
         Page.Roots -> LibraryRows(app, model, context).roots()
         Page.Emulators -> LibraryRows(app, model, context).emulators()
         Page.MissingGames -> MissingRows(app, model, context).page()
+        Page.EmulatorUpdates -> EmulatorUpdateRows(model, context).page()
         is Page.ThemeIssues -> ProblemRows(app, model, context).page()
         else -> emptyList()
     }

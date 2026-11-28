@@ -83,6 +83,7 @@ private fun pageTitle(model: SettingsModel): String =
         Page.Roots -> stringResource(R.string.st_roots)
         Page.Emulators -> stringResource(R.string.st_emulators)
         Page.MissingGames -> stringResource(R.string.st_missing_games)
+        Page.EmulatorUpdates -> stringResource(R.string.st_emu_updates)
         is Page.ThemeIssues -> page.title
         else -> ""
     }
@@ -113,7 +114,11 @@ fun SettingsMain(app: AppViewModel) {
     val model = app.settings
     val context = LocalContext.current
     val run = model.artDownload
-    val rows = remember(theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport, run?.revision, run?.done) {
+    val up = model.updates
+    val rows = remember(
+        theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport,
+        up.items, up.checking, up.autoCheck, run?.revision, run?.done
+    ) {
         SettingsRows(app, model, theme, context).build()
     }
     PickerEffects(model)
