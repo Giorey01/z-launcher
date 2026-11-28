@@ -252,6 +252,8 @@ pub enum MediaSource {
     ScreenScraper,
     /// A file downloaded from the Nintendo eShop or Nintendo of Europe's store (Switch art).
     Eshop,
+    /// A file downloaded from libretro-thumbnails.
+    Thumbnails,
 }
 
 impl MediaSource {
@@ -265,6 +267,7 @@ impl MediaSource {
             MediaSource::Steam => "steam",
             MediaSource::ScreenScraper => "screenscraper",
             MediaSource::Eshop => "eshop",
+            MediaSource::Thumbnails => "thumbnails",
         }
     }
 
@@ -278,6 +281,7 @@ impl MediaSource {
             "steam" => Ok(MediaSource::Steam),
             "screenscraper" => Ok(MediaSource::ScreenScraper),
             "eshop" => Ok(MediaSource::Eshop),
+            "thumbnails" => Ok(MediaSource::Thumbnails),
             other => Err(DbError::InvalidValue(other.to_string())),
         }
     }
@@ -460,6 +464,8 @@ pub enum ScraperSource {
     Switch,
     /// GameTDB: Wii, GameCube, Wii U, DS, 3DS and PlayStation 3 games by the id of the disc.
     GameTdb,
+    /// libretro-thumbnails: box art, title screens and snapshots named after the catalogue.
+    Thumbnails,
 }
 
 impl ScraperSource {
@@ -475,6 +481,7 @@ impl ScraperSource {
             ScraperSource::ScreenScraper => "screenscraper",
             ScraperSource::Switch => "switch",
             ScraperSource::GameTdb => "gametdb",
+            ScraperSource::Thumbnails => "thumbnails",
         }
     }
 
@@ -490,6 +497,7 @@ impl ScraperSource {
             "screenscraper" => Ok(ScraperSource::ScreenScraper),
             "switch" => Ok(ScraperSource::Switch),
             "gametdb" => Ok(ScraperSource::GameTdb),
+            "thumbnails" => Ok(ScraperSource::Thumbnails),
             other => Err(DbError::InvalidValue(other.to_string())),
         }
     }

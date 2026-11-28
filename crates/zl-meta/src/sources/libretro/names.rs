@@ -160,7 +160,7 @@ fn add_tag(parts: &mut NameParts, group: &str) {
 }
 
 /// How well the regions of a candidate rank in the configured preference (lower is better).
-fn region_rank(parts: &NameParts) -> usize {
+pub fn region_rank(parts: &NameParts) -> usize {
     let order = cfg::NAME_REGION_PREFERENCE;
     parts
         .regions

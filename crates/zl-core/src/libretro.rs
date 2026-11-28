@@ -86,7 +86,7 @@ fn keys_of(rows: &[RomHash]) -> Vec<RomKey> {
 /// The names a game is looked up by, best first: for a multi-disc game the names of its disc
 /// files (so `(Disc 1)` picks the disc entry), then always its title (the file or folder name,
 /// the playlist's for an `.m3u`), all without extension.
-fn names_of(game: &GameEntry, files: &[zl_db::GameFile]) -> Vec<String> {
+pub(crate) fn names_of(game: &GameEntry, files: &[zl_db::GameFile]) -> Vec<String> {
     let mut names = Vec::new();
     if game.kind == GameKind::Multidisc {
         names.extend(files.iter().filter_map(|f| {
@@ -221,6 +221,7 @@ impl Service {
         report: &mut LibretroReport,
     ) -> Result<bool, CoreError> {
         let lookups = self.db().meta_lookups(ScraperSource::LibretroDb.as_str())?;
+        let dat_names = self.db().dat_names()?;
         let mut work = Vec::new();
         for game in games {
             let rows = self.db().game_hashes(game.id)?;
@@ -230,6 +231,7 @@ impl Service {
                 report.unhashed += 1;
             } else if !run.fill.asks_again()
                 && lookups.get(&game.id).is_some_and(|r| r.matched)
+                && dat_names.contains_key(&game.id)
                 && settled(lookups.get(&game.id), hashed_at, None, false)
             {
                 report.skipped += 1;
@@ -259,7 +261,10 @@ impl Service {
                 Some(index.fetched_at),
                 run.fill.retries_unmatched(),
             );
-            if known {
+            // A match made before the catalogue name was kept is looked up once more.
+            let named = dat_names.contains_key(&game_id)
+                || !lookups.get(&game_id).is_some_and(|r| r.matched);
+            if known && named {
                 report.skipped += 1;
                 continue;
             }
@@ -299,6 +304,9 @@ impl Service {
                 .record_meta_lookup(game_id, source.as_str(), false, run.now)?;
             return Ok(());
         };
+        // The catalogue name also names the game's images (libretro-thumbnails), whatever the
+        // policy lets the text fields take.
+        self.db().set_dat_name(game_id, &entry.title)?;
         let filled = self.apply_text(game_id, source, &values_of(entry), run.fill)?;
         self.db()
             .record_meta_lookup(game_id, source.as_str(), true, run.now)?;

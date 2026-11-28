@@ -32,3 +32,4 @@ pub mod sounds;
 pub mod steam;
 pub mod switch;
 pub mod theme;
+pub mod thumbnails;

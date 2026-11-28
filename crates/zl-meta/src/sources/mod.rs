@@ -6,3 +6,4 @@ pub mod libretro;
 pub mod screenscraper;
 pub mod steamgriddb;
 pub mod switch;
+pub mod thumbnails;

@@ -599,6 +599,8 @@
     <string name="msg_meta_rate_limited">HowLongToBeat asks to slow down. %1$s fields filled; try again later.</string>
     <string name="st_meta_src_switch">Nintendo Switch (titledb)</string>
     <string name="st_meta_src_switch_sub">Switch games without an account: texts, cover, banner and screenshots from titledb, then Nintendo of Europe\'s store. Downloads a large catalogue once</string>
+    <string name="st_meta_src_thumbs">libretro thumbnails</string>
+    <string name="st_meta_src_thumbs_sub">Box art as the cover, in-game snapshots and title screens as screenshots, named after the libretro catalogue</string>
     <string name="st_meta_src_gametdb">GameTDB</string>
     <string name="st_meta_src_gametdb_sub">Wii, GameCube, Wii U, DS, 3DS and PlayStation 3: description, developer, publisher, genre, players and date by the game id read from the disc, in Italian first</string>
     <string name="st_meta_src_ss">ScreenScraper</string>

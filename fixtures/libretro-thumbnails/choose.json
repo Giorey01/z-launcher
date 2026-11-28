@@ -1,0 +1,98 @@
+[
+  {
+    "name": "the exact file name of the release wins",
+    "listing": ["Okami (USA)", "Okami (Europe)"],
+    "ask": ["Okami (USA)"],
+    "expect": "Okami (USA)"
+  },
+  {
+    "name": "the other region of the same title is taken when the release has no image",
+    "listing": ["Okami (USA)"],
+    "ask": ["Okami (Europe)"],
+    "expect": "Okami (USA)"
+  },
+  {
+    "name": "among other regions the preferred one of the configuration comes first",
+    "listing": ["Okami (USA)", "Okami (Europe)"],
+    "ask": ["Okami (Japan)"],
+    "expect": "Okami (Europe)"
+  },
+  {
+    "name": "a name with an ampersand finds the file written with an underscore",
+    "listing": ["Tom _ Jerry_ War (USA)", "Okami (USA)"],
+    "ask": ["Tom & Jerry: War (USA)"],
+    "expect": "Tom _ Jerry_ War (USA)"
+  },
+  {
+    "name": "and spelled out inside a word is an ampersand",
+    "listing": ["M_M's - Break 'em (USA)"],
+    "ask": ["MandM's - Break 'em (USA)"],
+    "expect": "M_M's - Break 'em (USA)"
+  },
+  {
+    "name": "no image for an unknown game",
+    "listing": ["Okami (USA)"],
+    "ask": ["Nothing Here"],
+    "expect": null
+  },
+  {
+    "name": "a bare title takes the best region",
+    "listing": ["Tetris (Japan)", "Tetris (World)", "Tetris (USA)"],
+    "ask": ["Tetris"],
+    "expect": "Tetris (World)"
+  },
+  {
+    "name": "a disc number picks the disc",
+    "listing": ["Final Fantasy VII (USA) (Disc 1)", "Final Fantasy VII (USA) (Disc 2)", "Final Fantasy VII (USA) (Disc 3)"],
+    "ask": ["Final Fantasy VII (USA) (Disc 2)"],
+    "expect": "Final Fantasy VII (USA) (Disc 2)"
+  },
+  {
+    "name": "the first of the asked names with an image is used",
+    "listing": ["Final Fantasy VII (USA) (Disc 1)", "Final Fantasy VII (USA) (Disc 2)"],
+    "ask": ["Final Fantasy VII (USA) (Disc 2)", "Final Fantasy VII"],
+    "expect": "Final Fantasy VII (USA) (Disc 2)"
+  },
+  {
+    "name": "an apostrophe on one side only does not matter",
+    "listing": ["Yoshi's Story (USA)"],
+    "ask": ["Yoshis Story (USA)"],
+    "expect": "Yoshi's Story (USA)"
+  },
+  {
+    "name": "a curly apostrophe is the same as a straight one",
+    "listing": ["Yoshi's Story (USA)"],
+    "ask": ["Yoshi’s Story (USA)"],
+    "expect": "Yoshi's Story (USA)"
+  },
+  {
+    "name": "and and articles are ignored by the loose key",
+    "listing": ["Ringling Bros. _ Barnum _ Bailey Circus (USA)"],
+    "ask": ["Ringling Bros. and Barnum and Bailey Circus (USA)"],
+    "expect": "Ringling Bros. _ Barnum _ Bailey Circus (USA)"
+  },
+  {
+    "name": "a short loose key is not trusted",
+    "listing": ["Go"],
+    "ask": ["The Go"],
+    "expect": null
+  },
+  {
+    "name": "a sequel is not the first game",
+    "listing": ["Sonic the Hedgehog 2 (World)"],
+    "ask": ["Sonic the Hedgehog (World)"],
+    "expect": null
+  },
+  {
+    "name": "a prototype is not taken for the release when the release has an image",
+    "listing": ["Pitfall (USA) (Proto)", "Pitfall (USA)"],
+    "ask": ["Pitfall (USA)"],
+    "expect": "Pitfall (USA)"
+  },
+  {
+    "name": "a revision of the title is taken when only that exists",
+    "listing": ["Tetris (World) (Rev 1)"],
+    "ask": ["Tetris (World)"],
+    "expect": "Tetris (World) (Rev 1)"
+  }
+]

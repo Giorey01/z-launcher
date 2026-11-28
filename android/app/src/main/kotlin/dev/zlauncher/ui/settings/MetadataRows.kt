@@ -10,6 +10,7 @@ import androidx.compose.material.icons.rounded.Gamepad
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.TextFields
@@ -41,6 +42,7 @@ private fun infoOf(source: MetaSource): SourceInfo = when (source) {
     MetaSource.LIBRETRO_DB -> SourceInfo(R.string.st_meta_src_libretro, R.string.st_meta_src_libretro_sub, Icons.Rounded.Fingerprint)
     MetaSource.HLTB -> SourceInfo(R.string.st_meta_src_hltb, R.string.st_meta_src_hltb_sub, Icons.Rounded.Timer)
     MetaSource.SCREEN_SCRAPER -> SourceInfo(R.string.st_meta_src_ss, R.string.st_meta_src_ss_sub, Icons.Rounded.Search)
+    MetaSource.THUMBNAILS -> SourceInfo(R.string.st_meta_src_thumbs, R.string.st_meta_src_thumbs_sub, Icons.Rounded.PhotoLibrary)
     MetaSource.GAME_TDB -> SourceInfo(R.string.st_meta_src_gametdb, R.string.st_meta_src_gametdb_sub, Icons.Rounded.Album)
     MetaSource.SWITCH -> SourceInfo(R.string.st_meta_src_switch, R.string.st_meta_src_switch_sub, Icons.Rounded.Gamepad)
 }

@@ -544,6 +544,34 @@ fn meta_lookups_are_recorded_per_source() -> TestResult {
     Ok(())
 }
 
+/// The catalogue name of a game is kept per game, replaced by a newer one, and removed with the
+/// game; the media table accepts the sources of the later migrations.
+#[test]
+fn dat_names_are_kept_per_game() -> TestResult {
+    let db = Db::open_in_memory()?;
+    let root = db.upsert_root("/roms", true)?;
+    let id = db.upsert_game(&game(root, "gba", "A", "/roms/gba/a.gba"), 1)?;
+    let other = db.upsert_game(&game(root, "gba", "B", "/roms/gba/b.gba"), 1)?;
+    db.set_dat_name(id, "A (USA)")?;
+    db.set_dat_name(other, "B (Europe)")?;
+    db.set_dat_name(id, "A (World)")?;
+    let names = db.dat_names()?;
+    assert_eq!(names.get(&id).map(String::as_str), Some("A (World)"));
+    assert_eq!(names.len(), 2);
+    for source in [MediaSource::Eshop, MediaSource::Thumbnails] {
+        db.add_media(&NewMedia {
+            game_id: id,
+            kind: MediaKind::Icon,
+            path: format!("/m/{}.png", source.as_str()),
+            source,
+            edit: None,
+        })?;
+    }
+    db.delete_root(root)?;
+    assert!(db.dat_names()?.is_empty());
+    Ok(())
+}
+
 /// A title saved once survives a later save that has none (another source rewriting the row).
 #[test]
 fn meta_title_survives_a_rewrite() -> TestResult {

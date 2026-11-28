@@ -58,6 +58,7 @@ fn library(dir: &Path, names: &[&str]) -> Result<Service, Box<dyn Error>> {
         ScraperSource::Hltb,
         ScraperSource::ScreenScraper,
         ScraperSource::GameTdb,
+        ScraperSource::Thumbnails,
     ];
     config.wifi_only = false;
     svc.set_scraper_config(&config)?;

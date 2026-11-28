@@ -67,11 +67,22 @@ impl Service {
         let bytes = http
             .get_bytes(art.url, headers)
             .map_err(|_| CoreError::Io)?;
+        self.store_art_bytes(home, art, &bytes)
+    }
+
+    /// Writes the bytes of one picture already downloaded and records it, as
+    /// [`Service::save_downloaded`] does. An empty picture is an error.
+    pub(crate) fn store_art_bytes(
+        &self,
+        home: ArtHome,
+        art: &ArtFile<'_>,
+        bytes: &[u8],
+    ) -> Result<(), CoreError> {
         if bytes.is_empty() {
             return Err(CoreError::Io);
         }
         let path = self.art_path(home, art);
-        write_file(&path, &bytes)?;
+        write_file(&path, bytes)?;
         let row = NewMedia {
             game_id: art.game.id,
             kind: art.kind,

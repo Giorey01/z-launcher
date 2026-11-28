@@ -55,6 +55,7 @@ mod theme_files;
 mod theme_resolve;
 mod theme_select;
 mod theme_store;
+mod thumbnails_meta;
 mod types;
 mod user_settings;
 

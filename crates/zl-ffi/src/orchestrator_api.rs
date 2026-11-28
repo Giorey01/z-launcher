@@ -33,6 +33,8 @@ pub enum MetaSource {
     Switch,
     /// GameTDB: texts of Wii, GameCube, Wii U, DS, 3DS and PlayStation 3 games by disc id.
     GameTdb,
+    /// libretro-thumbnails: box art and snapshots named after the catalogue.
+    Thumbnails,
 }
 
 impl MetaSource {
@@ -47,6 +49,7 @@ impl MetaSource {
             MetaSource::ScreenScraper => ScraperSource::ScreenScraper,
             MetaSource::Switch => ScraperSource::Switch,
             MetaSource::GameTdb => ScraperSource::GameTdb,
+            MetaSource::Thumbnails => ScraperSource::Thumbnails,
         }
     }
 
@@ -61,6 +64,7 @@ impl MetaSource {
             ScraperSource::ScreenScraper => Some(MetaSource::ScreenScraper),
             ScraperSource::Switch => Some(MetaSource::Switch),
             ScraperSource::GameTdb => Some(MetaSource::GameTdb),
+            ScraperSource::Thumbnails => Some(MetaSource::Thumbnails),
             ScraperSource::User => None,
         }
     }

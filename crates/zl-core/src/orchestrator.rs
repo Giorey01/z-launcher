@@ -275,16 +275,29 @@ impl Service {
                     self.fill_from_screenscraper_with(target, http, progress, now_secs(), fill)?;
                 from_screenscraper(&r)
             }
-            ScraperSource::Switch => {
-                from_images(source, &self.run_switch(target, http, progress, fill)?)
+            ScraperSource::Switch | ScraperSource::GameTdb | ScraperSource::Thumbnails => {
+                self.run_open_source(source, target, http, progress, fill)?
             }
-            ScraperSource::GameTdb => from_images(
-                source,
-                &self.fill_from_gametdb_with(target, http, progress, fill)?,
-            ),
             ScraperSource::Esde => self.run_esde(target, fill)?,
             ScraperSource::User => SourceReport::new(source, SourceStatus::Done),
         })
+    }
+
+    /// Runs one of the sources that need no account, over the target.
+    fn run_open_source(
+        &self,
+        source: ScraperSource,
+        target: &ScrapeTarget,
+        http: &dyn HttpClient,
+        progress: &dyn ScrapeProgress,
+        fill: &Fill,
+    ) -> Result<SourceReport, CoreError> {
+        let report = match source {
+            ScraperSource::Switch => self.run_switch(target, http, progress, fill)?,
+            ScraperSource::GameTdb => self.fill_from_gametdb_with(target, http, progress, fill)?,
+            _ => self.fill_from_thumbnails_with(target, http, progress, fill)?,
+        };
+        Ok(from_images(source, &report))
     }
 
     /// The ES-DE gamelists, for the games of the target.

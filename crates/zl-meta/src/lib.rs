@@ -48,3 +48,4 @@ pub use sources::switch::cache::{file_for_language, TitledbCache};
 pub use sources::switch::index::SwitchIndex;
 pub use sources::switch::nintendo_eu::{pick_entry, NintendoEntry, NintendoEu};
 pub use sources::switch::titledb::{on_eshop_host, SwitchGame};
+pub use sources::thumbnails::{fetch_image, thumb_url, ThumbIndex, ThumbKind, Thumbnails};

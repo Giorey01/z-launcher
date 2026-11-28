@@ -48,6 +48,9 @@ pub struct MockHttpClient {
     history: Mutex<Vec<String>>,
     /// Every request in full, in order.
     log: Mutex<Vec<RecordedRequest>>,
+    /// The registered URLs that answer only to that exact URL, not to the longer ones that
+    /// contain it (a folder listing and the files in the folder).
+    exact: Mutex<std::collections::HashSet<String>>,
     /// Binary bodies (a zip) served to `get_bytes` and `get_to_file`, by URL or pattern.
     blobs: Mutex<HashMap<String, Vec<u8>>>,
     /// Answers handed out one per request for a URL, the last one repeating.
@@ -76,6 +79,14 @@ impl MockHttpClient {
                 headers: HashMap::new(),
             },
         );
+    }
+
+    /// Registers a success response with status 200 for exactly `url`: a longer URL that contains
+    /// it is not answered by it.
+    pub fn register_exact(&self, url: &str, body: &str) {
+        self.register(url, body);
+        let mut exact = self.exact.lock().unwrap_or_else(|e| e.into_inner());
+        exact.insert(url.to_string());
     }
 
     /// Registers a binary body, answered with status 200 to `get_bytes` (and so to the downloads
@@ -122,10 +133,17 @@ impl MockHttpClient {
     fn pattern_for(&self, url: &str) -> Option<String> {
         let responses = self.responses.lock().unwrap_or_else(|e| e.into_inner());
         let sequences = self.sequences.lock().unwrap_or_else(|e| e.into_inner());
+        let exact = self.exact.lock().unwrap_or_else(|e| e.into_inner());
         responses
             .keys()
             .chain(sequences.keys())
-            .filter(|pat| url.contains(pat.as_str()))
+            .filter(|pat| {
+                if exact.contains(pat.as_str()) {
+                    url == pat.as_str()
+                } else {
+                    url.contains(pat.as_str())
+                }
+            })
             .max_by_key(|pat| pat.len())
             .cloned()
     }

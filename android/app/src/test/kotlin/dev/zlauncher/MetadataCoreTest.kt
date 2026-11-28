@@ -40,8 +40,8 @@ class MetadataCoreTest {
     fun configHasDefaultsAndRoundTrips() {
         val core = core()
         val config = core.metadataConfig()
-        assertEquals(8, config.sourcesOrder.size)
-        assertEquals(MetaSource.GAME_TDB, config.sourcesOrder.last())
+        assertEquals(9, config.sourcesOrder.size)
+        assertEquals(MetaSource.THUMBNAILS, config.sourcesOrder.last())
         assertEquals(MetaSource.ESDE, config.sourcesOrder.first())
         assertTrue(config.disabledSources.isEmpty())
         assertEquals(MetaMode.MISSING_ONLY, config.mode)

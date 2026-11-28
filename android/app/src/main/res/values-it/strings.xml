@@ -599,6 +599,8 @@
     <string name="msg_meta_rate_limited">HowLongToBeat chiede di rallentare. %1$s campi riempiti; riprova più tardi.</string>
     <string name="st_meta_src_switch">Nintendo Switch (titledb)</string>
     <string name="st_meta_src_switch_sub">Giochi Switch senza account: testi, copertina, banner e screenshot da titledb, poi dal negozio di Nintendo Europa. Scarica una volta un catalogo grande</string>
+    <string name="st_meta_src_thumbs">libretro thumbnails</string>
+    <string name="st_meta_src_thumbs_sub">Copertina dalla scatola, schermate di gioco e di titolo come screenshot, con i nomi del catalogo libretro</string>
     <string name="st_meta_src_gametdb">GameTDB</string>
     <string name="st_meta_src_gametdb_sub">Wii, GameCube, Wii U, DS, 3DS e PlayStation 3: descrizione, sviluppatore, editore, genere, giocatori e data dall\'ID del gioco letto dal disco, prima in italiano</string>
     <string name="st_meta_src_ss">ScreenScraper</string>
