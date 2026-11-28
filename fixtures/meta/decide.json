@@ -526,5 +526,143 @@
   "current": "written",
   "protected": true,
   "write": false
+ },
+ {
+  "name": "missing_only written title protected=False",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "title",
+  "current": "written",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "missing_only written_lower title protected=False",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "title",
+  "current": "written_lower",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "missing_only written title protected=True",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "title",
+  "current": "written",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "missing_only written_lower title protected=True",
+  "mode": "missing_only",
+  "chosen": [],
+  "field": "title",
+  "current": "written_lower",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "force_all written title protected=False",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "title",
+  "current": "written",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "force_all written_lower title protected=False",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "title",
+  "current": "written_lower",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "force_all written title protected=True",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "title",
+  "current": "written",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "force_all written_lower title protected=True",
+  "mode": "force_all",
+  "chosen": [],
+  "field": "title",
+  "current": "written_lower",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "chosen_fields written title protected=False",
+  "mode": "chosen_fields",
+  "chosen": [
+   "title"
+  ],
+  "field": "title",
+  "current": "written",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "chosen_fields written_lower title protected=False",
+  "mode": "chosen_fields",
+  "chosen": [
+   "title"
+  ],
+  "field": "title",
+  "current": "written_lower",
+  "protected": false,
+  "write": true
+ },
+ {
+  "name": "chosen_fields written title protected=True",
+  "mode": "chosen_fields",
+  "chosen": [
+   "title"
+  ],
+  "field": "title",
+  "current": "written",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "chosen_fields written_lower title protected=True",
+  "mode": "chosen_fields",
+  "chosen": [
+   "title"
+  ],
+  "field": "title",
+  "current": "written_lower",
+  "protected": true,
+  "write": false
+ },
+ {
+  "name": "chosen_fields written_lower unchosen field",
+  "mode": "chosen_fields",
+  "chosen": [
+   "title"
+  ],
+  "field": "genres",
+  "current": "written_lower",
+  "protected": false,
+  "write": false
+ },
+ {
+  "name": "chosen_fields written_lower image chosen",
+  "mode": "chosen_fields",
+  "chosen": [
+   "cover"
+  ],
+  "field": "cover",
+  "current": "written_lower",
+  "protected": false,
+  "write": true
  }
 ]

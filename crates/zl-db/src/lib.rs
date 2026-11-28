@@ -39,6 +39,7 @@ mod collections;
 mod db;
 mod emulators;
 mod error;
+mod field_sources;
 mod games;
 mod hltb;
 mod lookups;
@@ -55,6 +56,7 @@ mod settings;
 pub use collections::Collection;
 pub use db::Db;
 pub use error::DbError;
+pub use field_sources::UnmatchedGame;
 pub use hltb::HltbTimes;
 pub use lookups::LookupRecord;
 pub use models::{

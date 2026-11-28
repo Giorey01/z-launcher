@@ -361,10 +361,24 @@ CREATE TABLE game_dat_names (
 );
 ";
 
+/// Step 17: which source wrote each text field of a game's metadata (`meta_field_sources`, one row
+/// per game and field, removed with the game), so that a run whose sources finish in any order
+/// still keeps the field of the source of highest priority, and the sheet can say where a value
+/// came from.
+const STEP_17: &str = "
+CREATE TABLE meta_field_sources (
+    game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    field TEXT NOT NULL,
+    source TEXT NOT NULL,
+    written_at INTEGER NOT NULL,
+    PRIMARY KEY (game_id, field)
+) WITHOUT ROWID;
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
-    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16,
+    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17,
 ];
 
 /// Reads the schema version of the open database.

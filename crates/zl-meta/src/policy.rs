@@ -105,8 +105,12 @@ pub enum Current {
     Empty,
     /// A value from before this run.
     Filled,
-    /// A value a source of higher priority wrote earlier in this same run.
+    /// A value a source of higher (or the same) priority wrote earlier in this same run.
     WrittenThisRun,
+    /// A value a source of lower priority wrote earlier in this same run: sources run side by
+    /// side, so a better one that finishes later takes the field over, as it would have first in
+    /// a run one after the other.
+    WrittenByLower,
 }
 
 impl Current {
@@ -116,6 +120,7 @@ impl Current {
             "empty" => Some(Current::Empty),
             "filled" => Some(Current::Filled),
             "written" => Some(Current::WrittenThisRun),
+            "written_lower" => Some(Current::WrittenByLower),
             _ => None,
         }
     }
@@ -162,7 +167,9 @@ impl FillPolicy {
 ///
 /// A field the user protected (an override, or a media file they chose) is never written, in any
 /// mode. A field a source of higher priority wrote earlier in the same run is left to it: the
-/// first source that has a value wins. Otherwise `MissingOnly` writes empty fields, `ChosenFields`
+/// best source that has a value wins, whatever the order they finish in (a field a lower one wrote
+/// in the run is taken over as if it had been empty before the run, which `MissingOnly` allows
+/// because that source could only write it there). Otherwise `MissingOnly` writes empty fields, `ChosenFields`
 /// writes (and so replaces) the fields in `chosen` and no others, and `ForceAll` writes every
 /// field.
 pub fn decide(
@@ -176,7 +183,7 @@ pub fn decide(
         return false;
     }
     match mode {
-        ScrapeMode::MissingOnly => current == Current::Empty,
+        ScrapeMode::MissingOnly => current != Current::Filled,
         ScrapeMode::ChosenFields => chosen.contains(&field),
         ScrapeMode::ForceAll => true,
     }
@@ -271,7 +278,7 @@ mod tests {
         chosen: Vec<String>,
         /// Field spelling.
         field: String,
-        /// `empty`, `filled` or `written`.
+        /// `empty`, `filled`, `written` or `written_lower`.
         current: String,
         /// Whether the user protected the field.
         protected: bool,

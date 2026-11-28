@@ -10,6 +10,7 @@ use zl_net::UreqClient;
 use crate::core_object::Core;
 use crate::error::CoreError;
 use crate::meta_api::{Bridge, ScrapeListener};
+use crate::types::GameEntry;
 
 /// Result of a core call.
 type Res<T> = Result<T, CoreError>;
@@ -86,6 +87,32 @@ mirror_enum! {
     SourceStatus <=> core::SourceStatus {
         Done, MissingKey, KeyRefused, Offline, Cancelled, Metered, RateLimited,
         Unavailable, QuotaReached
+    }
+}
+
+mirror_enum! {
+    /// What one source is doing in a run.
+    SourceState <=> core::SourceState {
+        Running, WaitingForWifi, QuotaReached, RateLimited, Unavailable, Done, Failed, Cancelled
+    }
+}
+
+/// A game a source asked about and did not find.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct UnmatchedGame {
+    /// The game, as the library lists it (console, title, art).
+    pub game: GameEntry,
+    /// When the source was asked, Unix seconds.
+    pub checked_at: i64,
+}
+
+impl From<core::UnmatchedGame> for UnmatchedGame {
+    /// One to one.
+    fn from(g: core::UnmatchedGame) -> Self {
+        UnmatchedGame {
+            game: g.game.into(),
+            checked_at: g.checked_at,
+        }
     }
 }
 
@@ -215,6 +242,13 @@ impl Core {
         saved.chosen_fields = config.chosen_fields.into_iter().map(Into::into).collect();
         saved.wifi_only = config.wifi_only;
         Ok(self.service().set_scraper_config(&saved)?)
+    }
+
+    /// The games `source` did not find, by console and title (from what it remembers of its
+    /// last runs).
+    pub fn unmatched_games(&self, source: MetaSource) -> Res<Vec<UnmatchedGame>> {
+        let games = self.service().unmatched_games(source.to_core())?;
+        Ok(games.into_iter().map(Into::into).collect())
     }
 
     /// Runs the metadata sources a trigger asks, in the user's order. `unmetered` says whether

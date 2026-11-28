@@ -4,15 +4,20 @@
 
 use std::error::Error;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use zl_core::{
-    MetaReport, MetaTrigger, ScrapeProgress, ScrapeTarget, Service, SourceReport, SourceStatus,
+    MetaReport, MetaTrigger, ScrapeProgress, ScrapeTarget, Service, SourceReport, SourceState,
+    SourceStatus,
 };
 use zl_db::{MediaKind, MetaField, ScrapeMode, ScraperSource};
 use zl_library::NoProgress;
 use zl_meta::sources::libretro::cache::dat_url;
 use zl_meta::Field;
-use zl_net::MockHttpClient;
+use zl_net::{HttpClient, HttpError, HttpResponse, MockHttpClient};
 
 /// Result type of the tests.
 type Res = Result<(), Box<dyn Error>>;
@@ -23,7 +28,7 @@ const KEY: &str = "0123456789abcdef0123456789abcdef";
 /// Never cancels, and remembers which sources it was told about.
 #[derive(Default)]
 struct Go {
-    /// The sources announced, in order.
+    /// The sources announced, in order of their first event.
     seen: std::sync::Mutex<Vec<ScraperSource>>,
 }
 
@@ -32,9 +37,11 @@ impl ScrapeProgress for Go {
     fn is_cancelled(&self) -> bool {
         false
     }
-    fn on_source(&self, source: ScraperSource) {
+    fn on_source_progress(&self, source: ScraperSource, _: u32, _: u32, _: SourceState) {
         if let Ok(mut seen) = self.seen.lock() {
-            seen.push(source);
+            if !seen.contains(&source) {
+                seen.push(source);
+            }
         }
     }
 }
@@ -165,6 +172,7 @@ fn priority_order_decides_who_fills() -> Res {
     assert_eq!(of(&report, ScraperSource::LibretroDb)?.matched, 2);
     let order: Vec<_> = progress.seen.lock().map_err(|_| "lock")?.clone();
     assert_eq!(order[0], ScraperSource::Esde, "{order:?}");
+    assert!(order.contains(&ScraperSource::LibretroDb), "{order:?}");
 
     let other = tempfile::tempdir()?;
     let svc = library(other.path(), "ES text", "ES Dev")?;
@@ -358,5 +366,248 @@ fn automatic_triggers_are_narrow() -> Res {
     assert_eq!(scanned.sources.len(), 1);
     assert_eq!(scanned.sources[0].source, ScraperSource::SteamGridDb);
     assert_eq!(scanned.sources[0].status, SourceStatus::MissingKey);
+    Ok(())
+}
+
+/// How long a test waits for something that should happen at once before it gives up.
+const PATIENCE: Duration = Duration::from_secs(10);
+
+/// A client whose first request waits until it is let go (or `PATIENCE` ran out), so the source
+/// that uses it finishes after the ones that need no network.
+struct Gated {
+    /// The answers.
+    inner: MockHttpClient,
+    /// Says when the first request may go on.
+    release: Mutex<Option<Receiver<()>>>,
+}
+
+impl Gated {
+    /// A client that answers like `inner` once `release` fires.
+    fn new(inner: MockHttpClient, release: Receiver<()>) -> Gated {
+        Gated {
+            inner,
+            release: Mutex::new(Some(release)),
+        }
+    }
+
+    /// Waits for the release the first time.
+    fn wait(&self) {
+        let rx = self.release.lock().ok().and_then(|mut r| r.take());
+        if let Some(rx) = rx {
+            let _ = rx.recv_timeout(PATIENCE);
+        }
+    }
+}
+
+impl HttpClient for Gated {
+    fn get(&self, url: &str, h: &[(&str, &str)]) -> Result<HttpResponse, HttpError> {
+        self.wait();
+        self.inner.get(url, h)
+    }
+    fn get_bytes(&self, url: &str, h: &[(&str, &str)]) -> Result<Vec<u8>, HttpError> {
+        self.wait();
+        self.inner.get_bytes(url, h)
+    }
+    fn post_json(&self, url: &str, b: &str, h: &[(&str, &str)]) -> Result<HttpResponse, HttpError> {
+        self.wait();
+        self.inner.post_json(url, b, h)
+    }
+}
+
+/// One progress event of a source.
+type Event = (ScraperSource, u32, u32, SourceState);
+
+/// Lets the gate go when ES-DE has ended, cancels the run from then on if `cancel` is set, and
+/// records every event.
+struct ReleaseOnEsde {
+    /// The gate.
+    release: Mutex<Sender<()>>,
+    /// Whether the run is cancelled once ES-DE ended.
+    cancel: bool,
+    /// Set when ES-DE ended.
+    esde_ended: AtomicBool,
+    /// Every event, in the order it came.
+    events: Mutex<Vec<Event>>,
+    /// The sums sent.
+    overall: Mutex<Vec<(u32, u32)>>,
+}
+
+impl ReleaseOnEsde {
+    /// A listener that opens the gate behind `release`.
+    fn new(release: Sender<()>, cancel: bool) -> ReleaseOnEsde {
+        ReleaseOnEsde {
+            release: Mutex::new(release),
+            cancel,
+            esde_ended: AtomicBool::new(false),
+            events: Mutex::default(),
+            overall: Mutex::default(),
+        }
+    }
+}
+
+impl ScrapeProgress for ReleaseOnEsde {
+    fn on_game(&self, _: u32, _: u32) {}
+    fn is_cancelled(&self) -> bool {
+        self.cancel && self.esde_ended.load(Ordering::SeqCst)
+    }
+    fn on_source_progress(&self, source: ScraperSource, done: u32, total: u32, st: SourceState) {
+        if let Ok(mut events) = self.events.lock() {
+            events.push((source, done, total, st));
+        }
+        if source == ScraperSource::Esde && st == SourceState::Done {
+            self.esde_ended.store(true, Ordering::SeqCst);
+            if let Ok(tx) = self.release.lock() {
+                let _ = tx.send(());
+            }
+        }
+    }
+    fn on_overall_progress(&self, done: u32, total: u32) {
+        if let Ok(mut overall) = self.overall.lock() {
+            overall.push((done, total));
+        }
+    }
+}
+
+/// libretro first in the order, ES-DE second, and a libretro that only answers once ES-DE
+/// ended: the lower source writes first, the better one arrives later and still wins, in every
+/// mode, with the same fields as a run one source after the other.
+#[test]
+fn a_better_source_that_arrives_late_still_wins() -> Res {
+    for mode in [ScrapeMode::MissingOnly, ScrapeMode::ForceAll] {
+        let dir = tempfile::tempdir()?;
+        let svc = library(dir.path(), "ES text", "ES Dev")?;
+        let mut config = svc.scraper_config()?;
+        config.mode = mode;
+        config
+            .sources_order
+            .retain(|s| *s != ScraperSource::LibretroDb);
+        config.sources_order.insert(0, ScraperSource::LibretroDb);
+        svc.set_scraper_config(&config)?;
+        only(&svc, &[ScraperSource::Esde, ScraperSource::LibretroDb])?;
+        let (tx, rx) = channel();
+        let http = Gated::new(catalogue(&svc)?, rx);
+        let progress = ReleaseOnEsde::new(tx, false);
+        let trigger = MetaTrigger::Manual(ScrapeTarget::All);
+        let start = Instant::now();
+        let report = svc.run_metadata(&trigger, true, &http, &progress)?;
+        assert!(start.elapsed() < PATIENCE, "the gate was opened by ES-DE");
+        let quest = svc.game_details(id_of(&svc, "Quest")?)?;
+        assert_eq!(quest.developer.as_deref(), Some("Dev A"), "{mode:?}");
+        assert_eq!(quest.description.as_deref(), Some("ES text"), "{mode:?}");
+        assert_eq!(quest.genres.as_deref(), Some("RPG"), "{mode:?}");
+        let blocks = svc.game_details(id_of(&svc, "Blocks")?)?;
+        assert_eq!(blocks.developer.as_deref(), Some("Dev B"), "{mode:?}");
+        assert_eq!(of(&report, ScraperSource::LibretroDb)?.matched, 2);
+    }
+    Ok(())
+}
+
+/// Cancelling stops every thread: the source that waits on the network, and the one that waits
+/// for it (thumbnails build on libretro), end as cancelled without being asked anything more.
+#[test]
+fn cancel_stops_every_source() -> Res {
+    let dir = tempfile::tempdir()?;
+    let svc = library(dir.path(), "ES text", "ES Dev")?;
+    let keep = [
+        ScraperSource::Esde,
+        ScraperSource::LibretroDb,
+        ScraperSource::Thumbnails,
+    ];
+    only(&svc, &keep)?;
+    let (tx, rx) = channel();
+    let http = Gated::new(catalogue(&svc)?, rx);
+    let progress = ReleaseOnEsde::new(tx, true);
+    let trigger = MetaTrigger::Manual(ScrapeTarget::All);
+    let start = Instant::now();
+    let report = svc.run_metadata(&trigger, true, &http, &progress)?;
+    assert!(start.elapsed() < PATIENCE);
+    assert_eq!(
+        of(&report, ScraperSource::Thumbnails)?.status,
+        SourceStatus::Cancelled
+    );
+    assert_eq!(
+        of(&report, ScraperSource::LibretroDb)?.status,
+        SourceStatus::Cancelled
+    );
+    let urls = http.inner.requested_urls();
+    assert!(
+        urls.iter().all(|u| !u.contains("thumbnails.libretro.com")),
+        "{urls:?}"
+    );
+    Ok(())
+}
+
+/// Every source that runs is announced and ends with its own final event, a source left out for
+/// the connection says so, and the overall count goes from zero to the sum of the totals.
+#[test]
+fn progress_has_a_row_per_source_and_an_overall_sum() -> Res {
+    let dir = tempfile::tempdir()?;
+    let svc = library(dir.path(), "ES text", "ES Dev")?;
+    configure(
+        &svc,
+        ScrapeMode::MissingOnly,
+        &[],
+        &[ScraperSource::SteamStore],
+    )?;
+    let (tx, rx) = channel();
+    let http = Gated::new(catalogue(&svc)?, rx);
+    let progress = ReleaseOnEsde::new(tx, false);
+    let trigger = MetaTrigger::Manual(ScrapeTarget::All);
+    let report = svc.run_metadata(&trigger, false, &http, &progress)?;
+    let events = progress.events.lock().map_err(|_| "lock")?.clone();
+    let last = |source| events.iter().rev().find(|e| e.0 == source).copied();
+    assert_eq!(
+        last(ScraperSource::Esde).map(|e| e.3),
+        Some(SourceState::Done)
+    );
+    let waiting = last(ScraperSource::LibretroDb).ok_or("libretro event")?;
+    assert_eq!(waiting.3, SourceState::WaitingForWifi, "metered line");
+    assert_eq!(report.games, 2);
+    let overall = progress.overall.lock().map_err(|_| "lock")?.clone();
+    assert_eq!(overall.first().map(|o| o.0), Some(0));
+    let (done, total) = *overall.last().ok_or("overall")?;
+    assert_eq!(done, total);
+    assert!(total >= 2, "{overall:?}");
+    Ok(())
+}
+
+/// A game the catalogue does not know is listed under the source, by its console, and a game
+/// that was found is not; sources that remember nothing list nothing.
+#[test]
+fn unmatched_games_are_listed_by_source() -> Res {
+    let dir = tempfile::tempdir()?;
+    let svc = library(dir.path(), "ES text", "ES Dev")?;
+    only(&svc, &[ScraperSource::LibretroDb])?;
+    let http = catalogue(&svc)?;
+    let quest = svc.game_hashes(id_of(&svc, "Quest")?)?[0].clone();
+    let (sha1, crc) = (quest.sha1.ok_or("sha1")?, quest.crc32.ok_or("crc")?);
+    let only_quest = format!(
+        "clrmamepro (\n\tname \"Nintendo - Game Boy\"\n)\n\
+         game (\n\tname \"Quest (USA)\"\n\trom ( name \"q.gb\" size 15 crc {crc} sha1 {sha1} )\n)\n"
+    );
+    http.register_exact(
+        &dat_url("metadat/no-intro/Nintendo - Game Boy"),
+        &only_quest,
+    );
+    run_now(&svc, &http, true)?;
+    let lost = svc.unmatched_games(ScraperSource::LibretroDb)?;
+    assert_eq!(lost.len(), 1, "{lost:?}");
+    assert_eq!(lost[0].game.id, id_of(&svc, "Blocks")?);
+    assert_eq!(lost[0].game.platform_id, "gb");
+    assert!(lost[0].game.platform_name.contains("Game Boy"), "{lost:?}");
+    assert!(svc.unmatched_games(ScraperSource::Esde)?.is_empty());
+    Ok(())
+}
+
+/// Switches off every source but `keep`.
+fn only(svc: &Service, keep: &[ScraperSource]) -> Res {
+    let mut config = svc.scraper_config()?;
+    config.disabled_sources = config
+        .sources_order
+        .iter()
+        .copied()
+        .filter(|s| !keep.contains(s))
+        .collect();
+    svc.set_scraper_config(&config)?;
     Ok(())
 }
