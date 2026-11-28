@@ -1,0 +1,100 @@
+[
+  {
+    "name": "ampersand and colon become underscores",
+    "input": "Tom & Jerry: War (USA)",
+    "file": "Tom _ Jerry_ War (USA)",
+    "system": "Sony - PlayStation 2",
+    "url": "https://thumbnails.libretro.com/Sony%20-%20PlayStation%202/Named_Boxarts/Tom%20_%20Jerry_%20War%20%28USA%29.png"
+  },
+  {
+    "name": "plain name",
+    "input": "Okami (USA)",
+    "file": "Okami (USA)",
+    "system": "Sony - PlayStation 2",
+    "url": "https://thumbnails.libretro.com/Sony%20-%20PlayStation%202/Named_Boxarts/Okami%20%28USA%29.png"
+  },
+  {
+    "name": "every replaced character",
+    "input": "A&B*C/D:E`F<G>H?I\\J|K",
+    "file": "A_B_C_D_E_F_G_H_I_J_K",
+    "system": "Nintendo - Game Boy",
+    "url": "https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy/Named_Boxarts/A_B_C_D_E_F_G_H_I_J_K.png"
+  },
+  {
+    "name": "apostrophe is encoded",
+    "input": "Yoshi's Story (USA)",
+    "file": "Yoshi's Story (USA)",
+    "system": "Nintendo - Nintendo 64",
+    "url": "https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%2064/Named_Boxarts/Yoshi%27s%20Story%20%28USA%29.png"
+  },
+  {
+    "name": "commas and languages",
+    "input": "Legend of Zelda, The - Spirit Tracks (Europe) (En,Fr,De)",
+    "file": "Legend of Zelda, The - Spirit Tracks (Europe) (En,Fr,De)",
+    "system": "Nintendo - Nintendo DS",
+    "url": "https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%20DS/Named_Boxarts/Legend%20of%20Zelda%2C%20The%20-%20Spirit%20Tracks%20%28Europe%29%20%28En%2CFr%2CDe%29.png"
+  },
+  {
+    "name": "accented letters are UTF-8 escapes",
+    "input": "Pokémon Blue Version (Europe)",
+    "file": "Pokémon Blue Version (Europe)",
+    "system": "Nintendo - Game Boy",
+    "url": "https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy/Named_Boxarts/Pok%C3%A9mon%20Blue%20Version%20%28Europe%29.png"
+  },
+  {
+    "name": "dot in a title is kept",
+    "input": "Super Mario Bros. 3 (USA)",
+    "file": "Super Mario Bros. 3 (USA)",
+    "system": "Nintendo - Nintendo Entertainment System",
+    "url": "https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%20Entertainment%20System/Named_Boxarts/Super%20Mario%20Bros.%203%20%28USA%29.png"
+  },
+  {
+    "name": "exclamation mark is encoded",
+    "input": "Mr. Do! (USA)",
+    "file": "Mr. Do! (USA)",
+    "system": "Atari - 2600",
+    "url": "https://thumbnails.libretro.com/Atari%20-%202600/Named_Boxarts/Mr.%20Do%21%20%28USA%29.png"
+  },
+  {
+    "name": "version-like tail is not an extension",
+    "input": "Dr. Mario v1.10 (World)",
+    "file": "Dr. Mario v1.10 (World)",
+    "system": "Nintendo - Game Boy",
+    "url": "https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy/Named_Boxarts/Dr.%20Mario%20v1.10%20%28World%29.png"
+  },
+  {
+    "name": "square brackets are encoded",
+    "input": "Tetris [!] (USA)",
+    "file": "Tetris [!] (USA)",
+    "system": "Nintendo - Game Boy",
+    "url": "https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy/Named_Boxarts/Tetris%20%5B%21%5D%20%28USA%29.png"
+  },
+  {
+    "name": "tilde underscore hyphen stay",
+    "input": "Hello~World_x-y (Japan)",
+    "file": "Hello~World_x-y (Japan)",
+    "system": "Sega - Mega Drive - Genesis",
+    "url": "https://thumbnails.libretro.com/Sega%20-%20Mega%20Drive%20-%20Genesis/Named_Boxarts/Hello~World_x-y%20%28Japan%29.png"
+  },
+  {
+    "name": "asterisk is replaced not encoded",
+    "input": "Q*bert (USA)",
+    "file": "Q_bert (USA)",
+    "system": "Atari - 2600",
+    "url": "https://thumbnails.libretro.com/Atari%20-%202600/Named_Boxarts/Q_bert%20%28USA%29.png"
+  },
+  {
+    "name": "question mark in a title",
+    "input": "Who Wants to Be a Millionaire? (USA)",
+    "file": "Who Wants to Be a Millionaire_ (USA)",
+    "system": "Sony - PlayStation",
+    "url": "https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Who%20Wants%20to%20Be%20a%20Millionaire_%20%28USA%29.png"
+  },
+  {
+    "name": "backslash and pipe",
+    "input": "A\\B|C (USA)",
+    "file": "A_B_C (USA)",
+    "system": "Sony - PlayStation",
+    "url": "https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/A_B_C%20%28USA%29.png"
+  }
+]

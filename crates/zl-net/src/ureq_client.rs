@@ -194,6 +194,15 @@ impl HttpClient for UreqClient {
         }
     }
 
+    fn get_to_file(
+        &self,
+        url: &str,
+        dest: &std::path::Path,
+        headers: &[(&str, &str)],
+    ) -> Result<u64, HttpError> {
+        crate::Downloader::new().download(url, dest, headers, &mut |_, _| true)
+    }
+
     fn get_bytes(&self, url: &str, headers: &[(&str, &str)]) -> Result<Vec<u8>, HttpError> {
         let mut backoff = Duration::from_millis(cfg::INITIAL_BACKOFF_MS);
         for attempt in 1.. {

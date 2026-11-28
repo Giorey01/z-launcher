@@ -1,0 +1,21 @@
+{
+    "responseHeader": {"status": 0, "QTime": 1},
+    "response": {
+        "numFound": 2,
+        "start": 0,
+        "docs": [
+            {
+                "image_url_sq_s": "https://www.nintendo.com/eu/media/images/obscure/1x1_Obscure_image500w.jpg",
+                "image_url_h16x9_s": "https://www.nintendo.com/eu/media/images/obscure/16x9_Obscure_image500w.jpg",
+                "title": "Obscure Indie",
+                "application_id_s": "0100aaaa00bbc000",
+                "system_names_txt": ["Nintendo Switch"]
+            },
+            {
+                "image_url_sq_s": "https://www.nintendo.com/eu/media/images/obscure/1x1_Other_image500w.jpg",
+                "title": "Obscure Indie Deluxe Party",
+                "system_names_txt": ["Nintendo Switch"]
+            }
+        ]
+    }
+}

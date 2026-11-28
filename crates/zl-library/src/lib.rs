@@ -27,6 +27,7 @@ mod rules;
 mod scan;
 mod sheets;
 mod title_ids;
+pub use title_ids::switch_base_title_id;
 mod walk;
 
 pub use events::{IssueCode, NoProgress, ScanEvent, ScanIssue, ScanProgress, ScanSummary};

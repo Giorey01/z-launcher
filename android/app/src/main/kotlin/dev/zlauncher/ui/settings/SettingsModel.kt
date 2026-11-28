@@ -16,6 +16,7 @@ import dev.zlauncher.core.nativecore.InstalledPack
 import dev.zlauncher.core.nativecore.InstalledTheme
 import dev.zlauncher.core.nativecore.LibraryMode
 import dev.zlauncher.core.nativecore.MetaConfig
+import dev.zlauncher.core.nativecore.ScreenScraperState
 import dev.zlauncher.core.nativecore.MetaReport
 import dev.zlauncher.core.nativecore.PlatformEmulatorSetting
 import dev.zlauncher.core.nativecore.RomRoot
@@ -133,6 +134,8 @@ data class SettingsData(
     val steam: SteamAccount = SteamAccount(false, null),
     /** The metadata choices, `null` until read. */
     val meta: MetaConfig? = null,
+    /** Whether ScreenScraper can be used in this build, and the stored account's name. */
+    val screenScraper: ScreenScraperState = ScreenScraperState(false, null),
 )
 
 /**
@@ -186,14 +189,18 @@ class SettingsModel(private val app: AppViewModel) {
     /** Set while the Steam account editor is open. */
     var wantSteamAccount by mutableStateOf(false)
 
+    /** Set while the ScreenScraper account editor is open. */
+    var wantScreenScraper by mutableStateOf(false)
+
     /** Whether one of the editors (dialogs) is open; the settings keys stay with it then. */
-    val editing: Boolean get() = wantSgdbKey || wantSteamAccount
+    val editing: Boolean get() = wantSgdbKey || wantSteamAccount || wantScreenScraper
 
     /** Closes the open editor (B); `false` when none is open, so the screen goes back. */
     fun closeEditor(): Boolean {
         val open = editing
         wantSgdbKey = false
         wantSteamAccount = false
+        wantScreenScraper = false
         return open
     }
 
@@ -317,6 +324,7 @@ class SettingsModel(private val app: AppViewModel) {
                         hasSgdbKey = core.hasSteamgriddbKey(),
                         steam = core.steamAccount(),
                         meta = core.metadataConfig(),
+                        screenScraper = core.screenscraperState(),
                     )
                 }
             } catch (e: CoreException) {

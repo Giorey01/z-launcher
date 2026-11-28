@@ -23,6 +23,13 @@ pub(crate) fn title_id(name: &str) -> Option<u64> {
     })
 }
 
+/// The 16 upper-case hex digits of the base game's title id named in a file name (`Game
+/// [0100633007D48800][v0].nsp` gives `0100633007D48000`): the id of the game an update or a DLC
+/// file belongs to, for sources that know games by title id.
+pub fn switch_base_title_id(name: &str) -> Option<String> {
+    title_id(name).map(|id| format!("{:016X}", base_of(id)))
+}
+
 /// The base game's id of `id`.
 fn base_of(id: u64) -> u64 {
     id & !ADDON_BITS

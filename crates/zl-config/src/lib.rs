@@ -16,6 +16,7 @@
 pub mod app;
 pub mod appearance;
 pub mod db;
+pub mod gametdb;
 pub mod hashing;
 pub mod hltb;
 pub mod library;
@@ -25,7 +26,10 @@ pub mod net;
 pub mod organization;
 pub mod platforms;
 pub mod pods;
+pub mod screenscraper;
 pub mod sessions;
 pub mod sounds;
 pub mod steam;
+pub mod switch;
 pub mod theme;
+pub mod thumbnails;

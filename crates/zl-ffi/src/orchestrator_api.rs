@@ -27,6 +27,14 @@ pub enum MetaSource {
     LibretroDb,
     /// HowLongToBeat: the times to beat each game.
     Hltb,
+    /// ScreenScraper: texts and art by checksum and file name (needs the user's account).
+    ScreenScraper,
+    /// Nintendo Switch games: titledb and Nintendo of Europe's store, without an account.
+    Switch,
+    /// GameTDB: texts of Wii, GameCube, Wii U, DS, 3DS and PlayStation 3 games by disc id.
+    GameTdb,
+    /// libretro-thumbnails: box art and snapshots named after the catalogue.
+    Thumbnails,
 }
 
 impl MetaSource {
@@ -38,6 +46,10 @@ impl MetaSource {
             MetaSource::Esde => ScraperSource::Esde,
             MetaSource::LibretroDb => ScraperSource::LibretroDb,
             MetaSource::Hltb => ScraperSource::Hltb,
+            MetaSource::ScreenScraper => ScraperSource::ScreenScraper,
+            MetaSource::Switch => ScraperSource::Switch,
+            MetaSource::GameTdb => ScraperSource::GameTdb,
+            MetaSource::Thumbnails => ScraperSource::Thumbnails,
         }
     }
 
@@ -49,6 +61,10 @@ impl MetaSource {
             ScraperSource::Esde => Some(MetaSource::Esde),
             ScraperSource::LibretroDb => Some(MetaSource::LibretroDb),
             ScraperSource::Hltb => Some(MetaSource::Hltb),
+            ScraperSource::ScreenScraper => Some(MetaSource::ScreenScraper),
+            ScraperSource::Switch => Some(MetaSource::Switch),
+            ScraperSource::GameTdb => Some(MetaSource::GameTdb),
+            ScraperSource::Thumbnails => Some(MetaSource::Thumbnails),
             ScraperSource::User => None,
         }
     }
@@ -68,7 +84,8 @@ mirror_enum! {
 mirror_enum! {
     /// How a source ended in a run.
     SourceStatus <=> core::SourceStatus {
-        Done, MissingKey, KeyRefused, Offline, Cancelled, Metered, RateLimited
+        Done, MissingKey, KeyRefused, Offline, Cancelled, Metered, RateLimited,
+        Unavailable, QuotaReached
     }
 }
 

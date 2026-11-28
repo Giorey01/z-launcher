@@ -19,7 +19,8 @@ Works today (tested on an AYN Thor, dual screen, Android 13):
   cursor styles, interface sounds.
 - Artwork: covers, heroes and logos imported from ES-DE and Cocoon media folders, or downloaded from
   SteamGridDB with your own free API key. Game info (year, developer, genre, description) from the
-  ES-DE gamelists.
+  ES-DE gamelists, and from [ScreenScraper](https://www.screenscraper.fr) (covers, screenshots, logos,
+  descriptions in your language) with your own free account.
 
 Not there yet: play time, favourites and hidden games, achievements, save management, search
 beyond the app drawer.

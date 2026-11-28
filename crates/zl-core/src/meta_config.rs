@@ -92,7 +92,7 @@ mod tests {
             r#"["libretrodb","steamgriddb","nonsense"]"#,
         )?;
         let order = service.scraper_config()?.sources_order;
-        assert_eq!(order.len(), 5);
+        assert_eq!(order.len(), zl_meta::default_source_priority().len());
         assert_eq!(
             order[..2],
             [ScraperSource::LibretroDb, ScraperSource::SteamGridDb]

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<datafile>
+	<WiiTDB version="20260101000000" games="7"/>
+	<companies>
+		<company code="01" name="Nintendo"/>
+	</companies>
+	<descriptors>
+		<descr name="blood">
+			<loc lang="FR">sang</loc>
+		</descr>
+	</descriptors>
+	<game name="Super Mario Galaxy (USA) (EN,FR,ES)">
+		<id>RMGE01</id>
+		<type/>
+		<region>NTSC-U</region>
+		<languages>EN,FR,ES</languages>
+		<locale lang="EN">
+			<title>Super Mario Galaxy</title>
+			<synopsis>Mario travels between planets &amp; rescues Princess Peach.</synopsis>
+		</locale>
+		<locale lang="FR">
+			<title>Super Mario Galaxy</title>
+			<synopsis>Mario voyage entre les planetes.</synopsis>
+		</locale>
+		<developer>Nintendo EAD Tokyo</developer>
+		<publisher>Nintendo</publisher>
+		<date year="2007" month="11" day="12"/>
+		<genre>platform, action</genre>
+		<input players="2">
+			<control type="wiimote" required="true"/>
+		</input>
+	</game>
+	<game name="Super Mario Galaxy (Europe) (En,Fr,De,Es,It)">
+		<id>RMGP01</id>
+		<type/>
+		<region>PAL</region>
+		<languages>EN,FR,DE,ES,IT</languages>
+		<locale lang="EN">
+			<title>Super Mario Galaxy</title>
+			<synopsis/>
+		</locale>
+		<locale lang="IT">
+			<title>Super Mario Galaxy</title>
+			<synopsis>Mario viaggia tra i pianeti e salva la principessa Peach.</synopsis>
+		</locale>
+		<developer>Nintendo EAD Tokyo</developer>
+		<publisher>Nintendo</publisher>
+		<date year="2007" month="11" day="16"/>
+		<genre>platform</genre>
+		<input players="2"/>
+	</game>
+	<game name="Super Mario Galaxy (USA) (Nintendo Selects)">
+		<id>SB4E01</id>
+		<locale lang="EN">
+			<title>Super Mario Galaxy</title>
+			<synopsis>The Nintendo Selects reprint.</synopsis>
+		</locale>
+		<developer>Nintendo EAD Tokyo</developer>
+		<publisher>Nintendo</publisher>
+		<date year="2011" month="6" day="1"/>
+		<input players="2"/>
+	</game>
+	<game name="Super Smash Bros. Melee (USA)">
+		<id>GALE01</id>
+		<type/>
+		<region>NTSC-U</region>
+		<locale lang="EN">
+			<title>Super Smash Bros. Melee</title>
+			<synopsis>Fighters of Nintendo's universe battle.</synopsis>
+		</locale>
+		<developer>HAL Laboratory</developer>
+		<publisher>Nintendo</publisher>
+		<date year="2001" month="" day=""/>
+		<genre>fighting, demo</genre>
+		<input players="4"/>
+	</game>
+	<game name="Racing (USA)">
+		<id>RAAE01</id>
+		<locale lang="EN">
+			<title>Racing</title>
+			<synopsis>The first game named Racing.</synopsis>
+		</locale>
+		<publisher>First Maker</publisher>
+		<input players="1"/>
+	</game>
+	<game name="Racing (USA)">
+		<id>RBBE01</id>
+		<locale lang="EN">
+			<title>Racing</title>
+			<synopsis>The second game named Racing.</synopsis>
+		</locale>
+		<publisher>Second Maker</publisher>
+		<input players="2"/>
+	</game>
+	<game name="Nameless">
+		<id>RNNE01</id>
+		<locale lang="EN">
+			<title/>
+		</locale>
+	</game>
+	<game name="No id (USA)">
+		<locale lang="EN">
+			<title>No Id</title>
+		</locale>
+	</game>
+</datafile>

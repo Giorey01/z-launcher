@@ -1,0 +1,311 @@
+{
+ "_comment": "Rules that match a catalogue name to a game name. matcherCases: names indexed by a matcher with options (subtitleOnly, exact, foldApostrophes); a query is [name, expected indexed name or null]. otherGameRest: [words a longer title adds to a shorter one, whether they start another game (an and, a sequel number or numeral) rather than a subtitle].",
+ "matcherCases": [
+  {
+   "name": "plain matcher: Yoshis Story does not find Yoshi's Story",
+   "subtitleOnly": false,
+   "exact": false,
+   "foldApostrophes": false,
+   "items": [
+    "Yoshi's Story",
+    "Cruis'n USA",
+    "Mario Kart 64"
+   ],
+   "queries": [
+    [
+     "Yoshis Story",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "folded apostrophes: Yoshis Story finds Yoshi's Story",
+   "subtitleOnly": false,
+   "exact": false,
+   "foldApostrophes": true,
+   "items": [
+    "Yoshi's Story",
+    "Cruis'n USA",
+    "Mario Kart 64"
+   ],
+   "queries": [
+    [
+     "Yoshis Story",
+     "Yoshi's Story"
+    ],
+    [
+     "Cruisn USA",
+     "Cruis'n USA"
+    ],
+    [
+     "Mario Kart 64",
+     "Mario Kart 64"
+    ],
+    [
+     "Yoshi's Island",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "exact matcher with folded apostrophes never takes a prefix",
+   "subtitleOnly": false,
+   "exact": true,
+   "foldApostrophes": true,
+   "items": [
+    "Dragon's Lair 3D - Return to the Lair",
+    "Yoshi's Story"
+   ],
+   "queries": [
+    [
+     "Yoshis Story",
+     "Yoshi's Story"
+    ],
+    [
+     "Dragons Lair 3D",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "subtitleOnly: region and version tags still join, other words do not",
+   "subtitleOnly": true,
+   "exact": false,
+   "foldApostrophes": false,
+   "items": [
+    "Wetrix",
+    "Pokemon Snap",
+    "Resident Evil"
+   ],
+   "queries": [
+    [
+     "Wetrix E",
+     "Wetrix"
+    ],
+    [
+     "Pokemon Snap Australia",
+     "Pokemon Snap"
+    ],
+    [
+     "Pokemon Snap New Zealand",
+     "Pokemon Snap"
+    ],
+    [
+     "Resident Evil Usa Rev A",
+     "Resident Evil"
+    ],
+    [
+     "Resident Evil V1 1",
+     "Resident Evil"
+    ],
+    [
+     "Resident Evil 2",
+     null
+    ],
+    [
+     "Resident Evil Code Veronica",
+     null
+    ],
+    [
+     "Wetrix Constructor",
+     null
+    ]
+   ]
+  },
+  {
+   "name": "default prefix join: '&', 'and' and a sequel number start another game, subtitles and tags still join",
+   "subtitleOnly": false,
+   "exact": false,
+   "foldApostrophes": false,
+   "items": [
+    "Black",
+    "Resident Evil",
+    "Toy Story",
+    "Black & Bruised 2",
+    "All-Star Baseball 2003",
+    "Final Fantasy"
+   ],
+   "queries": [
+    [
+     "Black & Bruised",
+     null
+    ],
+    [
+     "Black and Bruised",
+     null
+    ],
+    [
+     "Resident Evil 2",
+     null
+    ],
+    [
+     "Resident Evil II",
+     null
+    ],
+    [
+     "Toy Story 3",
+     null
+    ],
+    [
+     "Toy Story III",
+     null
+    ],
+    [
+     "Final Fantasy VII",
+     null
+    ],
+    [
+     "Resident Evil Code Veronica",
+     "Resident Evil"
+    ],
+    [
+     "Resident Evil - Director's Cut",
+     "Resident Evil"
+    ],
+    [
+     "Toy Story Usa",
+     "Toy Story"
+    ],
+    [
+     "All-Star Baseball 2003 Featuring Derek Jeter",
+     "All-Star Baseball 2003"
+    ],
+    [
+     "Black & Bruised 2 Europe",
+     "Black & Bruised 2"
+    ],
+    [
+     "Black",
+     "Black"
+    ]
+   ]
+  },
+  {
+   "name": "default prefix join, the other way round: the key is the longer title",
+   "subtitleOnly": false,
+   "exact": false,
+   "foldApostrophes": false,
+   "items": [
+    "Black & Bruised",
+    "Resident Evil 2",
+    "Sonic Adventure DX"
+   ],
+   "queries": [
+    [
+     "Black",
+     null
+    ],
+    [
+     "Resident Evil",
+     null
+    ],
+    [
+     "Sonic Adventure",
+     "Sonic Adventure DX"
+    ]
+   ]
+  },
+  {
+   "name": "without the guard a short title still takes a longer one's subtitle, never another game",
+   "subtitleOnly": false,
+   "exact": false,
+   "foldApostrophes": false,
+   "items": [
+    "Black",
+    "Wetrix"
+   ],
+   "queries": [
+    [
+     "Black & Bruised",
+     null
+    ],
+    [
+     "Wetrix Constructor",
+     "Wetrix"
+    ]
+   ]
+  }
+ ],
+ "otherGameRest": [
+  [
+   "and bruised",
+   true
+  ],
+  [
+   "and",
+   true
+  ],
+  [
+   "2",
+   true
+  ],
+  [
+   "3 the movie",
+   true
+  ],
+  [
+   "12",
+   true
+  ],
+  [
+   "ii",
+   true
+  ],
+  [
+   "iii",
+   true
+  ],
+  [
+   "iv",
+   true
+  ],
+  [
+   "xii",
+   true
+  ],
+  [
+   "2003",
+   false
+  ],
+  [
+   "featuring derek jeter",
+   false
+  ],
+  [
+   "code veronica",
+   false
+  ],
+  [
+   "director s cut",
+   false
+  ],
+  [
+   "goty",
+   false
+  ],
+  [
+   "remastered",
+   false
+  ],
+  [
+   "v",
+   false
+  ],
+  [
+   "x",
+   false
+  ],
+  [
+   "",
+   false
+  ],
+  [
+   "android",
+   false
+  ],
+  [
+   "iron",
+   false
+  ]
+ ]
+}

@@ -248,6 +248,12 @@ pub enum MediaSource {
     SteamGridDb,
     /// A file downloaded from the Steam store (screenshots).
     Steam,
+    /// A file downloaded from ScreenScraper.
+    ScreenScraper,
+    /// A file downloaded from the Nintendo eShop or Nintendo of Europe's store (Switch art).
+    Eshop,
+    /// A file downloaded from libretro-thumbnails.
+    Thumbnails,
 }
 
 impl MediaSource {
@@ -259,6 +265,9 @@ impl MediaSource {
             MediaSource::User => "user",
             MediaSource::SteamGridDb => "sgdb",
             MediaSource::Steam => "steam",
+            MediaSource::ScreenScraper => "screenscraper",
+            MediaSource::Eshop => "eshop",
+            MediaSource::Thumbnails => "thumbnails",
         }
     }
 
@@ -270,6 +279,9 @@ impl MediaSource {
             "user" => Ok(MediaSource::User),
             "sgdb" => Ok(MediaSource::SteamGridDb),
             "steam" => Ok(MediaSource::Steam),
+            "screenscraper" => Ok(MediaSource::ScreenScraper),
+            "eshop" => Ok(MediaSource::Eshop),
+            "thumbnails" => Ok(MediaSource::Thumbnails),
             other => Err(DbError::InvalidValue(other.to_string())),
         }
     }
@@ -445,6 +457,15 @@ pub enum ScraperSource {
     User,
     /// HowLongToBeat: the times to beat a game.
     Hltb,
+    /// ScreenScraper (`jeuInfos`), matched by ROM digest and file name.
+    ScreenScraper,
+    /// Nintendo Switch without an account: titledb by title id, Nintendo of Europe's search as
+    /// a fallback.
+    Switch,
+    /// GameTDB: Wii, GameCube, Wii U, DS, 3DS and PlayStation 3 games by the id of the disc.
+    GameTdb,
+    /// libretro-thumbnails: box art, title screens and snapshots named after the catalogue.
+    Thumbnails,
 }
 
 impl ScraperSource {
@@ -457,6 +478,10 @@ impl ScraperSource {
             ScraperSource::SteamStore => "steamstore",
             ScraperSource::User => "user",
             ScraperSource::Hltb => "hltb",
+            ScraperSource::ScreenScraper => "screenscraper",
+            ScraperSource::Switch => "switch",
+            ScraperSource::GameTdb => "gametdb",
+            ScraperSource::Thumbnails => "thumbnails",
         }
     }
 
@@ -469,6 +494,10 @@ impl ScraperSource {
             "steamstore" => Ok(ScraperSource::SteamStore),
             "user" => Ok(ScraperSource::User),
             "hltb" => Ok(ScraperSource::Hltb),
+            "screenscraper" => Ok(ScraperSource::ScreenScraper),
+            "switch" => Ok(ScraperSource::Switch),
+            "gametdb" => Ok(ScraperSource::GameTdb),
+            "thumbnails" => Ok(ScraperSource::Thumbnails),
             other => Err(DbError::InvalidValue(other.to_string())),
         }
     }

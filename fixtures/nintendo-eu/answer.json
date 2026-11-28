@@ -1,0 +1,54 @@
+{
+  "responseHeader": {"status": 0, "QTime": 1},
+  "response": {
+    "numFound": 7,
+    "start": 0,
+    "docs": [
+      {
+        "image_url_sq_s": "https://www.nintendo.com/eu/media/images/11_square_images/games_18/wii_u_download_software_3/SQ_WiiUDS_HollowKnight_image500w.jpg",
+        "image_url_h2x1_s": "https://www.nintendo.com/eu/media/images/10_share_images/games_15/wiiu_download_software_5/H2x1_WiiUDS_HollowKnight_image500w.jpg",
+        "title": "Hollow Knight",
+        "system_names_txt": ["Wii U"]
+      },
+      {
+        "image_url_h16x9_s": "https://www.nintendo.com/eu/media/images/assets/nintendo_switch_games/hollowknight/16x9_HollowKnight_image500w.jpg",
+        "image_url_sq_s": "https://www.nintendo.com/eu/media/images/assets/nintendo_switch_games/hollowknight/1x1_HollowKnight_image500w.jpg",
+        "title": "Hollow Knight",
+        "application_id_s": "0100633007d48000",
+        "system_names_txt": ["Nintendo Switch"]
+      },
+      {
+        "image_url_sq_s": "https://www.nintendo.com/eu/media/images/assets/nintendo_switch_games/silksong/1x1_Silksong_image500w.jpg",
+        "image_url_h2x1_s": "https://www.nintendo.com/eu/media/images/assets/nintendo_switch_games/silksong/2x1_Silksong_image500w.jpg",
+        "title": "Hollow Knight™: Silksong",
+        "application_id_s": "010013c00e930000",
+        "system_names_txt": ["Nintendo Switch", "Nintendo Switch 2"]
+      },
+      {
+        "image_url_sq_s": "https://www.nintendo.com/eu/media/images/assets/nintendo_switch_games/baldurs/1x1_Baldurs_image500w.jpg",
+        "title": "Baldur's Gate: Dark Alliance",
+        "system_names_txt": ["Nintendo Switch"]
+      },
+      {
+        "image_url_sq_s": "https://tracker.example/1x1.jpg",
+        "image_url_h16x9_s": "https://www.nintendo.com/eu/media/images/x y.jpg",
+        "title": "Offsite Art Quest",
+        "system_names_txt": ["Nintendo Switch"]
+      },
+      {
+        "title": "Switch Game Without Art",
+        "system_names_txt": ["Nintendo Switch"]
+      },
+      {
+        "image_url_sq_s": "https://www.nintendo.com/eu/media/images/assets/nintendo_switch_2_games/zelda/1x1_Zelda_image500w.jpg",
+        "title": "The Legend of Zelda: Ocarina of Time",
+        "application_id_s": "0400486024dec000",
+        "system_names_txt": ["Nintendo Switch 2"]
+      },
+      {
+        "title": "   ",
+        "system_names_txt": ["Nintendo Switch"]
+      }
+    ]
+  }
+}

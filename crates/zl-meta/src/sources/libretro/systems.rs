@@ -21,6 +21,16 @@ pub struct System {
     pub field_name: &'static str,
 }
 
+impl System {
+    /// The name of the folder this system has in libretro-thumbnails: the name of its first
+    /// digest list, without the `(Digital)` mark of the download catalogues.
+    pub fn thumbnails_name(&self) -> &'static str {
+        let path = self.hash_dats.first().copied().unwrap_or_default();
+        let name = path.rsplit('/').next().unwrap_or_default();
+        name.strip_suffix(" (Digital)").unwrap_or(name)
+    }
+}
+
 /// Every platform libretro-database has a digest list for.
 const SYSTEMS: &[(&str, &[&str], &str)] = &[
     ("3do", &["metadat/redump/The 3DO Company - 3DO"], ""),

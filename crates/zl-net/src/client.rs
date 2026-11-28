@@ -1,6 +1,7 @@
 //! Synchronous HTTP client interface and response models.
 
 use std::collections::HashMap;
+use std::path::Path;
 
 use crate::error::HttpError;
 
@@ -36,6 +37,27 @@ pub trait HttpClient: Send + Sync {
 
     /// Performs a GET request and returns the raw response bytes.
     fn get_bytes(&self, url: &str, headers: &[(&str, &str)]) -> Result<Vec<u8>, HttpError>;
+
+    /// Downloads `url` into the file `dest` (written as `dest.part` and renamed at the end) and
+    /// returns its size. For files too big to hold in memory: the real client streams the body
+    /// to disk and resumes a stopped download; this default reads the body whole.
+    fn get_to_file(
+        &self,
+        url: &str,
+        dest: &Path,
+        headers: &[(&str, &str)],
+    ) -> Result<u64, HttpError> {
+        let bytes = self.get_bytes(url, headers)?;
+        let io = |e: std::io::Error| HttpError::Io(e.to_string());
+        if let Some(dir) = dest.parent() {
+            std::fs::create_dir_all(dir).map_err(io)?;
+        }
+        let mut part = dest.as_os_str().to_owned();
+        part.push(".part");
+        std::fs::write(&part, &bytes).map_err(io)?;
+        std::fs::rename(&part, dest).map_err(io)?;
+        Ok(bytes.len() as u64)
+    }
 
     /// Performs a POST request with a JSON body and returns the text response, whatever its
     /// status (the caller decides what a 429 or a 403 means). Never retried: the caller owns

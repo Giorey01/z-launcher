@@ -288,3 +288,14 @@ fn names_are_tried_in_order() -> TestResult {
     assert_eq!(index.find_by_names(&names(&[])).code(), "name_not_found");
     Ok(())
 }
+
+/// The folder a platform has in libretro-thumbnails is the name of its catalogue, without the
+/// mark of the download catalogues.
+#[test]
+fn thumbnails_folder_is_the_catalogue_name() {
+    let name = |platform: &str| system_of(platform).map(|s| s.thumbnails_name());
+    assert_eq!(name("gb"), Some("Nintendo - Game Boy"));
+    assert_eq!(name("psx"), Some("Sony - PlayStation"));
+    assert_eq!(name("wiiu"), Some("Nintendo - Wii U"));
+    assert_eq!(name("switch"), None);
+}

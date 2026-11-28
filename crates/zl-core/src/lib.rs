@@ -17,12 +17,14 @@ mod activity;
 mod app_folders;
 mod app_games;
 mod appearance_types;
+mod art_files;
 mod collections;
 mod default_sounds;
 mod detect;
 mod error;
 mod esde_import;
 mod fill;
+mod gametdb_meta;
 mod hashing;
 mod hltb;
 mod launch;
@@ -38,6 +40,8 @@ mod platform_settings;
 mod pods;
 mod prefs;
 mod scrape;
+mod screenscraper;
+mod screenscraper_game;
 pub mod search;
 mod secrets;
 mod sessions;
@@ -45,10 +49,13 @@ mod smart_folders;
 mod sort_order;
 mod steam_details;
 mod steam_library;
+mod switch_eu;
+mod switch_meta;
 mod theme_files;
 mod theme_resolve;
 mod theme_select;
 mod theme_store;
+mod thumbnails_meta;
 mod types;
 mod user_settings;
 
@@ -75,6 +82,7 @@ pub use orchestrator::{MetaReport, MetaTrigger, SourceReport, SourceStatus};
 pub use platform_root::PlatformRoot;
 pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
 pub use scrape::{ImageScrapeReport, KeyCheck, ScrapeProgress, ScrapeStop, ScrapeTarget};
+pub use screenscraper::{AccountCheck, ScreenScraperReport, ScreenScraperState, ScreenScraperStop};
 pub use search::FuzzySearch;
 pub use secrets::{MemorySecrets, SecretStore};
 pub use sessions::{PendingSession, SessionEnd};
@@ -102,6 +110,8 @@ pub struct Service {
     secrets: Mutex<Arc<dyn secrets::SecretStore>>,
     /// The background hashing of the library's files: its flags, progress and last report.
     hashing: Arc<hashing::HashShared>,
+    /// What the app told the core about ScreenScraper: the build's credentials and the language.
+    screenscraper: Mutex<screenscraper::Setup>,
 }
 
 impl Service {
@@ -124,6 +134,7 @@ impl Service {
             theme_cache: Mutex::new(None),
             secrets: Mutex::new(Arc::new(secrets::MemorySecrets::default())),
             hashing: Arc::default(),
+            screenscraper: Mutex::default(),
         })
     }
 

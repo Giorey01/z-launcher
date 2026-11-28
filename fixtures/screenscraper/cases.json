@@ -1,0 +1,14 @@
+[
+  { "file": "found.json", "status": 200, "language": "it", "outcome": "game" },
+  { "file": "found.json", "status": 200, "language": "en", "outcome": "game" },
+  { "file": "multilang.json", "status": 200, "language": "it", "outcome": "game" },
+  { "file": "no_game.json", "status": 200, "language": "en", "outcome": "none" },
+  { "file": "not_found.txt", "status": 404, "language": "en", "outcome": "none" },
+  { "file": "bad_credentials.txt", "status": 401, "language": "en", "outcome": "BadCredentials" },
+  { "file": "bad_credentials.txt", "status": 200, "language": "en", "outcome": "BadCredentials" },
+  { "file": "bad_developer.txt", "status": 401, "language": "en", "outcome": "DeveloperRefused" },
+  { "file": "quota_exceeded.txt", "status": 430, "language": "en", "outcome": "QuotaExceeded" },
+  { "file": "quota_exceeded.txt", "status": 200, "language": "en", "outcome": "QuotaExceeded" },
+  { "file": "closed.txt", "status": 423, "language": "en", "outcome": "Closed" },
+  { "file": "closed.txt", "status": 200, "language": "en", "outcome": "Closed" }
+]

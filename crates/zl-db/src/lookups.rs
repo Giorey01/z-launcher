@@ -50,4 +50,23 @@ impl Db {
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
     }
+
+    /// Remembers the catalogue name `name` libretro-database lists the game under.
+    pub fn set_dat_name(&self, game_id: i64, name: &str) -> Result<(), DbError> {
+        self.conn.execute(
+            "INSERT INTO game_dat_names (game_id, name) VALUES (?1, ?2)
+             ON CONFLICT(game_id) DO UPDATE SET name = excluded.name",
+            params![game_id, name],
+        )?;
+        Ok(())
+    }
+
+    /// The catalogue name of every game that has one, by game id.
+    pub fn dat_names(&self) -> Result<HashMap<i64, String>, DbError> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT game_id, name FROM game_dat_names")?;
+        let rows = stmt.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
 }
