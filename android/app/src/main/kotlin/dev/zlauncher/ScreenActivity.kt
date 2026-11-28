@@ -139,7 +139,7 @@ abstract class ScreenActivity : ComponentActivity() {
         }
         lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { followEvents() } }
         lifecycleScope.launch {
-            snapshotFlow { app.nowPlaying }.collect(::applyNowPlaying)
+            snapshotFlow { withoutFocus() }.collect(::applyFocusable)
         }
     }
 
@@ -186,7 +186,7 @@ abstract class ScreenActivity : ComponentActivity() {
     private fun startGame(event: UiEvent.StartGame): LaunchFailure? {
         val target = event.displayId ?: launchDisplay()
         val failure = LaunchExecutor.launch(this, event.intent, target)
-        if (failure == null && event.game != null) app.onGameStarted(event.game, event.intent.`package`)
+        if (failure == null && event.game != null) app.onGameStarted(event.game, event.intent.`package`, target ?: currentDisplayId())
         val elsewhere = target?.takeIf { it != currentDisplayId() }
         if (failure == null && event.game != null && elsewhere != null) app.startNowPlaying(event.game, elsewhere)
         return failure
@@ -207,12 +207,23 @@ abstract class ScreenActivity : ComponentActivity() {
      * move the gamepad away from the game. The dimming is only drawn (a black layer): a window brightness
      * override was tried on the Thor and Android applied it to the game's display, not to this one.
      */
-    private fun applyNowPlaying(playing: NowPlaying?) {
-        if (playing != null && playing.displayId != currentDisplayId()) {
+    private fun applyFocusable(unfocusable: Boolean) {
+        if (unfocusable) {
             window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
         }
+    }
+
+    /**
+     * Whether this window stays out of the input focus: it shows the now playing screen of a game on another display,
+     * or the overlay dashboard, until the dashboard is given the focus (`docs/spec/overlay.md` §4).
+     */
+    private fun withoutFocus(): Boolean {
+        val playing: NowPlaying? = app.nowPlaying
+        val behindGame = playing != null && playing.displayId != currentDisplayId()
+        val dashboard = app.overlays.dashboardOn(currentDisplayId())
+        return behindGame || (dashboard && !app.overlays.dashboardHasFocus(currentDisplayId()))
     }
 
     /** Back in the foreground (also after a game): screens put their focus back. */
@@ -229,10 +240,14 @@ abstract class ScreenActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    /** Whether this window hands its input to [host]: it only shows the hero, and the overlay dashboard does not hold the pad. */
+    private fun forwardsTo(host: ScreenActivity): Boolean =
+        host !== this && role == Role.HERO && !app.overlays.dashboardHasFocus(currentDisplayId())
+
     /** Sends the keys of a window that only shows the hero to the window that shows the grid. */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val host = inputHost?.get()
-        if (host != null && host !== this && role == Role.HERO) {
+        if (host != null && forwardsTo(host)) {
             return host.dispatchKeyEvent(event)
         }
         ControllerTracker.note(event.device)
@@ -242,7 +257,7 @@ abstract class ScreenActivity : ComponentActivity() {
     /** Sends the stick's motion to the window that takes the input; the motion itself still goes on to the views. */
     override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
         val host = inputHost?.get()
-        if (host != null && host !== this && role == Role.HERO) return host.dispatchGenericMotionEvent(ev)
+        if (host != null && forwardsTo(host)) return host.dispatchGenericMotionEvent(ev)
         stick.onMotion(ev)
         return super.dispatchGenericMotionEvent(ev)
     }

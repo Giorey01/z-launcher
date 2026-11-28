@@ -28,6 +28,10 @@ pub struct Platform {
     /// Games of this platform come as several discs bundled by an `.m3u` list.
     #[serde(default)]
     pub multi_disc: bool,
+    /// The games of this platform use both screens of a dual-screen handheld (DS, 3DS, Wii U
+    /// GamePad), so the second display is not free for the overlay dashboard.
+    #[serde(default)]
+    pub uses_both_screens: bool,
     /// Whether the id is one of Cocoon's folder names (otherwise it is an extra of ours).
     #[serde(default)]
     pub cocoon: bool,

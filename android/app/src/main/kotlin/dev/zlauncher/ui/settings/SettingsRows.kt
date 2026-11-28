@@ -101,6 +101,7 @@ class SettingsRows(
         Page.Roots -> LibraryRows(app, model, context).roots()
         Page.Emulators -> LibraryRows(app, model, context).emulators()
         Page.MissingGames -> MissingRows(app, model, context).page()
+        Page.Overlay -> OverlayRows(app, context).build()
         is Page.ThemeIssues -> ProblemRows(app, model, context).page()
         else -> emptyList()
     }
@@ -338,6 +339,7 @@ class SettingsRows(
             SettingRow("split", Icons.Rounded.ViewAgenda, s(R.string.st_hero_split), s(R.string.st_hero_split_sub), splitSlider),
             SettingRow("rows", Icons.Rounded.ViewStream, s(R.string.st_rows), s(R.string.st_rows_sub), rowsSlider),
             choice(rowStyleMeta, SingleRowStyle.entries, rowStyleLabels, st.singleRowStyle) { c, v -> c.setSingleRowStyle(v) },
+            overlayRow(),
             SettingRow(
                 "pods", Icons.Rounded.Extension, s(R.string.pod_screen_title), s(R.string.pod_screen_sub),
                 Control.Chevron, onActivate = { app.open(Screen.PodManagement) },
@@ -345,6 +347,12 @@ class SettingsRows(
             SettingRow("setup", Icons.Rounded.RestartAlt, s(R.string.st_setup), s(R.string.st_setup_sub), Control.Chevron, onActivate = { app.reopenSetup() }),
         )
     }
+
+    /** The row that opens the Overlay page; the choices are read again so it shows what the Pods offer now. */
+    private fun overlayRow(): SettingRow = SettingRow(
+        "overlay", Icons.Rounded.Layers, s(R.string.st_overlay), s(R.string.st_overlay_sub), Control.Chevron,
+        onActivate = { app.overlays.prefs.reload(); model.push(Page.Overlay) },
+    )
 
     /** The brightness of the second screen's interface, from 20% to 100% (as drawn). */
     private fun brightnessRow(value: Float): SettingRow {

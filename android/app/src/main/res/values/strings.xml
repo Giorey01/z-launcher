@@ -826,4 +826,28 @@
     <string name="saves_err_NO_SUCH_LOCATION">This emulator has no such saves place.</string>
     <string name="saves_err_READ_FAILED">A save file could not be read.</string>
     <string name="saves_err_generic">Saves error (%1$s).</string>
+
+    <!-- Overlays during a game (docs/spec/overlay.md). -->
+    <string name="overlay_tile_label">Z-Launcher overlay</string>
+    <string name="overlay_open_sheet">Open the overlay</string>
+    <string name="overlay_close">Close</string>
+    <string name="overlay_back">Back</string>
+    <string name="st_overlay">Overlay</string>
+    <string name="st_overlay_sub">Panels shown while a game is on: play time and what Pods add</string>
+    <string name="st_overlay_enabled">Overlays during games</string>
+    <string name="st_overlay_enabled_sub">On a second screen they fill it; on a single screen they sit in a bubble over the game</string>
+    <string name="st_overlay_none">No overlays available</string>
+    <string name="st_overlay_none_sub">No installed Pod offers one</string>
+    <string name="st_overlay_position">Position of %1$s</string>
+    <string name="st_overlay_position_sub">Left and Right move it in the list</string>
+    <string name="st_overlay_position_value">%1$d of %2$d</string>
+    <string name="st_overlay_permission">Display over other apps</string>
+    <string name="st_overlay_permission_on">Allowed. The bubble can sit over a game on a single screen.</string>
+    <string name="st_overlay_permission_off">Not allowed. A single screen needs it to show the bubble over the game; A opens the system page where you allow it.</string>
+    <string name="st_overlay_tile">Quick Settings tile</string>
+    <string name="st_overlay_tile_sub">Add the Z-Launcher overlay tile from the Quick Settings edit mode to open the overlays during a game</string>
+    <string name="pod_log_overlay_label">Play time</string>
+    <string name="pod_log_overlay_session">This session: %1$s</string>
+    <string name="pod_log_overlay_today">Today: %1$s</string>
+    <string name="pod_log_overlay_none">Nothing played today yet</string>
 </resources>

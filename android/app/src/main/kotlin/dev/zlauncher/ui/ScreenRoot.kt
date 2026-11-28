@@ -24,6 +24,7 @@ import dev.zlauncher.nav.Boot
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.isAppFolder
 import dev.zlauncher.nav.UiMessage
+import dev.zlauncher.overlay.OverlayDashboard
 import dev.zlauncher.ui.drawer.DrawerScreen
 import dev.zlauncher.ui.hero.HeroRoot
 import dev.zlauncher.ui.home.HomeScreen
@@ -67,6 +68,10 @@ fun ScreenRoot(app: AppViewModel, role: Role, displayId: Int) {
     val playing = app.nowPlaying?.takeIf { it.displayId != displayId }
     ProvidePlay(app::play) {
         Surface(Modifier.fillMaxSize(), color = LocalZTheme.current.backgroundEnd, contentColor = LocalZTheme.current.textPrimary) {
+            if (app.overlays.dashboardOn(displayId)) {
+                OverlayDashboard(app)
+                return@Surface
+            }
             if (playing != null) {
                 NowPlayingScreen(app, playing)
                 return@Surface

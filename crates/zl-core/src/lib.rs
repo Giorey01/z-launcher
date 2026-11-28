@@ -41,6 +41,7 @@ mod meta_progress;
 mod missing;
 mod music;
 mod orchestrator;
+mod overlay;
 mod platform_root;
 mod platform_settings;
 mod pods;
@@ -65,6 +66,7 @@ mod theme_resolve;
 mod theme_select;
 mod theme_store;
 mod thumbnails_meta;
+mod today;
 mod types;
 mod unmatched;
 mod user_settings;
@@ -92,6 +94,7 @@ pub use libretro::LibretroReport;
 pub use media::{GameMedia, MediaCount, MediaImportReport, MediaItem, MediaSources};
 pub use music::music_queue;
 pub use orchestrator::{MetaReport, MetaTrigger, SourceReport, SourceStatus};
+pub use overlay::OverlayChoice;
 pub use platform_root::PlatformRoot;
 pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
 pub use saves_types::{
@@ -106,6 +109,7 @@ pub use search::FuzzySearch;
 pub use secrets::{MemorySecrets, SecretStore};
 pub use sessions::{PendingSession, SessionEnd};
 pub use steam_library::{SteamAccount, SteamImport, SteamProblem};
+pub use today::{TodayPlay, TodaySession};
 pub use types::{
     Candidate, CollectionInfo, Detection, FolderKind, GameDetails, GameEntry, InstalledApp,
     InstalledView, LibraryMode, Plan, PlatformEmulatorSetting, PlatformEntry, ProposedDefault,

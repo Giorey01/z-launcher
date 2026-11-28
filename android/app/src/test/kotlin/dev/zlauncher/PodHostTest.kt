@@ -235,4 +235,27 @@ class PodHostTest {
         val none = PodHostRegistry()
         none.announceGameEnded(1L, 1L) { error("nobody listens: the game is not looked up") }
     }
+
+    /** A standing host (an overlay's) hears both events with no screen open, and nothing once it is removed. */
+    @Test
+    fun standingHostsHearGameStartedAndEndedWithoutAScreen() = runBlocking {
+        val overlay = AppPodHost(podId = "overlay", permissions = setOf("library.read"), app = null, theme = theme)
+        val hosts = PodHostRegistry()
+        hosts.addStanding(overlay)
+        assertEquals(1, hosts.size())
+        val seen = mutableListOf<PodEvent>()
+        val job = launch(start = CoroutineStart.UNDISPATCHED) { overlay.events.collect { seen += it } }
+        hosts.announceGameStarted(dummyGame(), "org.emu", 4)
+        hosts.announceGameEnded(dummyGame().id, 90L) { dummyGame() }
+        yield()
+        hosts.removeStanding(overlay)
+        hosts.announceGameStarted(dummyGame(), null, 0)
+        yield()
+        job.cancel()
+        assertEquals(
+            listOf<PodEvent>(PodEvent.GameStarted(dummyGame(), "org.emu", 4), PodEvent.GameEnded(dummyGame(), 90L)),
+            seen,
+        )
+        assertEquals(0, hosts.size())
+    }
 }

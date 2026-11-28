@@ -1,5 +1,6 @@
 package dev.zlauncher.pods
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
@@ -113,5 +114,24 @@ sealed interface PodSlot {
         val text: suspend (game: GameEntry) -> String?,
     ) : PodSlot {
         override val manifestSlotName: String get() = "game_badge"
+    }
+
+    /**
+     * A panel the Pod shows while a game is in front (API 4, `docs/spec/overlay.md`). The Pod says what it shows, the
+     * launcher decides where and how: on the second display of a dual-screen handheld, or in a bubble over the game.
+     * Both views draw with `pod-ui` and the launcher's theme and know nothing of the surface, which gives them the
+     * space and the focus. [id] only has to be unique within the Pod and follow the Pod's id rules.
+     */
+    data class Overlay(
+        /** Stable id within the Pod: lower-case letters, digits, `.`, `-` and `_`. */
+        val id: String,
+        /** The name the user sees in the settings and on the panel, in the app's language. */
+        val label: (context: Context) -> String,
+        /** The small view: one line or a small tile, always on the dashboard or the sheet. */
+        val compact: @Composable (host: PodHost, session: OverlaySession) -> Unit,
+        /** The full panel, shown when the user opens the overlay. */
+        val expanded: @Composable (host: PodHost, session: OverlaySession) -> Unit,
+    ) : PodSlot {
+        override val manifestSlotName: String get() = "overlay"
     }
 }

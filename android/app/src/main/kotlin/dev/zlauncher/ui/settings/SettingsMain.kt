@@ -83,6 +83,7 @@ private fun pageTitle(model: SettingsModel): String =
         Page.Roots -> stringResource(R.string.st_roots)
         Page.Emulators -> stringResource(R.string.st_emulators)
         Page.MissingGames -> stringResource(R.string.st_missing_games)
+        Page.Overlay -> stringResource(R.string.st_overlay)
         is Page.ThemeIssues -> page.title
         else -> ""
     }

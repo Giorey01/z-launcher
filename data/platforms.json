@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 2,
+ "version": 3,
  "sources": [
   "ES-DE (MIT) es_systems.xml / es_find_rules.xml for Android"
  ],
@@ -1339,7 +1339,8 @@
    "aliases": [],
    "multi_disc": false,
    "cocoon": true,
-   "tag_files": []
+   "tag_files": [],
+   "uses_both_screens": true
   },
   {
    "id": "n64",
@@ -1397,7 +1398,8 @@
    "aliases": [],
    "multi_disc": false,
    "cocoon": true,
-   "tag_files": []
+   "tag_files": [],
+   "uses_both_screens": true
   },
   {
    "id": "neogeo",
@@ -2488,7 +2490,8 @@
    "aliases": [],
    "multi_disc": false,
    "cocoon": true,
-   "tag_files": []
+   "tag_files": [],
+   "uses_both_screens": true
   },
   {
    "id": "windows",

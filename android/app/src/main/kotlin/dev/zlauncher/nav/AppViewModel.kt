@@ -131,6 +131,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** The tabs of the game sheet: which one is open and the dialogs of the Activity tab (RF-31, RF-41). */
     val infoTabs = InfoTabs()
 
+    /** The overlays shown during a game: which are on, the surface they use and the Pods that draw them. */
+    val overlays = dev.zlauncher.overlay.OverlayHost(this)
+
     /** The hosts of the Pod screens and tabs on screen: they get the events of the launcher (§8). */
     val podHosts = PodHostRegistry()
 
@@ -156,7 +159,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             return true
         }
         // A dialog of the Pod screen or a settings subpage closes before the screen does.
-        val handledInside = dev.zlauncher.pods.builtin.saves.SavesBack.dismiss() || closedInside(top)
+        val handledInside = overlays.back() || dev.zlauncher.pods.builtin.saves.SavesBack.dismiss() || closedInside(top)
         val screen = if (handledInside) null else stack.removeLastOrNull()
         if (screen == Screen.Picker) choice = null
         return handledInside || screen != null
@@ -186,6 +189,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     // RF-55: what the session unlocked, as a notice with the theme's sound.
                     AchievementsWatcher.afterSession(this@AppViewModel, end.gameId)
                 }
+                if (end is SessionEnd.Recorded || end is SessionEnd.Dropped) {
+                    overlays.onGameEnded()
+                }
             } catch (e: CoreException) {
                 message = e.toMessage()
             }
@@ -203,8 +209,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         resumeTick++
     }
 
-    /** [game] started through [packageName]: its play time starts counting. */
-    fun onGameStarted(game: GameEntry, packageName: String) {
+    /** [game] started through [packageName] on [displayId]: its play time starts counting and the overlays open. */
+    fun onGameStarted(game: GameEntry, packageName: String, displayId: Int) {
+        overlays.onGameStarted(game, packageName, displayId)
         viewModelScope.launch {
             try {
                 zl.sessions.begin(game.id, packageName)
@@ -223,6 +230,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** The launcher is in front again on [displayId]: the game there has ended or was left. */
     fun endNowPlaying(displayId: Int) {
         if (nowPlaying?.displayId != displayId) return
+        overlays.onGameEnded()
         nowPlaying = null
         nowPlayingDimmed = false
     }

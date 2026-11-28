@@ -70,6 +70,7 @@ class LogPod : Pod {
 
     override fun slots(): List<PodSlot> = listOf(
         PodSlot.StartMenu("Log", Icons.Rounded.History, PodRoute("main")),
+        logOverlay(),
     )
 
     @Composable

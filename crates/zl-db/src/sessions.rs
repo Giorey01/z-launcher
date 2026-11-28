@@ -98,6 +98,23 @@ pub struct NewSession {
     pub source: SessionSource,
 }
 
+/// Columns of a session row, in the order [`session_from_row`] reads them.
+const SESSION_SELECT: &str =
+    "SELECT id, game_id, started_at, ended_at, seconds, source FROM game_sessions";
+
+/// One session from a row of [`SESSION_SELECT`].
+fn session_from_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<SessionRow> {
+    let source: String = r.get(5)?;
+    Ok(SessionRow {
+        id: r.get(0)?,
+        game_id: r.get(1)?,
+        started_at: r.get(2)?,
+        ended_at: r.get(3)?,
+        seconds: r.get(4)?,
+        source: SessionSource::parse(&source).unwrap_or(SessionSource::Estimated),
+    })
+}
+
 impl Db {
     /// The flags of one game (both off when never set).
     pub fn game_flags(&self, game_id: i64) -> Result<GameFlags, DbError> {
@@ -160,21 +177,20 @@ impl Db {
     /// The sessions measured or entered on this device for a game (Steam's total is not a
     /// session), newest first.
     pub fn game_sessions(&self, game_id: i64) -> Result<Vec<SessionRow>, DbError> {
-        let mut stmt = self.conn.prepare(
-            "SELECT id, game_id, started_at, ended_at, seconds, source FROM game_sessions
-             WHERE game_id = ?1 AND source <> 'steam' ORDER BY started_at DESC, id DESC",
-        )?;
-        let rows = stmt.query_map(params![game_id], |r| {
-            let source: String = r.get(5)?;
-            Ok(SessionRow {
-                id: r.get(0)?,
-                game_id: r.get(1)?,
-                started_at: r.get(2)?,
-                ended_at: r.get(3)?,
-                seconds: r.get(4)?,
-                source: SessionSource::parse(&source).unwrap_or(SessionSource::Estimated),
-            })
-        })?;
+        let mut stmt = self.conn.prepare(&format!(
+            "{SESSION_SELECT} WHERE game_id = ?1 AND source <> 'steam' ORDER BY started_at DESC, id DESC"
+        ))?;
+        let rows = stmt.query_map(params![game_id], session_from_row)?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// The sessions of every game that started at or after `since` (Unix seconds), Steam's totals
+    /// left out, newest first.
+    pub fn sessions_since(&self, since: i64) -> Result<Vec<SessionRow>, DbError> {
+        let mut stmt = self.conn.prepare(&format!(
+            "{SESSION_SELECT} WHERE started_at >= ?1 AND source <> 'steam' ORDER BY started_at DESC, id DESC"
+        ))?;
+        let rows = stmt.query_map(params![since], session_from_row)?;
         Ok(rows.collect::<Result<_, _>>()?)
     }
 

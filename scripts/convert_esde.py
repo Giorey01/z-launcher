@@ -18,7 +18,8 @@ from collections import OrderedDict
 from saves_data import add_saves
 
 SCHEMA = 1
-VERSION = 2
+# platforms.json carries uses_both_screens since its version 3.
+VERSION = 3
 # emulators.json carries the save locations (scripts/saves_data.py) since its version 3.
 EMULATORS_VERSION = 3
 
@@ -56,6 +57,8 @@ TAG_ONLY = {"steam", "windows", "moonlight", "xcloud"}
 # Nomi estensioni sostitutivi (multi-parte) dove ES-DE e' troppo largo.
 EXT_OVERRIDE = {"pico8": ["p8", "p8.png"]}
 FLAGS = {"%ACTIVITY_CLEAR_TASK%": "clear_task", "%ACTIVITY_CLEAR_TOP%": "clear_top"}
+# Piattaforme i cui giochi usano entrambi gli schermi (DS, 3DS, GamePad di Wii U): la dashboard degli overlay si ripiega sulla bolla.
+USES_BOTH_SCREENS = {"nds", "n3ds", "wiiu"}
 # Piattaforme multi-disco (m3u).
 MULTI_DISC = {"psx", "ps2", "segacd", "saturn", "dreamcast", "tg-cd", "neogeocd", "3do", "amigacd32",
               "atarijaguarcd", "pcfx", "cdimono1", "psp"}
@@ -453,6 +456,8 @@ def finalize_platforms(platforms):
         else:
             p["extensions"] = sorted(set(p["extensions"]) | set(tags))
         p["aliases"].sort()
+        if pid in USES_BOTH_SCREENS:
+            p["uses_both_screens"] = True
 
 
 def write(path, obj):

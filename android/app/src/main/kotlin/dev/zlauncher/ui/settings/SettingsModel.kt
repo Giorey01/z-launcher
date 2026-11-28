@@ -128,6 +128,9 @@ sealed interface Page {
     /** UI animation speed. */
     data object Animation : Page
 
+    /** The overlays shown during a game: the switches, their order and the permission. */
+    data object Overlay : Page
+
     /** Now playing dimming and saturation. */
     data object NowPlaying : Page
 }

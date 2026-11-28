@@ -63,6 +63,12 @@ pub fn week_start(at: i64, utc_offset: i64) -> i64 {
     week_start_of(week_index(at, utc_offset), utc_offset)
 }
 
+/// The first instant (Unix seconds) of the day `at` falls in, in a time zone `utc_offset` seconds
+/// east of UTC.
+pub fn day_start(at: i64, utc_offset: i64) -> i64 {
+    (at + utc_offset).div_euclid(DAY) * DAY - utc_offset
+}
+
 /// Totals of `sessions` and the time of each of the last `weeks` weeks up to the week of `now`.
 pub fn summarize(
     sessions: &[SessionRecord],
@@ -122,6 +128,16 @@ mod tests {
         assert_eq!(week_start(MONDAY - 1, 0), MONDAY - 7 * DAY);
         assert_eq!(week_start(MONDAY + 6 * DAY + 3_600, 0), MONDAY);
         assert_eq!(week_start(0, 0), -3 * DAY, "the epoch is a Thursday");
+    }
+
+    /// A day opens at local midnight: 23:30 UTC is already the next day in UTC+2, and before the
+    /// epoch the day still rounds down.
+    #[test]
+    fn days_open_at_local_midnight() {
+        assert_eq!(day_start(MONDAY + 3_600, 0), MONDAY);
+        assert_eq!(day_start(MONDAY - 1_800, 2 * 3_600), MONDAY - 2 * 3_600);
+        assert_eq!(day_start(MONDAY - 1_800, 0), MONDAY - DAY);
+        assert_eq!(day_start(-1, 0), -DAY);
     }
 
     /// The time zone moves the boundary: 23:00 UTC on Sunday is already Monday in UTC+2.
