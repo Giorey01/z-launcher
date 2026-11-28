@@ -79,7 +79,13 @@ retro. Le piattaforme senza lista usano `default_preference` (RetroArch) e poi g
 installati in ordine alfabetico di id.
 
 Ogni emulatore: `id`, `name`, `kind` (`standalone` | `retroarch`), `packages`, `platforms`,
-`profiles`, e per RetroArch `cores`.
+`profiles`, e per RetroArch `cores`; facoltativi `saves`, `release` e `pc_import`.
+
+- `pc_import`: `{strategy}`, il client sa far partire giochi PC da un exe e la pipeline di
+  `docs/spec/pc-games.md` sa come registrarvi una cartella. Oggi l'unica strategia è
+  `scanned_folder` (il client scansiona una cartella di giochi: la cartella del gioco deve esserne
+  una sottocartella immediata). Una strategia entra nei dati solo insieme al codice che la
+  esegue.
 
 - `packages`: `{package, activity?, verified}`. Più voci coprono varianti e fork (RetroArch
   `aarch64`/`ra32`/base, Dolphin, PPSSPP e Gold, melonDS e il suo fork). La prima installata si
@@ -120,7 +126,9 @@ concesso dall'utente, `{rom_provider}` `content://` del FileProvider, `{rom_name
 l'ultima estensione, `{rom_file}` nome del file, `{rom_dir}` cartella del file, `{platform}`,
 `{platform_dir}` cartella della piattaforma, `{package}` pacchetto installato scelto, `{core}` file
 del core, `{core_path}` percorso assoluto del core (`/data/data/<package>/cores/<core>`),
-`{tags.NOME}` tag del gioco. Una variabile sconosciuta è un errore **al caricamento** del database
+`{tags.NOME}` tag del gioco, `{tag_uri.NOME}` tag che contiene un percorso, consegnato come URI
+`file://` codificato come `{rom_uri}` (serve a `droiddeck-exe`: il percorso dell'exe sta nel tag
+`exe` del gioco, non c'è un ROM). Una variabile sconosciuta è un errore **al caricamento** del database
 (`bad_template`) e al lancio (`unknown_variable`); un valore che il chiamante non ha dato è
 `missing_variable`/`missing_tag`, mai una stringa vuota.
 
@@ -165,7 +173,10 @@ l'emulatore non ha, repository mal formato, indirizzo non `https`, `download_url
 
 ## Ordine di scelta (RF-08)
 
-1. override del gioco; 2. default della piattaforma; 3. regola per estensione (suffisso più lungo:
+1. override del gioco; 1b. il client scelto per quel gioco PC (tag `pc_client` con l'id
+dell'emulatore, scritto dalla pipeline dei giochi PC): vale il primo profilo di quell'emulatore che
+lancia la piattaforma, se è installato, altrimenti si passa oltre (`by` = `pc_client`);
+2. default della piattaforma; 3. regola per estensione (suffisso più lungo:
 `a.p8.png` prova `p8.png` poi `png`); 4. se resta un solo profilo installato lo si usa, altrimenti
 `NeedsChoice { candidates }` e si chiede all'utente (lista vuota: nessun emulatore installato).
 Un riferimento a un emulatore non installato o a un profilo che non lancia la piattaforma viene
@@ -191,6 +202,12 @@ e due `uri_grants` (documento e albero). I permessi di scrittura non sono stati 
 sono concessi.
 
 ## Cosa non è verificato
+
+- DroidDeck, giochi Windows da un exe (profilo `droiddeck-exe`, `verified: false`): `VIEW` con
+  l'exe come URI `file://` dal tag `exe`, verso `FrontEndActivity`. DroidDeck avvia il gioco della
+  sua libreria che contiene quel file, quindi la cartella deve stare nella sua memoria giochi
+  scansionata (`pc_import`, `docs/spec/pc-games.md`). Non ancora provato su dispositivo: va
+  verificato se accetta `file://` (e da un'altra app `content://`) e quando scansiona.
 
 - DroidDeck (`com.droiddeck.launcher`, GPL-3.0): profilo `upstream` dalla versione 0.7.1. Action
   `com.droiddeck.launcher.LAUNCH_GAME` verso `FrontEndActivity`, extra `app_id` intero; senza

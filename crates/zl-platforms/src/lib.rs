@@ -34,11 +34,12 @@ pub use launch::{
 };
 pub use model::{
     ClipTemplate, Core, Emulator, EmulatorKind, ExtraTemplate, ExtraTemplateValue, Folder,
-    GrantTemplate, IntTemplate, IntentTemplate, Package, Platform, PrefEntry, Profile, RomAccess,
-    TagFileRule,
+    GrantTemplate, IntTemplate, IntentTemplate, Package, PcImport, PcStrategy, Platform, PrefEntry,
+    Profile, RomAccess, TagFileRule,
 };
 pub use plan::{
     LaunchRequest, Outcome, ANDROID_APP_EMULATOR, ANDROID_APP_PROFILE, ANDROID_PACKAGE_TAG,
+    PC_CLIENT_TAG, PC_EXE_TAG,
 };
 pub use release::{ReleaseSource, SourceKind, DEFAULT_VERSION_PATTERN};
 pub use resolve::{ProfileRef, Resolution, ResolveInput, ResolvedBy};

@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 4,
+ "version": 5,
  "sources": [
   "ES-DE (MIT) es_systems.xml / es_find_rules.xml for Android"
  ],
@@ -185,6 +185,9 @@
    },
    {
     "emulator": "winnative"
+   },
+   {
+    "emulator": "droiddeck"
    }
   ],
   "scummvm": [
@@ -1453,7 +1456,8 @@
     }
    ],
    "platforms": [
-    "steam"
+    "steam",
+    "windows"
    ],
    "profiles": [
     {
@@ -1477,8 +1481,30 @@
      "verified": true,
      "source": "upstream",
      "note": "upstream 0.7.1: game_source defaults to Steam; the game must be in the app's own library; not yet tried on a device"
+    },
+    {
+     "id": "droiddeck-exe",
+     "label": "DroidDeck (exe)",
+     "platforms": [
+      "windows"
+     ],
+     "rom_access": "none",
+     "intent": {
+      "action": "android.intent.action.VIEW",
+      "data": "{tag_uri.exe}",
+      "extras": [],
+      "flags": [
+       "new_task"
+      ]
+     },
+     "verified": false,
+     "source": "upstream",
+     "note": "not yet tried on a device: VIEW on the exe as a file:// URI from the exe tag; DroidDeck starts the game of its library that holds that file, so the folder must be in its scanned game storage"
     }
-   ]
+   ],
+   "pc_import": {
+    "strategy": "scanned_folder"
+   }
   },
   {
    "id": "dsmile",

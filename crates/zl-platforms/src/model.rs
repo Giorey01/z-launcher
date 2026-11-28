@@ -215,6 +215,32 @@ pub struct Core {
     pub file: String,
 }
 
+/// How the launcher gets a PC game folder into a client (`pc_import`, `docs/spec/pc-games.md`).
+/// Only strategies the core implements are listed; a new one is added together with its code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PcStrategy {
+    /// The client scans a games storage folder: the game folder must be an immediate
+    /// sub-folder of it, and the client gives the game an id we cannot know.
+    ScannedFolder,
+}
+
+impl PcStrategy {
+    /// Stable snake_case name, as written in the data and handed to the apps.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            PcStrategy::ScannedFolder => "scanned_folder",
+        }
+    }
+}
+
+/// The `pc_import` field of an emulator: it is a client that can run PC games from an exe.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcImport {
+    /// How a game folder is registered in the client.
+    pub strategy: PcStrategy,
+}
+
 /// An emulator with its packages, profiles and (for RetroArch) cores.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Emulator {
@@ -239,6 +265,10 @@ pub struct Emulator {
     /// Where its releases are published (RF-12); absent when no official APK is published.
     #[serde(default)]
     pub release: Option<crate::release::ReleaseSource>,
+    /// How PC games from an exe are added to it (`docs/spec/pc-games.md`); absent when the
+    /// client has no strategy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pc_import: Option<PcImport>,
 }
 
 /// An entry of a preference list: an emulator, and for RetroArch which core.

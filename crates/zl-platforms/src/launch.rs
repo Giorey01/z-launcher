@@ -10,7 +10,8 @@ use crate::error::LaunchError;
 use crate::model::{
     Emulator, ExtraTemplate, ExtraTemplateValue, IntTemplate, IntentTemplate, Package, Profile,
 };
-use crate::template::{self, Part, TAG_PREFIX};
+use crate::saf::file_uri;
+use crate::template::{self, Part, TAG_PREFIX, TAG_URI_PREFIX};
 
 /// The ROM as URIs, each built by the caller (only Android can make them).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -188,13 +189,18 @@ impl Values<'_> {
                 .ok_or_else(missing)
         };
         let nonempty = |s: &str| (!s.is_empty()).then(|| s.to_string()).ok_or_else(missing);
-        if let Some(tag) = name.strip_prefix(TAG_PREFIX) {
-            return ctx
-                .tags
+        let tag_value = |tag: &str| {
+            ctx.tags
                 .get(tag)
                 .filter(|v| !v.trim().is_empty())
                 .cloned()
-                .ok_or_else(|| LaunchError::MissingTag(tag.to_string()));
+                .ok_or_else(|| LaunchError::MissingTag(tag.to_string()))
+        };
+        if let Some(tag) = name.strip_prefix(TAG_PREFIX) {
+            return tag_value(tag);
+        }
+        if let Some(tag) = name.strip_prefix(TAG_URI_PREFIX) {
+            return tag_value(tag).map(|path| file_uri(path.trim()));
         }
         let file = file_of(&ctx.rom_path);
         match name {

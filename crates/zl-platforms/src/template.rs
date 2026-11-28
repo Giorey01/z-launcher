@@ -23,6 +23,10 @@ pub const KNOWN_VARIABLES: &[&str] = &[
 /// Prefix of the tag variables.
 pub const TAG_PREFIX: &str = "tags.";
 
+/// Prefix of the tag variables that hold a file path and are handed over as a `file://` URI
+/// (`{tag_uri.exe}`), encoded like the ROM URI.
+pub const TAG_URI_PREFIX: &str = "tag_uri.";
+
 /// A piece of a template: text to copy or a variable to substitute.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Part<'a> {
@@ -35,9 +39,9 @@ pub enum Part<'a> {
 /// Whether `name` is a variable the builder understands.
 pub fn is_known(name: &str) -> bool {
     KNOWN_VARIABLES.contains(&name)
-        || name
-            .strip_prefix(TAG_PREFIX)
-            .is_some_and(|tag| !tag.is_empty())
+        || [TAG_PREFIX, TAG_URI_PREFIX]
+            .iter()
+            .any(|p| name.strip_prefix(p).is_some_and(|tag| !tag.is_empty()))
 }
 
 /// Splits a template into text and variables. An unclosed, empty or nested brace, or a `}` with
