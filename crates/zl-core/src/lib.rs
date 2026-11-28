@@ -24,6 +24,7 @@ mod collections;
 mod controllers;
 mod default_sounds;
 mod detect;
+mod emulator_updates;
 mod error;
 mod esde_import;
 mod fill;
@@ -85,6 +86,7 @@ pub use appearance_types::{
     ThemeColors, ThemeIssue, ThemeSelection, UserSettings, Wallpaper, WallpaperKind,
 };
 pub use controllers::{glyph_family, GlyphFamily};
+pub use emulator_updates::ApkFailure;
 pub use error::CoreError;
 pub use hashing::{HashEvent, HashObserver, HashReport, HashRun, HashStatus, RomHash};
 pub use jingles::{JingleSource, JingleTarget};
@@ -112,6 +114,10 @@ pub use types::{
     RootInfo, ScraperConfig, SortOrder,
 };
 pub use unmatched::UnmatchedGame;
+pub use zl_emulators::{
+    ApkError, EmulatorUpdate, InstalledPackage, LatestRelease, Mode as UpdateMode,
+    Problem as UpdateProblem, UpdateState,
+};
 pub use zl_saves::{AccessError, AccessState, Entry, FileAccess, ShizukuState};
 
 /// The service: an open library database and the platform data, shared by every call.

@@ -93,6 +93,22 @@ pub fn download_file(
         .iter()
         .map(|(k, v)| (k.as_str(), v.as_str()))
         .collect();
+    Ok(download_with_listener(
+        &url,
+        Path::new(&dest),
+        &headers,
+        listener.as_ref(),
+    )?)
+}
+
+/// The download of [`download_file`] over a listener the caller already holds: progress at most
+/// every 256 KB and at the end, and a stop when the listener says so.
+pub(crate) fn download_with_listener(
+    url: &str,
+    dest: &Path,
+    headers: &[(&str, &str)],
+    listener: &dyn TransferListener,
+) -> Result<u64, HttpError> {
     let mut told = None::<u64>;
     let mut progress = |done: u64, total: Option<u64>| {
         if listener.is_cancelled() {
@@ -105,7 +121,7 @@ pub fn download_file(
         }
         true
     };
-    Ok(downloader().download(&url, Path::new(&dest), &headers, &mut progress)?)
+    downloader().download(url, dest, headers, &mut progress)
 }
 
 /// Extracts the archive `archive` (.zip, .7z or the first volume of a .rar set) into the folder
@@ -145,7 +161,7 @@ pub fn extract_archive(
 }
 
 /// The shared client of the HTTP requests (retries and backoff of [`zl_net::UreqClient`]).
-fn client() -> &'static UreqClient {
+pub(crate) fn client() -> &'static UreqClient {
     static CLIENT: OnceLock<UreqClient> = OnceLock::new();
     CLIENT.get_or_init(UreqClient::new)
 }

@@ -15,6 +15,7 @@ mod achievements_api;
 mod appearance;
 mod appearance_api;
 mod core_object;
+mod emulators_api;
 mod error;
 mod hash_api;
 mod jingles_api;
@@ -39,6 +40,10 @@ pub use achievements_api::{
 };
 pub use appearance::*;
 pub use core_object::Core;
+pub use emulators_api::{
+    ApkDownloadError, EmulatorPackage, EmulatorUpdate, LatestRelease, UpdateMode, UpdateProblem,
+    UpdateState,
+};
 pub use error::CoreError;
 pub use hash_api::{HashEvent, HashListener, HashReport, HashRun, HashStatus, RomHash};
 pub use meta_api::{GameDetails, ImageScrapeReport, KeyCheck, ScrapeListener, ScrapeStop};
