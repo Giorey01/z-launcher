@@ -47,18 +47,6 @@ pub const STEAMGRIDDB_API_BASE: &str = "https://www.steamgriddb.com/api/v2";
 pub const HTTP_USER_AGENT: &str =
     "Z-Launcher/0.0.1 (Android; Controller-First Open Source Launcher)";
 
-/// Network timeout in milliseconds for HTTP calls.
-pub const HTTP_TIMEOUT_MS: u64 = 10_000;
-
-/// Default delay between consecutive online API requests in milliseconds to avoid rate limits.
-pub const SCRAPER_REQUEST_DELAY_MS: u64 = 350;
-
-/// Maximum number of retry attempts when encountering transient errors or 429 rate limit.
-pub const SCRAPER_MAX_RETRIES: u32 = 3;
-
-/// Initial backoff delay in milliseconds when a 429 Too Many Requests response is encountered.
-pub const SCRAPER_BACKOFF_INITIAL_MS: u64 = 1_000;
-
 /// CDN URL prefix required for SteamGridDB artwork to prevent spoofed hosts.
 pub const SGDB_CDN_PREFIX: &str = "https://cdn2.steamgriddb.com/";
 
@@ -77,12 +65,6 @@ pub const SGDB_HERO_QUERY: &str = "types=static&nsfw=false&humor=false";
 
 /// Query parameters for logos filtering content.
 pub const SGDB_LOGO_QUERY: &str = "types=static&nsfw=false&humor=false";
-
-/// Query parameters for icons filtering content.
-pub const SGDB_ICON_QUERY: &str = "types=static&nsfw=false&humor=false";
-
-/// Maximum number of game IDs per batch grids request.
-pub const SGDB_GRIDS_PER_CALL: usize = 100;
 
 /// Minimum valid length of a SteamGridDB API key.
 pub const SGDB_MIN_KEY_LEN: usize = 16;

@@ -15,10 +15,6 @@ pub const LIBRETRO_REFRESH_SECS: i64 = 30 * 24 * 60 * 60;
 /// kind (`no-intro`, `redump`, `genre`, ...).
 pub const LIBRETRO_CACHE_FOLDER: &str = "metadata/libretro";
 
-/// Wait, in milliseconds, between two downloads. The files are static and served by a CDN; the
-/// pause only keeps a first run over many platforms from being a burst.
-pub const LIBRETRO_PAUSE_MS: u64 = 250;
-
 /// Regions in the order a name match prefers them when the file name names none of the regions
 /// of the candidates (the "best" release for an unmarked file). Spelled as the catalogue does.
 pub const NAME_REGION_PREFERENCE: &[&str] = &["World", "Europe", "USA", "Japan"];

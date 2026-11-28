@@ -93,6 +93,8 @@ class PodRegistry(
     val problems: List<Pair<PodProblem, String>>,
     /** Optional callback when a Pod entry point throws a failure (§10). */
     var onCrash: ((podId: String, reason: String) -> Unit)? = null,
+    /** How a Pod's slots are asked for: the app passes its context so labels can come from resources. */
+    private val slotsOf: (Pod) -> List<PodSlot> = { it.slots() },
 ) {
     /** The usable Pods, in registration order. */
     val pods: List<Pod> get() = entries.map { it.pod }
@@ -105,7 +107,7 @@ class PodRegistry(
 
     /** Returns the evaluated and filtered slots declared by [entry] (§7, §10). */
     fun validSlots(entry: PodWithMetadata): List<PodSlot> {
-        val result = runCatching { entry.pod.slots() }
+        val result = runCatching { slotsOf(entry.pod) }
         if (result.isFailure) {
             onCrash?.invoke(entry.pod.id, "Exception in slots(): ${result.exceptionOrNull()?.message}")
             return emptyList()
@@ -209,6 +211,7 @@ class PodRegistry(
             loader: ClassLoader,
             externalPods: List<PodWithMetadata> = emptyList(),
             onCrash: ((podId: String, reason: String) -> Unit)? = null,
+            slotsOf: (Pod) -> List<PodSlot> = { it.slots() },
         ): PodRegistry {
             val problems = mutableListOf<Pair<PodProblem, String>>()
             val builtinPods = providers(loader, problems).flatMap { provider ->
@@ -217,7 +220,7 @@ class PodRegistry(
                     .getOrDefault(emptyList())
             }
             val builtinEntries = builtinPods.map { PodWithMetadata(it, emptySet(), emptySet(), isExternal = false) }
-            return from(builtinEntries + externalPods, problems, onCrash)
+            return from(builtinEntries + externalPods, problems, onCrash, slotsOf)
         }
 
         /** The providers [loader] finds; one that fails to load is noted in [problems] and skipped. */
@@ -240,6 +243,7 @@ class PodRegistry(
             candidates: List<PodWithMetadata>,
             earlier: List<Pair<PodProblem, String>> = emptyList(),
             onCrash: ((podId: String, reason: String) -> Unit)? = null,
+            slotsOf: (Pod) -> List<PodSlot> = { it.slots() },
         ): PodRegistry {
             val problems = earlier.toMutableList()
             val seen = HashSet<String>()
@@ -250,7 +254,7 @@ class PodRegistry(
                     else -> true
                 }
             }
-            return PodRegistry(entries, problems, onCrash)
+            return PodRegistry(entries, problems, onCrash, slotsOf)
         }
     }
 }

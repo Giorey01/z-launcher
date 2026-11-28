@@ -263,10 +263,6 @@ pub struct UserSettings {
     pub launch_screen: LaunchScreen,
     /// Selected app icon pack id (`None` for Default).
     pub app_icon_pack: Option<String>,
-    /// RetroAchievements account integration enabled.
-    pub retroachievements_enabled: bool,
-    /// Discord Rich Presence enabled.
-    pub discord_presence_enabled: bool,
 }
 
 /// Parses the canonical text of a default (they are constants, checked by a test).
@@ -332,8 +328,6 @@ impl UserSettings {
         self.now_playing_idle_seconds = defaults::NOW_PLAYING_IDLE_SECONDS;
         self.launch_screen =
             LaunchScreen::parse_text(defaults::LAUNCH_SCREEN).unwrap_or(LaunchScreen::Hero);
-        self.retroachievements_enabled = defaults::RETROACHIEVEMENTS_ENABLED;
-        self.discord_presence_enabled = defaults::DISCORD_PRESENCE_ENABLED;
         self
     }
 
@@ -396,8 +390,6 @@ impl UserSettings {
             now_playing_idle_seconds: 0,
             launch_screen: LaunchScreen::Hero,
             app_icon_pack: None,
-            retroachievements_enabled: false,
-            discord_presence_enabled: false,
         }
     }
 }

@@ -32,6 +32,12 @@ interface Pod {
     /** The slots this Pod declares for host surfaces (§7). */
     fun slots(): List<PodSlot> = emptyList()
 
+    /**
+     * The slots with the app's [context], for a Pod whose labels come from resources of the app (a built-in Pod).
+     * The host calls this one; the default is [slots], so a Pod written against the first form keeps working.
+     */
+    fun slots(context: Context): List<PodSlot> = slots()
+
     /** Content entry point for routes opened by the host. Delegates to [Content] for v1 backwards compatibility. */
     @Composable
     fun Content(host: PodHost, route: PodRoute) {

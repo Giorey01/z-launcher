@@ -294,7 +294,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val packages = zl.apps.list().map { it.packageName }
                 handle(game, zl.core.call { it.planLaunch(game.id, packages) }, displayId)
                 // The reading before the session, to tell afterwards what it unlocked (RF-55).
-                AchievementsWatcher.beforeSession(game.id)
+                AchievementsWatcher.beforeSession(this@AppViewModel, game.id)
             } catch (e: CoreException) {
                 message = e.toMessage()
             }

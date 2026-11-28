@@ -66,10 +66,10 @@ class BuiltinPodProviderTest {
     fun savesPodDeclaresTheVaultEntryAndTheGameTab() {
         val pod = SavesPod()
         assertEquals("builtin.saves", pod.id)
-        val slots = pod.slots()
+        val slots = pod.slotsLabeled("Saves")
         assertTrue(slots.any { it is PodSlot.StartMenu && it.route == PodRoute("main") })
         assertTrue(slots.any { it is PodSlot.GameTab })
-        val registry = PodRegistry.from(listOf(PodWithMetadata(pod, emptySet(), emptySet(), isExternal = false)))
+        val registry = PodRegistry.from(listOf(PodWithMetadata(pod, emptySet(), emptySet(), isExternal = false)), slotsOf = { pod.slotsLabeled("Saves") })
         assertEquals(1, registry.validSlots(registry.entries.single()).filterIsInstance<PodSlot.GameTab>().size)
     }
 
@@ -88,7 +88,7 @@ class BuiltinPodProviderTest {
 
     @Test
     fun achievementsPodDeclaresTheTabTheBadgeAndTheAccountRow() {
-        val slots = AchievementsPod().slots()
+        val slots = AchievementsPod().slotsWith { null }
         assertTrue(slots.any { it is PodSlot.GameTab && it.label == "Achievements" })
         assertTrue(slots.any { it is PodSlot.GameBadge })
         assertTrue(slots.any { it is PodSlot.SettingsSection && it.route == PodRoute("account") })

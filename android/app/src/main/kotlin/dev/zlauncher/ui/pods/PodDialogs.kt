@@ -154,7 +154,7 @@ private fun PodActionsDialog(app: AppViewModel, pod: InstalledPodView, manager: 
     PodDialog(pod.name, close, maxWidth = 420.dp) {
         val wide = Modifier.fillMaxWidth()
         if (pod.state == "active" && loaded != null) {
-            val route = loaded.pod.slots().filterIsInstance<PodSlot.StartMenu>().firstOrNull()?.route ?: PodRoute("main")
+            val route = app.zl.pods.validSlots(loaded).filterIsInstance<PodSlot.StartMenu>().firstOrNull()?.route ?: PodRoute("main")
             PadButton(stringResource(R.string.pod_open), { close(); app.open(Screen.Pod(pod.id, route)) }, wide.focusRequester(first))
         }
         val firstOr = if (pod.state == "active" && loaded != null) wide else wide.focusRequester(first)

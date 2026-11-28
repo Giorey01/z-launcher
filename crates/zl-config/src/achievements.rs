@@ -31,7 +31,3 @@ pub const NEWS_MAX_TITLES: usize = 3;
 
 /// Site of the Steam Web API (no trailing slash).
 pub const STEAM_API_BASE_URL: &str = "https://api.steampowered.com";
-
-/// Where Steam serves achievement icons (the schema gives a full address already; this is used when it gives only a hash).
-pub const STEAM_ICON_BASE_URL: &str =
-    "https://cdn.cloudflare.steamstatic.com/steamcommunity/public/images/apps";

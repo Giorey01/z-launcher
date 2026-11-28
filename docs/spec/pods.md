@@ -290,6 +290,7 @@ interface Pod {
     val icon: ImageVector
     fun title(context: Context): String
     fun slots(): List<PodSlot>                       // §7
+    fun slots(context: Context): List<PodSlot>       // il host chiama questa; di default è slots()
     @Composable fun Content(host: PodHost, route: PodRoute)
 }
 interface PodProvider { fun pods(): List<Pod> }      // costruttore pubblico senza argomenti

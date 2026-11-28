@@ -5,13 +5,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.zlauncher.R
-import dev.zlauncher.ZLauncherApp
 import dev.zlauncher.core.nativecore.CoreException
 import dev.zlauncher.core.nativecore.GameSaves
 import dev.zlauncher.core.nativecore.SaveEmulator
 import dev.zlauncher.core.nativecore.SaveScope
 import dev.zlauncher.core.nativecore.ScopeRef
 import dev.zlauncher.core.nativecore.Vault
+import dev.zlauncher.pods.builtin.builtinServices
 import java.io.File
 import java.io.InputStream
 import kotlinx.coroutines.CoroutineScope
@@ -72,8 +72,8 @@ class SavesState(
     /** The application context. */
     private val appContext = context.applicationContext
 
-    /** The app, for the core. */
-    private val app = appContext as ZLauncherApp
+    /** The services of the launcher for built-in Pods. */
+    private val services = appContext.builtinServices()
 
     /** The saves of the game, for the tab; `null` until read. */
     var game by mutableStateOf<GameSaves?>(null)
@@ -95,7 +95,7 @@ class SavesState(
         private set
 
     /** The installed packages the core looks the emulators up in. */
-    private suspend fun packages(): List<String> = app.apps.list().map { it.packageName }
+    private suspend fun packages(): List<String> = services.installedPackages()
 
     /** Reads the data again. */
     fun reload() {
@@ -106,8 +106,8 @@ class SavesState(
     suspend fun load() {
         guarded {
             val packages = packages()
-            auto = app.core.call { it.savesAutoSnapshot() }
-            if (gameId != null) game = app.core.call { it.gameSaves(gameId, packages) } else vault = app.core.call { it.savesVault(packages) }
+            auto = services.core.call { it.savesAutoSnapshot() }
+            if (gameId != null) game = services.core.call { it.gameSaves(gameId, packages) } else vault = services.core.call { it.savesVault(packages) }
         }
     }
 
@@ -126,7 +126,7 @@ class SavesState(
     /** Takes a snapshot of [ref]. */
     fun snapshot(ref: ScopeRef) = act(find(ref)?.emulatorName.orEmpty()) {
         val packages = packages()
-        val out = app.core.call { it.snapshotScope(ref, packages, null) }
+        val out = services.core.call { it.snapshotScope(ref, packages, null) }
         notify(
             appContext.getString(
                 when (out.status) {
@@ -142,28 +142,28 @@ class SavesState(
     /** Restores the version [id]. */
     fun restore(id: Long) = act(nameOfVersion(id)) {
         val packages = packages()
-        val report = app.core.call { it.restoreSnapshot(id, packages) }
+        val report = services.core.call { it.restoreSnapshot(id, packages) }
         notify(appContext.getString(if (report.safetySnapshot != null) R.string.saves_done_restored else R.string.saves_done_restored_plain))
     }
 
     /** Pins or unpins the version [id]. */
-    fun pin(id: Long, pinned: Boolean) = act { app.core.call { it.pinSnapshot(id, pinned) } }
+    fun pin(id: Long, pinned: Boolean) = act { services.core.call { it.pinSnapshot(id, pinned) } }
 
     /** Deletes the version [id]. */
     fun delete(id: Long) = act {
-        app.core.call { it.deleteSnapshot(id) }
+        services.core.call { it.deleteSnapshot(id) }
         notify(appContext.getString(R.string.saves_done_deleted))
     }
 
     /** Exports the version [id] as a ZIP. */
     fun exportZip(id: Long) = act {
-        val path = app.core.call { it.exportSnapshotZip(id) }
+        val path = services.core.call { it.exportSnapshotZip(id) }
         notify(appContext.getString(R.string.saves_done_exported, path))
     }
 
     /** Exports the files of the version [id]. */
     fun exportRaw(id: Long) = act {
-        val path = app.core.call { it.exportSnapshotRaw(id) }
+        val path = services.core.call { it.exportSnapshotRaw(id) }
         notify(appContext.getString(R.string.saves_done_exported, path))
     }
 
@@ -171,7 +171,7 @@ class SavesState(
     fun importZip(input: InputStream, ref: ScopeRef?) = act {
         val file = copyToCache(input, "saves-import.zip")
         try {
-            app.core.call { it.importSavesZip(file.path, ref) }
+            services.core.call { it.importSavesZip(file.path, ref) }
         } finally {
             file.delete()
         }
@@ -184,7 +184,7 @@ class SavesState(
         val file = File(dir, name.substringAfterLast('/'))
         input.use { src -> file.outputStream().use { src.copyTo(it) } }
         try {
-            app.core.call { it.importSavesRaw(file.path, ref) }
+            services.core.call { it.importSavesRaw(file.path, ref) }
         } finally {
             dir.deleteRecursively()
         }
@@ -192,13 +192,13 @@ class SavesState(
     }
 
     /** Sets (or with `null` removes) the folder chosen for [emulator]. */
-    fun setFolder(emulator: String, path: String?) = act { app.core.call { it.setSaveFolder(emulator, path) } }
+    fun setFolder(emulator: String, path: String?) = act { services.core.call { it.setSaveFolder(emulator, path) } }
 
     /** Turns the snapshot at the end of a game on or off. */
-    fun toggleAuto() = act { app.core.call { it.setSavesAutoSnapshot(!auto) } }
+    fun toggleAuto() = act { services.core.call { it.setSavesAutoSnapshot(!auto) } }
 
-    /** The app, for the screens that start Android activities. */
-    fun application(): ZLauncherApp = app
+    /** Asks for the Shizuku permission and reads the data again when it is answered. */
+    fun requestShizuku() = services.requestShizukuPermission { reload() }
 
     /** Copies [input] to a file of the cache. */
     private suspend fun copyToCache(input: InputStream, name: String): File = withContext(Dispatchers.IO) {

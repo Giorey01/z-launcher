@@ -176,11 +176,6 @@ impl Core {
         Ok(self.service().set_hidden(game_id, hidden)?)
     }
 
-    /// Whether a game is hidden.
-    pub fn is_hidden(&self, game_id: i64) -> Res<bool> {
-        Ok(self.service().game_flags(game_id)?.hidden)
-    }
-
     /// The Activity tab of a game at `now` (Unix seconds) in a time zone `utc_offset` seconds
     /// east of UTC.
     pub fn game_activity(&self, game_id: i64, now: i64, utc_offset: i64) -> Res<GameActivity> {

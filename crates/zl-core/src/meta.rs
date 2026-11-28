@@ -2,7 +2,6 @@
 
 use zl_db::{GameMeta, MetaField};
 use zl_media::display_title;
-use zl_media::gamelist::{export_gamelist, GamelistEntry};
 
 use crate::error::CoreError;
 use crate::types::GameDetails;
@@ -73,47 +72,6 @@ impl Service {
             Some(t) => db.set_meta_override(game_id, MetaField::Title, t)?,
             None => db.clear_meta_override(game_id, MetaField::Title)?,
         }
-        Ok(())
-    }
-
-    /// Sets or clears a user description override for a game.
-    pub fn set_game_description(
-        &self,
-        game_id: i64,
-        description: Option<&str>,
-    ) -> Result<(), CoreError> {
-        let db = self.db();
-        db.game(game_id)?.ok_or(CoreError::NotFound)?;
-        match description.map(str::trim).filter(|s| !s.is_empty()) {
-            Some(d) => db.set_meta_override(game_id, MetaField::Description, d)?,
-            None => db.clear_meta_override(game_id, MetaField::Description)?,
-        }
-        Ok(())
-    }
-
-    /// Exports library games of a platform to an ES-DE gamelist.xml file.
-    pub fn export_esde_gamelist(&self, platform_id: &str, out_path: &str) -> Result<(), CoreError> {
-        let games = self.db().list_games_by_platform(platform_id)?;
-        let mut entries = Vec::new();
-        for g in games {
-            let meta = self.db().game_meta(g.id)?.unwrap_or_default();
-            entries.push(GamelistEntry {
-                path: g.path,
-                name: Some(g.title),
-                desc: meta.description,
-                image: None,
-                marquee: None,
-                video: None,
-                release_date: meta.release_date,
-                developer: meta.developer,
-                publisher: meta.publisher,
-                genre: meta.genres,
-                players: meta.players.map(|p| p.to_string()),
-                rating: meta.rating.map(|r| r / 5.0),
-            });
-        }
-        let xml = export_gamelist(&entries).map_err(|_| CoreError::Io)?;
-        std::fs::write(out_path, xml).map_err(|_| CoreError::Io)?;
         Ok(())
     }
 }

@@ -22,7 +22,7 @@ import dev.zlauncher.ui.art.ArtResolver
 import dev.zlauncher.ui.theme.ThemeStore
 import dev.zlauncher.pods.PodLoader
 import dev.zlauncher.pods.PodRegistry
-import dev.zlauncher.pods.builtin.BuiltinCore
+import dev.zlauncher.pods.builtin.BuiltinServices
 import dev.zlauncher.saves.AppSaveFiles
 import dev.zlauncher.saves.SystemSaveEnvironment
 import dev.zlauncher.saves.shizuku.ShizukuClient
@@ -39,9 +39,9 @@ import kotlinx.coroutines.runBlocking
  * list, the theme, the art resolver, the sounds) and the view-model store, so the launcher's state
  * outlives its activities and is the same on both displays.
  */
-class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner {
+class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner, BuiltinServices {
     /** The Rust core, opened lazily on the first call. */
-    lateinit var core: CoreProvider
+    override lateinit var core: CoreProvider
         private set
 
     /** The optional Shizuku connection of the saves vault. */
@@ -90,7 +90,6 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner {
         super.onCreate()
         shizuku = ShizukuClient(this)
         core = CoreProvider(filesDir, KeystoreSecrets(this), AppSaveFiles(SystemSaveEnvironment(Storage::hasAllFilesAccess, shizuku)))
-        BuiltinCore.provider = core
         apps = InstalledApps(packageManager)
         recent = RecentApps(this)
         art = ArtResolver(core)
@@ -132,8 +131,12 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner {
             }.getOrDefault(emptyList())
         }
         val loadResult = loader.loadExternalPods(activePods, onCrash)
-        pods = PodRegistry.load(classLoader, loadResult.externalPods, onCrash)
+        pods = PodRegistry.load(classLoader, loadResult.externalPods, onCrash) { it.slots(this) }
     }
+
+    override suspend fun installedPackages(): List<String> = apps.list().map { it.packageName }
+
+    override fun requestShizukuPermission(then: () -> Unit) = shizuku.requestPermission { then() }
 
     /** The image loader of the whole app: decodes animated GIF and WebP too. */
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)

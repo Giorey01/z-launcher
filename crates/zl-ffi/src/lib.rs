@@ -80,12 +80,6 @@ pub fn suggested_rom_folder() -> String {
     zl_config::app::SUGGESTED_ROM_FOLDER.to_string()
 }
 
-/// Number of dock slots (the "All apps" button included), from the shared configuration.
-#[uniffi::export]
-pub fn dock_slots() -> u32 {
-    u32::try_from(zl_config::app::DOCK_SLOTS).unwrap_or(u32::MAX)
-}
-
 /// The tracks of the theme's music to play now, in order (empty when music is off):
 /// `minute_of_day` is the local time, `seed` varies a shuffled playlist between sessions.
 #[uniffi::export]
@@ -186,12 +180,6 @@ mod tests {
             path_of_saf_tree(tree.unwrap_or_default()).as_deref(),
             Some("/storage/emulated/0/Games")
         );
-    }
-
-    /// The dock size crosses the boundary unchanged.
-    #[test]
-    fn dock_slots_come_from_config() {
-        assert_eq!(dock_slots() as usize, zl_config::app::DOCK_SLOTS);
     }
 
     /// The default pod index URL comes from the configuration crate.

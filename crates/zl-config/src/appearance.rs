@@ -184,7 +184,3 @@ pub const NOW_PLAYING_IDLE_RANGE: (u16, u16) = (3, 120);
 /// Default display a game starts on in the dual-screen mode: `HERO` (the big screen), so the
 /// small screen can show the now playing screen.
 pub const LAUNCH_SCREEN: &str = "HERO";
-/// Default for RetroAchievements integration.
-pub const RETROACHIEVEMENTS_ENABLED: bool = false;
-/// Default for Discord presence integration.
-pub const DISCORD_PRESENCE_ENABLED: bool = false;

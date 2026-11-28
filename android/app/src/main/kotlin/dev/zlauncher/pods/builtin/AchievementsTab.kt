@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import dev.zlauncher.core.CoreProvider
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -89,11 +90,12 @@ private sealed interface TabState {
 /** The tab of a game's sheet (RF-32, RF-54, RF-56): the achievements, or why there are none and what to do. */
 @Composable
 fun AchievementsTab(host: PodHost, game: GameEntry) {
+    val core = LocalContext.current.builtinServices().core
     var refresh by remember { mutableIntStateOf(0) }
     val language = remember { steamLanguage(Locale.getDefault().language) }
     val state by produceState<TabState>(TabState.Loading, game.id, refresh, AchievementsState.version) {
         // The cache answers when the tab opens; the Refresh button asks the service again.
-        value = TabState.Ready(read(game, language, force = refresh > 0))
+        value = TabState.Ready(read(core, game, language, force = refresh > 0))
     }
     val memory = remember(game.id) { FocusMemory() }
     when (val current = state) {
@@ -103,8 +105,8 @@ fun AchievementsTab(host: PodHost, game: GameEntry) {
 }
 
 /** The reading of the core; a failure of the core is shown as the service being out of reach. */
-private suspend fun read(game: GameEntry, language: String, force: Boolean): AchievementsView =
-    runCatching { BuiltinCore.call { it.achievements(game.id, language, force) } }.getOrNull()
+private suspend fun read(core: CoreProvider, game: GameEntry, language: String, force: Boolean): AchievementsView =
+    runCatching { core.call { it.achievements(game.id, language, force) } }.getOrNull()
         ?: AchievementsView(null, AchievementsProblem.OFFLINE, null)
 
 /** A line of text in the middle of the tab. */

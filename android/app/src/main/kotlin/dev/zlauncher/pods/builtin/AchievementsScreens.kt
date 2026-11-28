@@ -28,7 +28,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import dev.zlauncher.core.CoreProvider
 import androidx.compose.ui.unit.sp
 import dev.zlauncher.R
 import dev.zlauncher.core.nativecore.AchievementsProblem
@@ -67,7 +69,8 @@ object AchievementsState {
 fun RaAccountScreen(host: PodHost) {
     val theme = LocalZTheme.current
     val scope = rememberCoroutineScope()
-    val stored by produceAccount()
+    val core = LocalContext.current.builtinServices().core
+    val stored by produceAccount(core)
     var user by remember(stored) { mutableStateOf(stored?.user.orEmpty()) }
     var key by remember { mutableStateOf("") }
     var status by remember { mutableStateOf<Int?>(null) }
@@ -80,7 +83,7 @@ fun RaAccountScreen(host: PodHost) {
         if (canSave && !checking) {
             checking = true
             scope.launch {
-                status = saveAccount(user.trim(), key.trim().ifEmpty { null })
+                status = saveAccount(core, user.trim(), key.trim().ifEmpty { null })
                 checking = false
                 if (status == null) host.close()
             }
@@ -92,7 +95,7 @@ fun RaAccountScreen(host: PodHost) {
             AccountFields(user, key, hasKey, first, save) { u, k -> user = u; key = k; status = null }
             status?.let { Text(stringResource(it), color = theme.accentStart, fontSize = 14.sp) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                if (hasKey) PadButton(stringResource(R.string.ach_acc_remove), { scope.launch { removeAccount(); host.close() } })
+                if (hasKey) PadButton(stringResource(R.string.ach_acc_remove), { scope.launch { removeAccount(core); host.close() } })
                 PadButton(stringResource(R.string.cancel), host::close)
                 PadButton(stringResource(if (checking) R.string.ach_acc_checking else R.string.ach_acc_save), save)
             }
@@ -102,8 +105,8 @@ fun RaAccountScreen(host: PodHost) {
 
 /** The stored account, read once off the main thread. */
 @Composable
-private fun produceAccount() = androidx.compose.runtime.produceState<RaAccount?>(null) {
-    value = runCatching { BuiltinCore.call { it.raAccount() } }.getOrNull()
+private fun produceAccount(core: CoreProvider) = androidx.compose.runtime.produceState<RaAccount?>(null) {
+    value = runCatching { core.call { it.raAccount() } }.getOrNull()
 }
 
 /** The user name field (it takes the focus first) and the key field; [onEdit] gets both values after a change. */
@@ -137,10 +140,10 @@ private fun AccountFields(
 }
 
 /** Stores the account and checks it; the text to show under the fields, or `null` when it works. */
-private suspend fun saveAccount(user: String, key: String?): Int? = try {
-    BuiltinCore.call { it.setRaAccount(user, key) }
+private suspend fun saveAccount(core: CoreProvider, user: String, key: String?): Int? = try {
+    core.call { it.setRaAccount(user, key) }
     AchievementsState.changed()
-    when (BuiltinCore.call { it.checkRaAccount() }) {
+    when (core.call { it.checkRaAccount() }) {
         null -> null
         AchievementsProblem.KEY_REFUSED, AchievementsProblem.NO_ACCOUNT -> R.string.ach_acc_refused
         else -> R.string.ach_acc_unreachable
@@ -152,8 +155,8 @@ private suspend fun saveAccount(user: String, key: String?): Int? = try {
 }
 
 /** Forgets the stored account. */
-private suspend fun removeAccount() {
-    runCatching { BuiltinCore.call { it.setRaAccount("", "") } }
+private suspend fun removeAccount(core: CoreProvider) {
+    runCatching { core.call { it.setRaAccount("", "") } }
     AchievementsState.changed()
 }
 
@@ -166,6 +169,7 @@ private suspend fun removeAccount() {
 fun MatchScreen(host: PodHost, route: PodRoute) {
     val theme = LocalZTheme.current
     val scope = rememberCoroutineScope()
+    val core = LocalContext.current.builtinServices().core
     val gameId = route.args["gameId"]?.toLongOrNull() ?: return
     var query by remember { mutableStateOf(route.args["title"].orEmpty()) }
     var hits by remember { mutableStateOf<List<RaGameHit>?>(null) }
@@ -177,7 +181,7 @@ fun MatchScreen(host: PodHost, route: PodRoute) {
         if (query.isNotBlank() && !searching) {
             searching = true
             scope.launch {
-                val found = runCatching { BuiltinCore.call { it.raSearch(gameId, query.trim()) } }
+                val found = runCatching { core.call { it.raSearch(gameId, query.trim()) } }
                 hits = found.getOrNull()
                 failed = found.isFailure
                 searching = false
@@ -196,9 +200,9 @@ fun MatchScreen(host: PodHost, route: PodRoute) {
             keyboardActions = KeyboardActions(onSearch = { search() }),
         )
         if (failed) Text(stringResource(R.string.ach_match_failed), color = theme.accentStart, fontSize = 14.sp)
-        Hits(hits, gameId, host)
+        Hits(core, hits, gameId, host)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-            PadButton(stringResource(R.string.ach_match_forget), { scope.launch { forget(gameId); host.close() } })
+            PadButton(stringResource(R.string.ach_match_forget), { scope.launch { forget(core, gameId); host.close() } })
             PadButton(stringResource(R.string.cancel), host::close)
             PadButton(stringResource(if (searching) R.string.ach_match_searching else R.string.ach_match_search), search)
         }
@@ -207,7 +211,7 @@ fun MatchScreen(host: PodHost, route: PodRoute) {
 
 /** The games the search found; A on one matches the game with it. */
 @Composable
-private fun Hits(hits: List<RaGameHit>?, gameId: Long, host: PodHost) {
+private fun Hits(core: CoreProvider, hits: List<RaGameHit>?, gameId: Long, host: PodHost) {
     val theme = LocalZTheme.current
     val scope = rememberCoroutineScope()
     if (hits != null && hits.isEmpty()) {
@@ -215,7 +219,7 @@ private fun Hits(hits: List<RaGameHit>?, gameId: Long, host: PodHost) {
     }
     Column(Modifier.heightIn(max = 260.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (hit in hits.orEmpty().take(MAX_SHOWN_HITS)) {
-            PadTile({ scope.launch { match(gameId, hit.id, host) } }, Modifier.fillMaxWidth()) {
+            PadTile({ scope.launch { match(core, gameId, hit.id, host) } }, Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(hit.title, Modifier.weight(1f), color = theme.textPrimary, fontSize = 15.sp, maxLines = 1)
                     Text(stringResource(R.string.ach_match_count, hit.achievements.toInt()), color = theme.textSecondary, fontSize = 12.sp)
@@ -229,14 +233,14 @@ private fun Hits(hits: List<RaGameHit>?, gameId: Long, host: PodHost) {
 private const val MAX_SHOWN_HITS = 6
 
 /** Matches the game with the RetroAchievements game [raGameId], tells the user and leaves the screen. */
-private suspend fun match(gameId: Long, raGameId: Long, host: PodHost) {
-    val saved = runCatching { BuiltinCore.call { it.raMatch(gameId, raGameId) } }.isSuccess
+private suspend fun match(core: CoreProvider, gameId: Long, raGameId: Long, host: PodHost) {
+    val saved = runCatching { core.call { it.raMatch(gameId, raGameId) } }.isSuccess
     AchievementsState.changed()
     if (saved) host.close()
 }
 
 /** Drops the match of a game so the hash decides again. */
-private suspend fun forget(gameId: Long) {
-    runCatching { BuiltinCore.call { it.raMatch(gameId, null) } }
+private suspend fun forget(core: CoreProvider, gameId: Long) {
+    runCatching { core.call { it.raMatch(gameId, null) } }
     AchievementsState.changed()
 }

@@ -1,11 +1,13 @@
-//! Online game art and metadata. SteamGridDB gives covers, heroes and logos
+//! Online game art and metadata: the fill policy and matching rules (the orchestrator that runs them
+//! is in `zl-core`) and one module per source under `sources`. SteamGridDB gives covers, heroes and logos
 //! (`sources::steamgriddb`); libretro-database gives names, year, developer, publisher and genre by
 //! ROM digest, offline once downloaded (`sources::libretro`); HowLongToBeat gives the times to
 //! beat a game (`sources::hltb`); ScreenScraper gives texts and art by digest and file name
 //! (`sources::screenscraper`); Switch games get text and art without an account from titledb and
 //! Nintendo of Europe's store search (`sources::switch`); GameTDB gives Wii, GameCube, Wii U, DS,
-//! 3DS and PlayStation 3 games their texts by the game id of the disc (`sources::gametdb`). Text metadata also comes from ES-DE
-//! `gamelist.xml` files, read by `zl-media`.
+//! 3DS and PlayStation 3 games their texts by the game id of the disc (`sources::gametdb`); the
+//! libretro thumbnail server gives covers by name (`sources::thumbnails`). Text metadata also comes
+//! from ES-DE `gamelist.xml` files, read by `zl-media`.
 
 #![warn(
     missing_docs,

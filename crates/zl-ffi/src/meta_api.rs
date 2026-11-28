@@ -212,11 +212,4 @@ impl Core {
     pub fn set_game_title(&self, game_id: i64, title: Option<String>) -> Res<()> {
         Ok(self.service().set_game_title(game_id, title.as_deref())?)
     }
-
-    /// Sets or clears a custom synopsis/description for a game.
-    pub fn set_game_description(&self, game_id: i64, description: Option<String>) -> Res<()> {
-        Ok(self
-            .service()
-            .set_game_description(game_id, description.as_deref())?)
-    }
 }

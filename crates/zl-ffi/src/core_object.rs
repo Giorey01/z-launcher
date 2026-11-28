@@ -143,11 +143,6 @@ impl Core {
         Ok(self.svc.set_platform_default(&platform, profile.as_ref())?)
     }
 
-    /// The emulator profile set on one game.
-    pub fn game_emulator(&self, game_id: i64) -> Res<Option<ProfileRef>> {
-        Ok(self.svc.game_emulator(game_id)?.map(Into::into))
-    }
-
     /// Sets or clears the emulator profile of one game.
     pub fn set_game_emulator(&self, game_id: i64, profile: Option<ProfileRef>) -> Res<()> {
         let profile = profile.map(Into::into);
