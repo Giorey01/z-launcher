@@ -2092,6 +2092,7 @@ dependencies = [
  "thiserror",
  "uniffi",
  "zip",
+ "zl-achievements",
  "zl-archive",
  "zl-config",
  "zl-core",

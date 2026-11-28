@@ -9,6 +9,7 @@ license.workspace = true
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
+zl-achievements = { path = "../zl-achievements" }
 zl-archive = { path = "../zl-archive" }
 zl-config = { path = "../zl-config" }
 zl-core = { path = "../zl-core" }

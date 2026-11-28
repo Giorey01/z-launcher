@@ -97,3 +97,8 @@ pub fn console_of(platform_id: &str) -> Option<u32> {
         .find(|(id, _)| *id == platform_id)
         .map(|(_, console)| *console)
 }
+
+/// The ids of the platforms that have a RetroAchievements console.
+pub fn platforms() -> impl Iterator<Item = &'static str> {
+    CONSOLES.iter().map(|(id, _)| *id)
+}

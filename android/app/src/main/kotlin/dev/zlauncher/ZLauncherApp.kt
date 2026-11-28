@@ -20,6 +20,7 @@ import dev.zlauncher.ui.art.ArtResolver
 import dev.zlauncher.ui.theme.ThemeStore
 import dev.zlauncher.pods.PodLoader
 import dev.zlauncher.pods.PodRegistry
+import dev.zlauncher.pods.builtin.BuiltinCore
 import dev.zlauncher.sessions.SessionTracker
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -76,6 +77,7 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner {
     override fun onCreate() {
         super.onCreate()
         core = CoreProvider(filesDir, KeystoreSecrets(this))
+        BuiltinCore.provider = core
         apps = InstalledApps(packageManager)
         recent = RecentApps(this)
         art = ArtResolver(core)
