@@ -30,3 +30,9 @@
 -keep class coil.** { *; }
 -keep class okhttp3.** { *; }
 -keep class okio.** { *; }
+
+# Shizuku (optional access to Android/data for the saves vault): the user service is created by the
+# Shizuku server in another process by its class name, and the AIDL stubs are found by name.
+-keep class dev.zlauncher.saves.shizuku.** { *; }
+-keep class rikka.shizuku.** { *; }
+-dontwarn rikka.shizuku.**

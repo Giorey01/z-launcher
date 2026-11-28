@@ -96,7 +96,7 @@ Ciò che il launcher deve offrire perché le funzioni più grandi stiano nei Pod
 | RF-78 | Estensioni | Slot tab nella scheda del gioco: un Pod aggiunge una tab con il suo contenuto | 0.1 | Fatto (`GameTab`, API 3) |
 | RF-79 | Estensioni | Slot badge: un Pod mostra un dato breve sulla scheda e sulla tile del gioco (per esempio "12/40") | 1.0 | Parziale: badge nella scheda; sulla tile no |
 | RF-80 | Estensioni | Avviso del Pod con un suono del tema, anche al rientro da una sessione | 0.1 | Fatto (`PodHost.toast` con suono; `GameEnded` inviato al rientro) |
-| RF-81 | Estensioni | Accesso dei Pod alle cartelle degli emulatori (dati e salvataggi), con il permesso dichiarato nel manifest. Agnostico: le posizioni stanno nel database degli emulatori (RF-07), con una cartella scelta dall'utente come ripiego; `Android/data` (Dolphin, Eden, Cemu, Vita3K, AetherSX2 sul Thor) attraverso Shizuku, opzionale; senza, l'emulatore è "non raggiungibile" | 1.0 |  |
+| RF-81 | Estensioni | Accesso dei Pod alle cartelle degli emulatori (dati e salvataggi), con il permesso dichiarato nel manifest. Agnostico: le posizioni stanno nel database degli emulatori (RF-07), con una cartella scelta dall'utente come ripiego; `Android/data` (Dolphin, Eden, Cemu, Vita3K, AetherSX2 sul Thor) attraverso Shizuku, opzionale; senza, l'emulatore è "non raggiungibile" | 1.0 | Fatto, da provare sul Thor |
 | RF-82 | Estensioni | Servizio delle sessioni multimediali di Android: elenco dei lettori attivi, titolo, copertina, comandi | 1.0 |  |
 | RF-83 | Estensioni | La musica del launcher cede il passo quando un Pod o un'altra app riproduce audio | 1.0 |  |
 
@@ -111,11 +111,11 @@ Pod pubblici che vivono in questa repo e usano lo stesso contratto dei Pod ester
 | RF-54 | Achievements | Trofei, percentuale, Hardcore e Softcore; abbinamento manuale | 1.0 |  |
 | RF-55 | Achievements | Avviso con suono al rientro dalla sessione (RF-80) | 1.0 |  |
 | RF-56 | Achievements | Achievement Steam dall'appid | 1.0 |  |
-| RF-33 | Saves | Tab Saves nella scheda del gioco (slot RF-78) | 1.0 |  |
-| RF-57 | Saves | Posizione dei salvataggi per emulatore, nei dati del Pod | 1.0 |  |
-| RF-58 | Saves | Snapshot versionati con SHA-256, versioni fissate, snapshot a fine sessione | 1.0 |  |
-| RF-59 | Saves | Ripristino sicuro (backup prima di sovrascrivere); import ed export ZIP o grezzi | 1.0 |  |
-| RF-60 | Saves | Vault con vista per console; avviso per gli emulatori non raggiungibili | 1.0 |  |
+| RF-33 | Saves | Tab Saves nella scheda del gioco (slot RF-78) | 1.0 | Fatto, da provare sul Thor |
+| RF-57 | Saves | Posizione dei salvataggi per emulatore, nei dati del Pod | 1.0 | Fatto, da provare sul Thor |
+| RF-58 | Saves | Snapshot versionati con SHA-256, versioni fissate, snapshot a fine sessione | 1.0 | Fatto, da provare sul Thor |
+| RF-59 | Saves | Ripristino sicuro (backup prima di sovrascrivere); import ed export ZIP o grezzi | 1.0 | Fatto, da provare sul Thor |
+| RF-60 | Saves | Vault con vista per console; avviso per gli emulatori non raggiungibili | 1.0 | Fatto, da provare sul Thor |
 | RF-84 | Media | Controllo di Spotify, YouTube Music e altri lettori dalle sessioni multimediali (RF-82): titolo, copertina, play, pausa, avanti | 1.0 |  |
 | RF-85 | Media | Mini player nella barra della Home (slot `StatusWidget`) e widget Musica (RF-64) | 1.0 |  |
 | RF-42 | Log | Pod Log: totali, calendario, classifica | 0.1 | Fatto (Pod integrato `builtin.log` con totali, classifica giochi e avvio) |

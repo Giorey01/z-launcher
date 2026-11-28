@@ -152,10 +152,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             return true
         }
         // A dialog of the Pod screen or a settings subpage closes before the screen does.
-        val handledInside = (top == Screen.Settings && settings.closeEditor()) ||
-            (top == Screen.PodManagement && podManager.dismissDialog()) ||
-            (top == Screen.Settings && settings.pop()) ||
-            (top is Screen.GameInfo && infoTabs.dismissDialog())
+        val handledInside = dev.zlauncher.pods.builtin.saves.SavesBack.dismiss() || closedInside(top)
         val screen = if (handledInside) null else stack.removeLastOrNull()
         if (screen == Screen.Picker) choice = null
         return handledInside || screen != null
@@ -178,6 +175,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val end = zl.sessions.end()
                 if (end is SessionEnd.Recorded) {
                     resumeTick++
+                    dev.zlauncher.pods.builtin.saves.SavesAfterGame.run(this@AppViewModel, end.gameId)
                     podHosts.announceGameEnded(end.gameId, end.seconds) { id ->
                         zl.core.call { core -> core.games(null) }.firstOrNull { it.id == id }
                     }

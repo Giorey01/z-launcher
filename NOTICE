@@ -97,3 +97,11 @@ libretro-thumbnails (https://github.com/libretro-thumbnails/libretro-thumbnails)
   this use should be confirmed with its maintainers. The naming rule and the name matching in
   crates/zl-meta/src/sources/thumbnails are original code; the files in
   fixtures/libretro-thumbnails are hand-written in the same shape.
+
+Shizuku (https://github.com/RikkaApps/Shizuku-API) - Apache License 2.0
+  Copyright (c) RikkaApps
+  Used: the libraries dev.rikka.shizuku:api and dev.rikka.shizuku:provider 13.1.5, to read and
+  write the folders under Android/data (and Android/obb) of the emulators when the user has
+  installed and started the Shizuku app and allowed the launcher to use it. The dependency is
+  optional at run time: without Shizuku those emulators are reported as not reachable and
+  everything else works. Used in android/app/src/main/kotlin/dev/zlauncher/saves.

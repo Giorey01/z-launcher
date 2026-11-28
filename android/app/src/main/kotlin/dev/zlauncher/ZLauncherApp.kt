@@ -20,7 +20,11 @@ import dev.zlauncher.ui.art.ArtResolver
 import dev.zlauncher.ui.theme.ThemeStore
 import dev.zlauncher.pods.PodLoader
 import dev.zlauncher.pods.PodRegistry
+import dev.zlauncher.saves.AppSaveFiles
+import dev.zlauncher.saves.SystemSaveEnvironment
+import dev.zlauncher.saves.shizuku.ShizukuClient
 import dev.zlauncher.sessions.SessionTracker
+import dev.zlauncher.storage.Storage
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +39,10 @@ import kotlinx.coroutines.runBlocking
 class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner {
     /** The Rust core, opened lazily on the first call. */
     lateinit var core: CoreProvider
+        private set
+
+    /** The optional Shizuku connection of the saves vault. */
+    lateinit var shizuku: ShizukuClient
         private set
 
     /** Launcher activities installed on the device and their icons. */
@@ -75,7 +83,8 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner {
     /** Creates the shared objects. */
     override fun onCreate() {
         super.onCreate()
-        core = CoreProvider(filesDir, KeystoreSecrets(this))
+        shizuku = ShizukuClient(this)
+        core = CoreProvider(filesDir, KeystoreSecrets(this), AppSaveFiles(SystemSaveEnvironment(Storage::hasAllFilesAccess, shizuku)))
         apps = InstalledApps(packageManager)
         recent = RecentApps(this)
         art = ArtResolver(core)

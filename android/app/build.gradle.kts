@@ -68,7 +68,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true; buildConfig = true }
+    buildFeatures { compose = true; buildConfig = true; aidl = true }
     // libzl_ffi.so, built by :core:native (cargo-ndk) before the native libraries are merged.
     sourceSets.getByName("main").jniLibs.srcDir(project(":core:native").layout.buildDirectory.dir("jniLibs"))
 }
@@ -96,6 +96,9 @@ dependencies {
     // Store trailers are streamed; newer store pages only offer an HLS playlist.
     implementation(libs.media3.exoplayer.hls)
     implementation(libs.media3.ui)
+    // Shizuku: optional access to Android/data for the saves vault (docs/spec/saves.md §4).
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.android)

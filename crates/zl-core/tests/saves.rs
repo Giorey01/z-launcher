@@ -526,3 +526,55 @@ fn the_folder_the_user_chose_is_used_and_can_be_removed() -> Res {
     );
     Ok(())
 }
+
+#[test]
+fn the_shared_fixture_layout_gives_each_game_exactly_its_files() -> Res {
+    let text = fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../fixtures/saves/layout.json"
+    ))?;
+    let fixture: serde_json::Value = serde_json::from_str(&text)?;
+    let strings = |v: &serde_json::Value| -> Vec<String> {
+        v.as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|s| s.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let dir = tempfile::tempdir()?;
+    let storage = dir.path().join("sdcard");
+    for rom in strings(&fixture["roms"])
+        .iter()
+        .chain(strings(&fixture["files"]).iter())
+    {
+        let path = storage.join(rom);
+        fs::create_dir_all(path.parent().ok_or("no parent")?)?;
+        fs::write(path, rom)?;
+    }
+    let svc = Service::open(&dir.path().join("data"))?;
+    svc.set_save_access(Arc::new(LocalFs::new(&storage.to_string_lossy())));
+    svc.add_root(&storage.join("Games").to_string_lossy(), None)?;
+    svc.scan(&NoProgress)?;
+    let packages = strings(&fixture["packages"]);
+    for case in fixture["cases"].as_array().ok_or("no cases")? {
+        let rom = case["game"].as_str().ok_or("no game")?;
+        let game = svc
+            .games(None)?
+            .into_iter()
+            .find(|g| g.title == rom)
+            .ok_or("game not in the library")?;
+        let saves = svc.game_saves(game.id, &packages)?;
+        for (location, expected) in case["scopes"].as_object().ok_or("no scopes")? {
+            let scope = saves
+                .scopes
+                .iter()
+                .find(|s| &s.scope.location == location)
+                .ok_or("scope missing")?;
+            let found: Vec<String> = scope.files.iter().map(|f| f.path.clone()).collect();
+            assert_eq!(found, strings(expected), "{rom} / {location}");
+        }
+    }
+    Ok(())
+}
