@@ -46,6 +46,13 @@ pub enum CoreError {
     /// An I/O error occurred.
     #[error("io")]
     Io,
+    /// The saves vault failed; `code` is the code of `docs/spec/saves.md` (`SHIZUKU_NOT_RUNNING`,
+    /// `BLOB_CORRUPT`, `NOT_A_SAVES_ZIP`...).
+    #[error("saves {code}")]
+    Saves {
+        /// Stable code of the problem.
+        code: String,
+    },
     /// A Pod operation failed.
     #[error("pod {issues:?}")]
     Pod {
@@ -67,6 +74,7 @@ impl From<ServiceError> for CoreError {
             ServiceError::Theme { code } => CoreError::Theme { code },
             ServiceError::DockFull => CoreError::DockFull,
             ServiceError::Io => CoreError::Io,
+            ServiceError::Saves { code } => CoreError::Saves { code },
             ServiceError::Pod { issues } => CoreError::Pod { issues },
         }
     }

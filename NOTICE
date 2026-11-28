@@ -111,3 +111,11 @@ RetroAchievements (https://retroachievements.org) - web service
   name and API key, which stay in the device's key store. Nothing from the service is shipped in
   this repository. The fixtures in fixtures/achievements/ra are hand-written in the shape of its
   answers. The name and logo of RetroAchievements are not used.
+
+Shizuku (https://github.com/RikkaApps/Shizuku-API) - Apache License 2.0
+  Copyright (c) RikkaApps
+  Used: the libraries dev.rikka.shizuku:api and dev.rikka.shizuku:provider 13.1.5, to read and
+  write the folders under Android/data (and Android/obb) of the emulators when the user has
+  installed and started the Shizuku app and allowed the launcher to use it. The dependency is
+  optional at run time: without Shizuku those emulators are reported as not reachable and
+  everything else works. Used in android/app/src/main/kotlin/dev/zlauncher/saves.

@@ -411,10 +411,46 @@ CREATE TABLE ra_game_lists (
 );
 ";
 
+/// Step 19: the saves vault (RF-58). `save_snapshots` is one version of a scope (a location of an
+/// emulator, for one game or shared), `save_snapshot_files` its files with their SHA-256 (the
+/// content is in the blob store under the app's data folder), `save_folders` the folder the user
+/// chose for an emulator. A game's snapshots go with the game; a shared scope has no game.
+const STEP_19: &str = "
+CREATE TABLE save_snapshots (
+    id INTEGER PRIMARY KEY,
+    emulator_id TEXT NOT NULL,
+    location_id TEXT NOT NULL,
+    game_id INTEGER REFERENCES games(id) ON DELETE CASCADE,
+    platform_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    reason TEXT NOT NULL CHECK (reason IN ('manual','session_end','before_restore','import')),
+    label TEXT,
+    pinned INTEGER NOT NULL DEFAULT 0,
+    digest TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    file_count INTEGER NOT NULL
+);
+CREATE INDEX save_snapshots_scope
+    ON save_snapshots(emulator_id, location_id, game_id, created_at);
+CREATE INDEX save_snapshots_platform ON save_snapshots(platform_id);
+CREATE TABLE save_snapshot_files (
+    snapshot_id INTEGER NOT NULL REFERENCES save_snapshots(id) ON DELETE CASCADE,
+    path TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    mtime_ms INTEGER NOT NULL,
+    PRIMARY KEY (snapshot_id, path)
+) WITHOUT ROWID;
+CREATE TABLE save_folders (
+    emulator_id TEXT PRIMARY KEY,
+    path TEXT NOT NULL
+);
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
-    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18,
+    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19,
 ];
 
 /// Reads the schema version of the open database.

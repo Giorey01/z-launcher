@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 2,
+ "version": 3,
  "sources": [
   "ES-DE (MIT) es_systems.xml / es_find_rules.xml for Android"
  ],
@@ -471,7 +471,42 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{storage}/Game Saves/ps2",
+     "{app_data}/files"
+    ],
+    "verified": false,
+    "note": "Same layout as the emulator it descends from; the folder may be moved in its settings.",
+    "locations": [
+     {
+      "id": "memcards",
+      "kind": "shared",
+      "label": "PS2 memory cards",
+      "dir": "memcards",
+      "include": [
+       "*.ps2",
+       "*.mcd"
+      ],
+      "platforms": [
+       "ps2"
+      ]
+     },
+     {
+      "id": "states",
+      "kind": "shared",
+      "label": "Save states",
+      "dir": "sstates",
+      "include": [
+       "*.p2s"
+      ],
+      "platforms": [
+       "ps2"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "armsx3",
@@ -649,7 +684,10 @@
      "verified_on": "2026-11-24",
      "note": "device: action VIEW"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "lime3ds"
+   }
   },
   {
    "id": "azaharplus",
@@ -699,7 +737,10 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "lime3ds"
+   }
   },
   {
    "id": "c64-emu",
@@ -803,7 +844,25 @@
      "verified_on": "2026-11-24",
      "note": "device: VIEW; the game is the code/*.rpx file"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{app_data}/files"
+    ],
+    "verified": true,
+    "locations": [
+     {
+      "id": "save",
+      "kind": "shared",
+      "label": "All Wii U saves",
+      "dir": "mlc01/usr/save",
+      "include": [],
+      "platforms": [
+       "wiiu"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "citra",
@@ -858,7 +917,10 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "lime3ds"
+   }
   },
   {
    "id": "citra-canary",
@@ -908,7 +970,10 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "lime3ds"
+   }
   },
   {
    "id": "citra-mmj",
@@ -945,7 +1010,10 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "lime3ds"
+   }
   },
   {
    "id": "colem",
@@ -1065,7 +1133,54 @@
      "verified_on": "2026-11-24",
      "note": "device: MainActivity, MAIN, no LEANBACK category (ES-DE has TvMainActivity)"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{app_data}/files"
+    ],
+    "verified": true,
+    "locations": [
+     {
+      "id": "gc",
+      "kind": "shared",
+      "label": "GameCube memory cards and saves",
+      "dir": "GC",
+      "include": [
+       "**/*.raw",
+       "**/*.gci",
+       "**/*.sav"
+      ],
+      "platforms": [
+       "gc"
+      ]
+     },
+     {
+      "id": "wii",
+      "kind": "shared",
+      "label": "Wii saves",
+      "dir": "Wii",
+      "include": [
+       "title/**"
+      ],
+      "platforms": [
+       "wii"
+      ]
+     },
+     {
+      "id": "states",
+      "kind": "shared",
+      "label": "Save states",
+      "dir": "StateSaves",
+      "include": [
+       "*.s*"
+      ],
+      "platforms": [
+       "gc",
+       "wii"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "dolphin-mmjr",
@@ -1121,7 +1236,10 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "dolphin"
+   }
   },
   {
    "id": "dolphin-mmjr2",
@@ -1177,7 +1295,10 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "dolphin"
+   }
   },
   {
    "id": "drastic",
@@ -1227,7 +1348,40 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{storage}/DraStic",
+     "{app_data}/files"
+    ],
+    "verified": false,
+    "locations": [
+     {
+      "id": "saves",
+      "kind": "per_game",
+      "label": "Saves",
+      "dir": "backup",
+      "include": [
+       "{stem}.dsv"
+      ],
+      "platforms": [
+       "nds"
+      ]
+     },
+     {
+      "id": "states",
+      "kind": "per_game",
+      "label": "Save states",
+      "dir": "savestates",
+      "include": [
+       "{stem}*"
+      ],
+      "platforms": [
+       "nds"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "droidarcadia",
@@ -1418,7 +1572,41 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{app_data}/files",
+     "{storage}/duckstation"
+    ],
+    "verified": false,
+    "locations": [
+     {
+      "id": "memcards",
+      "kind": "shared",
+      "label": "PS1 memory cards",
+      "dir": "memcards",
+      "include": [
+       "*.mcd",
+       "*.mcr"
+      ],
+      "platforms": [
+       "psx"
+      ]
+     },
+     {
+      "id": "states",
+      "kind": "shared",
+      "label": "Save states",
+      "dir": "savestates",
+      "include": [
+       "*.sav"
+      ],
+      "platforms": [
+       "psx"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "eden",
@@ -1480,7 +1668,37 @@
      "verified_on": "2026-11-24",
      "note": "device: ROM as SAF URI plus ClipData"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{app_data}/files"
+    ],
+    "verified": true,
+    "locations": [
+     {
+      "id": "save",
+      "kind": "per_game",
+      "label": "Game save",
+      "dir": "nand/user/save",
+      "include": [
+       "**/{title_id}/**"
+      ],
+      "platforms": [
+       "switch"
+      ]
+     },
+     {
+      "id": "all-saves",
+      "kind": "shared",
+      "label": "All Switch saves",
+      "dir": "nand/user/save",
+      "include": [],
+      "platforms": [
+       "switch"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "eden-nightly",
@@ -1542,7 +1760,10 @@
      "verified_on": "2026-11-24",
      "note": "device: ROM as SAF URI plus ClipData"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "eden"
+   }
   },
   {
    "id": "eka2l1",
@@ -1818,7 +2039,28 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{storage}/Flycast",
+     "{app_data}/files"
+    ],
+    "verified": false,
+    "locations": [
+     {
+      "id": "vmu",
+      "kind": "shared",
+      "label": "Dreamcast memory units",
+      "dir": "data",
+      "include": [
+       "vmu_save_*.bin"
+      ],
+      "platforms": [
+       "dreamcast"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "fmsx",
@@ -2737,7 +2979,40 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{app_data}/files"
+    ],
+    "verified": false,
+    "note": "The user folder is chosen by the user in some builds: set it if it is not the default.",
+    "locations": [
+     {
+      "id": "savedata",
+      "kind": "shared",
+      "label": "3DS saves",
+      "dir": "sdmc",
+      "include": [
+       "Nintendo 3DS/**/data/**"
+      ],
+      "platforms": [
+       "n3ds"
+      ]
+     },
+     {
+      "id": "states",
+      "kind": "shared",
+      "label": "Save states",
+      "dir": "states",
+      "include": [
+       "*.cst"
+      ],
+      "platforms": [
+       "n3ds"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "linkboy",
@@ -4959,7 +5234,40 @@
      "source": "es-de+device",
      "verified_on": "2026-11-24"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{storage}/Game Saves"
+    ],
+    "verified": true,
+    "note": "Folder chosen in the emulator's settings; the default of a device is not fixed.",
+    "locations": [
+     {
+      "id": "saves",
+      "kind": "per_game",
+      "label": "Saves",
+      "dir": "",
+      "include": [
+       "{stem}.sav"
+      ],
+      "platforms": [
+       "nds"
+      ]
+     },
+     {
+      "id": "states",
+      "kind": "per_game",
+      "label": "Save states",
+      "dir": "",
+      "include": [
+       "{stem}.ml*"
+      ],
+      "platforms": [
+       "nds"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "melonds-nightly",
@@ -5013,7 +5321,10 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "melonds"
+   }
   },
   {
    "id": "moonlight",
@@ -5434,7 +5745,40 @@
      "verified_on": "2026-11-24",
      "note": "device: AetherSX2 package xyz.aethersx2.android"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{app_data}/files"
+    ],
+    "verified": true,
+    "locations": [
+     {
+      "id": "memcards",
+      "kind": "shared",
+      "label": "PS2 memory cards",
+      "dir": "memcards",
+      "include": [
+       "*.ps2",
+       "*.mcd"
+      ],
+      "platforms": [
+       "ps2"
+      ]
+     },
+     {
+      "id": "states",
+      "kind": "shared",
+      "label": "Save states",
+      "dir": "sstates",
+      "include": [
+       "*.p2s"
+      ],
+      "platforms": [
+       "ps2"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "nethersx2-turnip",
@@ -5490,7 +5834,10 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "nethersx2"
+   }
   },
   {
    "id": "nethersx2-turnip-classic",
@@ -5546,7 +5893,10 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "inherit": "nethersx2"
+   }
   },
   {
    "id": "ngp-emu",
@@ -6144,7 +6494,38 @@
      "source": "es-de+device",
      "verified_on": "2026-11-24"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{storage}/PSP"
+    ],
+    "verified": false,
+    "note": "The memory stick folder is chosen by the user: set it if it is not the default.",
+    "locations": [
+     {
+      "id": "savedata",
+      "kind": "shared",
+      "label": "PSP saves",
+      "dir": "SAVEDATA",
+      "include": [],
+      "platforms": [
+       "psp"
+      ]
+     },
+     {
+      "id": "states",
+      "kind": "shared",
+      "label": "Save states",
+      "dir": "PPSSPP_STATE",
+      "include": [
+       "*.ppst"
+      ],
+      "platforms": [
+       "psp"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "real3doplayer",
@@ -8294,6 +8675,37 @@
       "file": "fuse_libretro_android.so"
      }
     ]
+   },
+   "saves": {
+    "bases": [
+     "{storage}/RetroArch",
+     "{app_data}/files"
+    ],
+    "verified": true,
+    "locations": [
+     {
+      "id": "saves",
+      "kind": "per_game",
+      "label": "Saves",
+      "dir": "saves",
+      "include": [
+       "**/{stem}.srm",
+       "**/{stem}.rtc",
+       "**/{stem}.sav"
+      ],
+      "platforms": []
+     },
+     {
+      "id": "states",
+      "kind": "per_game",
+      "label": "Save states",
+      "dir": "states",
+      "include": [
+       "**/{stem}.state*"
+      ],
+      "platforms": []
+     }
+    ]
    }
   },
   {
@@ -8844,7 +9256,25 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "saves": {
+    "bases": [
+     "{app_data}/files"
+    ],
+    "verified": true,
+    "locations": [
+     {
+      "id": "savedata",
+      "kind": "shared",
+      "label": "All Vita saves",
+      "dir": "vita/ux0/user/00/savedata",
+      "include": [],
+      "platforms": [
+       "psvita"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "watermelonds",

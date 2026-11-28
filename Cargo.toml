@@ -17,6 +17,7 @@ members = [
     "crates/zl-archive",
     "crates/zl-achievements",
     "crates/zl-hash",
+    "crates/zl-saves",
     "crates/zl-ffi",
 ]
 

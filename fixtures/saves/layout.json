@@ -1,0 +1,43 @@
+{
+  "comment": "A device with RetroArch's folders and three games. Read by the Rust test of zl-core (tests/saves.rs) and by SavesCoreTest in Kotlin through the FFI: both must find exactly these files for each game, in this order.",
+  "packages": ["com.retroarch.aarch64"],
+  "roms": ["Games/snes/Zelda.sfc", "Games/snes/Mega*Man.sfc", "Games/gb/Tetris.gb"],
+  "files": [
+    "RetroArch/saves/Zelda.srm",
+    "RetroArch/saves/Zelda.rtc",
+    "RetroArch/saves/zelda 2.srm",
+    "RetroArch/saves/Zelda.srm.bak",
+    "RetroArch/saves/Snes9x/ZELDA.SRM",
+    "RetroArch/saves/Tetris.srm",
+    "RetroArch/saves/Mega*Man.srm",
+    "RetroArch/saves/MegaXXMan.srm",
+    "RetroArch/states/Zelda.state",
+    "RetroArch/states/Zelda.state1",
+    "RetroArch/states/Zelda.state1.png",
+    "RetroArch/states/Zelda 2.state",
+    "RetroArch/states/Tetris.state.auto"
+  ],
+  "cases": [
+    {
+      "game": "Zelda",
+      "scopes": {
+        "saves": ["Snes9x/ZELDA.SRM", "Zelda.rtc", "Zelda.srm"],
+        "states": ["Zelda.state", "Zelda.state1", "Zelda.state1.png"]
+      }
+    },
+    {
+      "game": "Mega*Man",
+      "scopes": {
+        "saves": ["Mega*Man.srm"],
+        "states": []
+      }
+    },
+    {
+      "game": "Tetris",
+      "scopes": {
+        "saves": ["Tetris.srm"],
+        "states": ["Tetris.state.auto"]
+      }
+    }
+  ]
+}

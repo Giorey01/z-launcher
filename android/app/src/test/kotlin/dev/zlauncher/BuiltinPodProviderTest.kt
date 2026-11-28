@@ -8,6 +8,8 @@ import dev.zlauncher.pods.builtin.AchievementsPod
 import dev.zlauncher.pods.builtin.BuiltinPodProvider
 import dev.zlauncher.pods.builtin.LogPod
 import dev.zlauncher.pods.builtin.ThemeHubPod
+import dev.zlauncher.pods.builtin.saves.SavesAfterGame
+import dev.zlauncher.pods.builtin.saves.SavesPod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -17,13 +19,14 @@ import org.junit.Test
 class BuiltinPodProviderTest {
 
     @Test
-    fun builtinPodProviderGivesThemeHubLogAndAchievementsPods() {
+    fun builtinPodProviderGivesThemeHubLogAchievementsAndSavesPods() {
         val provider = BuiltinPodProvider()
         val pods = provider.pods()
-        assertEquals(3, pods.size)
+        assertEquals(4, pods.size)
         assertTrue(pods.any { it is ThemeHubPod })
         assertTrue(pods.any { it is LogPod })
         assertTrue(pods.any { it is AchievementsPod })
+        assertTrue(pods.any { it is SavesPod })
     }
 
     @Test
@@ -50,11 +53,37 @@ class BuiltinPodProviderTest {
         val provider = BuiltinPodProvider()
         val entries = provider.pods().map { PodWithMetadata(it, emptySet(), emptySet(), isExternal = false) }
         val registry = PodRegistry.from(entries)
-        assertEquals(3, registry.pods.size)
+        assertEquals(4, registry.pods.size)
         assertNotNull(registry.find("builtin.themehub"))
         assertNotNull(registry.find("builtin.log"))
         assertNotNull(registry.find("builtin.achievements"))
+        assertNotNull(registry.find("builtin.saves"))
         assertEquals(0, registry.problems.size)
+    }
+
+    /** The Saves Pod uses the contract of any Pod: a Start menu entry for the Vault and a tab in the game sheet. */
+    @Test
+    fun savesPodDeclaresTheVaultEntryAndTheGameTab() {
+        val pod = SavesPod()
+        assertEquals("builtin.saves", pod.id)
+        val slots = pod.slots()
+        assertTrue(slots.any { it is PodSlot.StartMenu && it.route == PodRoute("main") })
+        assertTrue(slots.any { it is PodSlot.GameTab })
+        val registry = PodRegistry.from(listOf(PodWithMetadata(pod, emptySet(), emptySet(), isExternal = false)))
+        assertEquals(1, registry.validSlots(registry.entries.single()).filterIsInstance<PodSlot.GameTab>().size)
+    }
+
+    /** The notice after a game: copies first, then an emulator out of reach, else nothing (it must not erase another notice). */
+    @Test
+    fun theNoticeAfterAGameSaysOnlyWhatMatters() {
+        val ref = dev.zlauncher.core.nativecore.ScopeRef("retroarch", "saves", 1L)
+        fun outcome(status: String) = dev.zlauncher.core.nativecore.ScopeOutcome(ref, status, null, null)
+        assertEquals(null, SavesAfterGame.noticeOf(listOf(outcome("UNCHANGED"), outcome("EMPTY")), emptyList()))
+        assertEquals(dev.zlauncher.R.string.saves_auto_toast, SavesAfterGame.noticeOf(listOf(outcome("CREATED"), outcome("CREATED")), emptyList())?.res)
+        assertEquals(listOf("2"), SavesAfterGame.noticeOf(listOf(outcome("CREATED"), outcome("CREATED")), emptyList())?.args)
+        val blocked = SavesAfterGame.noticeOf(listOf(outcome("UNREACHABLE")), listOf("Dolphin"))
+        assertEquals(dev.zlauncher.R.string.saves_auto_unreachable, blocked?.res)
+        assertEquals(listOf("Dolphin"), blocked?.args)
     }
 
     @Test

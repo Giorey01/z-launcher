@@ -2,12 +2,14 @@ package dev.zlauncher.pods.builtin
 
 import dev.zlauncher.pods.Pod
 import dev.zlauncher.pods.PodProvider
+import dev.zlauncher.pods.builtin.saves.SavesPod
 
-/** Provider of built-in Pods (§7, RF-42, RF-50, RF-32): Theme Hub, Log and Achievements. */
+/** Provider of built-in Pods (§7, RF-42, RF-50, RF-32, RF-33): Theme Hub, Log, Achievements and Saves. */
 class BuiltinPodProvider : PodProvider {
     override fun pods(): List<Pod> = listOf(
         ThemeHubPod(),
         LogPod(),
         AchievementsPod(),
+        SavesPod(),
     )
 }

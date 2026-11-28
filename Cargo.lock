@@ -2067,6 +2067,7 @@ dependencies = [
  "zl-net",
  "zl-platforms",
  "zl-pods",
+ "zl-saves",
  "zl-sessions",
  "zl-steam",
  "zl-theme",
@@ -2102,6 +2103,7 @@ dependencies = [
  "zl-meta",
  "zl-net",
  "zl-platforms",
+ "zl-saves",
  "zl-sessions",
  "zl-theme",
 ]
@@ -2204,6 +2206,20 @@ dependencies = [
  "zl-config",
  "zl-db",
  "zl-net",
+]
+
+[[package]]
+name = "zl-saves"
+version = "0.2.0"
+dependencies = [
+ "ring",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "zip",
+ "zl-config",
+ "zl-platforms",
 ]
 
 [[package]]

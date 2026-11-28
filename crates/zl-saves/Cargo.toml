@@ -1,0 +1,22 @@
+[package]
+name = "zl-saves"
+description = "Save files of the emulators: where they are, versioned snapshots with SHA-256, safe restore, import and export"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+ring = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+zip = { workspace = true }
+zl-config = { path = "../zl-config" }
+zl-platforms = { path = "../zl-platforms" }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

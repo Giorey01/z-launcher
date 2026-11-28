@@ -45,6 +45,9 @@ mod platform_root;
 mod platform_settings;
 mod pods;
 mod prefs;
+mod saves;
+mod saves_ops;
+mod saves_types;
 mod scrape;
 mod screenscraper;
 mod screenscraper_game;
@@ -91,6 +94,10 @@ pub use music::music_queue;
 pub use orchestrator::{MetaReport, MetaTrigger, SourceReport, SourceStatus};
 pub use platform_root::PlatformRoot;
 pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
+pub use saves_types::{
+    GameSaves, RestoreReport, SaveEmulator, SaveFileView, SaveScope, SaveVersion, ScopeOutcome,
+    ScopeRef, Vault, VaultConsole,
+};
 pub use scrape::{
     ImageScrapeReport, KeyCheck, ScrapeProgress, ScrapeStop, ScrapeTarget, SourceState,
 };
@@ -105,6 +112,7 @@ pub use types::{
     RootInfo, ScraperConfig, SortOrder,
 };
 pub use unmatched::UnmatchedGame;
+pub use zl_saves::{AccessError, AccessState, Entry, FileAccess, ShizukuState};
 
 /// The service: an open library database and the platform data, shared by every call.
 pub struct Service {
@@ -125,6 +133,8 @@ pub struct Service {
     hashing: Arc<hashing::HashShared>,
     /// What the app told the core about ScreenScraper: the build's credentials and the language.
     screenscraper: Mutex<screenscraper::Setup>,
+    /// The saves vault: the access the app registered, the blob store and the operation lock.
+    saves: saves::Runtime,
 }
 
 impl Service {
@@ -148,6 +158,7 @@ impl Service {
             secrets: Mutex::new(Arc::new(secrets::MemorySecrets::default())),
             hashing: Arc::default(),
             screenscraper: Mutex::default(),
+            saves: saves::Runtime::default(),
         })
     }
 

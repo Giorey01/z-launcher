@@ -21,6 +21,7 @@ zl-net = { path = "../zl-net" }
 zl-steam = { path = "../zl-steam" }
 zl-sessions = { path = "../zl-sessions" }
 zl-pods = { path = "../zl-pods" }
+zl-saves = { path = "../zl-saves" }
 serde = { workspace = true }
 unicode-normalization = { workspace = true }
 

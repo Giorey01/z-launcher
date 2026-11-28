@@ -48,6 +48,7 @@ pub fn validate(p: &PlatformsFile, e: &EmulatorsFile) -> Result<(), DbError> {
         }
         validate_emulator(emu, &ids)?;
     }
+    crate::saves::validate_saves(&e.emulators, &ids)?;
     validate_preferences(e, &emu_ids, &ids)
 }
 

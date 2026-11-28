@@ -22,6 +22,7 @@ mod meta_api;
 mod orchestrator_api;
 mod organize_api;
 mod pods_api;
+mod saves_api;
 mod scan;
 mod screenscraper_api;
 mod secrets_api;

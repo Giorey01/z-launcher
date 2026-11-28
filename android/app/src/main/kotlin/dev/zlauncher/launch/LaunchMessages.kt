@@ -17,12 +17,7 @@ fun LaunchFailure.toMessage(): UiMessage = when (this) {
 
 /** The translated message for an error code of the core. */
 fun CoreException.toMessage(): UiMessage = when (this) {
-    is CoreException.Launch ->
-        if (code == "missing_variable" && detail in FOLDER_ACCESS_VARIABLES) {
-            UiMessage(R.string.msg_need_folder_access)
-        } else {
-            UiMessage(R.string.msg_launch_error_code, listOf(code, detail))
-        }
+    is CoreException.Launch -> launchMessage(code, detail)
     is CoreException.Database, is CoreException.DatabaseTooNew -> UiMessage(R.string.msg_database)
     is CoreException.Data -> UiMessage(R.string.msg_data, listOf(code))
     is CoreException.NotFound -> UiMessage(R.string.msg_not_found)
@@ -30,6 +25,15 @@ fun CoreException.toMessage(): UiMessage = when (this) {
     is CoreException.Theme -> themeErrorRes(code)?.let { UiMessage(it) } ?: UiMessage(R.string.msg_theme_import, listOf(code))
     is CoreException.DockFull -> UiMessage(R.string.msg_dock_full)
     is CoreException.Io -> UiMessage(R.string.msg_invalid_input)
+    is CoreException.Saves -> dev.zlauncher.pods.builtin.saves.savesMessage(code)
     is CoreException.Pod -> UiMessage(R.string.msg_pod, listOf(issues.joinToString(", ")))
 }
 
+
+/** The message of a launch error: a missing folder grant gets its own explanation. */
+private fun launchMessage(code: String, detail: String): UiMessage =
+    if (code == "missing_variable" && detail in FOLDER_ACCESS_VARIABLES) {
+        UiMessage(R.string.msg_need_folder_access)
+    } else {
+        UiMessage(R.string.msg_launch_error_code, listOf(code, detail))
+    }
