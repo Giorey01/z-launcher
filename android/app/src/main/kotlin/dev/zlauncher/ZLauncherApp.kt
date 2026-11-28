@@ -13,6 +13,7 @@ import dev.zlauncher.apps.RecentApps
 import dev.zlauncher.audio.DefaultMusic
 import dev.zlauncher.audio.JinglePlayer
 import dev.zlauncher.audio.MusicPlayer
+import dev.zlauncher.audio.SoundLatency
 import dev.zlauncher.audio.MusicVisibility
 import dev.zlauncher.audio.SoundFx
 import dev.zlauncher.core.CoreProvider
@@ -83,6 +84,7 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner {
         recent = RecentApps(this)
         art = ArtResolver(core)
         sound = SoundFx()
+        SoundLatency.install(this)
         DefaultMusic.install(this, filesDir)
         music = MusicPlayer(this)
         registerActivityLifecycleCallbacks(MusicVisibility(music))
