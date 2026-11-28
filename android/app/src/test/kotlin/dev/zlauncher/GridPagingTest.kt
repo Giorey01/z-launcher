@@ -3,6 +3,7 @@ package dev.zlauncher
 import dev.zlauncher.ui.home.fillerCount
 import dev.zlauncher.ui.home.pageCount
 import dev.zlauncher.ui.home.pageOf
+import dev.zlauncher.ui.home.pageScrollDistance
 import dev.zlauncher.ui.home.pageStart
 import dev.zlauncher.ui.home.pageStep
 import dev.zlauncher.ui.home.rowsPerPage
@@ -54,5 +55,16 @@ class GridPagingTest {
         assertNull(pageStep(7, 40, 5, 3, down = false))
         assertNull(pageStep(2, 40, 5, 3, down = false))
         assertNull(pageStep(12, 15, 5, 3, down = true))
+    }
+
+    @Test
+    fun scrollDistanceToTheNextPage() {
+        // 5 columns, 3 rows of 200 px: from page 0 (cell 0) to page 1 (cell 15) is 3 rows.
+        assertEquals(600f, pageScrollDistance(0, 0, 15, 5, 200), 0f)
+        // Already scrolled 50 px into the row: 50 px less.
+        assertEquals(550f, pageScrollDistance(0, 50, 15, 5, 200), 0f)
+        // Back from page 1 to page 0.
+        assertEquals(-600f, pageScrollDistance(15, 0, 0, 5, 200), 0f)
+        assertEquals(0f, pageScrollDistance(15, 0, 17, 5, 200), 0f)
     }
 }

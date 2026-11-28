@@ -1,5 +1,11 @@
 package dev.zlauncher.ui.home
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -18,6 +24,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
@@ -40,7 +47,14 @@ import dev.zlauncher.ui.pad.FocusMemory
 import dev.zlauncher.ui.pad.requestSoon
 import dev.zlauncher.ui.theme.LocalZTheme
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+
+/**
+ * How long a page turn takes. Short on purpose: the cursor travels with the page, so a long animation only
+ * makes the move feel slow on a handheld.
+ */
+private const val PAGE_TURN_MS = 180
 
 /** Width reserved at the right of a paged grid for the page arrows. */
 private val INDICATOR_WIDTH = 26.dp
@@ -63,6 +77,13 @@ fun pageStart(page: Int, columns: Int, rows: Int): Int = page * columns * rows
 /** Spacer cells to add after [cells] cells so the last page is as tall as the others (never negative). */
 fun fillerCount(cells: Int, items: Int, columns: Int, rows: Int): Int =
     maxOf(0, pageCount(items, columns, rows) * columns * rows - cells)
+
+/**
+ * Pixels to scroll to bring the row of [target] to the top, from a grid whose first visible cell is [firstIndex]
+ * scrolled [firstOffset] px into its row; rows are [rowStride] px apart and have [columns] cells.
+ */
+fun pageScrollDistance(firstIndex: Int, firstOffset: Int, target: Int, columns: Int, rowStride: Int): Float =
+    ((target / columns - firstIndex / columns) * rowStride - firstOffset).toFloat()
 
 /**
  * The cell to focus when a vertical move from [index] leaves the page: [down] is the direction.
@@ -111,11 +132,36 @@ class GridPager(
     /** Index in [keys] of the cell focused last, `-1` when none of them. */
     fun focusedIndex(): Int = keys.indexOf(memory.lastKey)
 
-    /** Scrolls to the page of [index] and focuses that cell, so the focus is never left on a cell scrolled away. */
+    /** Distance in px between two rows: measured on two visible rows (it includes any spacing), else the row height. */
+    private fun rowStride(): Int {
+        val items = grid.layoutInfo.visibleItemsInfo
+        val first = items.firstOrNull() ?: return 0
+        val next = items.firstOrNull { it.index / columns > first.index / columns } ?: return first.size.height
+        return (next.offset.y - first.offset.y) / (next.index / columns - first.index / columns)
+    }
+
+    /** Animates the grid so the first row of [page] is at the top, in [PAGE_TURN_MS], then snaps the last pixels. */
+    suspend fun scrollToPage(page: Int) {
+        val start = pageStart(page, columns, maxOf(1, rows))
+        val stride = rowStride()
+        if (stride > 0) {
+            val distance = pageScrollDistance(grid.firstVisibleItemIndex, grid.firstVisibleItemScrollOffset, start, columns, stride)
+            grid.animateScrollBy(distance, tween(PAGE_TURN_MS, easing = FastOutSlowInEasing))
+        }
+        if (grid.firstVisibleItemIndex != start || grid.firstVisibleItemScrollOffset != 0) grid.scrollToItem(start)
+    }
+
+    /**
+     * Focuses the cell at [index] right away and scrolls to its page at the same time, so the cursor travels
+     * with the page instead of arriving after it. The cell is not composed until the scroll shows its row:
+     * [requestSoon] retries over the next frames.
+     */
     suspend fun goTo(index: Int) {
         val target = index.coerceIn(0, keys.lastIndex)
-        grid.animateScrollToItem(pageStart(pageOf(target, columns, maxOf(1, rows)), columns, maxOf(1, rows)))
-        memory.requesterOf(keys[target]).requestSoon()
+        coroutineScope {
+            launch { memory.requesterOf(keys[target]).requestSoon() }
+            scrollToPage(pageOf(target, columns, maxOf(1, rows)))
+        }
     }
 
     /** Turns to [target] page (clamped), focusing its first cell. */
@@ -142,9 +188,8 @@ fun rememberGridPager(grid: LazyGridState, memory: FocusMemory, keys: List<Strin
     val focused = pager.focusedIndex()
     val rows = pager.rows
     LaunchedEffect(on, focused, rows) {
-        if (on && focused >= 0 && rows > 0) {
-            grid.animateScrollToItem(pageStart(pageOf(focused, columns, rows), columns, rows))
-        }
+        // A page turn in progress already goes to the page of the focused cell: do not restart it.
+        if (on && focused >= 0 && rows > 0 && !grid.isScrollInProgress) pager.scrollToPage(pageOf(focused, columns, rows))
     }
     return pager.takeIf { on }
 }
@@ -159,6 +204,15 @@ fun LazyGridScope.pageFiller(pager: GridPager?, cells: Int) {
     items(count) { Spacer(Modifier.fillMaxWidth().aspectRatio(1f)) }
 }
 
+/**
+ * Bring-into-view that never scrolls: in a paged grid the pager owns the scrolling, and the automatic scroll
+ * to a newly focused cell would fight its animation (and make the cursor arrive late or jump).
+ */
+@OptIn(ExperimentalFoundationApi::class)
+private val PagerBringIntoView = object : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
+}
+
 /** Wraps a grid: turns the page on D-pad presses past its edge and draws the page arrows over its right side. */
 @Composable
 fun PagingFrame(pager: GridPager?, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
@@ -167,7 +221,7 @@ fun PagingFrame(pager: GridPager?, modifier: Modifier = Modifier, content: @Comp
         it.type == KeyEventType.KeyDown && pager.turn(it.key, scope)
     }
     Box(keyed.fillMaxSize()) {
-        content()
+        if (pager == null) content() else CompositionLocalProvider(LocalBringIntoViewSpec provides PagerBringIntoView, content = { content() })
         if (pager != null && pager.pages > 1) PageArrows(pager, scope, Modifier.align(Alignment.CenterEnd))
     }
 }
