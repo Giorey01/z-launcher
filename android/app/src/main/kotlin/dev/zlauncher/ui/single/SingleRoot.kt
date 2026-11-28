@@ -29,6 +29,7 @@ import dev.zlauncher.ui.menus.SelectionMenu
 import dev.zlauncher.ui.menus.SortMenu
 import dev.zlauncher.ui.menus.GameMenu
 import dev.zlauncher.ui.menus.StartMenu
+import dev.zlauncher.ui.OpenOverlay
 import dev.zlauncher.ui.theme.LocalZTheme
 import dev.zlauncher.ui.theme.WallpaperScreen
 import kotlin.math.floor
@@ -54,15 +55,7 @@ fun SingleRoot(app: AppViewModel) {
         } else {
             SingleContent(app, settings)
         }
-        when (val menu = app.overlay) {
-            null -> Unit
-            is Overlay.GameMenu -> GameMenu(app, menu)
-            Overlay.StartMenu -> StartMenu(app)
-            is Overlay.AppMenu -> AppMenu(app, menu)
-            Overlay.SortMenu -> SortMenu(app)
-            Overlay.SelectionMenu -> SelectionMenu(app)
-            is Overlay.FolderMenu -> FolderTileMenu(app, menu)
-        }
+        OpenOverlay(app)
         app.message?.let { MessageLine(it, { app.message = null }, Modifier.align(Alignment.BottomCenter)) }
     }
 }

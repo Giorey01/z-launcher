@@ -57,7 +57,7 @@ Per chiudere la 0.1 resta la prova sul dispositivo di ciò che è segnato "non p
 | RF-30 | Scheda gioco | Tab Info: descrizione, screenshot, trailer, badge HLTB, scelta di emulatore e display | 0.1 | Parziale: descrizione, dati, ore, screenshot, trailer in streaming, emulatore per gioco; HLTB e display no |
 | RF-31 | Scheda gioco | Tab Activity: ore, sessioni, media, grafico settimanale | 0.1 | Fatto (totali, media, elenco, grafico delle ultime 12 settimane); non provato su dispositivo |
 | RF-35 | Controller | Navigazione completa da D-Pad e stick, senza punti morti | 0.1 | Parziale: D-pad, A, B, Start provati; lo stick non ha gestione propria (si conta sulla conversione in D-pad di Android), da provare |
-| RF-36 | Controller | Mappa di default: A conferma, B indietro, Y menu, X ricerca (cassetto) o ordinamenti (piattaforma), LB social, RB stato, Start impostazioni | 0.1 | Parziale: A, B, X, Y, Start (menu), LB/RB tra le piattaforme; pannelli e Start→impostazioni no |
+| RF-36 | Controller | Mappa di default: A conferma, B indietro, Y menu, X ricerca (cassetto) o ordinamenti (piattaforma), LB social, RB stato, Start impostazioni | 0.1 | Parziale: A, B, X, Y, Start (menu), LB/RB tra le piattaforme, RB pannello stato; LB social e Start→impostazioni no |
 | RF-37 | Controller | Glifi Nintendo, Xbox e PlayStation, automatici o manuali, e Corner Hints | 0.1 | Parziale: Corner Hints con le sigle; glifi per marca no |
 | RF-38 | Controller | Remapping con profili per controller | 1.0 |  |
 | RF-39 | Controller | Tastiera, touch e pinch come alternative | 1.0 | Parziale: tastiera a schermo per il pad, Invio, touch; pinch no |
@@ -79,7 +79,7 @@ Per chiudere la 0.1 resta la prova sul dispositivo di ciò che è segnato "non p
 | RF-64 | Widget | Orologio, Recenti, Ultimo giocato, Musica, Immagine, Log, Gioco casuale nella griglia | 1.0 |  |
 | RF-65 | Widget | Host di AppWidget Android di terze parti | 1.0 |  |
 | RF-67 | Steam e PC | Libreria Steam, ore e artwork con la Web API ufficiale | 1.0 | Parziale: giochi posseduti e ore importati con la chiave dell'utente; artwork da SteamGridDB |
-| RF-68 | Pannelli | Pannello stato (RB): Wi-Fi, Bluetooth, Non disturbare, luminosità, volume, notifiche | 1.0 |  |
+| RF-68 | Pannelli | Pannello stato (RB): Wi-Fi, Bluetooth, Non disturbare, luminosità, volume, notifiche | 1.0 | Fatto: RB lo apre da Home e cassetto (nelle cartelle piattaforma RB resta il cambio piattaforma); Wi-Fi e Bluetooth aprono i pannelli di sistema |
 | RF-69 | Pannelli | Pannello social (LB): amici Steam e Discord in sola lettura, conversazioni Android con risposta rapida | 1.0 |  |
 | RF-71 | Sistema | Backup e ripristino di tutta la configurazione | 1.0 |  |
 | RF-72 | Sistema | Sync in LAN verso il PC di salvataggi, screenshot e backup | 1.0 |  |

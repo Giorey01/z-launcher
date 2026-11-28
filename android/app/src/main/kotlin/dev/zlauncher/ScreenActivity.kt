@@ -244,6 +244,7 @@ abstract class ScreenActivity : ComponentActivity() {
     private fun handleX(): Boolean {
         val top = app.top
         return when {
+            app.overlay == Overlay.StatusPanel -> false
             top is Screen.Drawer || top?.isAppFolder() == true -> {
                 app.drawerSearching = !app.drawerSearching
                 app.play(SoundAction.OPEN_EDIT)
@@ -258,8 +259,13 @@ abstract class ScreenActivity : ComponentActivity() {
         }
     }
 
-    /** Steps platforms when in a folder, tabs in the Pod screen and in a game's sheet. */
+    /** Steps platforms when in a folder, tabs in the Pod screen and in a game's sheet; RB opens the status panel where it is free. */
     private fun handleBumper(delta: Int): Boolean = when {
+        app.overlay == Overlay.StatusPanel -> {
+            if (delta > 0) closeStatusPanel()
+            true
+        }
+        delta > 0 && canOpenStatusPanel() -> true.also { openStatusPanel() }
         app.top is Screen.Platform && app.overlay == null -> {
             app.stepPlatform(delta)
             true
@@ -276,6 +282,23 @@ abstract class ScreenActivity : ComponentActivity() {
         else -> false
     }
 
+    /** Whether RB may open the status panel: on the Home and in the app drawer, with nothing else open or grabbed. */
+    private fun canOpenStatusPanel(): Boolean =
+        app.boot == Boot.Ready && app.overlay == null && !app.drawerSearching && app.organize.grabbed == null &&
+            (app.top == null || app.top == Screen.Drawer)
+
+    /** Opens the status panel (RF-68). */
+    private fun openStatusPanel() {
+        app.overlay = Overlay.StatusPanel
+        app.play(SoundAction.OPEN_EDIT)
+    }
+
+    /** RB again closes the status panel. */
+    private fun closeStatusPanel() {
+        app.overlay = null
+        app.play(SoundAction.BACK)
+    }
+
     /** B: close the menu or leave the screen (never the Home). */
     private fun goBack() {
         if (app.back()) app.play(SoundAction.BACK)
@@ -283,7 +306,7 @@ abstract class ScreenActivity : ComponentActivity() {
 
     /** Start opens the Start menu on the Home and closes it when it is open. */
     private fun toggleStartMenu() {
-        if (app.top != null) return
+        if (app.top != null || app.overlay == Overlay.StatusPanel) return
         app.overlay = if (app.overlay == Overlay.StartMenu) null else Overlay.StartMenu.also { app.play(SoundAction.OPEN_EDIT) }
     }
 
