@@ -597,6 +597,8 @@
     <string name="msg_meta_offline">Nessuna connessione a una fonte. %1$s campi riempiti.</string>
     <string name="msg_meta_metered">%1$s campi riempiti. %2$s fonti aspettano il Wi-Fi.</string>
     <string name="msg_meta_rate_limited">HowLongToBeat chiede di rallentare. %1$s campi riempiti; riprova più tardi.</string>
+    <string name="st_meta_src_switch">Nintendo Switch (titledb)</string>
+    <string name="st_meta_src_switch_sub">Giochi Switch senza account: testi, copertina, banner e screenshot da titledb, poi dal negozio di Nintendo Europa. Scarica una volta un catalogo grande</string>
     <string name="st_meta_src_ss">ScreenScraper</string>
     <string name="st_meta_src_ss_sub">Descrizioni, generi, giocatori, voto, copertine, screenshot, loghi e fanart tramite checksum (serve il tuo account ScreenScraper)</string>
     <string name="st_meta_src_unavailable">Non disponibile in questa versione, o il servizio è chiuso</string>

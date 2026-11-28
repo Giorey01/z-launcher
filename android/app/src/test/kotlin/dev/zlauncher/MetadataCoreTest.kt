@@ -40,8 +40,8 @@ class MetadataCoreTest {
     fun configHasDefaultsAndRoundTrips() {
         val core = core()
         val config = core.metadataConfig()
-        assertEquals(6, config.sourcesOrder.size)
-        assertEquals(MetaSource.SCREEN_SCRAPER, config.sourcesOrder.last())
+        assertEquals(7, config.sourcesOrder.size)
+        assertEquals(MetaSource.SWITCH, config.sourcesOrder.last())
         assertEquals(MetaSource.ESDE, config.sourcesOrder.first())
         assertTrue(config.disabledSources.isEmpty())
         assertEquals(MetaMode.MISSING_ONLY, config.mode)
@@ -66,7 +66,7 @@ class MetadataCoreTest {
         val report = core.runMetadata(MetaTrigger.Manual(null, null), false, listener)
         val waiting = report.sources.filter { it.status == SourceStatus.METERED }.map { it.source }
         assertEquals(
-            setOf(MetaSource.STEAM_GRID_DB, MetaSource.STEAM_STORE, MetaSource.LIBRETRO_DB, MetaSource.HLTB, MetaSource.SCREEN_SCRAPER),
+            setOf(MetaSource.STEAM_GRID_DB, MetaSource.STEAM_STORE, MetaSource.LIBRETRO_DB, MetaSource.HLTB, MetaSource.SCREEN_SCRAPER, MetaSource.SWITCH),
             waiting.toSet(),
         )
         assertEquals(listOf(MetaSource.ESDE), listener.sources)

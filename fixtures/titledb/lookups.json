@@ -1,0 +1,63 @@
+{
+  "_comment": "Cases of the titledb source. baseIds: the base games read from US.en.json, in file order (updates, DLC, demos, nameless and malformed entries are left out). zelda: the fields read for the first game. languages: [app language, titledb file]. lookups: a library entry (the base title id its files name, or null, and the names it can be looked up by) and the title id of the game expected, or null. baseTitleIds: file names and the base title id they lead to.",
+  "baseIds": [
+    "01007EF00011E000",
+    "0100633007D48000",
+    "0100B0100E26C000",
+    "0100B0100E26D000",
+    "0100A3900C3E2000",
+    "0100152000022000"
+  ],
+  "zelda": {
+    "title": "The Legend of Zelda: Breath of the Wild",
+    "publisher": "Nintendo",
+    "developer": null,
+    "released": "2017-03-03",
+    "genres": ["Action", "Adventure"],
+    "players": 1,
+    "description": "Step into a world of discovery, exploration and adventure.",
+    "icon": "https://img-eshop.cdn.nintendo.net/i/10000000000000000000000000000000000000000000000000000000000000a1.jpg",
+    "banner": "https://img-eshop.cdn.nintendo.net/i/b0000000000000000000000000000000000000000000000000000000000000a1.jpg",
+    "screenshots": [
+      "https://img-eshop.cdn.nintendo.net/i/s1.jpg",
+      "https://img-eshop.cdn.nintendo.net/i/s2.jpg",
+      "https://img-eshop.cdn.nintendo.net/i/s3.jpg",
+      "https://img-eshop.cdn.nintendo.net/i/s4.jpg",
+      "https://img-eshop.cdn.nintendo.net/i/s5.jpg",
+      "https://img-eshop.cdn.nintendo.net/i/s6.jpg"
+    ]
+  },
+  "hollowKnight": {
+    "released": "2018-06-12",
+    "description": null,
+    "icon": null,
+    "banner": null
+  },
+  "languages": [
+    ["it", "IT.it.json"],
+    ["IT", "IT.it.json"],
+    [" en ", "US.en.json"],
+    ["sv", "US.en.json"],
+    ["", "US.en.json"]
+  ],
+  "lookups": [
+    {"name": "by the title id of the game", "titleId": "01007EF00011E000", "names": [], "expect": "01007EF00011E000"},
+    {"name": "the id wins over a wrong name", "titleId": "0100633007D48000", "names": ["Mario Kart 8 Deluxe"], "expect": "0100633007D48000"},
+    {"name": "an id titledb lacks falls back to the name", "titleId": "0100FFFFFFFFE000", "names": ["Hollow Knight"], "expect": "0100633007D48000"},
+    {"name": "exact name without the trademark sign", "titleId": null, "names": ["The Legend of Zelda: Breath of the Wild"], "expect": "01007EF00011E000"},
+    {"name": "name with a release tag", "titleId": null, "names": ["Hollow Knight (Europe)"], "expect": "0100633007D48000"},
+    {"name": "name with a version", "titleId": null, "names": ["Mario Kart 8 Deluxe v1.2.0"], "expect": "0100152000022000"},
+    {"name": "name with the curly apostrophe typed straight", "titleId": null, "names": ["Yoshi's Crafted World"], "expect": "0100A3900C3E2000"},
+    {"name": "the same name twice keeps the entry with a banner", "titleId": null, "names": ["Celeste"], "expect": "0100B0100E26D000"},
+    {"name": "a subtitle of a known title joins it", "titleId": null, "names": ["Hollow Knight - Voidheart Edition"], "expect": "0100633007D48000"},
+    {"name": "a sequel of a known title does not", "titleId": null, "names": ["Hollow Knight 2"], "expect": null},
+    {"name": "an unknown game", "titleId": null, "names": ["Totally Unknown Game"], "expect": null},
+    {"name": "the first name that is known wins", "titleId": null, "names": ["Nothing Like It", "Celeste"], "expect": "0100B0100E26D000"}
+  ],
+  "baseTitleIds": [
+    ["Hollow Knight [0100633007D48800][v589824].nsp", "0100633007D48000"],
+    ["Boomerang Fu [DLC][010081A00EE63002].nsp", "010081A00EE62000"],
+    ["Mario Tennis Aces[0100BDE00862A000][US][v0].nsp", "0100BDE00862A000"],
+    ["Super Mario World (USA).sfc", null]
+  ]
+}

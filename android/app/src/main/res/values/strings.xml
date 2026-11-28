@@ -597,6 +597,8 @@
     <string name="msg_meta_offline">No connection to a source. %1$s fields filled.</string>
     <string name="msg_meta_metered">%1$s fields filled. %2$s sources are waiting for Wi-Fi.</string>
     <string name="msg_meta_rate_limited">HowLongToBeat asks to slow down. %1$s fields filled; try again later.</string>
+    <string name="st_meta_src_switch">Nintendo Switch (titledb)</string>
+    <string name="st_meta_src_switch_sub">Switch games without an account: texts, cover, banner and screenshots from titledb, then Nintendo of Europe\'s store. Downloads a large catalogue once</string>
     <string name="st_meta_src_ss">ScreenScraper</string>
     <string name="st_meta_src_ss_sub">Descriptions, genres, players, rating, covers, screenshots, logos and fan art by checksum (needs your ScreenScraper account)</string>
     <string name="st_meta_src_unavailable">Not available in this build, or the service is closed</string>

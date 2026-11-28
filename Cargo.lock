@@ -2138,6 +2138,7 @@ name = "zl-meta"
 version = "0.2.0"
 dependencies = [
  "regex",
+ "rusqlite",
  "serde",
  "serde_json",
  "tempfile",

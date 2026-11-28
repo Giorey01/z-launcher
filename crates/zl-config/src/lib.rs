@@ -29,4 +29,5 @@ pub mod screenscraper;
 pub mod sessions;
 pub mod sounds;
 pub mod steam;
+pub mod switch;
 pub mod theme;

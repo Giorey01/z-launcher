@@ -200,6 +200,7 @@ pub fn default_source_priority() -> Vec<ScraperSource> {
         ScraperSource::SteamGridDb,
         ScraperSource::Hltb,
         ScraperSource::ScreenScraper,
+        ScraperSource::Switch,
     ]
 }
 
@@ -325,6 +326,7 @@ mod tests {
                 ScraperSource::SteamStore,
                 ScraperSource::Hltb,
                 ScraperSource::ScreenScraper,
+                ScraperSource::Switch,
             ]
         );
         assert_eq!(normalize_order(&[]), default_source_priority());
@@ -343,7 +345,8 @@ mod tests {
                 ScraperSource::LibretroDb,
                 ScraperSource::SteamGridDb,
                 ScraperSource::Hltb,
-                ScraperSource::ScreenScraper
+                ScraperSource::ScreenScraper,
+                ScraperSource::Switch
             ]
         );
         assert!(plan.metered.is_empty());

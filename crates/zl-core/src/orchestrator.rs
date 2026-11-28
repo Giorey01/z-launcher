@@ -275,6 +275,9 @@ impl Service {
                     self.fill_from_screenscraper_with(target, http, progress, now_secs(), fill)?;
                 from_screenscraper(&r)
             }
+            ScraperSource::Switch => {
+                from_images(source, &self.run_switch(target, http, progress, fill)?)
+            }
             ScraperSource::Esde => self.run_esde(target, fill)?,
             ScraperSource::User => SourceReport::new(source, SourceStatus::Done),
         })

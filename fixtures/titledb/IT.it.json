@@ -1,0 +1,23 @@
+{
+    "70010000000023": {
+        "bannerUrl": "https://img-eshop.cdn.nintendo.net/i/b0000000000000000000000000000000000000000000000000000000000000a1.jpg",
+        "category": ["Azione", "Avventura"],
+        "description": "Entra in un mondo di avventure, scoperte ed esplorazione.",
+        "developer": null,
+        "iconUrl": "https://img-eshop.cdn.nintendo.net/i/10000000000000000000000000000000000000000000000000000000000000a1.jpg",
+        "id": "01007EF00011E000",
+        "isDemo": false,
+        "name": "The Legend of Zelda: Breath of the Wild",
+        "numberOfPlayers": 1,
+        "publisher": "Nintendo",
+        "releaseDate": 20170303,
+        "screenshots": []
+    },
+    "70010000000024": {
+        "category": ["Piattaforme"],
+        "id": "0100633007D48000",
+        "isDemo": false,
+        "name": "Hollow Knight",
+        "publisher": "Team Cherry"
+    }
+}

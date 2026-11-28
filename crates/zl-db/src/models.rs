@@ -250,6 +250,8 @@ pub enum MediaSource {
     Steam,
     /// A file downloaded from ScreenScraper.
     ScreenScraper,
+    /// A file downloaded from the Nintendo eShop or Nintendo of Europe's store (Switch art).
+    Eshop,
 }
 
 impl MediaSource {
@@ -262,6 +264,7 @@ impl MediaSource {
             MediaSource::SteamGridDb => "sgdb",
             MediaSource::Steam => "steam",
             MediaSource::ScreenScraper => "screenscraper",
+            MediaSource::Eshop => "eshop",
         }
     }
 
@@ -274,6 +277,7 @@ impl MediaSource {
             "sgdb" => Ok(MediaSource::SteamGridDb),
             "steam" => Ok(MediaSource::Steam),
             "screenscraper" => Ok(MediaSource::ScreenScraper),
+            "eshop" => Ok(MediaSource::Eshop),
             other => Err(DbError::InvalidValue(other.to_string())),
         }
     }
@@ -451,6 +455,9 @@ pub enum ScraperSource {
     Hltb,
     /// ScreenScraper (`jeuInfos`), matched by ROM digest and file name.
     ScreenScraper,
+    /// Nintendo Switch without an account: titledb by title id, Nintendo of Europe's search as
+    /// a fallback.
+    Switch,
 }
 
 impl ScraperSource {
@@ -464,6 +471,7 @@ impl ScraperSource {
             ScraperSource::User => "user",
             ScraperSource::Hltb => "hltb",
             ScraperSource::ScreenScraper => "screenscraper",
+            ScraperSource::Switch => "switch",
         }
     }
 
@@ -477,6 +485,7 @@ impl ScraperSource {
             "user" => Ok(ScraperSource::User),
             "hltb" => Ok(ScraperSource::Hltb),
             "screenscraper" => Ok(ScraperSource::ScreenScraper),
+            "switch" => Ok(ScraperSource::Switch),
             other => Err(DbError::InvalidValue(other.to_string())),
         }
     }

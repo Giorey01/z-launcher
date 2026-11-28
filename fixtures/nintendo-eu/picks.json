@@ -1,0 +1,25 @@
+{
+  "_comment": "Cases of the Nintendo of Europe search over answer.json. parsed: the titles read (entries without a title are left out). picks: the title id of the library entry (or null), the names it can be looked up by, and the title expected with its square art file name (or null).",
+  "parsed": [
+    "Hollow Knight",
+    "Hollow Knight",
+    "Hollow Knight™: Silksong",
+    "Baldur's Gate: Dark Alliance",
+    "Offsite Art Quest",
+    "Switch Game Without Art",
+    "The Legend of Zelda: Ocarina of Time"
+  ],
+  "picks": [
+    {"name": "by title id, the Switch entry and not the Wii U one", "titleId": "0100633007D48000", "names": [], "title": "Hollow Knight", "square": "1x1_HollowKnight_image500w.jpg"},
+    {"name": "by exact title, the Switch entry", "titleId": null, "names": ["Hollow Knight"], "title": "Hollow Knight", "square": "1x1_HollowKnight_image500w.jpg"},
+    {"name": "trademark sign and colon do not matter", "titleId": null, "names": ["Hollow Knight Silksong"], "title": "Hollow Knight™: Silksong", "square": "1x1_Silksong_image500w.jpg"},
+    {"name": "apostrophes do not matter", "titleId": null, "names": ["Baldurs Gate: Dark Alliance"], "title": "Baldur's Gate: Dark Alliance", "square": "1x1_Baldurs_image500w.jpg"},
+    {"name": "a Switch 2 only title is not a Switch game", "titleId": null, "names": ["The Legend of Zelda: Ocarina of Time"], "title": null, "square": null},
+    {"name": "art off Nintendo's media address is not taken", "titleId": null, "names": ["Offsite Art Quest"], "title": null, "square": null},
+    {"name": "no art, no pick", "titleId": null, "names": ["Switch Game Without Art"], "title": null, "square": null},
+    {"name": "an unknown name", "titleId": null, "names": ["Nothing"], "title": null, "square": null},
+    {"name": "a blank name", "titleId": null, "names": [""], "title": null, "square": null},
+    {"name": "the second name finds it when the first does not", "titleId": null, "names": ["Nothing", "Hollow Knight"], "title": "Hollow Knight", "square": "1x1_HollowKnight_image500w.jpg"}
+  ],
+  "wide": {"title": "Hollow Knight™: Silksong", "wide": "2x1_Silksong_image500w.jpg"}
+}

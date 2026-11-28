@@ -29,6 +29,8 @@ pub enum MetaSource {
     Hltb,
     /// ScreenScraper: texts and art by checksum and file name (needs the user's account).
     ScreenScraper,
+    /// Nintendo Switch games: titledb and Nintendo of Europe's store, without an account.
+    Switch,
 }
 
 impl MetaSource {
@@ -41,6 +43,7 @@ impl MetaSource {
             MetaSource::LibretroDb => ScraperSource::LibretroDb,
             MetaSource::Hltb => ScraperSource::Hltb,
             MetaSource::ScreenScraper => ScraperSource::ScreenScraper,
+            MetaSource::Switch => ScraperSource::Switch,
         }
     }
 
@@ -53,6 +56,7 @@ impl MetaSource {
             ScraperSource::LibretroDb => Some(MetaSource::LibretroDb),
             ScraperSource::Hltb => Some(MetaSource::Hltb),
             ScraperSource::ScreenScraper => Some(MetaSource::ScreenScraper),
+            ScraperSource::Switch => Some(MetaSource::Switch),
             ScraperSource::User => None,
         }
     }

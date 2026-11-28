@@ -1,0 +1,20 @@
+{
+    "70010000000023": {
+        "bannerUrl": "https://img-eshop.cdn.nintendo.net/i/banner-zelda.jpg",
+        "category": ["Azione", "Avventura"],
+        "description": "Entra in un mondo di avventure, scoperte ed esplorazione.",
+        "developer": "Nintendo EPD",
+        "iconUrl": "https://img-eshop.cdn.nintendo.net/i/icon-zelda.jpg",
+        "id": "01007EF00011E000",
+        "isDemo": false,
+        "name": "The Legend of Zelda™: Breath of the Wild",
+        "numberOfPlayers": 1,
+        "publisher": "Nintendo",
+        "releaseDate": 20170303,
+        "screenshots": [
+            "https://img-eshop.cdn.nintendo.net/i/shot-zelda-1.jpg",
+            "https://elsewhere.example/shot-zelda-2.jpg",
+            "https://img-eshop.cdn.nintendo.net/i/shot-zelda-3.jpg"
+        ]
+    }
+}

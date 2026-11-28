@@ -1,0 +1,16 @@
+{
+    "70010000000024": {
+        "bannerUrl": null,
+        "category": ["Platformer"],
+        "description": "Descend into a ruined kingdom.",
+        "developer": "Team Cherry",
+        "iconUrl": "https://img-eshop.cdn.nintendo.net/i/icon-hk.jpg",
+        "id": "0100633007D48000",
+        "isDemo": false,
+        "name": "Hollow Knight",
+        "numberOfPlayers": 2,
+        "publisher": "Team Cherry",
+        "releaseDate": 20180612,
+        "screenshots": []
+    }
+}

@@ -1,0 +1,91 @@
+{
+    "70010000000023": {
+        "bannerUrl": "https://img-eshop.cdn.nintendo.net/i/b0000000000000000000000000000000000000000000000000000000000000a1.jpg",
+        "category": ["Action", "Adventure"],
+        "description": "Step into a world of discovery, exploration and adventure.",
+        "developer": null,
+        "iconUrl": "https://img-eshop.cdn.nintendo.net/i/10000000000000000000000000000000000000000000000000000000000000a1.jpg",
+        "id": "01007EF00011E000",
+        "isDemo": false,
+        "languages": ["en", "it"],
+        "name": "The Legend of Zelda™: Breath of the Wild",
+        "numberOfPlayers": 1,
+        "publisher": "Nintendo",
+        "releaseDate": 20170303,
+        "screenshots": [
+            "https://img-eshop.cdn.nintendo.net/i/s1.jpg",
+            "https://img-eshop.cdn.nintendo.net/i/s2.jpg",
+            "https://evil.example/img-eshop.cdn.nintendo.net/i/bad.jpg",
+            "https://img-eshop.cdn.nintendo.net/i/s3.jpg",
+            "https://img-eshop.cdn.nintendo.net/i/s4.jpg",
+            "https://img-eshop.cdn.nintendo.net/i/s5.jpg",
+            "https://img-eshop.cdn.nintendo.net/i/s6.jpg",
+            "https://img-eshop.cdn.nintendo.net/i/s7.jpg"
+        ],
+        "size": 15479078912
+    },
+    "70010000000024": {
+        "bannerUrl": null,
+        "category": ["Platformer"],
+        "description": "  ",
+        "developer": "Team Cherry",
+        "iconUrl": "http://img-eshop.cdn.nintendo.net/i/not-https.jpg",
+        "id": "0100633007D48000",
+        "isDemo": false,
+        "name": "Hollow Knight",
+        "numberOfPlayers": 1,
+        "publisher": "Team Cherry",
+        "releaseDate": "20180612",
+        "screenshots": []
+    },
+    "70010000000025": {
+        "id": "01007EF00011E800",
+        "isDemo": false,
+        "name": "The Legend of Zelda™: Breath of the Wild",
+        "releaseDate": 20170501
+    },
+    "70010000000026": {
+        "id": "01007EF00011F001",
+        "isDemo": false,
+        "name": "The Legend of Zelda™: Breath of the Wild Expansion Pass"
+    },
+    "70010000000027": {
+        "id": "0100000000010000",
+        "isDemo": true,
+        "name": "Super Mario Odyssey Demo"
+    },
+    "70010000000028": {
+        "id": "0100000000020000",
+        "isDemo": false,
+        "name": null
+    },
+    "70010000000029": {
+        "bannerUrl": null,
+        "id": "0100B0100E26C000",
+        "name": "Celeste",
+        "publisher": "Maddy Makes Games",
+        "releaseDate": 0
+    },
+    "70010000000030": {
+        "bannerUrl": "https://img-eshop.cdn.nintendo.net/i/celeste-banner.jpg",
+        "id": "0100B0100E26D000",
+        "name": "Celeste",
+        "publisher": "Maddy Makes Games"
+    },
+    "70010000000031": {
+        "id": "0100A3900C3E2000",
+        "name": "Yoshi’s Crafted World",
+        "category": ["Platformer", "Family"],
+        "numberOfPlayers": 2,
+        "releaseDate": 20190329
+    },
+    "70010000000032": {
+        "id": "0100152000022000",
+        "name": "Mario Kart 8 Deluxe",
+        "numberOfPlayers": 4
+    },
+    "70010000000033": {
+        "id": "NOT-A-TITLE-ID",
+        "name": "Broken entry"
+    }
+}

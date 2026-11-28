@@ -2,7 +2,8 @@
 //! (`sources::steamgriddb`); libretro-database gives names, year, developer, publisher and genre by
 //! ROM digest, offline once downloaded (`sources::libretro`); HowLongToBeat gives the times to
 //! beat a game (`sources::hltb`); ScreenScraper gives texts and art by digest and file name
-//! (`sources::screenscraper`). Text metadata also comes from ES-DE
+//! (`sources::screenscraper`); Switch games get text and art without an account from titledb and
+//! Nintendo of Europe's store search (`sources::switch`). Text metadata also comes from ES-DE
 //! `gamelist.xml` files, read by `zl-media`.
 
 #![warn(
@@ -13,10 +14,12 @@
 )]
 
 pub mod error;
+pub mod matching;
 pub mod policy;
 pub mod sources;
 
 pub use error::MetaError;
+pub use matching::{Matcher, MatcherOptions};
 pub use policy::{
     decide, default_source_priority, needs_network, normalize_order, plan_sources, Current, Field,
     FillPolicy, SourcePlan,
@@ -34,3 +37,7 @@ pub use sources::screenscraper::{
     ScreenScraper,
 };
 pub use sources::steamgriddb::{pick_game, pick_image, SgdbGame, SgdbImage, SteamGridDb};
+pub use sources::switch::cache::{file_for_language, TitledbCache};
+pub use sources::switch::index::SwitchIndex;
+pub use sources::switch::nintendo_eu::{pick_entry, NintendoEntry, NintendoEu};
+pub use sources::switch::titledb::{on_eshop_host, SwitchGame};
