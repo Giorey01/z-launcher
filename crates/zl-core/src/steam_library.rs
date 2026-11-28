@@ -116,7 +116,7 @@ impl Service {
     }
 
     /// The SteamID64 of the stored account, resolving a custom name once.
-    fn steam_credentials(&self, web: &SteamWeb<'_>) -> Result<u64, SteamProblem> {
+    pub(crate) fn steam_credentials(&self, web: &SteamWeb<'_>) -> Result<u64, SteamProblem> {
         let cached = self.db().setting(KEY_STEAM_ID).ok().flatten();
         if let Some(id) = cached.and_then(|s| s.parse::<u64>().ok()) {
             return Ok(id);
@@ -131,7 +131,7 @@ impl Service {
     }
 
     /// The stored key, if any.
-    fn steam_key(&self) -> Result<Option<String>, CoreError> {
+    pub(crate) fn steam_key(&self) -> Result<Option<String>, CoreError> {
         Ok(self.secret(SECRET_STEAM_WEB))
     }
 

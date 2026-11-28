@@ -2057,6 +2057,7 @@ dependencies = [
  "thiserror",
  "unicode-normalization",
  "zip",
+ "zl-achievements",
  "zl-config",
  "zl-db",
  "zl-hash",
