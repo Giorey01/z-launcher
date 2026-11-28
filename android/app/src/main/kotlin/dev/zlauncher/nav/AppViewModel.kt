@@ -202,6 +202,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Favourites, hidden games, the dock and apps filed under consoles. */
     val library = LibraryActions(this)
 
+    /** Adding a Windows game from an exe, and picking a client's games folder (`docs/spec/pc-games.md`). */
+    val pcAdd = dev.zlauncher.pcgames.PcAddFlow(this)
+
     /** Manual folders, sort orders, multiple selection and the manual order. */
     val organize = OrganizeActions(this)
 

@@ -93,17 +93,23 @@ class SettingsRows(
     fun build(): List<SettingRow> = allRows().filter { it.id !in NOT_WIRED }
 
     /** Every row of the current page, before the ones that do nothing yet are left out. */
-    private fun allRows(): List<SettingRow> = subpageRows() ?: metadataRows() ?: systemRows() ?: when (val page = model.page) {
+    private fun allRows(): List<SettingRow> = subpageRows() ?: metadataRows() ?: systemRows() ?: libraryRows() ?: when (val page = model.page) {
         Page.Root -> root()
         Page.Themes -> ThemeRows(app, model, theme, context).themes()
         is Page.ApplyTheme -> ThemeRows(app, model, theme, context).apply(page)
         Page.PackLayers -> packLayers()
         is Page.Packs -> ThemeRows(app, model, theme, context).packs(page.category)
-        Page.Roots -> LibraryRows(app, model, context).roots()
-        Page.Emulators -> LibraryRows(app, model, context).emulators()
-        Page.MissingGames -> MissingRows(app, model, context).page()
         is Page.ThemeIssues -> ProblemRows(app, model, context).page()
         else -> emptyList()
+    }
+
+    /** The rows of a page of the Library category (ROM folders, emulators, PC games, missing games), or null when the current page is not one. */
+    private fun libraryRows(): List<SettingRow>? = when (model.page) {
+        Page.Roots -> LibraryRows(app, model, context).roots()
+        Page.Emulators -> LibraryRows(app, model, context).emulators()
+        Page.PcGames -> PcRows(app, model, context).page()
+        Page.MissingGames -> MissingRows(app, model, context).page()
+        else -> null
     }
 
     /** The rows of a system page (overlay, emulator updates, backup), or null when the current page is not one. */

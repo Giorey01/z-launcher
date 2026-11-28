@@ -153,12 +153,22 @@ private fun ReadyScreens(app: AppViewModel, single: Boolean) {
         is Screen.FolderName -> FolderNameScreen(app, screen)
         Screen.Drawer -> DrawerScreen(app, null)
         Screen.Picker -> EmulatorPickerScreen(app)
-        is Screen.ConsolePicker -> ConsolePickerScreen(app, screen)
+        is Screen.ConsolePicker, is Screen.PcBrowse -> PickerScreen(app, screen)
         is Screen.GameInfo -> GameInfoScreen(app, screen)
         is Screen.Pod -> PodScreen(app, screen)
         Screen.PodManagement -> dev.zlauncher.ui.pods.PodManagementScreen(app, single)
         Screen.Search -> dev.zlauncher.ui.search.SearchScreen(app)
         Screen.Settings -> if (single) SettingsMain(app) else SettingsAside(app)
+    }
+}
+
+/** The screens that pick something: the console of an app, or what a PC game or a PC client's folder is. */
+@Composable
+private fun PickerScreen(app: AppViewModel, screen: Screen) {
+    when (screen) {
+        is Screen.ConsolePicker -> ConsolePickerScreen(app, screen)
+        is Screen.PcBrowse -> dev.zlauncher.ui.pcgames.PcBrowseScreen(app, screen)
+        else -> Unit
     }
 }
 

@@ -93,6 +93,7 @@ private fun systemPageTitle(page: Page): String? = when (page) {
     Page.Overlay -> stringResource(R.string.st_overlay)
     Page.EmulatorUpdates -> stringResource(R.string.st_emu_updates)
     Page.Backup -> stringResource(R.string.st_backup)
+    Page.PcGames -> stringResource(R.string.st_pc)
     else -> null
 }
 

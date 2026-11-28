@@ -20,6 +20,7 @@ import dev.zlauncher.core.nativecore.MetaConfig
 import dev.zlauncher.core.nativecore.ScreenScraperState
 import dev.zlauncher.core.nativecore.MetaReport
 import dev.zlauncher.core.nativecore.MetaSource
+import dev.zlauncher.core.nativecore.PcClient
 import dev.zlauncher.core.nativecore.PlatformEmulatorSetting
 import dev.zlauncher.core.nativecore.RomRoot
 import dev.zlauncher.core.nativecore.SteamAccount
@@ -96,6 +97,9 @@ sealed interface Page {
     /** Backup and restore of the whole configuration (RF-71). */
     data object Backup : Page
 
+    /** Windows games from an exe: the client, its games folder, copy or move (RF-94). */
+    data object PcGames : Page
+
     /** Games that disappeared from disk (RF-03). */
     data object MissingGames : Page
 
@@ -160,6 +164,12 @@ data class SettingsData(
     val hasSgdbKey: Boolean = false,
     /** The Steam account (Web API key set, profile as typed). */
     val steam: SteamAccount = SteamAccount(false, null),
+    /** The installed clients that can run a Windows game from an exe, with their games folder. */
+    val pcClients: List<PcClient> = emptyList(),
+    /** The client games that are not from Steam go to, `null` when none is set. */
+    val pcDefaultClient: String? = null,
+    /** Adding a PC game copies its folder instead of moving it. */
+    val pcCopy: Boolean = false,
     /** The metadata choices, `null` until read. */
     val meta: MetaConfig? = null,
     /** The games the source of the open [Page.Unmatched] page did not find; empty on any other page. */
@@ -371,6 +381,9 @@ class SettingsModel(private val app: AppViewModel) {
                         roots = core.roots(),
                         emulators = core.platformEmulators(packages),
                         libraryMode = core.libraryMode(),
+                        pcClients = core.pcClients(packages),
+                        pcDefaultClient = core.pcDefaultClient(),
+                        pcCopy = core.pcCopyInsteadOfMove(),
                         hasSgdbKey = core.hasSteamgriddbKey(),
                         steam = core.steamAccount(),
                         meta = core.metadataConfig(),

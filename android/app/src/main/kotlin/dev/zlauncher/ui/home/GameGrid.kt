@@ -16,6 +16,7 @@ import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.HeroTarget
 import dev.zlauncher.nav.Screen
+import dev.zlauncher.pcgames.isAddPcGameTile
 import dev.zlauncher.pods.LeadTileSlotItem
 import dev.zlauncher.ui.pad.FocusMemory
 
@@ -100,7 +101,7 @@ private fun RenderCell(app: AppViewModel, cell: Cell, memory: FocusMemory) {
     when (cell) {
         is Cell.Lead -> LeadTile(
             cell.item,
-            { app.open(Screen.Pod(cell.item.podId, cell.item.route)) },
+            { if (isAddPcGameTile(cell.item)) app.pcAdd.start() else app.open(Screen.Pod(cell.item.podId, cell.item.route)) },
             Modifier.then(memory.track(leadKey(cell.item))),
         )
         is Cell.Game -> GameTile(

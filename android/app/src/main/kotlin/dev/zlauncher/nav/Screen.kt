@@ -56,6 +56,12 @@ sealed interface Screen {
         val thenMoveFrom: Long? = null,
     ) : Screen
 
+    /** The in-app browser that picks an exe to add as a PC game, or a client's games storage folder. */
+    data class PcBrowse(
+        /** What the pick is for. */
+        val purpose: dev.zlauncher.pcgames.PcPurpose,
+    ) : Screen
+
     /** The consoles an Android app (a recomp or port) can be filed under. */
     data class ConsolePicker(
         /** Package of the app. */

@@ -88,7 +88,7 @@ private fun SingleContent(app: AppViewModel, settings: UserSettings) {
 /** Whether [screen] takes the whole display in the single-screen layout (no hero area above it). */
 private fun isFullScreen(screen: Screen?): Boolean = when (screen) {
     Screen.Settings, Screen.Drawer, Screen.Picker, is Screen.ConsolePicker, is Screen.GameInfo, is Screen.Pod,
-    Screen.PodManagement, Screen.Search, is Screen.FolderName -> true
+    Screen.PodManagement, Screen.Search, is Screen.FolderName, is Screen.PcBrowse -> true
     is Screen.Platform -> screen.isAppFolder()
     null -> false
 }
