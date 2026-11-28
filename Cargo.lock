@@ -2137,12 +2137,15 @@ dependencies = [
 name = "zl-meta"
 version = "0.2.0"
 dependencies = [
+ "flate2",
+ "quick-xml",
  "regex",
  "rusqlite",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror",
+ "zip",
  "zl-config",
  "zl-db",
  "zl-media",

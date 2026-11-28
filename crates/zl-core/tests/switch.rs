@@ -57,6 +57,7 @@ fn library(dir: &Path, names: &[&str]) -> Result<Service, Box<dyn Error>> {
         ScraperSource::SteamGridDb,
         ScraperSource::Hltb,
         ScraperSource::ScreenScraper,
+        ScraperSource::GameTdb,
     ];
     config.wifi_only = false;
     svc.set_scraper_config(&config)?;

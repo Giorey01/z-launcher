@@ -458,6 +458,8 @@ pub enum ScraperSource {
     /// Nintendo Switch without an account: titledb by title id, Nintendo of Europe's search as
     /// a fallback.
     Switch,
+    /// GameTDB: Wii, GameCube, Wii U, DS, 3DS and PlayStation 3 games by the id of the disc.
+    GameTdb,
 }
 
 impl ScraperSource {
@@ -472,6 +474,7 @@ impl ScraperSource {
             ScraperSource::Hltb => "hltb",
             ScraperSource::ScreenScraper => "screenscraper",
             ScraperSource::Switch => "switch",
+            ScraperSource::GameTdb => "gametdb",
         }
     }
 
@@ -486,6 +489,7 @@ impl ScraperSource {
             "hltb" => Ok(ScraperSource::Hltb),
             "screenscraper" => Ok(ScraperSource::ScreenScraper),
             "switch" => Ok(ScraperSource::Switch),
+            "gametdb" => Ok(ScraperSource::GameTdb),
             other => Err(DbError::InvalidValue(other.to_string())),
         }
     }

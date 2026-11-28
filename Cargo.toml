@@ -36,6 +36,7 @@ ring = "0.17"
 uniffi = "0.29"
 rusqlite = { version = "0.37", features = ["bundled"] }
 quick-xml = "0.37"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 ureq = { version = "2.10", default-features = false, features = ["tls", "json"] }
 regex = "1.11"
 unicode-normalization = "0.1"

@@ -3,7 +3,8 @@
 //! ROM digest, offline once downloaded (`sources::libretro`); HowLongToBeat gives the times to
 //! beat a game (`sources::hltb`); ScreenScraper gives texts and art by digest and file name
 //! (`sources::screenscraper`); Switch games get text and art without an account from titledb and
-//! Nintendo of Europe's store search (`sources::switch`). Text metadata also comes from ES-DE
+//! Nintendo of Europe's store search (`sources::switch`); GameTDB gives Wii, GameCube, Wii U, DS,
+//! 3DS and PlayStation 3 games their texts by the game id of the disc (`sources::gametdb`). Text metadata also comes from ES-DE
 //! `gamelist.xml` files, read by `zl-media`.
 
 #![warn(
@@ -24,6 +25,12 @@ pub use policy::{
     decide, default_source_priority, needs_network, normalize_order, plan_sources, Current, Field,
     FillPolicy, SourcePlan,
 };
+pub use sources::gametdb::cache::GameTdbCache;
+pub use sources::gametdb::dumps::Dump as GameTdbDump;
+pub use sources::gametdb::entry::{language_order, GameTdbEntry};
+pub use sources::gametdb::header::{game_id as game_id_in, meta_xml_id};
+pub use sources::gametdb::index::GameTdbIndex;
+pub use sources::gametdb::ps3::{name_serial, sfo_serial};
 pub use sources::hltb::choose::{choose, Choice};
 pub use sources::hltb::client::{HltbClient, Pacing};
 pub use sources::hltb::platform::site_platform;

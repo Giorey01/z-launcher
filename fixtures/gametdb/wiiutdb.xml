@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<datafile>
+	<game name="Splatoon (Europe) (En,Fr,De,Es,It)">
+		<id>AGMP01</id>
+		<locale lang="EN">
+			<title>Splatoon</title>
+			<synopsis>Inklings fight with ink.</synopsis>
+		</locale>
+		<locale lang="DE">
+			<title>Splatoon</title>
+			<synopsis>Tintenkaempfer.</synopsis>
+		</locale>
+		<developer>Nintendo EAD</developer>
+		<publisher>Nintendo</publisher>
+		<date year="2015" month="5" day="29"/>
+		<genre>shooter</genre>
+		<input players="4"/>
+	</game>
+	<game name="Splatoon (USA) (En,Fr,Es)">
+		<id>AGME01</id>
+		<locale lang="EN">
+			<title>Splatoon</title>
+			<synopsis>Inklings fight with ink (USA).</synopsis>
+		</locale>
+		<developer>Nintendo EAD</developer>
+		<publisher>Nintendo</publisher>
+		<date year="2015" month="5" day="29"/>
+		<input players="4"/>
+	</game>
+</datafile>

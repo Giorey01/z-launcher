@@ -278,6 +278,10 @@ impl Service {
             ScraperSource::Switch => {
                 from_images(source, &self.run_switch(target, http, progress, fill)?)
             }
+            ScraperSource::GameTdb => from_images(
+                source,
+                &self.fill_from_gametdb_with(target, http, progress, fill)?,
+            ),
             ScraperSource::Esde => self.run_esde(target, fill)?,
             ScraperSource::User => SourceReport::new(source, SourceStatus::Done),
         })

@@ -16,6 +16,7 @@
 pub mod app;
 pub mod appearance;
 pub mod db;
+pub mod gametdb;
 pub mod hashing;
 pub mod hltb;
 pub mod library;

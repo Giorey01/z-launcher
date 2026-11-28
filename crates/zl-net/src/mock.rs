@@ -48,6 +48,8 @@ pub struct MockHttpClient {
     history: Mutex<Vec<String>>,
     /// Every request in full, in order.
     log: Mutex<Vec<RecordedRequest>>,
+    /// Binary bodies (a zip) served to `get_bytes` and `get_to_file`, by URL or pattern.
+    blobs: Mutex<HashMap<String, Vec<u8>>>,
     /// Answers handed out one per request for a URL, the last one repeating.
     sequences: Mutex<HashMap<String, Vec<(u16, String)>>>,
 }
@@ -74,6 +76,22 @@ impl MockHttpClient {
                 headers: HashMap::new(),
             },
         );
+    }
+
+    /// Registers a binary body, answered with status 200 to `get_bytes` (and so to the downloads
+    /// to a file) of a URL that contains `url_or_pattern`; the longest pattern wins.
+    pub fn register_bytes(&self, url_or_pattern: &str, body: &[u8]) {
+        let mut map = self.blobs.lock().unwrap_or_else(|e| e.into_inner());
+        map.insert(url_or_pattern.to_string(), body.to_vec());
+    }
+
+    /// The binary body registered for `url`, if one is.
+    fn blob_for(&self, url: &str) -> Option<Vec<u8>> {
+        let map = self.blobs.lock().unwrap_or_else(|e| e.into_inner());
+        map.iter()
+            .filter(|(pat, _)| url.contains(pat.as_str()))
+            .max_by_key(|(pat, _)| pat.len())
+            .map(|(_, body)| body.clone())
     }
 
     /// Registers several answers for a URL, handed out one per request; the last one repeats.
@@ -178,6 +196,16 @@ impl HttpClient for MockHttpClient {
     }
 
     fn get_bytes(&self, url: &str, headers: &[(&str, &str)]) -> Result<Vec<u8>, HttpError> {
+        if let Some(body) = self.blob_for(url) {
+            self.answer(RecordedRequest {
+                method: "GET",
+                url: url.to_string(),
+                headers: own(headers),
+                body: String::new(),
+            })
+            .ok();
+            return Ok(body);
+        }
         let resp = self.get(url, headers)?;
         if !resp.is_success() {
             return Err(HttpError::Status(resp.status));

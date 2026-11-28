@@ -1,0 +1,23 @@
+{
+  "_comment": "Cases of the GameTDB index. dump: the dump the XML stands for; id: the game id read from the file (or null); names: the names tried after the id; languages: the app language; expect: the id of the entry found (the first of several merged releases), the title and the text the answer must give (null when nothing is found).",
+  "cases": [
+    {"name": "by the id of the disc", "dump": "wiitdb", "id": "RMGE01", "names": [], "languages": "it",
+     "expect": {"id": "RMGE01", "title": "Super Mario Galaxy", "synopsis": "Mario viaggia tra i pianeti e salva la principessa Peach.", "date": "2007-11-12", "genres": "Platform, Action", "players": 2}},
+    {"name": "Italian first, even from another release of the game", "dump": "wiitdb", "id": "RMGE01", "names": [], "languages": "fr",
+     "expect": {"id": "RMGE01", "title": "Super Mario Galaxy", "synopsis": "Mario viaggia tra i pianeti e salva la principessa Peach.", "date": "2007-11-12", "genres": "Platform, Action", "players": 2}},
+    {"name": "the app language when there is no Italian text", "dump": "wiitdb", "id": "GALE01", "names": [], "languages": "de",
+     "expect": {"id": "GALE01", "title": "Super Smash Bros. Melee", "synopsis": "Fighters of Nintendo's universe battle.", "date": "2001", "genres": "Fighting", "players": 4}},
+    {"name": "an id the dump lacks falls to the name", "dump": "wiitdb", "id": "ZZZZ99", "names": ["Super Smash Bros. Melee (USA)"], "languages": "en",
+     "expect": {"id": "GALE01", "title": "Super Smash Bros. Melee", "synopsis": "Fighters of Nintendo's universe battle.", "date": "2001", "genres": "Fighting", "players": 4}},
+    {"name": "no id and an exact name", "dump": "wiitdb", "id": null, "names": ["super mario galaxy"], "languages": "en",
+     "expect": {"id": "RMGE01", "title": "Super Mario Galaxy", "synopsis": "Mario viaggia tra i pianeti e salva la principessa Peach.", "date": "2007-11-12", "genres": "Platform, Action", "players": 2}},
+    {"name": "two games with one title are ambiguous", "dump": "wiitdb", "id": null, "names": ["Racing"], "languages": "en", "expect": null},
+    {"name": "a longer name is not a match", "dump": "wiitdb", "id": null, "names": ["Super Mario Galaxy 2"], "languages": "en", "expect": null},
+    {"name": "a game without an id is not indexed", "dump": "wiitdb", "id": null, "names": ["No Id"], "languages": "en", "expect": null},
+    {"name": "a game without a title is not indexed", "dump": "wiitdb", "id": "RNNE01", "names": [], "languages": "en", "expect": null},
+    {"name": "four characters of a Wii U id join the releases of one game", "dump": "wiiutdb", "id": "AGMP", "names": [], "languages": "de",
+     "expect": {"id": "AGMP01", "title": "Splatoon", "synopsis": "Tintenkaempfer.", "date": "2015-05-29", "genres": "Shooter", "players": 4}},
+    {"name": "four characters that fit one release", "dump": "wiiutdb", "id": "AGME", "names": [], "languages": "en",
+     "expect": {"id": "AGME01", "title": "Splatoon", "synopsis": "Inklings fight with ink (USA).", "date": "2015-05-29", "genres": "Shooter", "players": 4}}
+  ]
+}

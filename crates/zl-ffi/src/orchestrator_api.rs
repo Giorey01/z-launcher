@@ -31,6 +31,8 @@ pub enum MetaSource {
     ScreenScraper,
     /// Nintendo Switch games: titledb and Nintendo of Europe's store, without an account.
     Switch,
+    /// GameTDB: texts of Wii, GameCube, Wii U, DS, 3DS and PlayStation 3 games by disc id.
+    GameTdb,
 }
 
 impl MetaSource {
@@ -44,6 +46,7 @@ impl MetaSource {
             MetaSource::Hltb => ScraperSource::Hltb,
             MetaSource::ScreenScraper => ScraperSource::ScreenScraper,
             MetaSource::Switch => ScraperSource::Switch,
+            MetaSource::GameTdb => ScraperSource::GameTdb,
         }
     }
 
@@ -57,6 +60,7 @@ impl MetaSource {
             ScraperSource::Hltb => Some(MetaSource::Hltb),
             ScraperSource::ScreenScraper => Some(MetaSource::ScreenScraper),
             ScraperSource::Switch => Some(MetaSource::Switch),
+            ScraperSource::GameTdb => Some(MetaSource::GameTdb),
             ScraperSource::User => None,
         }
     }

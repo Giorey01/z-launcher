@@ -24,6 +24,7 @@ mod detect;
 mod error;
 mod esde_import;
 mod fill;
+mod gametdb_meta;
 mod hashing;
 mod hltb;
 mod launch;
