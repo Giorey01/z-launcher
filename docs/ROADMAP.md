@@ -16,8 +16,11 @@ chiusa. Una fase già avviata non blocca la successiva.
 | 5 | Dual-screen, widget, Pod Media | 1.0 |
 | 6 | Steam e PC | 1.0 |
 | 7 | Pannelli, backup, sync | 1.0 |
+| 8 | Overlay durante il gioco; Pod Registrazioni e Prestazioni | 1.0 |
 
 Per chiudere la 0.1 resta la prova sul dispositivo di ciò che è segnato "non provato".
+
+Il Pod Musica (RF-82…85) e un Pod Discord sono rimandati: non si cominciano prima della fase 8.
 
 ## Launcher
 
@@ -99,6 +102,10 @@ Ciò che il launcher deve offrire perché le funzioni più grandi stiano nei Pod
 | RF-81 | Estensioni | Accesso dei Pod alle cartelle degli emulatori (dati e salvataggi), con il permesso dichiarato nel manifest. Agnostico: le posizioni stanno nel database degli emulatori (RF-07), con una cartella scelta dall'utente come ripiego; `Android/data` (Dolphin, Eden, Cemu, Vita3K, AetherSX2 sul Thor) attraverso Shizuku, opzionale; senza, l'emulatore è "non raggiungibile" | 1.0 | Fatto, da provare sul Thor |
 | RF-82 | Estensioni | Servizio delle sessioni multimediali di Android: elenco dei lettori attivi, titolo, copertina, comandi | 1.0 |  |
 | RF-83 | Estensioni | La musica del launcher cede il passo quando un Pod o un'altra app riproduce audio | 1.0 |  |
+| RF-86 | Estensioni | Slot overlay (API 4): un Pod dichiara un pannello compatto e uno espanso da mostrare durante il gioco, senza sapere dove viene disegnato | 1.0 |  |
+| RF-87 | Estensioni | Host degli overlay: sul doppio schermo i pannelli stanno sul display libero (dashboard durante il gioco); sullo schermo singolo in una bolla che si apre in un foglio sopra il gioco (permesso "mostra sopra altre app"). Un HUD dentro il gioco è per dopo | 1.0 |  |
+| RF-88 | Estensioni | Apertura degli overlay mentre si gioca: tocco sul secondo schermo, riquadro nella tendina rapida, bolla; scorciatoia dal pad attraverso un servizio di accessibilità opzionale, attivato dall'utente | 1.0 |  |
+| RF-89 | Estensioni | Eventi di sessione per i Pod: `GameStarted` oltre a `GameEnded`, con gioco, emulatore e display | 1.0 |  |
 
 ## Pod integrati
 
@@ -120,7 +127,11 @@ Pod pubblici che vivono in questa repo e usano lo stesso contratto dei Pod ester
 | RF-85 | Media | Mini player nella barra della Home (slot `StatusWidget`) e widget Musica (RF-64) | 1.0 |  |
 | RF-42 | Log | Pod Log: totali, calendario, classifica | 0.1 | Fatto (Pod integrato `builtin.log` con totali, classifica giochi e avvio) |
 | RF-50 | Theme Hub | Theme Hub: catalogo da un indice su GitHub, anteprima, installazione, import ZIP | 0.1 | Fatto (Pod integrato `builtin.themehub` con catalogo e anteprime) |
-| RF-66 | Picnic | Pod Picnic: screenshot per gioco | 1.0 |  |
+| RF-66 | Registrazioni | Pod Registrazioni (era Picnic): raccoglie screenshot e video da `Pictures/Screenshots` e `Movies` e li assegna al gioco confrontando l'ora del file con le sessioni; galleria per gioco, console e data con filtri (screenshot, video, preferiti); anteprima col pad, video riprodotti dentro; sposta su un altro gioco, elimina, condividi, esporta; tab nella scheda del gioco; uno screenshot come hero o sfondo del gioco | 1.0 |  |
+| RF-90 | Registrazioni | Cattura dal launcher: screenshot e registrazione dello schermo (con audio del gioco dove Android lo permette) dall'overlay, attraverso la cattura dello schermo di Android, con il consenso a ogni registrazione; assegnata con certezza al gioco in corso | 1.0 |  |
+| RF-91 | Prestazioni | Pod Prestazioni: registra, solo se l'utente lo chiede per un gioco o una sessione, FPS, carico e frequenze di CPU e GPU, RAM, temperature, consumo e corrente; FPS e GPU con Shizuku, il resto senza | 1.0 |  |
+| RF-92 | Prestazioni | Curva per sessione nella scheda del gioco: grafico nel tempo, media, 1% low, picchi; confronto tra sessioni | 1.0 |  |
+| RF-93 | Prestazioni | Overlay delle prestazioni dal vivo (compatto: FPS e temperatura; espanso: tutti i valori) | 1.0 |  |
 
 ## Fuori dal launcher
 
