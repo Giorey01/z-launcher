@@ -1,0 +1,23 @@
+[package]
+name = "zl-backup"
+description = "Backup and restore of the whole configuration: one ZIP with a manifest, verified restore, path remapping"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+ring = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+zip = { workspace = true }
+zl-archive = { path = "../zl-archive" }
+zl-config = { path = "../zl-config" }
+zl-db = { path = "../zl-db" }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

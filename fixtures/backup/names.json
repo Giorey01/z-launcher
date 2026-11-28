@@ -1,0 +1,87 @@
+{
+  "names": [
+    {
+      "kind": "manual",
+      "created": 1767609000,
+      "name": "ZLauncher-manual-20260105-103000.zip"
+    },
+    {
+      "kind": "automatic",
+      "created": 1709251199,
+      "name": "ZLauncher-automatic-20240229-235959.zip"
+    },
+    {
+      "kind": "safety",
+      "created": 946598401,
+      "name": "ZLauncher-safety-19991231-000001.zip"
+    },
+    {
+      "kind": "manual",
+      "created": 2147483648,
+      "name": "ZLauncher-manual-20380119-031408.zip"
+    }
+  ],
+  "not_backups": [
+    "notes.txt",
+    "x.zip",
+    "ZLauncher-manual-20261301-000000.zip",
+    "ZLauncher-weird-20260105-103000.zip",
+    "ZLauncher-manual-20260105-103000.zip.part",
+    "ZLauncher-manual-20260105-253000.zip",
+    "ZLauncher-manual-2026010-103000.zip",
+    "ZLauncher-manual-20260105-103000-1.zip"
+  ],
+  "retention": {
+    "names": [
+      "ZLauncher-automatic-20260105-030000.zip",
+      "ZLauncher-automatic-20260112-030000.zip",
+      "ZLauncher-automatic-20260119-030000.zip",
+      "ZLauncher-automatic-20260126-030000.zip",
+      "ZLauncher-automatic-20260202-030000.zip",
+      "ZLauncher-automatic-20260209-030000.zip",
+      "ZLauncher-safety-20260201-090000.zip",
+      "ZLauncher-safety-20260201-090001.zip",
+      "ZLauncher-safety-20260201-090002.zip",
+      "ZLauncher-safety-20260201-090003.zip",
+      "ZLauncher-manual-20260105-030000.zip",
+      "ZLauncher-manual-20260106-030000.zip",
+      "ZLauncher-manual-20260107-030000.zip",
+      "ZLauncher-manual-20260108-030000.zip",
+      "ZLauncher-manual-20260109-030000.zip",
+      "notes.txt"
+    ],
+    "delete": [
+      "ZLauncher-automatic-20260105-030000.zip",
+      "ZLauncher-automatic-20260112-030000.zip",
+      "ZLauncher-safety-20260201-090000.zip"
+    ]
+  },
+  "due": [
+    {
+      "names": [],
+      "now": 1772323200,
+      "due": true
+    },
+    {
+      "names": [
+        "ZLauncher-automatic-20260222-030000.zip"
+      ],
+      "now": 1772334000,
+      "due": true
+    },
+    {
+      "names": [
+        "ZLauncher-automatic-20260222-030000.zip"
+      ],
+      "now": 1772333999,
+      "due": false
+    },
+    {
+      "names": [
+        "ZLauncher-manual-20260228-000000.zip"
+      ],
+      "now": 1772323200,
+      "due": true
+    }
+  ]
+}

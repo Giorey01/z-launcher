@@ -36,6 +36,7 @@
 )]
 
 mod achievements;
+mod backup;
 mod collections;
 mod db;
 mod emulators;
@@ -56,6 +57,7 @@ mod sessions;
 mod settings;
 
 pub use achievements::{AchievementGame, CachedAchievements};
+pub use backup::PathMapper;
 pub use collections::Collection;
 pub use db::Db;
 pub use error::DbError;
