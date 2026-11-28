@@ -17,6 +17,7 @@ pub const KNOWN_SLOTS: &[&str] = &[
     "home_shortcut",
     "game_tab",
     "game_badge",
+    "overlay",
 ];
 
 /// The recognized permission names defined in `docs/spec/pods.md` §8.

@@ -15,7 +15,7 @@
 
 mod activity;
 
-pub use activity::{summarize, week_start, ActivitySummary, SessionRecord, WeekBucket};
+pub use activity::{day_start, summarize, week_start, ActivitySummary, SessionRecord, WeekBucket};
 
 use serde::{Deserialize, Serialize};
 

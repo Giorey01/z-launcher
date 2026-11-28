@@ -28,6 +28,7 @@ pub mod media;
 pub mod meta;
 pub mod net;
 pub mod organization;
+pub mod overlay;
 pub mod platforms;
 pub mod pods;
 pub mod saves;

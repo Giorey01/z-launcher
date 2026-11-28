@@ -320,8 +320,23 @@ fn test_game_sheet_slots_and_api_version() -> Res {
     let manifest = parse_manifest(&bytes).map_err(|e| format!("{e:?}"))?;
     assert_eq!(manifest.slots, ["game_tab", "game_badge"]);
     assert_eq!(manifest.api, 3);
-    assert_eq!(zl_config::pods::API_CURRENT, 3);
+    assert_eq!(zl_config::pods::API_CURRENT, 4);
     let too_new = fs::read(dir.join("manifests").join("api-too-new.json"))?;
     assert!(parse_manifest(&too_new).is_err());
+    Ok(())
+}
+
+/// The overlay slot (API 4) is a known slot of a valid manifest, and a Pod of API 3 still loads:
+/// the previous API stays inside the supported range.
+#[test]
+fn test_overlay_slot_and_older_apis() -> Res {
+    let dir = fixtures_dir()?;
+    let bytes = fs::read(dir.join("manifests").join("valid-overlay-slot.json"))?;
+    let manifest = parse_manifest(&bytes).map_err(|e| format!("{e:?}"))?;
+    assert_eq!(manifest.slots, ["overlay"]);
+    assert_eq!(manifest.api, 4);
+    let previous = fs::read(dir.join("manifests").join("valid-game-slots.json"))?;
+    let older = parse_manifest(&previous).map_err(|e| format!("{e:?}"))?;
+    assert_eq!(older.api, 3);
     Ok(())
 }
