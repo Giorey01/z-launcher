@@ -705,7 +705,7 @@
     <string name="msg_meta_quota">Quota giornaliera di ScreenScraper esaurita, riprende domani. %1$s campi riempiti.</string>
     <string name="msg_meta_nothing">Tutte le fonti sono spente.</string>
     <string name="status_title">Stato</string>
-    <string name="status_hint">A seleziona   Sinistra/Destra regola   X scarta   B chiudi</string>
+    <string name="status_hint">A seleziona   Sinistra/Destra regola   X scarta   B o R1 chiudi</string>
     <string name="status_battery">Batteria %1$d%%</string>
     <string name="status_battery_charging">Batteria %1$d%%, in carica</string>
     <string name="status_wifi">Wi-Fi</string>
@@ -735,6 +735,11 @@
     <string name="status_notifications_none">Nessuna notifica.</string>
     <string name="status_notifications_access">Mostra le notifiche</string>
     <string name="status_notifications_why">Android lascia leggere le notifiche solo con l\'accesso alle notifiche. A apre le impostazioni dove consentire Z-Launcher. Qui sono solo mostrate, mai salvate né inviate.</string>
+    <string name="status_age_now">ora</string>
+    <string name="status_age_minutes">%1$d min</string>
+    <string name="status_age_hours">%1$d h</string>
+    <string name="status_age_days">%1$d g</string>
+    <string name="status_age_weeks">%1$d sett</string>
     <string name="status_notification_row">%1$s: %2$s</string>
     <!-- Achievements Pod (RF-32, RF-53 to RF-56) -->
     <string name="pod_ach_title">Achievement</string>

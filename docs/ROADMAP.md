@@ -79,7 +79,7 @@ Per chiudere la 0.1 resta la prova sul dispositivo di ciò che è segnato "non p
 | RF-64 | Widget | Orologio, Recenti, Ultimo giocato, Musica, Immagine, Log, Gioco casuale nella griglia | 1.0 |  |
 | RF-65 | Widget | Host di AppWidget Android di terze parti | 1.0 |  |
 | RF-67 | Steam e PC | Libreria Steam, ore e artwork con la Web API ufficiale | 1.0 | Parziale: giochi posseduti e ore importati con la chiave dell'utente; artwork da SteamGridDB |
-| RF-68 | Pannelli | Pannello stato (RB): Wi-Fi, Bluetooth, Non disturbare, luminosità, volume, notifiche | 1.0 | Fatto: RB lo apre da Home e cassetto (nelle cartelle piattaforma RB resta il cambio piattaforma); Wi-Fi e Bluetooth aprono i pannelli di sistema |
+| RF-68 | Pannelli | Pannello rapido (R1, RB sui pad Xbox): la pillola di stato (R1, Wi-Fi, batteria, ora) in alto a destra si apre verso il basso in una scheda di circa il 40% della larghezza: interruttori tondi (Wi-Fi, Bluetooth, Non disturbare, doppio/singolo schermo, impostazioni), cursori di luminosità e volume, notifiche con icona, testo ed età | 1.0 | Fatto: R1 lo apre da Home e cassetto (nelle cartelle piattaforma R1 resta il cambio piattaforma) sullo schermo grande, o sulla griglia in schermo singolo; direzionale tra interruttori, cursori (sinistra/destra) e notifiche (A apre, X scarta), B o R1 chiude; Wi-Fi e Bluetooth aprono i pannelli di sistema |
 | RF-69 | Pannelli | Pannello social (LB): amici Steam e Discord in sola lettura, conversazioni Android con risposta rapida | 1.0 |  |
 | RF-71 | Sistema | Backup e ripristino di tutta la configurazione | 1.0 |  |
 | RF-72 | Sistema | Sync in LAN verso il PC di salvataggi, screenshot e backup | 1.0 |  |

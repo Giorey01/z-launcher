@@ -73,11 +73,12 @@ class GamepadShortcuts(private val app: AppViewModel) {
 
     /** Opens the status panel (RF-68). */
     private fun openStatusPanel() {
+        app.quickPanel.reset()
         app.overlay = Overlay.StatusPanel
         app.play(SoundAction.OPEN_EDIT)
     }
 
-    /** RB again closes the status panel. */
+    /** RB (R1) again closes the quick panel. */
     private fun closeStatusPanel() {
         app.overlay = null
         app.play(SoundAction.BACK)

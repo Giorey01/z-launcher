@@ -98,6 +98,7 @@ object NotificationFeed {
             openable = sbn.notification.contentIntent != null,
             groupSummary = sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0,
             postedAt = sbn.postTime,
+            packageName = sbn.packageName,
         )
     }
 }
