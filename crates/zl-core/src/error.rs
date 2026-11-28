@@ -48,6 +48,12 @@ pub enum CoreError {
     /// File I/O failed.
     #[error("io")]
     Io,
+    /// The saves vault failed; `code` is the code of the spec (`UNREACHABLE` reasons, `BLOB_CORRUPT`...).
+    #[error("saves {code}")]
+    Saves {
+        /// Stable code of the problem.
+        code: String,
+    },
     /// A Pod operation failed; `issues` contains the structured issue codes.
     #[error("pod {issues:?}")]
     Pod {

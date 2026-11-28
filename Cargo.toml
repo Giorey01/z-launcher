@@ -16,6 +16,7 @@ members = [
     "crates/zl-pods",
     "crates/zl-archive",
     "crates/zl-hash",
+    "crates/zl-saves",
     "crates/zl-ffi",
 ]
 

@@ -49,6 +49,7 @@ mod models;
 mod pods;
 mod rom_hashes;
 mod roots;
+mod saves;
 mod sessions;
 mod settings;
 
@@ -63,4 +64,5 @@ pub use models::{
     Root, ScrapeMode, ScraperSource,
 };
 pub use pods::{InstalledPod, PodState};
+pub use saves::{NewSnapshot, SnapshotFile, SnapshotRow};
 pub use sessions::{GameFlags, NewSession, PlayStats, SessionRow, SessionSource};
