@@ -19,6 +19,7 @@ mod error;
 mod launch;
 mod model;
 mod plan;
+mod release;
 mod resolve;
 pub mod saf;
 mod saves;
@@ -39,6 +40,7 @@ pub use model::{
 pub use plan::{
     LaunchRequest, Outcome, ANDROID_APP_EMULATOR, ANDROID_APP_PROFILE, ANDROID_PACKAGE_TAG,
 };
+pub use release::{ReleaseSource, SourceKind, DEFAULT_VERSION_PATTERN};
 pub use resolve::{ProfileRef, Resolution, ResolveInput, ResolvedBy};
 pub use saves::{SaveData, SaveKind, SaveLocation, BASE_VARIABLES, GAME_VARIABLES};
 pub use validate::KNOWN_FLAGS;
