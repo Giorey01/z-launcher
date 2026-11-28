@@ -5,7 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.HourglassEmpty
 import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.Undo
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import dev.zlauncher.R
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.nav.AppViewModel
@@ -62,7 +62,7 @@ class MissingRows(private val app: AppViewModel, private val model: SettingsMode
     /** "Keep waiting": back to the Library page with the games left as they are. */
     private fun keepRow(title: Int, subtitle: Int?): SettingRow = SettingRow(
         "missing_keep",
-        Icons.Rounded.Undo,
+        Icons.AutoMirrored.Rounded.Undo,
         s(title),
         subtitle?.let { s(it) },
         onActivate = { model.pop() }

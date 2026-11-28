@@ -380,6 +380,14 @@
     <string name="menu_info">Info</string>
     <string name="info_emulator_game">Emulatore per questo gioco</string>
     <string name="info_trailer_hint">A: guarda con l\'audio</string>
+    <string name="info_hashes_hide">Checksum (%1$d), premi per nascondere</string>
+    <string name="info_hashes_show">Checksum (%1$d)</string>
+    <string name="info_hash_err_too_large">Troppo grande per l\'hash</string>
+    <string name="info_hash_err_password">Serve una password</string>
+    <string name="info_hash_err_damaged">File danneggiato</string>
+    <string name="info_hash_err_unsupported">Formato non supportato</string>
+    <string name="info_hash_err_empty">File vuoto</string>
+    <string name="info_hash_err_other">Non è stato possibile calcolarlo</string>
     <string name="info_no_description">Ancora nessuna descrizione. Impostazioni, Libreria: Dettagli dallo Steam Store, oppure importa le gamelist di ES-DE.</string>
     <string name="info_time_device">%1$s su questo dispositivo</string>
     <string name="info_time_steam">%1$s su Steam</string>

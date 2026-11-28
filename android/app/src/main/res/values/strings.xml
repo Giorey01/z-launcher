@@ -380,6 +380,14 @@
     <string name="menu_info">Info</string>
     <string name="info_emulator_game">Emulator for this game</string>
     <string name="info_trailer_hint">A: watch with sound</string>
+    <string name="info_hashes_hide">Checksums (%1$d), tap to hide</string>
+    <string name="info_hashes_show">Checksums (%1$d)</string>
+    <string name="info_hash_err_too_large">Too big to hash</string>
+    <string name="info_hash_err_password">Needs a password</string>
+    <string name="info_hash_err_damaged">Damaged file</string>
+    <string name="info_hash_err_unsupported">Format not supported</string>
+    <string name="info_hash_err_empty">Empty file</string>
+    <string name="info_hash_err_other">Could not be hashed</string>
     <string name="info_no_description">No description yet. Settings, Library: Details from the Steam store, or import the ES-DE gamelists.</string>
     <string name="info_time_device">%1$s on this device</string>
     <string name="info_time_steam">%1$s on Steam</string>
