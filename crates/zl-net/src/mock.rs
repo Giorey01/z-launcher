@@ -81,6 +81,30 @@ impl MockHttpClient {
         );
     }
 
+    /// Registers a response with a status, a body and response headers (an `ETag`, a rate-limit
+    /// count) for a URL or pattern.
+    pub fn register_with_headers(
+        &self,
+        url_or_pattern: &str,
+        status: u16,
+        body: &str,
+        headers: &[(&str, &str)],
+    ) {
+        let mut map = self.responses.lock().unwrap_or_else(|e| e.into_inner());
+        let headers = headers
+            .iter()
+            .map(|(k, v)| (k.to_ascii_lowercase(), v.to_string()))
+            .collect();
+        map.insert(
+            url_or_pattern.to_string(),
+            RegisteredResponse {
+                status,
+                body: body.to_string(),
+                headers,
+            },
+        );
+    }
+
     /// Registers a success response with status 200 for exactly `url`: a longer URL that contains
     /// it is not answered by it.
     pub fn register_exact(&self, url: &str, body: &str) {

@@ -2086,6 +2086,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "zl-emulators"
+version = "0.2.0"
+dependencies = [
+ "regex",
+ "ring",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "zl-config",
+ "zl-net",
+ "zl-platforms",
+]
+
+[[package]]
 name = "zl-ffi"
 version = "0.2.0"
 dependencies = [
