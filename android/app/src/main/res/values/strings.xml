@@ -150,6 +150,17 @@
     <string name="st_library_mode">Library mode</string>
     <string name="st_library_mode_sub">How the Home shows your games</string>
     <string name="st_emulators">Emulators</string>
+    <string name="st_missing_games">Missing games</string>
+    <string name="st_missing_games_sub">Games whose files are gone from the disk</string>
+    <string name="st_missing_games_count">%1$d missing; they come back by themselves if the files do</string>
+    <string name="st_missing_none">No game is missing</string>
+    <string name="st_missing_remove_all">Remove all</string>
+    <string name="st_missing_remove_all_sub">Take every missing game out of the library (the files are not touched)</string>
+    <string name="st_missing_keep">Keep waiting</string>
+    <string name="st_missing_keep_sub">Leave them; they return if their files do (an unplugged card, for example)</string>
+    <string name="st_missing_game_hint">%1$s: A or Y removes it from the library</string>
+    <string name="st_missing_group">%1$s: %2$d</string>
+    <string name="msg_missing_removed">Removed %1$s games from the library</string>
     <string name="st_hidden_games">Hidden games</string>
     <string name="st_hidden_games_sub">Games you hid, in either library mode; Y shows one again</string>
     <string name="st_emulators_sub">Default emulator of each platform</string>

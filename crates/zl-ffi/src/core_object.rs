@@ -75,6 +75,18 @@ impl Core {
         Ok(games.into_iter().map(Into::into).collect())
     }
 
+    /// Games that disappeared from disk, ordered by console and title (RF-03).
+    pub fn missing_games(&self) -> Res<Vec<GameEntry>> {
+        let games = self.svc.missing_games()?;
+        Ok(games.into_iter().map(Into::into).collect())
+    }
+
+    /// Removes the given games from the library; only those still missing are deleted.
+    /// Returns how many were removed.
+    pub fn remove_missing_games(&self, ids: Vec<i64>) -> Res<u32> {
+        Ok(self.svc.remove_missing_games(&ids)?)
+    }
+
     /// Searches games matching `query` using typo-tolerant fuzzy matching (RF-16).
     pub fn search_games(&self, query: String, limit: u32) -> Res<Vec<GameEntry>> {
         let games = self.svc.search_games(&query, limit as usize)?;

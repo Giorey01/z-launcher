@@ -25,7 +25,7 @@ Per chiudere la 0.1 resta la prova sul dispositivo di ciò che è segnato "non p
 | --- | --- | --- | --- | --- |
 | RF-01 | Libreria | Scansione delle cartelle per piattaforma, filtrata per estensione, su memoria interna, microSD e USB | 0.1 | Fatto su memoria interna (provato sul Thor); microSD e USB da provare |
 | RF-02 | Libreria | Multi-disco (`.m3u`, una cartella per gioco, `(Disc N)`) raccolto in una sola voce | 0.1 | Fatto (`.m3u`, `.cue`/`.gdi`, `(Disc N)`, dischi nudi in una cartella) |
-| RF-03 | Libreria | Rescan incrementale per data di modifica; i giochi spariti vengono segnalati, non cancellati | 0.1 | Parziale: rescan per impronta di percorso, dimensione e data; spariti segnalati e ripristinati; manca l'elenco dei giochi spariti nella UI |
+| RF-03 | Libreria | Rescan incrementale per data di modifica; i giochi spariti vengono segnalati, non cancellati | 0.1 | Parziale: rescan per impronta di percorso, dimensione e data; spariti segnalati e ripristinati; in Impostazioni → Libreria → Giochi mancanti l'elenco per console, con rimozione di uno, di tutti o attesa; non provato su dispositivo |
 | RF-04 | Libreria | Lettura dei file tag `[tag] valore` (`.steamappid`, `.localgameid`, `.dpt`, `.moonlight`, `.xcloud`) | 0.1 | Fatto (le cinque estensioni, UTF-16, errori per riga) |
 | RF-05 | Libreria | Hash delle ROM in background, anche dentro zip, 7z e CHD (per abbinare i metadati; l'hash di RetroAchievements è RF-53) | 0.1 | Parziale: CRC32, MD5 e SHA1 in background (file, zip, 7z, header CHD; anche senza header per NES, SNES, Lynx, 7800, FDS); RAR no; non mostrati nella scheda |
 | RF-06 | Libreria | Elenco delle app Android installate, con categoria giochi | 0.1 | Fatto |

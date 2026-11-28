@@ -10,6 +10,7 @@ import dev.zlauncher.core.RomHashing
 import dev.zlauncher.core.nativecore.AssetCategory
 import dev.zlauncher.core.nativecore.CocoonDataDir
 import dev.zlauncher.core.nativecore.CoreException
+import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.HashRun
 import dev.zlauncher.core.nativecore.HashStatus
 import dev.zlauncher.core.nativecore.InstalledPack
@@ -83,6 +84,9 @@ sealed interface Page {
     /** The default emulator of each platform. */
     data object Emulators : Page
 
+    /** Games that disappeared from disk (RF-03). */
+    data object MissingGames : Page
+
     /** Glass options (blur, refraction, rim highlight, etc.). */
     data object GlassOptions : Page
 
@@ -136,6 +140,8 @@ data class SettingsData(
     val meta: MetaConfig? = null,
     /** Whether ScreenScraper can be used in this build, and the stored account's name. */
     val screenScraper: ScreenScraperState = ScreenScraperState(false, null),
+    /** Games a scan no longer found, by console. */
+    val missingGames: List<GameEntry> = emptyList(),
 )
 
 /**
@@ -325,6 +331,7 @@ class SettingsModel(private val app: AppViewModel) {
                         steam = core.steamAccount(),
                         meta = core.metadataConfig(),
                         screenScraper = core.screenscraperState(),
+                        missingGames = core.missingGames(),
                     )
                 }
             } catch (e: CoreException) {

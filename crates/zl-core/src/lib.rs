@@ -33,6 +33,7 @@ mod libretro;
 mod media;
 mod meta;
 mod meta_config;
+mod missing;
 mod music;
 mod orchestrator;
 mod platform_root;

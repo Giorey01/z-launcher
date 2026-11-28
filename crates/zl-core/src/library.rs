@@ -167,13 +167,26 @@ impl Service {
     /// The games of one platform or group folder (any id or alias), or of every platform with
     /// `None`, by title, hidden ones included. Missing games are left out.
     pub(crate) fn listed_games(&self, platform: Option<&str>) -> Result<Vec<GameEntry>, CoreError> {
+        self.listed_games_with(platform, false)
+    }
+
+    /// [`Self::listed_games`], with the games flagged missing too when `include_missing`.
+    pub(crate) fn listed_games_with(
+        &self,
+        platform: Option<&str>,
+        include_missing: bool,
+    ) -> Result<Vec<GameEntry>, CoreError> {
         let wanted = platform.map(str::to_lowercase);
         let art = self.best_art()?;
         let db = self.db();
         let title_overrides = db
             .all_meta_overrides(zl_db::MetaField::Title)
             .unwrap_or_default();
-        let games = db.query_games(&GameQuery::default())?;
+        let query = GameQuery {
+            include_missing,
+            ..GameQuery::default()
+        };
+        let games = db.query_games(&query)?;
         let mut out: Vec<GameEntry> = games
             .into_iter()
             .map(|g| {
