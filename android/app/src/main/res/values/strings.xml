@@ -2,12 +2,8 @@
 <resources>
     <string name="app_name">Z-Launcher</string>
     <string name="dock_all_apps">All apps</string>
-    <string name="dock_setup">Setup</string>
     <string name="home_empty_title">No games yet</string>
     <string name="home_empty_hint">Add a ROM folder and scan it to see your games here.</string>
-    <string name="home_open_setup">Open setup</string>
-    <string name="hint_platform">A launch   B back   Start apps</string>
-    <string name="hint_drawer">A open   Y pin to the dock   B back</string>
     <string name="drawer_title">All apps</string>
     <string name="picker_title">Choose an emulator for %1$s</string>
     <string name="picker_hint">%1$s will start with the emulator you pick, and it becomes the default for this platform.</string>
@@ -54,7 +50,6 @@
     <string name="st_problems_none">No problems</string>
     <string name="msg_theme_import">Could not import the theme (%1$s).</string>
     <string name="msg_pod">Pod operation failed (%1$s).</string>
-    <string name="pod_crash_title">Pod encountered an error</string>
     <string name="msg_dock_full">The dock is full. Unpin an app first.</string>
     <string name="ob_continue">Continue</string>
     <string name="ob_start">Start</string>
@@ -92,10 +87,6 @@
     <string name="ob_done_title">All set</string>
     <string name="ob_done_body">Your library is ready. Press %1$s on a game to play it.</string>
     <string name="ob_done_go">Go to the Home</string>
-    <plurals name="games_count">
-        <item quantity="one">%d game</item>
-        <item quantity="other">%d games</item>
-    </plurals>
     <plurals name="ob_scan_files">
         <item quantity="one">%d file looked at</item>
         <item quantity="other">%d files looked at</item>
@@ -112,7 +103,6 @@
     <string name="menu_apps">Apps</string>
     <string name="menu_settings">Settings</string>
     <string name="menu_launch">Launch</string>
-    <string name="menu_emulator">Emulator</string>
     <string name="menu_edit">Edit</string>
     <string name="menu_search">Search</string>
     <string name="menu_screen_top">Top screen</string>
@@ -188,7 +178,6 @@
     <string name="st_library_mode_sub">How the Home shows your games</string>
     <string name="st_emulators">Emulators</string>
     <string name="st_missing_games">Missing games</string>
-    <string name="st_missing_games_sub">Games whose files are gone from the disk</string>
     <string name="st_missing_games_count">%1$d missing; they come back by themselves if the files do</string>
     <string name="st_missing_none">No game is missing</string>
     <string name="st_missing_remove_all">Remove all</string>
@@ -320,17 +309,7 @@
     <string name="st_fullscreen_folders_sub">Display folders as fullscreen instead of floating</string>
     <string name="st_show_battery_percentage">Show battery percentage</string>
     <string name="st_show_battery_percentage_sub">Show battery percentage when unplugged. Always shown when plugged in.</string>
-    <string name="st_retroachievements">RetroAchievements</string>
-    <string name="st_retroachievements_sub">Connect RetroAchievements to show earned achievements in supported games</string>
-    <string name="st_retroachievements_status">Status: %1</string>
-    <string name="st_discord">Discord</string>
-    <string name="st_discord_sub">Share launched games through the signed-in Discord app. No Cocoon account link is required.</string>
     <string name="st_steamgrid">SteamGridDB</string>
-    <string name="st_steamgrid_sub">Connect SteamGridDB as a scrape source for logos, heroes and icons</string>
-    <string name="st_screenscraper">ScreenScraper</string>
-    <string name="st_screenscraper_sub">ScreenScraper credentials for game media and covers</string>
-    <string name="st_reset_data">Reset App Data</string>
-    <string name="st_reset_data_sub">Clear all configurations and start fresh</string>
     <string name="st_screen_details">Display Information</string>
     <string name="st_screen_details_sub">Primary: 1920x1080 · Secondary: 1240x1080</string>
     <string name="st_launch_screen">Launch screen</string>
@@ -453,7 +432,6 @@
     <string name="pod_tab_installed">Installed</string>
     <string name="pod_tab_builtin">Built-in</string>
     <string name="pod_tab_store">Store</string>
-    <string name="pod_add">Add Pod</string>
     <string name="pod_external_toggle">External Pods</string>
     <string name="pod_external_toggle_sub">Enable running third-party signed Pods</string>
     <string name="pod_external_prompt_title">Enable External Pods?</string>
@@ -470,16 +448,12 @@
     <string name="pod_reset_health">Reset and activate</string>
     <string name="pod_status_active">Active</string>
     <string name="pod_status_disabled_user">Disabled</string>
-    <string name="pod_status_disabled_crashes">Disabled due to crashes</string>
-    <string name="pod_status_incompatible">Incompatible with launcher</string>
     <string name="pod_status_builtin">Built-in</string>
     <string name="pod_direct_url">Install from URL</string>
-    <string name="pod_url_label">Package URL (.zlpod)</string>
     <string name="pod_url_hint">https://example.com/package.zlpod</string>
     <string name="pod_fingerprint">Signer: %1$s</string>
     <string name="pod_version_author">Version %1$s · %2$s</string>
     <string name="pod_size">Size: %1$s</string>
-    <string name="pod_permissions_heading">Permissions:</string>
     <string name="pod_perm_none">No special permissions requested.</string>
     <string name="pod_perm_library_read">• Read games and library details</string>
     <string name="pod_perm_library_rescan">• Rescan ROM folders</string>
@@ -489,10 +463,8 @@
     <string name="pod_perm_folders">• Access ROM folders and console directories</string>
     <string name="pod_perm_audio">• Control launcher music and audio focus</string>
     <string name="pod_installed_success">%1$s installed successfully.</string>
-    <string name="pod_updated_success">%1$s updated successfully.</string>
     <string name="pod_uninstalled_success">Pod uninstalled.</string>
     <string name="pod_loading_index">Loading store index…</string>
-    <string name="pod_downloading">Downloading package…</string>
     <string name="pod_inspecting">Inspecting package…</string>
     <string name="pod_empty_installed">No external Pods installed. Press + to explore the store.</string>
     <string name="pod_empty_builtin">No built-in Pods registered in this build.</string>
@@ -504,10 +476,8 @@
     <!-- Built-in Pods (§7, RF-42, RF-50) -->
     <string name="theme_hub_title">Theme Hub</string>
     <string name="theme_hub_sub">Explore and download themes for Z-Launcher</string>
-    <string name="theme_hub_active">Active theme</string>
     <string name="theme_hub_apply">Apply theme</string>
     <string name="pod_log_title">Log</string>
-    <string name="pod_log_sub">Play time totals, calendar, and game rankings</string>
     <string name="pod_log_total_time">Total play time</string>
     <string name="pod_log_played_games">Games played</string>
     <string name="pod_log_no_stats">No gameplay sessions recorded yet. Launch a game to start logging!</string>
@@ -704,10 +674,7 @@
     <string name="msg_ss_malformed">That user name or password cannot be used.</string>
     <string name="msg_meta_quota">ScreenScraper daily quota used up, it resumes tomorrow. %1$s fields filled.</string>
     <string name="msg_meta_nothing">Every source is switched off.</string>
-    <string name="status_title">Status</string>
     <string name="status_hint">A select   Left/Right adjust   X dismiss   B or R1 close</string>
-    <string name="status_battery">Battery %1$d%%</string>
-    <string name="status_battery_charging">Battery %1$d%%, charging</string>
     <string name="status_wifi">Wi-Fi</string>
     <string name="status_wifi_off">Off. A opens the Wi-Fi panel.</string>
     <string name="status_wifi_on">On, not connected. A opens the Wi-Fi panel.</string>
@@ -725,13 +692,8 @@
     <string name="status_dnd_on">On. A turns it off.</string>
     <string name="status_dnd_off">Off. A turns it on.</string>
     <string name="status_dnd_access">Needs Do Not Disturb access. A opens the settings where you allow Z-Launcher.</string>
-    <string name="status_brightness">Brightness</string>
-    <string name="status_brightness_window">Brightness of this screen only</string>
     <string name="status_brightness_allow">Control the system brightness</string>
     <string name="status_brightness_why">Without the \"Modify system settings\" permission the slider only changes this screen while the launcher is open. A opens the settings where you allow it.</string>
-    <string name="status_volume">Media volume</string>
-    <string name="status_percent">%1$d%%</string>
-    <string name="status_notifications">Notifications</string>
     <string name="status_notifications_none">No notifications.</string>
     <string name="status_notifications_access">Show notifications</string>
     <string name="status_notifications_why">Android lets an app read your notifications only with the notification access. A opens the settings where you allow Z-Launcher. They are shown here and never stored or sent.</string>
@@ -740,7 +702,6 @@
     <string name="status_age_hours">%1$dh</string>
     <string name="status_age_days">%1$dd</string>
     <string name="status_age_weeks">%1$dw</string>
-    <string name="status_notification_row">%1$s: %2$s</string>
     <!-- Achievements Pod (RF-32, RF-53 to RF-56) -->
     <string name="pod_ach_title">Achievements</string>
     <string name="ach_loading">Loading achievements…</string>
@@ -800,8 +761,6 @@
     <string name="saves_vault_sub">Versions of your saves, by console</string>
     <string name="saves_none_for_game">No save files found for this game yet.</string>
     <string name="saves_vault_empty">Nothing here yet. Snapshots appear after you play, or when you take one.</string>
-    <string name="saves_emulators">Emulators</string>
-    <string name="saves_emulator_ready">Saves reachable</string>
     <string name="saves_files_size">%1$d files · %2$s</string>
     <string name="saves_last">Last copy: %1$s</string>
     <string name="saves_never">No copy yet</string>

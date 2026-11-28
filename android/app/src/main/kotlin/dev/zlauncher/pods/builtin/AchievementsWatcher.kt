@@ -3,6 +3,7 @@ package dev.zlauncher.pods.builtin
 import android.content.Context
 import dev.zlauncher.R
 import dev.zlauncher.core.nativecore.SoundAction
+import dev.zlauncher.core.nativecore.achievementsNewsMaxTitles
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.pods.AppPodHost
 import dev.zlauncher.ui.theme.ZTheme
@@ -23,7 +24,7 @@ object AchievementsWatcher {
         val context: Context = app.zl
         val text = unlockToast(
             news,
-            NEWS_MAX_TITLES,
+            achievementsNewsMaxTitles().toInt(),
             { title, points -> context.getString(R.string.ach_toast_one, title, points) },
             { count, titles -> context.getString(R.string.ach_toast_many, count, titles) },
         ) ?: return

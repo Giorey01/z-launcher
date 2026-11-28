@@ -28,17 +28,21 @@ riferimento è quello di Cocoon (clean-room, vedi `CLAUDE.md`), con identità no
 | `zl-library` | Scansione delle cartelle, multi-disco, rescan |
 | `zl-platforms` | Piattaforme, emulatori, profili di lancio, scelta dell'emulatore |
 | `zl-tags` | File tag `[tag] valore` |
+| `zl-pods` | Pod: pacchetti `.zlpod`, manifest, firme, fiducia, registro e stati (contratto in `docs/spec/pods.md`) |
 | `zl-theme` | Formato temi, import Cocoon, layer, validatore |
 | `zl-media` | Media già presenti accanto alla libreria (ES-DE, Cocoon), `gamelist.xml`, titoli a schermo |
-| `zl-meta` | Orchestratore dei metadati e fonti online (una per file in `sources/`) |
-| `zl-net` | *(da creare)* client HTTP sincrono condiviso: trait `HttpClient`, implementazione `ureq` con rustls, retry, backoff, `Retry-After`, limite per host, finto per i test. Lo useranno metadati, RetroAchievements, Steam, Theme Hub, gestore emulatori, mod |
+| `zl-meta` | Regole di scelta, abbinamento e fonti online dei metadati (una per file in `sources/`); l'orchestratore che le esegue sta in `zl-core` |
+| `zl-net` | Client HTTP sincrono condiviso: trait `HttpClient`, implementazione `ureq` con rustls, retry, backoff, `Retry-After`, limite per host, download con ripresa, finto per i test |
+| `zl-hash` | CRC32, MD5 e SHA1 dei ROM (anche dentro zip, 7z, CHD) per DAT e fonti online |
+| `zl-archive` | Estrazione di archivi (.zip, .7z, .rar) con protezione dai percorsi ostili e rollback |
+| `zl-achievements` | Achievement di RetroAchievements (hash rcheevos) e di Steam, abbinamento gioco-set |
+| `zl-saves` | Salvataggi degli emulatori: posizioni, istantanee con hash, ripristino, import ed export |
 | `zl-steam` | Steam: Web API ufficiale con la chiave dell'utente (giochi posseduti, nome del profilo) e `appdetails` pubblico dello store (dettagli del gioco, senza chiave) |
 | `zl-sessions` | Tempo di gioco dagli eventi di utilizzo del sistema (in primo piano / in pausa), con pause e riprese |
 | `zl-core` | Servizio applicativo: compone i crate, emette eventi strutturati |
 | `zl-ffi` | Superficie UniFFI verso Kotlin |
 
-Crate futuri previsti dalla roadmap: `layout`, `input` (fase 2), `achievements`,
-`saves` (fase 4), `pcbridge` (fase 6), `mods` (Pod esterno). Si creano quando serve, non prima.
+Crate futuri previsti dalla roadmap: `layout`, `input` (fase 2), `pcbridge` (fase 6), `mods` (Pod esterno). Si creano quando serve, non prima.
 
 **Sincrono.** Il core è sincrono: niente `tokio` né `reqwest`. Il parallelismo, quando serve, sta
 in `zl-core` con thread e canali. Il codice asincrono portato da altrove si converte.
@@ -92,13 +96,6 @@ Nel messaggio di commit e nella PR scrivi quale dei quattro casi hai seguito ("p
 
 ## 6. Stato e prossimi passi
 
-Lo stato dei requisiti è in `docs/ROADMAP.md`. Ordine di lavoro attuale (fase 1, metadati per la 0.1):
-
-1. `zl-net` con trait, client `ureq`, retry e client finto.
-2. SteamGridDB in `zl-meta/sources/steamgriddb.rs`: grids (copertine), heroes, logos, icons;
-   scelta del gioco e dell'immagine **portate** (vedi §3 passo 2); verifica della chiave.
-3. Import `gamelist.xml` di ES-DE (in corso in `zl-media`).
-4. FFI e UI: chiave nelle impostazioni, "Scarica immagini", tab Info.
-5. Poi le altre fonti di RF-18, una alla volta, ciascuna solo quando è reale e testata.
+Lo stato dei requisiti e l'ordine di lavoro sono in `docs/ROADMAP.md`.
 
 Niente stub: una fonte che non funziona davvero non entra nell'enum, nel registro né nel database.

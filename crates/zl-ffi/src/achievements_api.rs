@@ -189,3 +189,9 @@ pub fn ra_hash_of_file(platform_id: String, path: String) -> Option<String> {
 pub fn ra_platforms() -> Vec<String> {
     ach::platforms().map(str::to_string).collect()
 }
+
+/// How many titles of newly unlocked achievements a notice lists before the dots.
+#[uniffi::export]
+pub fn achievements_news_max_titles() -> u32 {
+    u32::try_from(zl_config::achievements::NEWS_MAX_TITLES).unwrap_or(u32::MAX)
+}

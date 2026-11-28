@@ -5,9 +5,6 @@ import dev.zlauncher.core.nativecore.NewUnlock
 /** Platform that holds the Steam games. A format fact (the folder of the `.steamappid` files). */
 internal const val STEAM_PLATFORM = "steam"
 
-/** Names of newly unlocked achievements a notice lists before the dots (`zl-config` `achievements::NEWS_MAX_TITLES`). */
-const val NEWS_MAX_TITLES = 3
-
 /** Share of 100 in a percentage. */
 private const val PERCENT = 100
 
