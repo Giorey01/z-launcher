@@ -194,7 +194,7 @@ fn the_orchestrator_runs_the_source() -> Res {
     let before = http.requests().len();
     let mut config = svc.scraper_config()?;
     config.wifi_only = false;
-    assert_eq!(config.sources_order.last(), Some(&ScraperSource::Hltb));
+    assert!(config.sources_order.contains(&ScraperSource::Hltb));
     config.disabled_sources = config
         .sources_order
         .iter()

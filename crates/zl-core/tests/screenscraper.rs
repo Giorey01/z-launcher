@@ -48,6 +48,7 @@ fn library(dir: &Path) -> Result<Service, Box<dyn Error>> {
         ScraperSource::SteamStore,
         ScraperSource::LibretroDb,
         ScraperSource::SteamGridDb,
+        ScraperSource::Hltb,
     ];
     svc.set_scraper_config(&config)?;
     assert!(svc.set_screenscraper_developer("dev", "devpw", "ZL"));

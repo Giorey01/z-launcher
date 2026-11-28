@@ -147,8 +147,8 @@ impl Service {
         let rows = self.db().game_hashes(game.id).map_err(database)?;
         let hashed_at = rows.iter().map(|r| r.hashed_at).max().unwrap_or(0);
         let record = run.lookups.get(&game.id);
-        if settled(record, hashed_at, None, run.fill.retries_unmatched()) && !run.fill.asks_again()
-        {
+        // A no-match is not asked again by a manual run: the account has a daily quota.
+        if settled(record, hashed_at, None, false) && !run.fill.asks_again() {
             return Ok(skipped);
         }
         let art = self.wanted_art(game.id, run.fill).map_err(database)?;
