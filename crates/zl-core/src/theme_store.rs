@@ -54,6 +54,8 @@ fn to_theme_issues(source: &str, issues: &[Issue]) -> Vec<ThemeIssue> {
             severity: i.severity,
             code: i.code,
             location: i.location.clone(),
+            line: i.line,
+            column: i.column,
         })
         .collect()
 }
@@ -65,6 +67,8 @@ fn copy_failed(source: &str) -> ThemeIssue {
         severity: zl_theme::Severity::Error,
         code: zl_theme::IssueCode::InvalidJson,
         location: "copy_failed".to_string(),
+        line: 0,
+        column: 0,
     }
 }
 

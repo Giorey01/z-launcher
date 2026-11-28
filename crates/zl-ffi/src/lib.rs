@@ -17,6 +17,7 @@ mod appearance_api;
 mod core_object;
 mod error;
 mod hash_api;
+mod jingles_api;
 mod meta_api;
 mod orchestrator_api;
 mod organize_api;

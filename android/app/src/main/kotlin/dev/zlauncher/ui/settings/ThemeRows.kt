@@ -10,7 +10,6 @@ import androidx.compose.material.icons.rounded.Palette
 import dev.zlauncher.R
 import dev.zlauncher.core.nativecore.AssetCategory
 import dev.zlauncher.nav.AppViewModel
-import dev.zlauncher.nav.UiMessage
 import dev.zlauncher.ui.theme.ZTheme
 
 /** Rows of the theme pages: the list of themes with the import actions, the apply choice and the layer packs. */
@@ -32,13 +31,14 @@ class ThemeRows(private val app: AppViewModel, private val model: SettingsModel,
             onActivate = { model.push(Page.ApplyTheme(null, s(R.string.st_theme_builtin))) }
         )
         data.themes.forEach { t ->
-            val details = listOfNotNull(t.author, t.version?.let { "v$it" }).joinToString(" · ").ifEmpty { null }
+            val details = detailsOf(t.id, t.author, t.version)
             rows += SettingRow(
                 "t:${t.id}",
                 Icons.Rounded.Palette,
                 t.name,
                 details,
                 active(t.active),
+                onSecondary = problemsAction(t.id, t.name),
                 onActivate = { model.push(Page.ApplyTheme(t.id, t.name)) },
                 preview = t.preview
             )
@@ -53,6 +53,7 @@ class ThemeRows(private val app: AppViewModel, private val model: SettingsModel,
                 onActivate = { importCocoon(dir.path) }
             )
         }
+        rows += ProblemRows(app, model, context).importEntry()?.let { listOf(it) }.orEmpty()
         rows += SettingRow(
             "zip",
             Icons.Rounded.FolderZip,
@@ -61,6 +62,18 @@ class ThemeRows(private val app: AppViewModel, private val model: SettingsModel,
             onActivate = { model.wantZip = true }
         )
         return rows
+    }
+
+    /** The subtitle of a theme or pack: author and version, and how many validator problems it has (Y lists them). */
+    private fun detailsOf(id: String, author: String?, version: String?): String? {
+        val problems = ProblemRows(app, model, context).count(id).takeIf { it > 0 }?.let { s(R.string.st_theme_problems_short, it) }
+        return listOfNotNull(author, version?.let { "v$it" }, problems).joinToString(" · ").ifEmpty { null }
+    }
+
+    /** Y on a theme or pack that has problems opens their list; `null` (nothing) when it has none. */
+    private fun problemsAction(id: String, name: String): (() -> Unit)? {
+        val rows = ProblemRows(app, model, context)
+        return if (rows.count(id) > 0) ({ rows.open(name, id) }) else null
     }
 
     /** A check mark when the item is the one in use. */
@@ -77,7 +90,7 @@ class ThemeRows(private val app: AppViewModel, private val model: SettingsModel,
     private fun importCocoon(path: String) {
         model.work("cocoon:$path") {
             val report = app.zl.core.call { it.importFromCocoon(path) }
-            UiMessage(R.string.st_import_done, listOf(report.themesAdded.size.toString(), report.packsAdded.size.toString()))
+            model.importMessage(report)
         }
     }
 
@@ -88,7 +101,9 @@ class ThemeRows(private val app: AppViewModel, private val model: SettingsModel,
             model.pop()
             model.pop()
         }
-        return listOf(
+        val problems = ProblemRows(app, model, context).entryFor(page.themeId.orEmpty(), page.name)
+        return listOfNotNull(
+            problems,
             SettingRow(
                 "with",
                 Icons.Rounded.Brush,
@@ -119,13 +134,14 @@ class ThemeRows(private val app: AppViewModel, private val model: SettingsModel,
             onActivate = { model.change { it.setLayerPack(category, null) } }
         )
         packs.forEach { p ->
-            val details = listOfNotNull(p.author, p.version?.let { "v$it" }).joinToString(" · ").ifEmpty { null }
+            val details = detailsOf(p.id, p.author, p.version)
             rows += SettingRow(
                 "p:${p.id}",
                 Icons.Rounded.Layers,
                 p.name,
                 details,
                 active(p.inUse),
+                onSecondary = problemsAction(p.id, p.name),
                 onActivate = { model.change { it.setLayerPack(category, p.id) } },
                 preview = p.preview
             )

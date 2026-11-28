@@ -453,6 +453,10 @@ mirror_record! {
         plain code: IssueCode,
         /// JSON path or file path.
         plain location: String,
+        /// 1-based line of a syntax error, 0 when the problem has no line.
+        plain line: u32,
+        /// 1-based column of a syntax error, 0 when the problem has no line.
+        plain column: u32,
     }
 }
 mirror_record! {

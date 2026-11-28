@@ -53,7 +53,7 @@ class SoundFx {
     /** Plays the sound of [action] if there is one. */
     fun play(action: SoundAction) {
         if (!enabled) return
-        samples[action]?.let { pool.play(it, volume, volume, PRIORITY, 0, 1f) }
+        samples[action]?.let { SoundLatency.measure(action.name) { pool.play(it, volume, volume, PRIORITY, 0, 1f) } }
     }
 
     /** Frees the pool. */

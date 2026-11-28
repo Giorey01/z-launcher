@@ -92,7 +92,7 @@ class SettingsRows(
     fun build(): List<SettingRow> = allRows().filter { it.id !in NOT_WIRED }
 
     /** Every row of the current page, before the ones that do nothing yet are left out. */
-    private fun allRows(): List<SettingRow> = subpageRows() ?: when (val page = model.page) {
+    private fun allRows(): List<SettingRow> = subpageRows() ?: metadataRows() ?: when (val page = model.page) {
         Page.Root -> root()
         Page.Themes -> ThemeRows(app, model, theme, context).themes()
         is Page.ApplyTheme -> ThemeRows(app, model, theme, context).apply(page)
@@ -100,10 +100,17 @@ class SettingsRows(
         is Page.Packs -> ThemeRows(app, model, theme, context).packs(page.category)
         Page.Roots -> LibraryRows(app, model, context).roots()
         Page.Emulators -> LibraryRows(app, model, context).emulators()
+        Page.MissingGames -> MissingRows(app, model, context).page()
+        is Page.ThemeIssues -> ProblemRows(app, model, context).page()
+        else -> emptyList()
+    }
+
+    /** The rows of a metadata page, or null when the current page is not one. */
+    private fun metadataRows(): List<SettingRow>? = when (model.page) {
         Page.Metadata -> MetadataRows(app, model, context).root()
         Page.MetaFields -> MetadataRows(app, model, context).fields()
         is Page.Unmatched -> MetadataRows(app, model, context).unmatched()
-        else -> emptyList()
+        else -> null
     }
 
     private fun subpageRows(): List<SettingRow>? {
@@ -389,7 +396,6 @@ fun formatUiMessage(context: Context, message: UiMessage): String {
  */
 private val NOT_WIRED = setOf(
     "app_icon_pack", // Android icon packs are not loaded yet
-    "jingles", // no background music or jingle player yet
     "anim", // the animation speed is not applied to any animation
     "fullscreen_folders", // folders always open the same way
     "refraction", "highlight", "tiles", // glass options the surfaces do not draw

@@ -106,6 +106,22 @@ impl Db {
         Ok(())
     }
 
+    /// Deletes the games among `ids` that are flagged missing (their files, tags, overrides and
+    /// media rows go with them); a game that is not missing is never touched. Returns how many
+    /// rows were removed.
+    pub fn delete_missing_games(&self, ids: &[i64]) -> Result<usize, DbError> {
+        self.transaction::<usize, DbError>(|db| {
+            let mut stmt = db
+                .conn
+                .prepare_cached("DELETE FROM games WHERE id = ?1 AND missing = 1")?;
+            let mut removed = 0;
+            for id in ids {
+                removed += stmt.execute(params![id])?;
+            }
+            Ok(removed)
+        })
+    }
+
     /// Loads, keyed by primary path, what a rescan of one root needs to compare.
     pub fn existing_games(&self, root_id: i64) -> Result<Vec<(String, ExistingGame)>, DbError> {
         let mut stmt = self.conn.prepare(

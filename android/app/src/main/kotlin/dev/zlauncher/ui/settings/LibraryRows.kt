@@ -79,6 +79,7 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
             Control.Chevron,
             onActivate = { app.open(Screen.Platform(HIDDEN_FOLDER, s(R.string.folder_hidden))) }
         )
+        rows += MissingRows(app, model, context).entry()
         rows += SettingRow(
             "emus",
             Icons.Rounded.Memory,
@@ -96,8 +97,7 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
         )
         rows += playTimeRow()
         rows += metadataRows()
-        rows += hashRow()
-        rows += scanRow()
+        rows += listOf(hashRow(), scanRow())
         return rows
     }
 

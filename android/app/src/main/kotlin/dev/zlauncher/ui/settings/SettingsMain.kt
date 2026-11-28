@@ -74,7 +74,7 @@ private fun personalizationSubpageTitle(page: Page): String? = when (page) {
 /** Title of a page: the category name on the root, the page's own name on a subpage. */
 @Composable
 private fun pageTitle(model: SettingsModel): String =
-    personalizationSubpageTitle(model.page) ?: when (val page = model.page) {
+    personalizationSubpageTitle(model.page) ?: metadataPageTitle(model.page) ?: when (val page = model.page) {
         Page.Root -> stringResource(R.string.st_title)
         Page.Themes -> stringResource(R.string.st_theme)
         is Page.ApplyTheme -> page.name
@@ -82,11 +82,19 @@ private fun pageTitle(model: SettingsModel): String =
         is Page.Packs -> stringResource(packTitleRes(page.category))
         Page.Roots -> stringResource(R.string.st_roots)
         Page.Emulators -> stringResource(R.string.st_emulators)
-        Page.Metadata -> stringResource(R.string.st_metadata)
-        Page.MetaFields -> stringResource(R.string.st_meta_fields_title)
-        is Page.Unmatched -> stringResource(R.string.st_meta_unmatched_title, stringResource(metaSourceName(page.source)))
+        Page.MissingGames -> stringResource(R.string.st_missing_games)
+        is Page.ThemeIssues -> page.title
         else -> ""
     }
+
+/** Title of a metadata page, or null when [page] is not one. */
+@Composable
+private fun metadataPageTitle(page: Page): String? = when (page) {
+    Page.Metadata -> stringResource(R.string.st_metadata)
+    Page.MetaFields -> stringResource(R.string.st_meta_fields_title)
+    is Page.Unmatched -> stringResource(R.string.st_meta_unmatched_title, stringResource(metaSourceName(page.source)))
+    else -> null
+}
 
 private fun packTitleRes(category: dev.zlauncher.core.nativecore.AssetCategory): Int = when (category) {
     dev.zlauncher.core.nativecore.AssetCategory.ICON_OVERLAYS -> R.string.st_pack_overlays

@@ -305,6 +305,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         when (plan) {
             is Plan.Launch -> {
                 play(SoundAction.LAUNCH)
+                zl.jingle.stop()
                 zl.music.leave()
                 eventChannel.trySend(UiEvent.StartGame(plan.intent, displayId, game))
             }

@@ -412,3 +412,29 @@ fn platform_root_is_where_its_games_are() -> Res {
     assert_eq!(f.svc.platform_root("not-a-platform")?, None);
     Ok(())
 }
+
+/// A game whose file vanished is listed as missing, grouped by console order; removing deletes
+/// only missing games, and a game that is back is no longer offered.
+#[test]
+fn missing_games_are_listed_and_removed() -> Res {
+    let f = fixture(None)?;
+    let live = f.svc.games(None)?.len();
+    assert!(f.svc.missing_games()?.is_empty());
+    let root = Path::new(&f.root);
+    fs::remove_file(root.join("psp/Patapon (Europe).iso"))?;
+    fs::remove_file(root.join("Ps2/God of War (Europe).iso"))?;
+    f.svc.scan(&NoProgress)?;
+    let missing = f.svc.missing_games()?;
+    let names: Vec<&str> = missing.iter().map(|g| g.platform_id.as_str()).collect();
+    assert_eq!(names, ["ps2", "psp"]);
+    assert_eq!(f.svc.games(None)?.len(), live - 2);
+    let alive = f.svc.games(None)?[0].id;
+    let ids = [missing[0].id, alive];
+    assert_eq!(f.svc.remove_missing_games(&ids)?, 1, "live game untouched");
+    assert_eq!(f.svc.missing_games()?.len(), 1);
+    touch(&root.join("psp/Patapon (Europe).iso"))?;
+    f.svc.scan(&NoProgress)?;
+    assert!(f.svc.missing_games()?.is_empty());
+    assert_eq!(f.svc.games(None)?.len(), live - 1);
+    Ok(())
+}

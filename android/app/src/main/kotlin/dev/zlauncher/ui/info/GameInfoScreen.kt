@@ -44,6 +44,7 @@ import dev.zlauncher.core.nativecore.GameDetails
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.HltbTimes
 import dev.zlauncher.core.nativecore.PlayStats
+import dev.zlauncher.core.nativecore.RomHash
 import dev.zlauncher.launch.toMessage
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.Screen
@@ -85,6 +86,8 @@ private data class InfoData(
     val stats: PlayStats,
     /** How long the game takes to beat, when HowLongToBeat gave it. */
     val hltb: HltbTimes?,
+    /** The checksums of the game's files. */
+    val hashes: List<RomHash>,
 )
 
 /**
@@ -107,7 +110,7 @@ fun GameInfoScreen(app: AppViewModel, screen: Screen.GameInfo) {
     SideEffect { tabs.resize(total) }
     val data by produceState<InfoData?>(null, game.id, app.resumeTick) {
         value = try {
-            app.zl.core.call { InfoData(it.gameDetails(game.id), it.playStats(game.id), it.gameHltb(game.id)) }
+            app.zl.core.call { InfoData(it.gameDetails(game.id), it.playStats(game.id), it.gameHltb(game.id), it.gameHashes(game.id)) }
         } catch (e: CoreException) {
             app.message = e.toMessage()
             null
@@ -116,6 +119,7 @@ fun GameInfoScreen(app: AppViewModel, screen: Screen.GameInfo) {
     val badges by produceState(emptyList<GameBadgeItem>(), game.id, app.resumeTick) {
         value = withContext(Dispatchers.Default) { app.zl.pods.gameBadges(game) }
     }
+    JingleOnOpen(app, game.id)
     var viewer by remember { mutableStateOf<Viewer?>(null) }
     val memory = app.memory("info:" + game.id)
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -264,6 +268,7 @@ private fun InfoText(
                 fontSize = 15.sp,
                 overflow = TextOverflow.Ellipsis,
             )
+            HashSection(info.hashes, memory)
         }
         Actions(app, screen, currentRating, { currentRating = it }, memory)
     }
