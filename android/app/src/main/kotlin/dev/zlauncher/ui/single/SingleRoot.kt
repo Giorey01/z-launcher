@@ -23,6 +23,7 @@ import dev.zlauncher.ui.hero.StatusPill
 import dev.zlauncher.ui.home.GridSpec
 import dev.zlauncher.ui.home.LocalGridSpec
 import dev.zlauncher.nav.isAppFolder
+import dev.zlauncher.ui.status.QuickPanel
 import dev.zlauncher.ui.menus.AppMenu
 import dev.zlauncher.ui.menus.FolderTileMenu
 import dev.zlauncher.ui.menus.SelectionMenu
@@ -56,6 +57,8 @@ fun SingleRoot(app: AppViewModel) {
             SingleContent(app, settings)
         }
         OpenOverlay(app)
+        // The pill unfolds over the grid's top right corner (and over a full screen such as the drawer).
+        if (app.overlay == Overlay.StatusPanel) QuickPanel(app, top = 6.dp, end = 10.dp)
         app.message?.let { MessageLine(it, { app.message = null }, Modifier.align(Alignment.BottomCenter)) }
     }
 }
@@ -70,7 +73,7 @@ private fun SingleContent(app: AppViewModel, settings: UserSettings) {
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().height(heroHeight)) {
                 HeroArea(app.hero)
-                StatusPill(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 10.dp))
+                if (app.overlay != Overlay.StatusPanel) StatusPill(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 10.dp))
             }
             val gridHeight = totalHeight - heroHeight - DOCK_HEIGHT
             val rows = settings.singleScreenRows.toInt().coerceIn(1, 5)

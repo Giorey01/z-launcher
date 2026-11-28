@@ -66,6 +66,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** The platforms of the Home in order (id to name), set by the Home; LB and RB step through them in a folder. */
     var platforms by mutableStateOf<List<Pair<String, String>>>(emptyList())
 
+    /** The focus of the quick panel (RF-68), moved by the pad whichever window shows the panel. */
+    val quickPanel = QuickPanelState()
+
     /** The floating menu over the Home, if one is open. */
     var overlay by mutableStateOf<Overlay?>(null)
 

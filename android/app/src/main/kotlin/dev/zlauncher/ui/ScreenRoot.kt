@@ -36,7 +36,6 @@ import dev.zlauncher.ui.menus.SortMenu
 import dev.zlauncher.ui.menus.GameMenu
 import dev.zlauncher.ui.nowplaying.NowPlayingScreen
 import dev.zlauncher.ui.menus.StartMenu
-import dev.zlauncher.ui.status.StatusPanel
 import dev.zlauncher.nav.Overlay
 import dev.zlauncher.ui.onboarding.OnboardingScreen
 import dev.zlauncher.ui.pad.ProvidePlay
@@ -104,10 +103,12 @@ fun GridRoot(app: AppViewModel) {
 @Composable
 fun GridContent(app: AppViewModel, single: Boolean) {
     val menuOpen = app.overlay != null
+    // The quick panel of the dual-screen mode is on the other display: this one is not blurred behind it.
+    val blurred = menuOpen && (single || app.overlay != Overlay.StatusPanel)
     Box(
         Modifier.fillMaxSize()
             .focusProperties { canFocus = !menuOpen }
-            .then(if (menuOpen && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(10.dp) else Modifier),
+            .then(if (blurred && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(10.dp) else Modifier),
     ) {
         when (app.boot) {
             Boot.Loading -> Unit
@@ -125,7 +126,8 @@ internal fun OpenOverlay(app: AppViewModel) {
         null -> Unit
         is Overlay.GameMenu -> GameMenu(app, menu)
         Overlay.StartMenu -> StartMenu(app)
-        Overlay.StatusPanel -> StatusPanel(app)
+        // The quick panel is drawn by the hero area (or the single-screen root), where the pill is.
+        Overlay.StatusPanel -> Unit
         is Overlay.AppMenu -> AppMenu(app, menu)
         Overlay.SortMenu -> SortMenu(app)
         Overlay.SelectionMenu -> SelectionMenu(app)

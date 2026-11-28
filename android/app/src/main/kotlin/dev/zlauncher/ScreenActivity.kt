@@ -38,6 +38,7 @@ import dev.zlauncher.display.DisplayRoles
 import dev.zlauncher.display.Role
 import dev.zlauncher.input.ControllerTracker
 import dev.zlauncher.input.GamepadShortcuts
+import dev.zlauncher.input.QuickPanelKeys
 import dev.zlauncher.input.StickInput
 import dev.zlauncher.input.resolveGlyphStyle
 import dev.zlauncher.input.withStyle
@@ -261,7 +262,8 @@ abstract class ScreenActivity : ComponentActivity() {
     /** Offers a key (already mapped to the style) to the shortcuts, then to the views. */
     private fun dispatchStyled(event: KeyEvent): Boolean {
         val inSettings = app.top == Screen.Settings && !app.settings.editing
-        val consumed = (app.organize.grabbed != null && OrganizeKeys.handle(app, event)) ||
+        val consumed = (app.overlay == Overlay.StatusPanel && QuickPanelKeys.handle(app, event)) ||
+            (app.organize.grabbed != null && OrganizeKeys.handle(app, event)) ||
             (inSettings && event.action == KeyEvent.ACTION_DOWN && SettingsKeys.handle(app, event)) ||
             (inSettings && event.action == KeyEvent.ACTION_UP && SettingsKeys.consumes(event))
         return if (consumed) true else super.dispatchKeyEvent(event)
