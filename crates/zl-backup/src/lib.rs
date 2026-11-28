@@ -27,7 +27,7 @@ mod restore;
 mod swap;
 mod verify;
 
-pub use create::{create, CreateRequest};
+pub use create::{create, snapshot_database, CreateRequest};
 pub use error::BackupError;
 pub use manifest::{Entry, Group, Kind, Manifest, MANIFEST_NAME, VERSION};
 pub use observe::{Observe, Observer, Phase, Progress, Silent};

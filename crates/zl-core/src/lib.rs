@@ -20,6 +20,7 @@ mod app_folders;
 mod app_games;
 mod appearance_types;
 mod art_files;
+mod backup;
 mod collections;
 mod controllers;
 mod default_sounds;
@@ -84,6 +85,11 @@ pub use appearance_types::{
     OverlayArt, PackRef, ResolvedTheme, ScheduleTrack, ScreenMode, SingleRowStyle, SoundEntry,
     ThemeColors, ThemeIssue, ThemeSelection, UserSettings, Wallpaper, WallpaperKind,
 };
+pub use backup::{
+    backup_file_name, backup_is_due, backups_to_delete, list_backups, BackupGroup, BackupInfo,
+    BackupKind, BackupName, BackupPhase, BackupPlan, BackupProgress, BackupRestoreReport,
+    BackupSummary, BackupUnmapped, BackupUnmappedKind, RestorePlan,
+};
 pub use controllers::{glyph_family, GlyphFamily};
 pub use error::CoreError;
 pub use hashing::{HashEvent, HashObserver, HashReport, HashRun, HashStatus, RomHash};
@@ -112,6 +118,7 @@ pub use types::{
     RootInfo, ScraperConfig, SortOrder,
 };
 pub use unmatched::UnmatchedGame;
+pub use zl_backup::{Observe as BackupObserve, Observer as BackupObserver};
 pub use zl_saves::{AccessError, AccessState, Entry, FileAccess, ShizukuState};
 
 /// The service: an open library database and the platform data, shared by every call.
@@ -135,6 +142,8 @@ pub struct Service {
     screenscraper: Mutex<screenscraper::Setup>,
     /// The saves vault: the access the app registered, the blob store and the operation lock.
     saves: saves::Runtime,
+    /// Held while a backup or a restore runs, so two never overlap.
+    backup: Mutex<()>,
 }
 
 impl Service {
@@ -159,6 +168,7 @@ impl Service {
             hashing: Arc::default(),
             screenscraper: Mutex::default(),
             saves: saves::Runtime::default(),
+            backup: Mutex::new(()),
         })
     }
 

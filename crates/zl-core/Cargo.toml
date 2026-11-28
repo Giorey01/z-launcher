@@ -9,6 +9,7 @@ license.workspace = true
 thiserror = { workspace = true }
 serde_json = { workspace = true }
 zl-achievements = { path = "../zl-achievements" }
+zl-backup = { path = "../zl-backup" }
 zl-config = { path = "../zl-config" }
 zl-db = { path = "../zl-db" }
 zl-hash = { path = "../zl-hash" }

@@ -10,8 +10,8 @@ use std::sync::Arc;
 use zip::write::SimpleFileOptions;
 use zip::{ZipArchive, ZipWriter};
 use zl_backup::{
-    check, commit, create, prepare, read_manifest, verify, BackupError, CreateRequest, Group, Kind,
-    Observe, Observer, Progress, Silent, UnmappedKind,
+    check, commit, create, prepare, read_manifest, snapshot_database, verify, BackupError,
+    CreateRequest, Group, Kind, Observe, Observer, Progress, Silent, UnmappedKind,
 };
 use zl_db::{Db, NewSnapshot, SnapshotFile};
 
@@ -62,14 +62,14 @@ fn data_folder(dir: &Path) -> Result<Db, Box<dyn std::error::Error>> {
 
 /// A backup request over `db` and `data`, written to `dest`.
 fn request<'a>(
-    db: &'a Db,
+    snapshot: &'a dyn Fn(&Path) -> Result<u32, BackupError>,
     data: &'a Path,
     dest: &'a Path,
     groups: &'a [Group],
     roots: &'a [String],
 ) -> CreateRequest<'a> {
     CreateRequest {
-        db,
+        snapshot,
         data_dir: data,
         dest,
         kind: Kind::Manual,
@@ -91,7 +91,8 @@ fn made(groups: &[Group]) -> Result<(tempfile::TempDir, PathBuf, Db), Box<dyn st
     let data = tmp.path().join("data");
     let db = data_folder(&data)?;
     let zip = tmp.path().join("out/backup.zip");
-    create(&request(&db, &data, &zip, groups, &old_roots()), &Silent)?;
+    let snap = |dest: &Path| snapshot_database(&db, dest);
+    create(&request(&snap, &data, &zip, groups, &old_roots()), &Silent)?;
     Ok((tmp, zip, db))
 }
 
@@ -296,7 +297,8 @@ fn stopping_a_backup_leaves_no_file_behind() -> TestResult {
     let db = data_folder(&data)?;
     let zip = tmp.path().join("out/backup.zip");
     let stopper = Stopper(AtomicBool::new(false));
-    let result = create(&request(&db, &data, &zip, &[], &old_roots()), &stopper);
+    let snap = |dest: &Path| snapshot_database(&db, dest);
+    let result = create(&request(&snap, &data, &zip, &[], &old_roots()), &stopper);
     assert!(matches!(result, Err(BackupError::Cancelled)));
     let left: Vec<_> = fs::read_dir(tmp.path().join("out"))?.collect();
     assert!(left.is_empty(), "{left:?}");

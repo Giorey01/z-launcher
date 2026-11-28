@@ -9,7 +9,6 @@ use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 use zl_config::app::DATABASE_FILE_NAME;
 use zl_config::backup as cfg;
-use zl_db::Db;
 
 use crate::collect::{collect, Source};
 use crate::digest::{stream, Counter};
@@ -19,8 +18,10 @@ use crate::observe::{Observe, Phase};
 
 /// What a backup is made from and where it goes.
 pub struct CreateRequest<'a> {
-    /// The open database to copy.
-    pub db: &'a Db,
+    /// Writes a consistent copy of the database at the path and returns its schema version
+    /// (see [`snapshot_database`]). The caller's lock on the live database lasts only as long
+    /// as this call, not as long as the backup.
+    pub snapshot: &'a dyn Fn(&Path) -> Result<u32, BackupError>,
     /// The app data folder.
     pub data_dir: &'a Path,
     /// The ZIP to write; its folder is created, an existing file is replaced.
@@ -70,6 +71,13 @@ impl Packer<'_> {
     }
 }
 
+/// A consistent copy of `db` at `dest` for a backup: one file, same schema, the old settings rows
+/// that held keys blanked. Returns the schema version.
+pub fn snapshot_database(db: &zl_db::Db, dest: &Path) -> Result<u32, BackupError> {
+    db.copy_to(dest, &cfg::SECRET_SETTING_ROWS)?;
+    Ok(db.schema_version()?)
+}
+
 /// Writes the backup described by `req`. Returns its manifest. The file appears under its final
 /// name only when complete; on any failure nothing is left behind.
 pub fn create(req: &CreateRequest<'_>, observer: &dyn Observe) -> Result<Manifest, BackupError> {
@@ -106,8 +114,7 @@ fn write_all(
     db_copy: &Path,
 ) -> Result<Manifest, BackupError> {
     let _ = fs::remove_file(db_copy);
-    req.db.copy_to(db_copy, &cfg::SECRET_SETTING_ROWS)?;
-    let schema_version = req.db.schema_version()?;
+    let schema_version = (req.snapshot)(db_copy)?;
     let sources = collect(req.data_dir, req.groups)?;
     let db_size = fs::metadata(db_copy)?.len();
     let total = db_size + sources.iter().map(|s| s.size).sum::<u64>();
