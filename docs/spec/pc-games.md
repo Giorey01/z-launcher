@@ -1,6 +1,7 @@
 # Giochi PC da un exe (bozza)
 
-Stato: **bozza da approvare**, nessun codice scritto. Requisito nuovo da aggiungere alla
+Stato: **approvata**; per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
+dall'utente come principale, Shizuku come seconda); il file del gioco resta `.localgameid` (§4). Requisito nuovo da aggiungere alla
 roadmap (area Lancio, accanto a RF-11).
 
 Un gioco Windows portable (una cartella con un `.exe`) diventa un gioco della cartella "PC" senza
