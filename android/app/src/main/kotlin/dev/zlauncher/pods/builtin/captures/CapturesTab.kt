@@ -1,4 +1,4 @@
-package dev.zlauncher.pods.builtin
+package dev.zlauncher.pods.builtin.captures
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -43,6 +43,7 @@ import dev.zlauncher.core.nativecore.CaptureKind
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.MediaKind
 import dev.zlauncher.pods.PodHost
+import dev.zlauncher.pods.builtin.builtinServices
 import dev.zlauncher.ui.art.ArtImage
 import dev.zlauncher.ui.info.TrailerPlayer
 import dev.zlauncher.ui.pad.PadButton

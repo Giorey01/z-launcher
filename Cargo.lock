@@ -2059,6 +2059,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "zl-captures"
+version = "0.2.0"
+dependencies = [
+ "tempfile",
+ "zl-config",
+]
+
+[[package]]
 name = "zl-config"
 version = "0.2.0"
 
@@ -2075,6 +2083,7 @@ dependencies = [
  "zip",
  "zl-achievements",
  "zl-backup",
+ "zl-captures",
  "zl-config",
  "zl-db",
  "zl-emulators",

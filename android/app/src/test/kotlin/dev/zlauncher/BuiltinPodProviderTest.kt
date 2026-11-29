@@ -27,7 +27,7 @@ class BuiltinPodProviderTest {
         assertTrue(pods.any { it is LogPod })
         assertTrue(pods.any { it is AchievementsPod })
         assertTrue(pods.any { it is SavesPod })
-        assertTrue(pods.any { it is dev.zlauncher.pods.builtin.CapturesPod })
+        assertTrue(pods.any { it is dev.zlauncher.pods.builtin.captures.CapturesPod })
     }
 
     @Test

@@ -189,6 +189,16 @@ mod tests {
         assert!(!core_version().is_empty());
     }
 
+    /// Every button of the overlay shortcut is a button the core knows, and there are two.
+    #[test]
+    fn overlay_combo_names_known_buttons() {
+        assert_eq!(overlay_api::overlay_combo().len(), 2);
+        assert_eq!(
+            zl_config::overlay::OVERLAY_COMBO.len(),
+            overlay_api::overlay_combo().len()
+        );
+    }
+
     /// The stick tuning keeps a gap between pressing and releasing, or a held stick would flicker.
     #[test]
     fn stick_tuning_has_hysteresis() {

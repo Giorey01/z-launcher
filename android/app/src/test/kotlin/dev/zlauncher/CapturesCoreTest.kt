@@ -5,9 +5,9 @@ import dev.zlauncher.core.nativecore.CaptureKind
 import dev.zlauncher.core.nativecore.Core
 import dev.zlauncher.core.nativecore.ScanEvent
 import dev.zlauncher.core.nativecore.ScanListener
-import dev.zlauncher.pods.builtin.CaptureFilter
-import dev.zlauncher.pods.builtin.filtered
-import dev.zlauncher.pods.builtin.next
+import dev.zlauncher.pods.builtin.captures.CaptureFilter
+import dev.zlauncher.pods.builtin.captures.filtered
+import dev.zlauncher.pods.builtin.captures.next
 import java.io.File
 import java.nio.file.Files
 import org.junit.Assert.assertEquals

@@ -1,0 +1,16 @@
+[package]
+name = "zl-captures"
+description = "Screenshots and videos of the games: files of the capture folders and their match with the play sessions"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+zl-config = { path = "../zl-config" }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+
+[lints]
+workspace = true

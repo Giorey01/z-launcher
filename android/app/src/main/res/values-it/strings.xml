@@ -1034,4 +1034,10 @@
     <string name="widget_image">Immagine dalle tue registrazioni</string>
     <string name="widget_no_image">Ancora nessuno screenshot</string>
     <string name="widget_recent_none">Ancora niente giocato</string>
+    <!-- Scorciatoia dal pad degli overlay (RF-88) -->
+    <string name="overlay_key_service_label">Scorciatoia dal pad di Z-Launcher</string>
+    <string name="overlay_key_service_description">Tieni premuti insieme Select e R3 (pressione dello stick destro) durante un gioco per aprire gli overlay di Z-Launcher. Il servizio guarda solo i pulsanti premuti, non li blocca mai e non legge niente sullo schermo.</string>
+    <string name="st_overlay_shortcut">Scorciatoia dal pad</string>
+    <string name="st_overlay_shortcut_on">Attiva: tieni premuti insieme Select e R3 (pressione dello stick destro) durante un gioco</string>
+    <string name="st_overlay_shortcut_off">Spenta: A apre le impostazioni di accessibilità, dove puoi attivare la scorciatoia dal pad di Z-Launcher</string>
 </resources>

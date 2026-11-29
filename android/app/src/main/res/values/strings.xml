@@ -1034,4 +1034,10 @@
     <string name="widget_image">Image from your captures</string>
     <string name="widget_no_image">No screenshot yet</string>
     <string name="widget_recent_none">Nothing played yet</string>
+    <!-- Pad shortcut of the overlays (RF-88) -->
+    <string name="overlay_key_service_label">Z-Launcher pad shortcut</string>
+    <string name="overlay_key_service_description">Hold Select and R3 (right stick press) together during a game to open the Z-Launcher overlays. The service only looks at the buttons pressed, never blocks them and reads nothing on the screen.</string>
+    <string name="st_overlay_shortcut">Pad shortcut</string>
+    <string name="st_overlay_shortcut_on">On: hold Select and R3 (right stick press) together during a game</string>
+    <string name="st_overlay_shortcut_off">Off: A opens the accessibility settings, where you can turn on the Z-Launcher pad shortcut</string>
 </resources>

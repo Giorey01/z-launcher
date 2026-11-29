@@ -1,4 +1,4 @@
-package dev.zlauncher.pods.builtin
+package dev.zlauncher.pods.builtin.captures
 
 import android.content.Context
 import androidx.compose.material.icons.Icons
