@@ -289,7 +289,7 @@ nome ripulito della cartella). L'esito non è mai un'eccezione:
 
 Codici, nel nome di `PcGameCodes`: `no_executable`, `ambiguous_executable` (si richiama con `exe` scelto tra i
 candidati), `not_pe`, `client_missing`, `client_unsupported`, `storage_not_set`, `storage_unreachable`, `move_failed`,
-`already_added` (come in `pc-games.md` §6) e due dell'host: `permission_denied` (manca `pc_games.add` nel manifest: qui
+`already_added`, `no_container` e `outside_drives` (come in `pc-games.md` §6; gli ultimi due sono costanti aggiunte dopo, senza cambiare la versione dell'API: il contenitore di una chiamata è sempre il predefinito del client) e due dell'host: `permission_denied` (manca `pc_games.add` nel manifest: qui
 **non** si lancia `PermissionNotDeclared`, perché l'esito strutturato è già il canale degli errori della chiamata) e
 `core_error` (il core ha fallito per un motivo che non è un rifiuto). Un launcher più nuovo può aggiungere codici: un
 codice sconosciuto è un fallimento. Scelte: nessuna conferma per chiamata (l'utente ha già deciso spostare o copiare e il

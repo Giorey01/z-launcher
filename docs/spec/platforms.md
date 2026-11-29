@@ -81,11 +81,19 @@ installati in ordine alfabetico di id.
 Ogni emulatore: `id`, `name`, `kind` (`standalone` | `retroarch`), `packages`, `platforms`,
 `profiles`, e per RetroArch `cores`; facoltativi `saves`, `release` e `pc_import`.
 
-- `pc_import`: `{strategy}`, il client sa far partire giochi PC da un exe e la pipeline di
-  `docs/spec/pc-games.md` sa come registrarvi una cartella. Oggi l'unica strategia è
-  `scanned_folder` (il client scansiona una cartella di giochi: la cartella del gioco deve esserne
-  una sottocartella immediata). Una strategia entra nei dati solo insieme al codice che la
-  esegue.
+- `pc_import`: `{strategy, profile?, drives?}`, il client sa far partire giochi PC da un exe e la
+  pipeline di `docs/spec/pc-games.md` sa come registrarvi una cartella. Strategie: `scanned_folder`
+  (il client scansiona una cartella di giochi: la cartella del gioco deve esserne una
+  sottocartella immediata), `boot_exe` (nessuna registrazione, il client avvia l'exe dato col
+  percorso Windows) e `desktop_shortcut` (la pipeline scrive un `.desktop`); le ultime due
+  usano un contenitore scelto dall'utente. Una strategia entra nei dati solo insieme al codice che
+  la esegue. `profile` è il profilo che lancia i giochi PC del client scelti col tag `pc_client`
+  (senza, il primo che lancia la piattaforma). `drives` (obbligatorio per le strategie con
+  contenitore, vietato per le altre) è l'elenco `{letter, root}`: lettera maiuscola unica e
+  cartella Android assoluta senza `/` finale (`D` = `/storage/emulated/0/Download`); serve a
+  `{pc_winpath}`. Il caricamento controlla lettere e radici (`bad_pc_drives`), che `profile`
+  esista e lanci `windows` (`unknown_pc_profile`) e che solo un client con unità usi `{pc_winpath}`
+  (`pc_winpath_without_drives`).
 
 - `packages`: `{package, activity?, verified}`. Più voci coprono varianti e fork (RetroArch
   `aarch64`/`ra32`/base, Dolphin, PPSSPP e Gold, melonDS e il suo fork). La prima installata si
@@ -103,6 +111,7 @@ Ogni emulatore: `id`, `name`, `kind` (`standalone` | `retroarch`), `packages`, `
 | `rom_access` | forma in cui serve il ROM: `path` (`{rom}`), `file_uri` (`{rom_uri}`), `content_uri` (`{rom_provider}`, FileProvider nostro), `saf` (`{rom_saf}`), `none` (guidato dai tag) |
 | `uses_core` | il profilo usa `{core}`/`{core_path}` (solo RetroArch) |
 | `intent` | descrizione dell'intent, sotto |
+| `pc_client_only` | (facoltativo, falso se manca) il profilo funziona solo per un gioco PC il cui tag `pc_client` nomina il suo emulatore: non è mai un candidato per la piattaforma, quindi non trasforma un solo client installato in una scelta |
 | `verified` | una fonte conferma l'intent |
 | `source` | `es-de`, `es-de+device`, `upstream` (letto nel sorgente pubblico dell'app: solo l'interfaccia dell'Intent, mai codice), `manual` |
 | `verified_on` | data in cui un gioco è partito davvero su un dispositivo |
@@ -128,7 +137,10 @@ l'ultima estensione, `{rom_file}` nome del file, `{rom_dir}` cartella del file, 
 del core, `{core_path}` percorso assoluto del core (`/data/data/<package>/cores/<core>`),
 `{tags.NOME}` tag del gioco, `{tag_uri.NOME}` tag che contiene un percorso, consegnato come URI
 `file://` codificato come `{rom_uri}` (serve a `droiddeck-exe`: il percorso dell'exe sta nel tag
-`exe` del gioco, non c'è un ROM). Una variabile sconosciuta è un errore **al caricamento** del database
+`exe` del gioco, non c'è un ROM), `{pc_winpath}` percorso Windows dell'exe del tag `exe` attraverso
+le unità `pc_import.drives` del client (`D:\Giochi\Foo\foo.exe`; vince la radice più lunga;
+`missing_tag exe` senza tag, `outside_drives` se nessuna unità lo contiene, `missing_variable` per un
+client senza unità). Una variabile sconosciuta è un errore **al caricamento** del database
 (`bad_template`) e al lancio (`unknown_variable`); un valore che il chiamante non ha dato è
 `missing_variable`/`missing_tag`, mai una stringa vuota.
 
@@ -174,8 +186,9 @@ l'emulatore non ha, repository mal formato, indirizzo non `https`, `download_url
 ## Ordine di scelta (RF-08)
 
 1. override del gioco; 1b. il client scelto per quel gioco PC (tag `pc_client` con l'id
-dell'emulatore, scritto dalla pipeline dei giochi PC): vale il primo profilo di quell'emulatore che
-lancia la piattaforma, se è installato, altrimenti si passa oltre (`by` = `pc_client`);
+dell'emulatore, scritto dalla pipeline dei giochi PC): vale il profilo che `pc_import.profile` indica
+(il primo di quell'emulatore che lancia la piattaforma se non ne indica uno), se l'emulatore è
+installato, altrimenti si passa oltre (`by` = `pc_client`);
 2. default della piattaforma; 3. regola per estensione (suffisso più lungo:
 `a.p8.png` prova `p8.png` poi `png`); 4. se resta un solo profilo installato lo si usa, altrimenti
 `NeedsChoice { candidates }` e si chiede all'utente (lista vuota: nessun emulatore installato).
@@ -202,6 +215,15 @@ e due `uri_grants` (documento e albero). I permessi di scrittura non sono stati 
 sono concessi.
 
 ## Cosa non è verificato
+
+- WinNative (`winnative-boot`) e Winlator cmod (`winlator-shortcut`), giochi Windows da un exe,
+  `verified: false`, `source: upstream`: non ancora provati su un dispositivo. `winnative-boot`
+  avvia `XServerDisplayActivity` (componente esplicito, nuovo task) con `container_id` (intero, dal
+  tag `pc_container`) e `boot_exe` (stringa, `{pc_winpath}`); `winlator-shortcut` la stessa activity
+  di Winlator con `shortcut_path` (tag `pc_shortcut`, il `.desktop` scritto dal launcher) e
+  `container_id`. Tutti e due sono `pc_client_only`. Da provare: `boot_exe` da un'app terza,
+  percorsi con spazi, le unità se l'utente le ha cambiate, il formato del `.desktop`
+  (`docs/spec/pc-games.md` §9).
 
 - DroidDeck, giochi Windows da un exe (profilo `droiddeck-exe`, `verified: false`): `VIEW` con
   l'exe come URI `file://` dal tag `exe`, verso `FrontEndActivity`. DroidDeck avvia il gioco della

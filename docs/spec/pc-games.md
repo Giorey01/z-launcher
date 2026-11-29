@@ -1,6 +1,6 @@
 # Giochi PC da un exe (bozza)
 
-Stato: **approvata**; passi 1 e 2 di §8 fatti: il passo 1 nel core, nella FFI (`zl-core/src/pc_games/`, `zl-ffi`) e nell'app (`pcgames/`, `ui/pcgames/`, Impostazioni), il passo 2 è `PodHost.addPcGame` (API 5, contratto in `spec/pods.md` §8); per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
+Stato: **approvata**; passi 1, 2 e 3 di §8 fatti: il passo 1 nel core, nella FFI (`zl-core/src/pc_games/`, `zl-ffi`) e nell'app (`pcgames/`, `ui/pcgames/`, Impostazioni), il passo 2 è `PodHost.addPcGame` (API 5, contratto in `spec/pods.md` §8), il passo 3 (WinNative e Winlator, §3 e §4) è nel core, nella FFI e nell'app; per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
 dall'utente come principale, Shizuku come seconda); il file del gioco resta `.localgameid` (§4). Requisito nuovo da aggiungere alla
 roadmap (area Lancio, accanto a RF-11).
 
@@ -50,8 +50,8 @@ Ogni client ha una strategia, scritta come dato accanto al suo emulatore in `emu
 | --- | --- | --- | --- |
 | DroidDeck | `scanned_folder` | mette la cartella nella memoria giochi che DroidDeck scansiona; nessun id | `VIEW` sull'exe: DroidDeck avvia il gioco della sua libreria che contiene quel file |
 | GameNative | `scanned_folder_with_id` | mette la cartella in `GameNative/CustomGames/` e scrive `.gamenative` con un id scelto da noi | `LAUNCH_GAME`, `game_source=CUSTOM_GAME`, `app_id` |
-| WinNative | `boot_exe` | nessuna registrazione; serve un contenitore scelto dall'utente | `container_id` + `boot_exe` (percorso Windows dell'exe) |
-| Winlator cmod | `desktop_shortcut` | scrive un collegamento `.desktop` in una cartella pubblica | `shortcut_path` + `container_id` |
+| WinNative | `boot_exe` | nessuna registrazione; serve un contenitore scelto dall'utente e la cartella sotto un'unità (§3.1) | `winnative-boot`: `container_id` + `boot_exe` (percorso Windows dell'exe) |
+| Winlator cmod | `desktop_shortcut` | scrive un collegamento `.desktop` in una cartella pubblica (§3.2) | `winlator-shortcut`: `shortcut_path` + `container_id` |
 | GameHub Lite | `manual_id` | apre GameHub sulla sua aggiunta; l'utente incolla l'id che GameHub mostra | `LAUNCH_GAME` con `localGameId` (profilo esistente) |
 
 Comportamento dei client, letto nei loro sorgenti pubblici (nessun codice preso):
@@ -77,7 +77,60 @@ Comportamento dei client, letto nei loro sorgenti pubblici (nessun codice preso)
 
 I contenitori (versione di Wine o Proton, DXVK, VKD3D) **non** li prepariamo noi nella prima
 versione: stanno nei dati privati dei client. Per WinNative e Winlator l'utente sceglie una volta
-il contenitore da usare (per gioco o predefinito). DroidDeck e GameNative preparano il loro da soli.
+il contenitore da usare (per gioco o predefinito, §3.3). DroidDeck e GameNative preparano il loro da soli.
+
+### 3.1 Unità e percorso Windows
+
+I client con contenitori vedono il telefono attraverso lettere di unità. Le unità di serie stanno
+come dato in `pc_import.drives` (`letter`, `root`: cartella Android assoluta, senza `/` finale):
+WinNative `D:` = Download pubblico e `F:` = radice della memoria; Winlator `D:` = Download
+pubblico. Il percorso Windows di un exe si calcola **al lancio** (variabile `{pc_winpath}` del
+pianificatore, `platforms.md`) dal tag `exe`: vince l'unità con la radice più lunga che contiene il
+percorso, ogni cartella diventa un segmento (spazi e sottocartelle restano), `/sdcard` vale
+`/storage/emulated/0`. Un percorso sotto nessuna unità, con `..` o con un `\` in un nome non si
+mappa. Le unità sono quelle di serie: se l'utente le ha cambiate nel client, il lancio fallisce
+(da provare).
+
+Al momento dell'aggiunta la cartella deve stare sotto un'unità. Se già ci sta non si sposta
+nulla (la cartella delle impostazioni non serve); se non ci sta si sposta (o copia) nella
+**cartella dei giochi del client** (impostazione già esistente), che a sua volta deve stare sotto
+un'unità. Senza cartella dei giochi, o con una fuori dalle unità, l'esito è `outside_drives` e
+nulla viene spostato.
+
+### 3.2 Il collegamento `.desktop` (Winlator)
+
+`<Download>/Z-Launcher/shortcuts/<Titolo>.desktop` (costante `SHORTCUTS_SUBDIR` in `zl-config`,
+sotto la radice della prima unità del client): una cartella pubblica che Winlator legge con
+l'accesso a tutti i file, senza toccare i suoi dati privati. Contenuto:
+
+```
+[Desktop Entry]
+Name=<titolo>
+Exec=wine D:\\\\Giochi\\\\Foo\\\\foo.exe
+Type=Application
+StartupNotify=true
+Icon=
+StartupWMClass=foo.exe
+
+[Extra Data]
+container_id=<N>
+```
+
+Ogni `\` del percorso Windows si scrive come **quattro** `\` (Winlator ne toglie due volte: con
+uno o due il percorso arriva a Wine senza separatori); il percorso segue l'ultimo `wine ` della
+riga e non ha virgolette. Il file è il record della cartella dei collegamenti, non del gioco: il
+suo percorso è nel tag `[pc_shortcut]` del file del gioco. Un collegamento con lo stesso nome e
+contenuto diverso resta e il nuovo prende `(2)`; rimuovere il gioco non lo cancella (per ora).
+Esempio esatto in `fixtures/pc_games/shortcuts/`.
+
+### 3.3 Il contenitore
+
+I numeri dei contenitori stanno nei dati privati del client: non si leggono, l'utente li scrive.
+Impostazione `pc.container.<client>` (predefinito del client; Impostazioni, Libreria, Giochi PC,
+riga "Contenitore di …") e, per gioco, la riga `[pc_container] N` del file del gioco, che alla
+conferma di "Aggiungi gioco" parte dal predefinito ed è modificabile. Senza nessuno dei due
+l'esito è `no_container`. Un file del gioco senza la riga usa al lancio il predefinito del client
+(se c'è, altrimenti `missing_tag pc_container`). Il numero è un intero non negativo.
 
 ## 4. Il file del gioco
 
@@ -88,6 +141,7 @@ il contenitore da usare (per gioco o predefinito). DroidDeck e GameNative prepar
 [exe] /storage/ABCD-1234/Games/Gioco/bin/Gioco.exe
 [pc_client] gamenative
 [pc_container] 2
+[pc_shortcut] /storage/emulated/0/Download/Z-Launcher/shortcuts/Gioco.desktop
 ```
 
 - `localgameid` c'è solo se il client ha un id (GameNative, GameHub): così Cocoon ed ES-DE lo
@@ -95,12 +149,15 @@ il contenitore da usare (per gioco o predefinito). DroidDeck e GameNative prepar
 - Un `.localgameid` senza la riga `localgameid` ma con `exe` e `pc_client` è valido per lo
   scanner (`TagKind::PcExe` in `zl-tags`); con una sola delle due righe resta un file non valido.
 - `exe` è il percorso Android; il percorso Windows (`D:\...`) lo calcola il core dalle unità del
-  client al momento del lancio, non si salva.
+  client al momento del lancio (§3.1), non si salva. `pc_container` c'è solo per i client con
+  contenitori, `pc_shortcut` solo per `desktop_shortcut`.
 - I profili leggono le chiavi con `{tags.exe}`, `{tags.pc_container}` (RF-09); per consegnare un
   percorso come URI c'è `{tag_uri.exe}` (`file://` codificato).
 - `pc_client` ha la precedenza sull'ordine della piattaforma al lancio (non sull'override del
-  gioco): `by` = `pc_client`. Servono profili
-  nuovi: `droiddeck-exe` (`VIEW`, dato = exe), `winnative-boot`, `winlator-shortcut`.
+  gioco): `by` = `pc_client`; il profilo è quello che `pc_import.profile` indica: `droiddeck-exe`
+  (`VIEW`, dato = exe), `winnative-boot`, `winlator-shortcut`. Gli ultimi due hanno
+  `pc_client_only`: non sono mai candidati per un gioco Windows qualsiasi (un client installato
+  con un solo profilo "normale" continua a partire senza chiedere).
 - Il file è l'unico record, come per `.localgameid` delle app (platforms.md): sopravvive a rescan,
   backup e reinstallazioni.
 
@@ -115,9 +172,11 @@ tile è per dopo.
 `no_executable`, `ambiguous_executable` (serve la scelta), `not_pe` (il file non è un exe
 Windows), `client_missing`, `client_unsupported`, `storage_unreachable` (la cartella del client
 non è scrivibile: si propone Shizuku o un'altra cartella), `no_container` (WinNative e Winlator
-senza contenitore scelto), `move_failed`, `already_added` (stesso exe già in libreria),
+senza contenitore né nella richiesta né nelle impostazioni), `move_failed`, `already_added` (stesso exe già in libreria),
 `storage_not_set` (il client vuole una cartella di giochi e l'utente non l'ha indicata; aggiunto
-nel passo 1). `client_missing` vale anche quando non c'è né un client dato né il predefinito;
+nel passo 1), `outside_drives` (il client vede il gioco solo sotto le sue unità e né la cartella né
+la cartella dei giochi ci stanno; passo 3, vale anche al lancio come codice `outside_drives` del
+pianificatore). `client_missing` vale anche quando non c'è né un client dato né il predefinito;
 `client_unsupported` per un client sconosciuto o senza `pc_import`.
 
 ## 7. Dove sta il codice
@@ -137,7 +196,10 @@ nel passo 1). `client_missing` vale anche quando non c'è né un client dato né
 1. Core: esame della cartella e PE, file del gioco, strategia `scanned_folder` (DroidDeck), profilo
    `droiddeck-exe`; impostazione del client predefinito; "Aggiungi gioco" nella cartella "PC".
 2. `PodHost.addPcGame` (fatto: API 5, permesso `pc_games.add`, codici in più `permission_denied` e `core_error`).
-3. Strategie `boot_exe` (WinNative) e `desktop_shortcut` (Winlator), con la scelta del contenitore.
+3. Strategie `boot_exe` (WinNative) e `desktop_shortcut` (Winlator), con la scelta del contenitore
+   (fatto: unità come dato, `{pc_winpath}`, `pc.container.<client>` e `[pc_container]`, collegamento
+   `.desktop`, profili `winnative-boot` e `winlator-shortcut` con `verified: false`; il contenitore
+   di una chiamata di un Pod è sempre il predefinito del client).
 4. `scanned_folder_with_id` (GameNative) e `manual_id` (GameHub).
 5. Shizuku per le cartelle private dei client.
 
@@ -146,5 +208,5 @@ nel passo 1). `client_missing` vale anche quando non c'è né un client dato né
 - DroidDeck: scansiona una cartella pubblica scelta come memoria giochi? Quando (all'apertura, a
   ogni lancio)? `VIEW` su un exe con `file://` e con `content://` da un'altra app.
 - GameNative build `modern`: legge una cartella scritta da noi in `GameNative/CustomGames`?
-- WinNative: `boot_exe` da un'app terza; percorsi con spazi.
-- Winlator: `.desktop` fuori dalla cartella privata, percorsi con spazi.
+- WinNative: `boot_exe` da un'app terza (componente esplicito, `new_task`); percorsi con spazi; unità `F:` per le cartelle fuori da Download.
+- Winlator: `.desktop` fuori dalla cartella privata, percorsi con spazi (il percorso non ha virgolette), i quattro backslash per separatore, `container_id=` (il ramo `cmod_bionic` legge solo `=`), le unità cambiate dall'utente.
