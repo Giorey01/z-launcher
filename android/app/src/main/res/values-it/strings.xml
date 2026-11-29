@@ -988,4 +988,11 @@
     <string name="social_trade">Cerca scambi</string>
     <string name="social_looking">Cerca una partita</string>
     <string name="social_private">Questo profilo tiene privati gli amici. Rendi pubblico l\'elenco degli amici nelle impostazioni della privacy di Steam.</string>
+    <!-- Schermo di avvio per gioco e console (RF-30, RF-62) -->
+    <string name="menu_launch_screen">Schermo su cui parte</string>
+    <string name="menu_screen_this_game">Questo gioco: %1$s</string>
+    <string name="menu_screen_this_console">Tutta la console %1$s: %2$s</string>
+    <string name="menu_screen_auto_game">come la console</string>
+    <string name="menu_screen_auto_console">come le impostazioni</string>
+    <string name="info_screen">Schermo: %1$s</string>
 </resources>

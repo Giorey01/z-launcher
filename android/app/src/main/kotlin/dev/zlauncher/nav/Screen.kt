@@ -163,6 +163,8 @@ sealed interface UiEvent {
         val displayId: Int? = null,
         /** The game, shown on the other display while it runs. */
         val game: GameEntry? = null,
+        /** The screen chosen for the game or its console, over the `launch_screen` setting; `null` for the setting. */
+        val screen: dev.zlauncher.core.nativecore.LaunchScreen? = null,
     ) : UiEvent
 
     /** Start an installed app. */

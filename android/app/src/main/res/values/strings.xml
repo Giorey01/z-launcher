@@ -988,4 +988,11 @@
     <string name="social_trade">Looking to trade</string>
     <string name="social_looking">Looking to play</string>
     <string name="social_private">This profile keeps its friends private. Make the friends list public in the Steam privacy settings.</string>
+    <!-- Launch screen per game and console (RF-30, RF-62) -->
+    <string name="menu_launch_screen">Screen it starts on</string>
+    <string name="menu_screen_this_game">This game: %1$s</string>
+    <string name="menu_screen_this_console">All of %1$s: %2$s</string>
+    <string name="menu_screen_auto_game">as its console</string>
+    <string name="menu_screen_auto_console">as the settings</string>
+    <string name="info_screen">Screen: %1$s</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.info
 
+import dev.zlauncher.ui.menus.hasSecondDisplay
 import dev.zlauncher.ui.pad.StickScrollTarget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -277,7 +278,7 @@ private fun InfoText(
     }
 }
 
-/** Play, favourite, rating, (for games run by an emulator) the emulator of this game, and the editing of its data. */
+/** Play, favourite, rating, (for games run by an emulator) the emulator of this game, its screen, and the editing of its data. */
 @Composable
 private fun Actions(
     app: AppViewModel,
@@ -310,6 +311,7 @@ private fun Actions(
         if (game.appPackage == null) {
             PadButton(stringResource(R.string.info_emulator_game), { app.chooseGameEmulator(game) }, memory.track("info:emulator"))
         }
+        if (hasSecondDisplay()) ScreenButton(app, game, memory.track("info:screen"))
         PadButton(stringResource(R.string.info_edit), { app.open(Screen.EditGame(game)) }, memory.track("info:edit"))
     }
 }

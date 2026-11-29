@@ -171,3 +171,38 @@ fn imports_esde_gamelists_per_platform() -> TestResult {
     assert_eq!(service.game_details(nds)?.description, None);
     Ok(())
 }
+
+/// The launch screen of a game wins over its console's; clearing the game's gives the console's
+/// back, and clearing both leaves it to the setting. A console set by an alias is the same one.
+#[test]
+fn launch_screen_game_then_console() -> TestResult {
+    use zl_core::LaunchScreen;
+    let dir = tempfile::tempdir()?;
+    let service = setup_service_with_rom(dir.path())?;
+    let id = service.games(Some("gba"))?[0].id;
+    assert_eq!(service.launch_screen_choice(id)?.effective(), None);
+    service.set_platform_launch_screen("gba", Some(LaunchScreen::Grid))?;
+    assert_eq!(
+        service.launch_screen_choice(id)?.effective(),
+        Some(LaunchScreen::Grid)
+    );
+    service.set_game_launch_screen(id, Some(LaunchScreen::Hero))?;
+    let both = service.launch_screen_choice(id)?;
+    assert_eq!(
+        (both.game, both.platform),
+        (Some(LaunchScreen::Hero), Some(LaunchScreen::Grid))
+    );
+    assert_eq!(both.effective(), Some(LaunchScreen::Hero));
+    service.set_game_launch_screen(id, None)?;
+    assert_eq!(
+        service.launch_screen_choice(id)?.effective(),
+        Some(LaunchScreen::Grid)
+    );
+    service.set_platform_launch_screen("gba", None)?;
+    assert_eq!(service.launch_screen_choice(id)?.effective(), None);
+    assert!(matches!(
+        service.set_game_launch_screen(9999, Some(LaunchScreen::Grid)),
+        Err(CoreError::NotFound)
+    ));
+    Ok(())
+}

@@ -20,6 +20,7 @@ mod emulators_api;
 mod error;
 mod hash_api;
 mod jingles_api;
+mod launch_screen_api;
 mod meta_api;
 mod orchestrator_api;
 mod organize_api;
@@ -53,6 +54,7 @@ pub use emulators_api::{
 };
 pub use error::CoreError;
 pub use hash_api::{HashEvent, HashListener, HashReport, HashRun, HashStatus, RomHash};
+pub use launch_screen_api::LaunchScreenChoice;
 pub use meta_api::{
     ArtChoice, GameDetails, ImageScrapeReport, KeyCheck, ScrapeListener, ScrapeStop,
 };

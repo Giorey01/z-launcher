@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zlauncher.R
 import dev.zlauncher.ZLauncherApp
+import dev.zlauncher.core.nativecore.LaunchScreen
 import dev.zlauncher.core.nativecore.Candidate
 import dev.zlauncher.core.nativecore.CoreException
 import dev.zlauncher.core.nativecore.GameEntry
@@ -304,7 +305,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 val packages = zl.apps.list().map { it.packageName }
-                handle(game, zl.core.call { it.planLaunch(game.id, packages) }, displayId)
+                val (plan, screen) = zl.core.call { it.planLaunch(game.id, packages) to it.launchScreenFor(game.id) }
+                handle(game, plan, displayId, screen)
                 // The reading before the session, to tell afterwards what it unlocked (RF-55).
                 AchievementsWatcher.beforeSession(this@AppViewModel, game.id)
             } catch (e: CoreException) {
@@ -314,13 +316,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Acts on a plan: start, ask, or say that nothing can launch the game. */
-    private fun handle(game: GameEntry, plan: Plan, displayId: Int?) {
+    private fun handle(game: GameEntry, plan: Plan, displayId: Int?, screen: LaunchScreen? = null) {
         when (plan) {
             is Plan.Launch -> {
                 play(SoundAction.LAUNCH)
                 zl.jingle.stop()
                 zl.music.leave()
-                eventChannel.trySend(UiEvent.StartGame(plan.intent, displayId, game))
+                eventChannel.trySend(UiEvent.StartGame(plan.intent, displayId, game, screen))
             }
             is Plan.NeedsChoice -> if (plan.candidates.isEmpty()) {
                 play(SoundAction.ERROR)

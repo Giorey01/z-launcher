@@ -33,6 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import dev.zlauncher.core.nativecore.LaunchScreen
 import dev.zlauncher.core.nativecore.SoundAction
 import dev.zlauncher.display.DisplayRoles
 import dev.zlauncher.display.Role
@@ -184,7 +185,7 @@ abstract class ScreenActivity : ComponentActivity() {
      * display, this one shows the game as now playing.
      */
     private fun startGame(event: UiEvent.StartGame): LaunchFailure? {
-        val target = event.displayId ?: launchDisplay()
+        val target = event.displayId ?: launchDisplay(event.screen)
         val failure = LaunchExecutor.launch(this, event.intent, target)
         if (failure == null && event.game != null) app.onGameStarted(event.game, event.intent.`package`, target ?: currentDisplayId())
         val elsewhere = target?.takeIf { it != currentDisplayId() }
@@ -192,11 +193,11 @@ abstract class ScreenActivity : ComponentActivity() {
         return failure
     }
 
-    /** The display the settings choose for games, `null` for this one. */
-    private fun launchDisplay(): Int? {
+    /** The display for games: [screen] (the game's or its console's choice) or the setting's; `null` for this one. */
+    private fun launchDisplay(screen: LaunchScreen?): Int? {
         val settings = app.theme.value?.settings ?: return null
         val candidates = DisplayRoles.candidates(getSystemService(DisplayManager::class.java), settings.externalDisplayDocking)
-        return DisplayRoles.launchDisplay(settings, candidates)
+        return DisplayRoles.launchDisplay(screen?.let { settings.copy(launchScreen = it) } ?: settings, candidates)
     }
 
     /** The id of the display this window is on. */

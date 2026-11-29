@@ -480,10 +480,23 @@ CREATE INDEX rom_hashes_crc32 ON rom_hashes(crc32);
 CREATE INDEX rom_hashes_sha1 ON rom_hashes(sha1);
 ";
 
+/// Step 21: the display a game starts on in the dual-screen mode, chosen for one game or for a
+/// whole console (`HERO` or `GRID`); without a row the global setting decides.
+const STEP_21: &str = "
+CREATE TABLE game_launch_screen (
+    game_id INTEGER PRIMARY KEY REFERENCES games(id) ON DELETE CASCADE,
+    screen TEXT NOT NULL CHECK (screen IN ('HERO','GRID'))
+);
+CREATE TABLE platform_launch_screen (
+    platform_id TEXT PRIMARY KEY,
+    screen TEXT NOT NULL CHECK (screen IN ('HERO','GRID'))
+);
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
-    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19, STEP_20,
+    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19, STEP_20, STEP_21,
 ];
 
 /// Reads the schema version of the open database.

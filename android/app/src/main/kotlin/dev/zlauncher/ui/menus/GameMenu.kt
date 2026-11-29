@@ -81,6 +81,7 @@ private enum class MenuLevel {
     Rating,
     Folders,
     Jingle,
+    Screen,
 }
 
 /**
@@ -121,6 +122,7 @@ private fun entries(
     MenuLevel.Rating -> ratingEntries(app, menu.game.id)
     MenuLevel.Folders -> folderRows(app, menu.game)
     MenuLevel.Jingle -> jingleEntries(app, menu.game)
+    MenuLevel.Screen -> launchScreenEntries(app, menu.game)
     MenuLevel.Main -> mainEntries(app, menu, targets, setLevel)
 }
 
@@ -226,9 +228,16 @@ private fun mainEntries(
     }
     val organize = organizeEntries(app, game, setLevel)
     val jingle = MenuEntry(Icons.Rounded.MusicNote, stringResource(R.string.menu_jingle), submenu = true) { setLevel(MenuLevel.Jingle) }
-    val own = listOfNotNull(launch, info, favorite, rating, edit.takeIf { game.appPackage == null }, editData, art, jingle)
+    val screen = MenuEntry(Icons.Rounded.Smartphone, stringResource(R.string.menu_launch_screen), submenu = true) {
+        setLevel(MenuLevel.Screen)
+    }.takeIf { targets.size > 1 }
+    val own = listOfNotNull(launch, info, favorite, rating, edit.takeIf { game.appPackage == null }, editData, art, jingle, screen)
     return own + organize + pods + listOfNotNull(hide, unfile)
 }
+
+/** Whether a second display is on, so the screen a game starts on can be chosen. */
+@Composable
+internal fun hasSecondDisplay(): Boolean = displayTargets().size > 1
 
 /** The displays that are on, the larger as the top screen. */
 @Composable

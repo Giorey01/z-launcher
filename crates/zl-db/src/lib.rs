@@ -44,6 +44,7 @@ mod error;
 mod field_sources;
 mod games;
 mod hltb;
+mod launch_screens;
 mod lookups;
 mod media;
 mod meta;
