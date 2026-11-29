@@ -84,8 +84,10 @@ Ogni emulatore: `id`, `name`, `kind` (`standalone` | `retroarch`), `packages`, `
 - `pc_import`: `{strategy, profile?, drives?}`, il client sa far partire giochi PC da un exe e la
   pipeline di `docs/spec/pc-games.md` sa come registrarvi una cartella. Strategie: `scanned_folder`
   (il client scansiona una cartella di giochi: la cartella del gioco deve esserne una
-  sottocartella immediata), `boot_exe` (nessuna registrazione, il client avvia l'exe dato col
-  percorso Windows) e `desktop_shortcut` (la pipeline scrive un `.desktop`); le ultime due
+  sottocartella immediata), `scanned_folder_with_id` (come `scanned_folder`, e la pipeline scrive il
+  `.gamenative` con l'id del gioco), `boot_exe` (nessuna registrazione, il client avvia l'exe dato col
+  percorso Windows), `desktop_shortcut` (la pipeline scrive un `.desktop`) e `manual_id` (nessuna
+  registrazione possibile: l'utente aggiunge il gioco nel client e dà l'id); `boot_exe` e `desktop_shortcut`
   usano un contenitore scelto dall'utente. Una strategia entra nei dati solo insieme al codice che
   la esegue. `profile` è il profilo che lancia i giochi PC del client scelti col tag `pc_client`
   (senza, il primo che lancia la piattaforma). `drives` (obbligatorio per le strategie con
@@ -119,8 +121,11 @@ Ogni emulatore: `id`, `name`, `kind` (`standalone` | `retroarch`), `packages`, `
 
 `intent`: `action`, `category[]`, `data`, `mime`, `extras[]`, `flags[]`, `clip_data`, `uri_grants[]`.
 
-- Extra tipizzati: `{key, type: "string"|"bool"|"int"|"string_array", value}`. Per `int` il valore
-  è un numero o un template che dopo la sostituzione deve essere un intero.
+- Extra tipizzati: `{key, type: "string"|"bool"|"int"|"string_array", value, optional?}`. Per `int` il valore
+  è un numero o un template che dopo la sostituzione deve essere un intero. `optional` (falso se manca)
+  fa saltare l'extra, invece di far fallire il lancio, quando una variabile o un tag del suo valore manca
+  (`missing_variable`, `missing_tag`); ogni altro errore resta un errore. Lo usa `container_config` di
+  `gamenative-custom-game`.
 - `flags` ammessi: `clear_task`, `clear_top`, `new_task`, `no_animation`,
   `grant_read_uri_permission`, `grant_write_uri_permission`.
 - `clip_data`: `{uri, mime}`, ClipData da allegare (serve a Eden: l'URI sta anche lì).
@@ -140,7 +145,10 @@ del core, `{core_path}` percorso assoluto del core (`/data/data/<package>/cores/
 `exe` del gioco, non c'è un ROM), `{pc_winpath}` percorso Windows dell'exe del tag `exe` attraverso
 le unità `pc_import.drives` del client (`D:\Giochi\Foo\foo.exe`; vince la radice più lunga;
 `missing_tag exe` senza tag, `outside_drives` se nessuna unità lo contiene, `missing_variable` per un
-client senza unità). Una variabile sconosciuta è un errore **al caricamento** del database
+client senza unità), `{pc_container_config}` il JSON `{"executablePath":"<tag pc_exe_rel>"}` che
+GameNative legge come `container_config` (il percorso dell'exe relativo alla cartella del gioco, con l'escape
+di virgolette e backslash; `missing_tag pc_exe_rel` senza tag, quindi serve a un extra `optional`).
+Una variabile sconosciuta è un errore **al caricamento** del database
 (`bad_template`) e al lancio (`unknown_variable`); un valore che il chiamante non ha dato è
 `missing_variable`/`missing_tag`, mai una stringa vuota.
 
@@ -224,6 +232,13 @@ sono concessi.
   `container_id`. Tutti e due sono `pc_client_only`. Da provare: `boot_exe` da un'app terza,
   percorsi con spazi, le unità se l'utente le ha cambiate, il formato del `.desktop`
   (`docs/spec/pc-games.md` §9).
+
+- GameNative (`gamenative-custom-game`) e GameHub Lite (`gamehub-lite-local-2`), giochi Windows da un exe: i due
+  profili vengono da ES-DE (`verified: true`) ma non sono ancora provati con i giochi che scrive la pipeline.
+  Per GameNative `app_id` è l'id scelto da noi (§3.4 di `pc-games.md`) e `container_config` (`executablePath`
+  dal tag `pc_exe_rel`, solo con più exe) è letto dal sorgente pubblico del client (`IntentLaunchManager`), non da
+  ES-DE. Il lancio non legge il tag `exe`: GameNative sposta la cartella al primo avvio. Per GameHub `localGameId`
+  è l'id che l'utente ha copiato. Da provare: `docs/spec/pc-games.md` §9.
 
 - DroidDeck, giochi Windows da un exe (profilo `droiddeck-exe`, `verified: false`): `VIEW` con
   l'exe come URI `file://` dal tag `exe`, verso `FrontEndActivity`. DroidDeck avvia il gioco della
