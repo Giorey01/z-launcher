@@ -63,6 +63,9 @@ pub struct PcGameRequest {
     pub title: Option<String>,
     /// The client (emulator id); the default client of the settings when absent.
     pub client: Option<String>,
+    /// The container the game runs in, for the clients that use one; the client's default of
+    /// the settings when absent.
+    pub container: Option<i64>,
 }
 
 impl From<PcGameRequest> for core::PcGameRequest {
@@ -73,6 +76,7 @@ impl From<PcGameRequest> for core::PcGameRequest {
             exe: r.exe,
             title: r.title,
             client: r.client,
+            container: r.container,
         }
     }
 }
@@ -88,8 +92,8 @@ pub enum PcAddResult {
     /// Nothing was added.
     Refused {
         /// `no_executable`, `ambiguous_executable`, `not_pe`, `client_missing`,
-        /// `client_unsupported`, `storage_not_set`, `storage_unreachable`, `move_failed` or
-        /// `already_added`.
+        /// `client_unsupported`, `storage_not_set`, `storage_unreachable`, `move_failed`,
+        /// `already_added`, `no_container` or `outside_drives`.
         code: String,
         /// For `ambiguous_executable`: what to choose from.
         candidates: Vec<PcExecutable>,
@@ -122,6 +126,15 @@ impl From<core::PcAddOutcome> for PcAddResult {
     }
 }
 
+/// A drive of a client's containers: a Windows letter and the Android folder it shows.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PcDrive {
+    /// Upper case letter, no colon (`D`).
+    pub letter: String,
+    /// Absolute Android path of the folder.
+    pub root: String,
+}
+
 /// A client that can run PC games from an exe, installed on the device.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
 pub struct PcClient {
@@ -129,10 +142,16 @@ pub struct PcClient {
     pub id: String,
     /// Display name.
     pub name: String,
-    /// How games are put into it (`scanned_folder`).
+    /// How games are put into it (`scanned_folder`, `boot_exe` or `desktop_shortcut`).
     pub strategy: String,
     /// Its games storage folder, when the user set one.
     pub storage: Option<String>,
+    /// Whether its games run in a container the user chooses.
+    pub needs_container: bool,
+    /// Its default container, when the user set one.
+    pub container: Option<i64>,
+    /// The drives its containers see (empty when its strategy does not use drives).
+    pub drives: Vec<PcDrive>,
 }
 
 impl From<core::PcClient> for PcClient {
@@ -143,6 +162,16 @@ impl From<core::PcClient> for PcClient {
             name: c.name,
             strategy: c.strategy.as_str().to_string(),
             storage: c.storage,
+            needs_container: c.needs_container,
+            container: c.container,
+            drives: c
+                .drives
+                .into_iter()
+                .map(|d| PcDrive {
+                    letter: d.letter,
+                    root: d.root,
+                })
+                .collect(),
         }
     }
 }
@@ -211,6 +240,24 @@ impl Core {
     /// strategy is `InvalidInput`.
     pub fn set_pc_storage(&self, client: String, path: Option<String>) -> Res<()> {
         Ok(self.service().set_pc_storage(&client, path.as_deref())?)
+    }
+
+    /// The default container of `client` (the games that name none run in it).
+    pub fn pc_container(&self, client: String) -> Res<Option<i64>> {
+        Ok(self.service().pc_container(&client)?)
+    }
+
+    /// Sets (or with `None` clears) the default container of `client`; a client that does not
+    /// run games in containers, or a negative id, is `InvalidInput`.
+    pub fn set_pc_container(&self, client: String, id: Option<i64>) -> Res<()> {
+        Ok(self.service().set_pc_container(&client, id)?)
+    }
+
+    /// The Windows path of `android_path` in the containers of `client` (`D:\Games\Foo`), or
+    /// `None` when the client has no drives or the path is under none of them. Computed, never
+    /// stored.
+    pub fn pc_windows_path(&self, client: String, android_path: String) -> Option<String> {
+        self.service().pc_windows_path(&client, &android_path)
     }
 
     /// Whether adding a game copies its folder instead of moving it.

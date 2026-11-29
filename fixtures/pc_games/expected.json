@@ -50,5 +50,25 @@
     "profile": "droiddeck-exe",
     "by": "pc_client",
     "action": "android.intent.action.VIEW"
+  },
+  "winpath": {
+    "_doc": "Windows path of an exe from its Android path through the drives of a client's pc_import (computed at launch, never stored). `windows` is null when no drive contains the path (outside_drives). Spaces and nested folders are kept; the longest drive root wins; the alias /sdcard stands for /storage/emulated/0.",
+    "cases": [
+      { "client": "winnative", "android": "/storage/emulated/0/Download/Games/My Game/bin/game.exe", "windows": "D:\\Games\\My Game\\bin\\game.exe" },
+      { "client": "winnative", "android": "/storage/emulated/0/Games/Old Game (v1.0)/bin/Old.exe", "windows": "F:\\Games\\Old Game (v1.0)\\bin\\Old.exe" },
+      { "client": "winnative", "android": "/sdcard/Download/g.exe", "windows": "D:\\g.exe" },
+      { "client": "winnative", "android": "/storage/ABCD-1234/Games/g.exe", "windows": null },
+      { "client": "winlator-cmod", "android": "/storage/emulated/0/Download/Old Game (v1.0)/bin/Old.exe", "windows": "D:\\Old Game (v1.0)\\bin\\Old.exe" },
+      { "client": "winlator-cmod", "android": "/storage/emulated/0/Games/g.exe", "windows": null },
+      { "client": "winlator-cmod", "android": "/storage/emulated/0/Download/../Games/g.exe", "windows": null }
+    ]
+  },
+  "shortcut": {
+    "_doc": "The .desktop file written for Winlator for the folder, with drive D mapped to the downloads folder of the test: `file` (in shortcuts/) is its exact content. Every backslash of the Windows path is written as four.",
+    "folder": "nested/Old Game (v1.0)",
+    "title": "Old Game",
+    "container": 3,
+    "file": "Old Game.desktop",
+    "windows": "D:\\Old Game (v1.0)\\bin\\Old.exe"
   }
 }

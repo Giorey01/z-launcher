@@ -4,7 +4,9 @@ use std::collections::{BTreeMap, HashMap};
 
 use zl_db::{Game, Root};
 use zl_platforms::saf::rom_uris;
-use zl_platforms::{LaunchContext, LaunchRequest, Outcome, ProfileRef};
+use zl_platforms::{
+    LaunchContext, LaunchRequest, Outcome, ProfileRef, PC_CLIENT_TAG, PC_CONTAINER_TAG,
+};
 
 use crate::error::CoreError;
 use crate::types::Plan;
@@ -23,6 +25,21 @@ fn platform_dir(root: &Root, game_path: &str) -> Option<String> {
 }
 
 impl Service {
+    /// A PC game of a client that runs games in containers, written without a `pc_container`
+    /// tag, runs in the client's default container (the setting), when there is one.
+    fn default_pc_container(&self, tags: &mut BTreeMap<String, String>) -> Result<(), CoreError> {
+        if tags.contains_key(PC_CONTAINER_TAG) {
+            return Ok(());
+        }
+        let Some(client) = tags.get(PC_CLIENT_TAG).map(|c| c.trim().to_string()) else {
+            return Ok(());
+        };
+        if let Some(id) = self.pc_container(&client)? {
+            tags.insert(PC_CONTAINER_TAG.to_string(), id.to_string());
+        }
+        Ok(())
+    }
+
     /// The default emulator profile of a platform, if the user (or onboarding) set one.
     pub fn platform_default(&self, platform: &str) -> Result<Option<ProfileRef>, CoreError> {
         let id = self.canonical_id(platform);
@@ -62,7 +79,9 @@ impl Service {
     /// Everything the launch builder knows about a stored game: its path, the ROM URIs (with
     /// the SAF document when the root has a granted tree), the platform folder and the tags.
     fn context_of(&self, game: &Game, root: &Root) -> Result<LaunchContext, CoreError> {
-        let tags: BTreeMap<String, String> = self.db().game_tags(game.id)?.into_iter().collect();
+        let mut tags: BTreeMap<String, String> =
+            self.db().game_tags(game.id)?.into_iter().collect();
+        self.default_pc_container(&mut tags)?;
         Ok(LaunchContext {
             rom_path: game.path.clone(),
             rom_uris: rom_uris(&game.path, &root.path, root.saf_tree.as_deref()),

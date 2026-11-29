@@ -11,6 +11,7 @@ mod add;
 mod examine;
 mod pe;
 mod settings;
+mod shortcut;
 mod storage;
 
 pub use add::{PcAddOutcome, PcGameRequest};
@@ -40,6 +41,11 @@ pub enum PcError {
     StorageUnreachable,
     /// The folder could not be moved or copied into the storage folder.
     MoveFailed,
+    /// The client runs games in a container and neither the request nor the settings name one.
+    NoContainer,
+    /// The game would not be under any drive of the client, so the client could not see it: the
+    /// folder is outside them and there is no storage folder under a drive to move it to.
+    OutsideDrives,
     /// The same exe is already a game of the library.
     AlreadyAdded {
         /// The game that has it.
@@ -59,6 +65,8 @@ impl PcError {
             PcError::StorageNotSet => "storage_not_set",
             PcError::StorageUnreachable => "storage_unreachable",
             PcError::MoveFailed => "move_failed",
+            PcError::NoContainer => "no_container",
+            PcError::OutsideDrives => "outside_drives",
             PcError::AlreadyAdded { .. } => "already_added",
         }
     }
