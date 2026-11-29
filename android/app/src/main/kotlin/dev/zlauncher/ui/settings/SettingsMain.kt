@@ -91,6 +91,7 @@ private fun pageTitle(model: SettingsModel): String =
 @Composable
 private fun systemPageTitle(page: Page): String? = when (page) {
     Page.Overlay -> stringResource(R.string.st_overlay)
+    Page.Remap -> stringResource(R.string.st_remap)
     Page.EmulatorUpdates -> stringResource(R.string.st_emu_updates)
     Page.Backup -> stringResource(R.string.st_backup)
     else -> null

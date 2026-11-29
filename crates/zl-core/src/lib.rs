@@ -50,6 +50,7 @@ mod platform_root;
 mod platform_settings;
 mod pods;
 mod prefs;
+mod remap;
 mod saves;
 mod saves_ops;
 mod saves_types;
@@ -110,6 +111,7 @@ pub use orchestrator::{MetaReport, MetaTrigger, SourceReport, SourceStatus};
 pub use overlay::OverlayChoice;
 pub use platform_root::PlatformRoot;
 pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
+pub use remap::{PadButton, Remap};
 pub use saves_types::{
     GameSaves, RestoreReport, SaveEmulator, SaveFileView, SaveScope, SaveVersion, ScopeOutcome,
     ScopeRef, Vault, VaultConsole,

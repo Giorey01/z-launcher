@@ -995,4 +995,15 @@
     <string name="menu_screen_auto_game">come la console</string>
     <string name="menu_screen_auto_console">come le impostazioni</string>
     <string name="info_screen">Schermo: %1$s</string>
+    <!-- Rimappatura dei pulsanti (RF-38) -->
+    <string name="st_remap">Rimappa i pulsanti</string>
+    <string name="st_remap_sub">Quale pulsante fa cosa nel launcher, per ogni controller (gli emulatori tengono la loro mappa)</string>
+    <string name="st_remap_no_device">Nessun controller usato finora</string>
+    <string name="st_remap_no_device_sub">Premi un pulsante del controller da rimappare, poi riapri questa pagina.</string>
+    <string name="st_remap_device">Controller: %1$s</string>
+    <string name="st_remap_device_sub">A su un pulsante, poi premi quello da usare al suo posto: i due si scambiano.</string>
+    <string name="st_remap_given_by">Dato da %1$s</string>
+    <string name="st_remap_press">Premi il pulsante da usare come %1$s…</string>
+    <string name="st_remap_reset">Rimetti tutti i pulsanti al loro posto</string>
+    <string name="st_remap_reset_sub">Solo questo controller</string>
 </resources>

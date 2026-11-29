@@ -109,6 +109,7 @@ class SettingsRows(
     /** The rows of a system page (overlay, emulator updates, backup), or null when the current page is not one. */
     private fun systemRows(): List<SettingRow>? = when (model.page) {
         Page.Overlay -> OverlayRows(app, context).build()
+        Page.Remap -> RemapRows(app, context).build()
         Page.EmulatorUpdates -> EmulatorUpdateRows(model, context).page()
         Page.Backup -> BackupRows(model, context).page()
         else -> null
@@ -282,6 +283,10 @@ class SettingsRows(
                 st.cornerHints,
             ) { c, v -> c.setCornerHints(v) },
             choice(glyphsMeta, ButtonGlyphs.entries, glyphLabels, st.buttonGlyphs) { c, v -> c.setButtonGlyphs(v) },
+            SettingRow(
+                "remap", Icons.Rounded.Gamepad, s(R.string.st_remap), s(R.string.st_remap_sub), Control.Chevron,
+                onActivate = { model.push(Page.Remap) },
+            ),
         )
     }
 

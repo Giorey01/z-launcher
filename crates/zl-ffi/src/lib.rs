@@ -26,6 +26,7 @@ mod orchestrator_api;
 mod organize_api;
 mod overlay_api;
 mod pods_api;
+mod remap_api;
 mod saves_api;
 mod scan;
 mod screenscraper_api;
@@ -65,6 +66,7 @@ pub use orchestrator_api::{
 pub use organize_api::{CollectionInfo, InstalledApp, SortOrder};
 pub use overlay_api::{OverlayChoice, TodayPlay, TodaySession};
 pub use pods_api::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
+pub use remap_api::{Remap, RemapButton};
 pub use scan::{ScanEvent, ScanIssue, ScanListener, ScanSummary};
 pub use screenscraper_api::{AccountCheck, ScreenScraperState};
 pub use secrets_api::SecretStore;

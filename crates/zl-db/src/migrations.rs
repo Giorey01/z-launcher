@@ -493,10 +493,23 @@ CREATE TABLE platform_launch_screen (
 );
 ";
 
+/// Step 22: the button remapping of each controller (RF-38): which button a physical button
+/// acts as, for one controller (`controller` is the app's key of the device). Only the buttons
+/// moved from their own place have a row.
+const STEP_22: &str = "
+CREATE TABLE controller_remaps (
+    controller TEXT NOT NULL,
+    physical TEXT NOT NULL,
+    logical TEXT NOT NULL,
+    PRIMARY KEY (controller, physical)
+) WITHOUT ROWID;
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
     STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19, STEP_20, STEP_21,
+    STEP_22,
 ];
 
 /// Reads the schema version of the open database.

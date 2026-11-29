@@ -995,4 +995,15 @@
     <string name="menu_screen_auto_game">as its console</string>
     <string name="menu_screen_auto_console">as the settings</string>
     <string name="info_screen">Screen: %1$s</string>
+    <!-- Button remapping (RF-38) -->
+    <string name="st_remap">Remap buttons</string>
+    <string name="st_remap_sub">Which button does what in the launcher, for each controller (emulators keep their own)</string>
+    <string name="st_remap_no_device">No controller used yet</string>
+    <string name="st_remap_no_device_sub">Press a button of the controller to remap, then open this page again.</string>
+    <string name="st_remap_device">Controller: %1$s</string>
+    <string name="st_remap_device_sub">A on a button, then press the one to use for it: the two swap.</string>
+    <string name="st_remap_given_by">Given by %1$s</string>
+    <string name="st_remap_press">Press the button to use as %1$s…</string>
+    <string name="st_remap_reset">Put every button back</string>
+    <string name="st_remap_reset_sub">This controller only</string>
 </resources>

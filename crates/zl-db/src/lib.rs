@@ -38,6 +38,7 @@
 mod achievements;
 mod backup;
 mod collections;
+mod controller_remaps;
 mod db;
 mod emulators;
 mod error;

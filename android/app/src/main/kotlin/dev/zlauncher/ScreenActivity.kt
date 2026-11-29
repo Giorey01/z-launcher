@@ -245,14 +245,17 @@ abstract class ScreenActivity : ComponentActivity() {
     private fun forwardsTo(host: ScreenActivity): Boolean =
         host !== this && role == Role.HERO && !app.overlays.dashboardHasFocus(currentDisplayId())
 
-    /** Sends the keys of a window that only shows the hero to the window that shows the grid. */
+    /**
+     * Sends the keys of a window that only shows the hero to the window that shows the grid. A button press the
+     * remapping page waits for is taken there; every other key gets its controller's remapping (RF-38).
+     */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val host = inputHost?.get()
         if (host != null && forwardsTo(host)) {
             return host.dispatchKeyEvent(event)
         }
         ControllerTracker.note(event.device)
-        return dispatchStyled(event.withStyle(glyphStyle()))
+        return app.remapper.captures(event) || dispatchStyled(app.remapper.map(event).withStyle(glyphStyle()))
     }
 
     /** Sends the stick's motion to the window that takes the input; the motion itself still goes on to the views. */

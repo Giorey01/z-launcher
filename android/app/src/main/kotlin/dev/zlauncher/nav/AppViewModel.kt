@@ -206,6 +206,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Manual folders, sort orders, multiple selection and the manual order. */
     val organize = OrganizeActions(this)
 
+    /** The button remapping of each controller (RF-38). */
+    val remapper = dev.zlauncher.input.ButtonRemapper(viewModelScope) { key -> zl.core.call { it.controllerRemap(key) } }
+
     /** The Pods' badges on the game tiles, read once per [resumeTick] (RF-79). */
     val tileBadges = dev.zlauncher.pods.TileBadges { zl.pods.gameBadges(it) }
 
