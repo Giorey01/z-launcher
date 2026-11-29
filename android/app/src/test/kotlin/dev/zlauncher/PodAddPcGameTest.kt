@@ -2,6 +2,7 @@ package dev.zlauncher
 
 import dev.zlauncher.core.nativecore.Core
 import dev.zlauncher.core.nativecore.CoreException
+import dev.zlauncher.core.nativecore.PcAddResult
 import dev.zlauncher.core.nativecore.PcGameRequest
 import dev.zlauncher.core.nativecore.ScanEvent
 import dev.zlauncher.core.nativecore.ScanListener
@@ -49,7 +50,7 @@ class PodAddPcGameTest {
             theme = core.activeTheme().toZTheme(1),
             addPc = { request ->
                 calls += request
-                core.addPcGame(request, Quiet)
+                core.addPcGame(request, Quiet).also { check(it !is PcAddResult.NeedsPlacement) { "the fixture storage is writable" } }
             },
         )
 
@@ -124,7 +125,8 @@ class PodAddPcGameTest {
             PcGameCodes.ALREADY_ADDED, PcGameCodes.NO_CONTAINER, PcGameCodes.OUTSIDE_DRIVES,
             PcGameCodes.NEEDS_CLIENT_ID, PcGameCodes.BAD_CLIENT_ID,
         )
-        assertEquals("the app has a text for every code of the core", core, PC_REFUSAL_CODES.toSet())
+        val shizuku = setOf(PcGameCodes.SHIZUKU_NOT_INSTALLED, PcGameCodes.SHIZUKU_NOT_RUNNING, PcGameCodes.SHIZUKU_NO_PERMISSION)
+        assertEquals("the app has a text for every code of the core and of the placement", core + shizuku, PC_REFUSAL_CODES.toSet())
     }
 
     /**

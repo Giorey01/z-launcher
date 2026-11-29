@@ -22,6 +22,21 @@ object Storage {
     fun allFilesFallbackIntent(): Intent = Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
 
     /**
+     * The roots of the mounted removable volumes (microSD, USB), without the internal storage: where a client keeps its games
+     * by default (`docs/spec/pc-games.md` section 3.6). From Android 11 the volumes say where they are; before, the folder of
+     * this app on each secondary storage gives it away (everything above `Android/`).
+     */
+    fun removableVolumes(context: Context): List<String> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val manager = context.getSystemService(StorageManager::class.java)
+            return manager.storageVolumes
+                .filter { it.isRemovable && !it.isPrimary && it.state == Environment.MEDIA_MOUNTED }
+                .mapNotNull { it.directory?.absolutePath }
+        }
+        return context.getExternalFilesDirs(null).drop(1).mapNotNull { it?.absolutePath?.substringBefore("/Android/", "")?.ifEmpty { null } }
+    }
+
+    /**
      * Folders worth offering as a ROM root: the [suggested] one when it exists, then the root of every
      * mounted volume that is not the internal storage (microSD, USB). Volumes are only listed from Android 11,
      * where `StorageVolume.getDirectory` exists.

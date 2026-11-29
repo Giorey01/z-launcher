@@ -58,7 +58,8 @@ sealed interface PcGameAddResult {
 
 /**
  * The refusal codes of [PodHost.addPcGame]: the core's (`docs/spec/pc-games.md` §6) and two of the host; `NO_CONTAINER`,
- * `OUTSIDE_DRIVES`, `NEEDS_CLIENT_ID` and `BAD_CLIENT_ID` were added in API 5 after its first release (additive).
+ * `OUTSIDE_DRIVES`, `NEEDS_CLIENT_ID` and `BAD_CLIENT_ID` were added in API 5 after its first release (additive), and so were
+ * `SHIZUKU_NOT_INSTALLED`, `SHIZUKU_NOT_RUNNING` and `SHIZUKU_NO_PERMISSION`.
  */
 object PcGameCodes {
     /** No exe that can be the game in the folder. */
@@ -109,6 +110,18 @@ object PcGameCodes {
 
     /** The id of the client passed to [PodHost.addPcGame] is empty, has a blank in it or is too long. */
     const val BAD_CLIENT_ID: String = "bad_client_id"
+
+    /**
+     * The client's games folder is inside `Android/data`, which only Shizuku can write, and Shizuku is not installed
+     * (it is optional); nothing was added or moved.
+     */
+    const val SHIZUKU_NOT_INSTALLED: String = "shizuku_not_installed"
+
+    /** Same, and Shizuku is installed but not running; the user has to start it. */
+    const val SHIZUKU_NOT_RUNNING: String = "shizuku_not_running"
+
+    /** Same, and Shizuku is running but the launcher has no permission from it; the user can grant it in the launcher. */
+    const val SHIZUKU_NO_PERMISSION: String = "shizuku_no_permission"
 
     /** Host: the Pod did not declare [PERMISSION_PC_GAMES_ADD] in its manifest. */
     const val PERMISSION_DENIED: String = "permission_denied"

@@ -155,6 +155,8 @@ internal fun RefusedDialog(app: AppViewModel, step: PcStep.Refused) {
         when (pcRefusalAction(step.code)) {
             PcRefusalAction.OPEN_SETTINGS -> DialogButtons(stringResource(R.string.pc_open_settings), flow::act, flow::dismissRefusal)
             PcRefusalAction.OPEN_GAME -> DialogButtons(stringResource(R.string.pc_open_game), flow::act, flow::dismissRefusal)
+            PcRefusalAction.REQUEST_SHIZUKU -> DialogButtons(stringResource(R.string.saves_request_shizuku), flow::act, flow::dismissRefusal)
+            PcRefusalAction.OPEN_SHIZUKU -> DialogButtons(stringResource(R.string.saves_open_shizuku), flow::act, flow::dismissRefusal)
             else -> OkButton(flow::dismissRefusal)
         }
     }

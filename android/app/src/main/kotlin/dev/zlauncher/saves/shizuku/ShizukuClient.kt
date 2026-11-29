@@ -2,8 +2,10 @@ package dev.zlauncher.saves.shizuku
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.IBinder
 import dev.zlauncher.core.nativecore.ShizukuState
 import dev.zlauncher.saves.SavePaths
@@ -21,7 +23,17 @@ private const val BIND_TIMEOUT_MS = 6_000L
 private const val PERMISSION_REQUEST = 4_301
 
 /** Version of the file service; bump it when the AIDL changes so Shizuku restarts the old process. */
-private const val SERVICE_VERSION = 1
+private const val SERVICE_VERSION = 2
+
+/** Opens the Shizuku app (the page to download it when it is not installed). */
+fun openShizukuApp(context: Context) {
+    val launch = context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
+    val intent = launch ?: Intent(Intent.ACTION_VIEW, Uri.parse(SHIZUKU_DOWNLOAD_URL))
+    runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
+
+/** Where Shizuku is downloaded. */
+private const val SHIZUKU_DOWNLOAD_URL = "https://shizuku.rikka.app/download/"
 
 /**
  * The launcher's side of Shizuku (optional, RF-81): whether it is installed, running and allowed, the request for the

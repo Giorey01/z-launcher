@@ -16,6 +16,7 @@ import dev.zlauncher.launch.toMessage
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.UiMessage
+import dev.zlauncher.saves.shizuku.openShizukuApp
 import dev.zlauncher.ui.settings.Category
 import dev.zlauncher.ui.settings.Page
 import java.io.File
@@ -278,9 +279,10 @@ class PcAddFlow(private val app: AppViewModel) {
         val request = PcGameRequest(form.folder, form.exe, title, form.client, form.container, ask?.clientId)
         app.viewModelScope.launch {
             try {
-                when (val result = app.zl.core.addPcGame(request, listener)) {
+                when (val result = app.zl.core.addPcGame(request, listener, app.zl.pcPlacement)) {
                     is PcAddResult.Added -> added(form.title)
                     is PcAddResult.Refused -> answerRefusal(result, form, ask)
+                    is PcAddResult.NeedsPlacement -> refuse(PlacementCodes.MOVE_FAILED, null, form)
                 }
             } catch (e: CoreException) {
                 app.message = e.toMessage()
@@ -329,6 +331,8 @@ class PcAddFlow(private val app: AppViewModel) {
         when (pcRefusalAction(refused.code)) {
             PcRefusalAction.OPEN_SETTINGS -> openSettings()
             PcRefusalAction.OPEN_GAME -> refused.gameId?.let(::openGame)
+            PcRefusalAction.REQUEST_SHIZUKU -> app.zl.shizuku.requestPermission { }.also { dismissRefusal() }
+            PcRefusalAction.OPEN_SHIZUKU -> openShizukuApp(app.zl).also { dismissRefusal() }
             else -> dismissRefusal()
         }
     }

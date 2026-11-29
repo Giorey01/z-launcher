@@ -137,7 +137,7 @@ class AppPodHost(
     override val storage: PodStorage = MemoryPodStorage(),
     /** Adds a PC game; the core's pipeline unless a test hands in its own. */
     private val addPc: suspend (PcGameRequest) -> PcAddResult = { request ->
-        checkNotNull(app) { "no app: adding a game needs the launcher's core" }.zl.core.addPcGame(request, QuietScan)
+        checkNotNull(app) { "no app: adding a game needs the launcher's core" }.zl.let { it.core.addPcGame(request, QuietScan, it.pcPlacement) }
     },
 ) : PodHost {
     /** Convenience constructor for production use with [AppViewModel]. */

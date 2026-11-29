@@ -1041,4 +1041,17 @@
     <string name="st_pc_storage_hint">Di solito %1$s nella memoria dove stanno i tuoi giochi. Il client sposta il gioco nella sua memoria la prima volta che lo avvia.</string>
     <string name="st_pc_client_id">Giochi di %1$s</string>
     <string name="st_pc_client_id_sub">Niente da impostare: aggiungi ogni gioco in %1$s e incolli qui l\'id che mostra.</string>
+    <string name="msg_pc_shizuku_not_installed">Questa cartella dei giochi sta in Android/data, che Android nasconde alle app. Shizuku può scriverci, ma è facoltativo e non è installato. Installalo, oppure scegli una cartella pubblica come cartella dei giochi del client.</string>
+    <string name="msg_pc_shizuku_not_running">Questa cartella dei giochi sta in Android/data. Shizuku è installato ma non è in esecuzione: avvialo, poi aggiungi di nuovo il gioco.</string>
+    <string name="msg_pc_shizuku_no_permission">Questa cartella dei giochi sta in Android/data. Shizuku è in esecuzione: consenti al launcher di usarlo, poi aggiungi di nuovo il gioco.</string>
+    <string name="st_pc_shizuku">Shizuku</string>
+    <string name="st_pc_shizuku_ready">Pronto. Si possono aggiungere giochi in una cartella dentro Android/data.</string>
+    <string name="st_pc_shizuku_not_installed">Non installato. È facoltativo: serve solo per una cartella dei giochi dentro Android/data. A apre la sua pagina.</string>
+    <string name="st_pc_shizuku_not_running">Installato ma non in esecuzione. A apre Shizuku, avvialo da lì.</string>
+    <string name="st_pc_shizuku_no_permission">In esecuzione. A consente al launcher di usarlo.</string>
+    <string name="st_pc_storage_restricted">Dentro Android/data: per aggiungere un gioco serve Shizuku.</string>
+    <string name="st_pc_default_storage">Memoria di serie di %1$s su %2$s</string>
+    <string name="st_pc_default_storage_sub">Imposta la cartella dei giochi su quella che %1$s usa su questa scheda di memoria o chiavetta USB. Per scriverci serve Shizuku.</string>
+    <string name="st_pc_default_storage_none">Nessuna scheda di memoria o chiavetta USB</string>
+    <string name="st_pc_default_storage_none_sub">Di serie %1$s tiene i giochi su una scheda di memoria o chiavetta USB. Inseriscine una per usare quella cartella.</string>
 </resources>

@@ -84,6 +84,7 @@ class PcGamesCoreTest {
         when (val result = device.core.addPcGame(PcGameRequest(folder.path, null, null, client, null, null), Quiet)) {
             is PcAddResult.Refused -> result
             is PcAddResult.Added -> error("a game was added")
+            is PcAddResult.NeedsPlacement -> error("a placement was asked for")
         }
 
     /** The codes the core answers with, each one has a text and the codes the pad can act on have their button. */
@@ -263,7 +264,7 @@ class PcGamesCoreTest {
         assertEquals("droiddeck", pickPcClient(clients, null))
         assertEquals("droiddeck", pickPcClient(clients, "droiddeck"))
         assertNull(pickPcClient(emptyList(), "droiddeck"))
-        val two = listOf("a", "b").map { PcClient(it, it.uppercase(), "x.$it", "scanned_folder", null, false, null, emptyList(), null, false) }
+        val two = listOf("a", "b").map { PcClient(it, it.uppercase(), "x.$it", "scanned_folder", null, false, null, emptyList(), null, false, null, false) }
         assertNull(pickPcClient(two, null))
         assertNull(pickPcClient(two, "gone"))
         assertEquals("b", pickPcClient(two, "b"))

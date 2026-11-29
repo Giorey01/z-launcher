@@ -13,4 +13,10 @@ enum class PcRefusalAction {
 
     /** Choose among the executables the folder holds. */
     CHOOSE_EXE,
+
+    /** Ask Shizuku for its permission (running, but the launcher may not use it yet). */
+    REQUEST_SHIZUKU,
+
+    /** Open the Shizuku app (its page to download when it is not installed). */
+    OPEN_SHIZUKU,
 }

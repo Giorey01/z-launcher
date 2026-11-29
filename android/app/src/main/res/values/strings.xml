@@ -1041,4 +1041,17 @@
     <string name="st_pc_storage_hint">Usually %1$s on the storage that holds your games. The client moves a game to its own storage the first time it starts it.</string>
     <string name="st_pc_client_id">Games of %1$s</string>
     <string name="st_pc_client_id_sub">Nothing to set: you add each game in %1$s and paste the id it shows when you add it here.</string>
+    <string name="msg_pc_shizuku_not_installed">This games folder is inside Android/data, which Android hides from apps. Shizuku can write there, but it is optional and it is not installed. Install it, or choose a public folder as the client\'s games folder.</string>
+    <string name="msg_pc_shizuku_not_running">This games folder is inside Android/data. Shizuku is installed but not running: start it, then add the game again.</string>
+    <string name="msg_pc_shizuku_no_permission">This games folder is inside Android/data. Shizuku is running: allow the launcher to use it, then add the game again.</string>
+    <string name="st_pc_shizuku">Shizuku</string>
+    <string name="st_pc_shizuku_ready">Ready. Games can be added to a folder inside Android/data.</string>
+    <string name="st_pc_shizuku_not_installed">Not installed. It is optional: only a games folder inside Android/data needs it. A opens its page.</string>
+    <string name="st_pc_shizuku_not_running">Installed but not running. A opens Shizuku, start it there.</string>
+    <string name="st_pc_shizuku_no_permission">Running. A allows the launcher to use it.</string>
+    <string name="st_pc_storage_restricted">Inside Android/data: adding a game needs Shizuku.</string>
+    <string name="st_pc_default_storage">Default storage of %1$s on %2$s</string>
+    <string name="st_pc_default_storage_sub">Sets the games folder to the one %1$s uses on this memory card or USB drive. Writing in it needs Shizuku.</string>
+    <string name="st_pc_default_storage_none">No memory card or USB drive</string>
+    <string name="st_pc_default_storage_none_sub">By default %1$s keeps its games on a memory card or USB drive. Insert one to use that folder.</string>
 </resources>
