@@ -84,6 +84,8 @@ when (result) {
             host.addPcGame(PcGameAddRequest(dir.path, exe = result.candidates.first().path))
         PcGameCodes.CLIENT_MISSING, PcGameCodes.STORAGE_NOT_SET ->
             host.toast(host.strings.get("pc_setup_needed"))   // l'utente le imposta in Impostazioni > Libreria > Giochi PC
+        PcGameCodes.SHIZUKU_NOT_INSTALLED, PcGameCodes.SHIZUKU_NOT_RUNNING, PcGameCodes.SHIZUKU_NO_PERMISSION ->
+            host.toast(host.strings.get("pc_shizuku_needed"))  // la cartella del client sta in Android/data: serve Shizuku (facoltativo)
         PcGameCodes.PERMISSION_DENIED -> error("manca pc_games.add nel manifest")
         else -> host.toast(host.strings.get("pc_failed", result.code))
     }

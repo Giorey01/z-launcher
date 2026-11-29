@@ -1,6 +1,6 @@
 # Giochi PC da un exe (bozza)
 
-Stato: **approvata**; passi 1, 2, 3 e 4 di §8 fatti: il passo 1 nel core, nella FFI (`zl-core/src/pc_games/`, `zl-ffi`) e nell'app (`pcgames/`, `ui/pcgames/`, Impostazioni), il passo 2 è `PodHost.addPcGame` (API 5, contratto in `spec/pods.md` §8), il passo 3 (WinNative e Winlator, §3 e §4) è nel core, nella FFI e nell'app; il passo 4 (GameNative e GameHub Lite, §3.4 e §3.5) anche; per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
+Stato: **approvata**; passi 1, 2, 3, 4 e 5 di §8 fatti (nel codice, non provati su dispositivo): il passo 1 nel core, nella FFI (`zl-core/src/pc_games/`, `zl-ffi`) e nell'app (`pcgames/`, `ui/pcgames/`, Impostazioni), il passo 2 è `PodHost.addPcGame` (API 5, contratto in `spec/pods.md` §8), il passo 3 (WinNative e Winlator, §3 e §4) è nel core, nella FFI e nell'app; il passo 4 (GameNative e GameHub Lite, §3.4 e §3.5) anche, e il passo 5 (Shizuku, §3.6); per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
 dall'utente come principale, Shizuku come seconda); il file del gioco resta `.localgameid` (§4). Requisito nuovo da aggiungere alla
 roadmap (area Lancio, accanto a RF-11).
 
@@ -61,7 +61,7 @@ Comportamento dei client, letto nei loro sorgenti pubblici (nessun codice preso)
   (`<volume>/Android/data/com.droiddeck.launcher/files/steam`), che un'altra app non può
   scrivere da Android 11 senza Shizuku. Due vie: (a) l'utente sceglie in DroidDeck una cartella
   pubblica come memoria giochi e indica la stessa cartella da noi; (b) con Shizuku (già usato da
-  RF-81) si scrive nella cartella di serie. L'id del gioco lo calcola DroidDeck da un percorso
+  RF-81) si scrive nella cartella di serie (§3.6; Impostazioni la propone per ogni scheda di memoria o chiavetta USB). L'id del gioco lo calcola DroidDeck da un percorso
   interno, quindi non lo si conosce: per questo si lancia con `VIEW` sull'exe. Un exe che non è
   in libreria non parte: se DroidDeck non ha ancora scansionato, il primo lancio fallisce.
 - **GameNative.** Una cartella in uno dei suoi `CustomGames` è un gioco; l'id sta nel file
@@ -190,6 +190,50 @@ gamehub-lite`. Per questo client non c'è cartella dei giochi da impostare (`set
 `InvalidInput`); Impostazioni mostra solo una nota. L'id non si controlla contro GameHub: se è sbagliato
 il lancio apre GameHub su un gioco che non c'è.
 
+### 3.6 Cartelle private del client (Shizuku, facoltativo)
+
+La cartella giochi di un client può stare in `Android/data` o `Android/obb` (il caso principale è quella di serie di
+DroidDeck, §3). Da Android 11 un'app non ci scrive, e il core in Rust non può usare Shizuku: la divisione è questa.
+
+1. **Il core decide.** Classifica la cartella giochi con la stessa regola dei salvataggi (due segmenti consecutivi
+   `Android/data` o `Android/obb`, in qualunque maiuscola: `zl_saves::Tier`). Se è ristretta **e il core non riesce a
+   scriverla da sé** (Android 10 e prima con l'accesso a tutti i file la aprono: allora tutto va come sempre), `add_pc_game`
+   non sposta niente e risponde **`NeedsPlacement`**: il piano `PcPlacement` (client, titolo, cartella del gioco, cartella di
+   destinazione `<memoria>/<nome>`, exe relativo, copia o spostamento). Solo i client `scanned_folder` (DroidDeck) hanno il
+   piano; gli altri (GameNative scrive anche `.gamenative`, Winlator un collegamento) restano `storage_unreachable`.
+2. **L'app esegue.** Con Shizuku pronto, il servizio di file di RF-81 (esteso, vedi sotto) mette la cartella nella
+   destinazione: rinomina se il sistema lo permette (stesso volume), altrimenti copia verificata file per file e, per uno
+   spostamento, cancella l'originale **solo dopo** la copia verificata; una copia fallita toglie ciò che ha lasciato.
+   Tocca solo i due percorsi del piano.
+3. **Il core chiude.** `finish_pc_placement(piano)` ricontrolla il piano con le impostazioni (client `scanned_folder`,
+   destinazione sottocartella immediata della cartella giochi, che è ristretta; exe relativo senza `..`; altrimenti
+   `InvalidInput`), rifiuta `already_added`, scrive il file del gioco in `windows/` (`[exe]` e `[pc_client]`, §4) e fa il
+   rescan. Non guarda la cartella (non la può leggere).
+
+L'app ha **una sola funzione** (`CoreProvider.addPcGame(richiesta, ascolto, ambiente)`) che fa le tre cose e non lascia mai
+vedere `NeedsPlacement`: il tasto "Aggiungi gioco" e `PodHost.addPcGame` la usano entrambi, quindi anche i Pod ottengono
+il posizionamento e gli stessi codici. Un fallimento è un rifiuto: `shizuku_not_installed`, `shizuku_not_running`,
+`shizuku_no_permission` (Shizuku non pronto: nulla viene toccato), `storage_unreachable` (il servizio non parte o
+Android rifiuta la cartella) o `move_failed` (destinazione già presente, sorgente sparita, copia non verificata,
+originale non cancellabile). Il rifiuto `shizuku_no_permission` ha il tasto "Consenti Shizuku", gli altri due "Apri Shizuku"
+(come nei salvataggi, `saves.md` §5).
+
+**Il servizio.** `IFileService` ha sei chiamate in più (`placeBegin`, `placeRename`, `placeCopy`, `placeDeleteSource`,
+`placeDeleteTarget`, `placeEnd`) e nessuna prende un percorso tranne `placeBegin(sorgente, destinazione)`: da lì in poi il
+servizio può toccare solo quei due. `placeBegin` rifiuta (`INVALID`) percorsi non assoluti, con `.`, `..` o `/` doppi, una
+sorgente dentro `Android/data` o `Android/obb` o con meno di tre cartelle, una destinazione fuori da quelle, una dentro
+l'altra; una sorgente mancante è `NOT_FOUND`, una destinazione già presente `IO`. L'originale si cancella solo dopo una
+copia verificata di quella sessione, la destinazione solo se la sessione ha iniziato una copia non finita. I collegamenti
+simbolici fanno fallire la copia e non si seguono mai in cancellazione. La versione del servizio sale a 2.
+
+**La cartella di serie.** `pc_import.default_storage` (percorso relativo alla radice del volume,
+`Android/data/com.droiddeck.launcher/files/steam`) è un dato in `emulators.json`; il core costruisce il percorso per ogni
+volume rimovibile (`pc_default_storages`). Impostazioni, Giochi PC: una riga per ogni scheda di memoria o chiavetta USB
+montata (l'app ne elenca le radici, da Android 11 con `StorageManager`) che imposta la cartella giochi di DroidDeck su
+quella; una riga di Shizuku mostra lo stato (pronto, non installato, non in esecuzione, senza permesso) con il tasto che
+serve. Il percorso è quello della cartella dell'app di DroidDeck sul volume: è un fatto di comportamento letto dal suo
+sorgente pubblico, nessun codice preso.
+
 ## 4. Il file del gioco
 
 `windows/<Titolo>.localgameid`, righe `[chiave] valore` come gli altri file tag:
@@ -232,7 +276,7 @@ tile è per dopo.
 
 `no_executable`, `ambiguous_executable` (serve la scelta), `not_pe` (il file non è un exe
 Windows), `client_missing`, `client_unsupported`, `storage_unreachable` (la cartella del client
-non è scrivibile: si propone Shizuku o un'altra cartella), `no_container` (WinNative e Winlator
+non è scrivibile: si propone Shizuku o un'altra cartella; vale anche per il servizio di Shizuku che non parte, §3.6), `no_container` (WinNative e Winlator
 senza contenitore né nella richiesta né nelle impostazioni), `move_failed`, `already_added` (stesso exe già in libreria),
 `storage_not_set` (il client vuole una cartella di giochi e l'utente non l'ha indicata; aggiunto
 nel passo 1), `outside_drives` (il client vede il gioco solo sotto le sue unità e né la cartella né
@@ -241,6 +285,9 @@ pianificatore), `needs_client_id` (il client dà ai giochi un id che l'utente le
 lo ha: nulla è stato spostato né scritto; porta l'exe da scegliere nel client; passo 4, §3.5) e `bad_client_id` (l'id
 dato è vuoto, ha uno spazio dentro o è troppo lungo; passo 4). `client_missing` vale anche quando non c'è né un client dato né il predefinito;
 `client_unsupported` per un client sconosciuto o senza `pc_import`.
+Il passo 5 aggiunge tre codici dell'app, non del core (§3.6): `shizuku_not_installed`, `shizuku_not_running` e
+`shizuku_no_permission`, quando la cartella giochi sta in `Android/data` e Shizuku non è pronto; `move_failed` e
+`storage_unreachable` valgono anche per un posizionamento fallito. Sono costanti `PcGameCodes` dei Pod (aggiunte, API 5).
 
 ## 7. Dove sta il codice
 
@@ -251,7 +298,8 @@ dato è vuoto, ha uno spazio dentro o è troppo lungo; passo 4). `client_missing
 | Strategia e unità di ogni client | `data/emulators.json` (`pc_import`) |
 | Selettore dell'exe, impostazioni, scelta del contenitore | app (Compose) |
 | `PodHost.addPcGame` | `pod-api`, nuova versione dell'API |
-| Scrittura con Shizuku | app, lo stesso ponte di RF-81 |
+| Piano e chiusura del posizionamento in `Android/data` (`PcPlacement`, `finish_pc_placement`), cartelle di serie per volume | `crates/zl-core` (`pc_games/placement.rs`), `zl-ffi` |
+| Scrittura con Shizuku (copia verificata, rinomina, cancellazione, solo sui due percorsi del piano) | app: `saves/PlacementSession.kt`, `saves/TreeFiles.kt` nel servizio di RF-81; `pcgames/PcPlacer.kt` |
 | Casi di prova (cartelle con più exe, intestazioni PE, file del gioco attesi) | `fixtures/pc_games/` |
 
 ## 8. Ordine
@@ -268,10 +316,19 @@ dato è vuoto, ha uno spazio dentro o è troppo lungo; passo 4). `client_missing
    due chiamate con `needs_client_id` e `bad_client_id`, `client_id` nella richiesta del core e della FFI,
    schermata con le istruzioni, riga di GameNative nelle impostazioni con il suggerimento della cartella;
    `PodHost.addPcGame(richiesta, clientId)` per i Pod, `spec/pods.md` §8).
-5. Shizuku per le cartelle private dei client.
+5. Shizuku per le cartelle private dei client
+   (fatto: piano `NeedsPlacement` e `finish_pc_placement` nel core e nella FFI, servizio di file esteso con la sessione di
+   posizionamento, una sola funzione dell'app per il tasto e per i Pod, codici `shizuku_*`, riga di Shizuku e cartelle di serie
+   per volume in Impostazioni, `default_storage` come dato; GameNative scrive sempre `pc_exe_rel`).
 
 ## 9. Da provare sul dispositivo
 
+- DroidDeck con Shizuku: il posizionamento nella cartella di serie `<volume>/Android/data/com.droiddeck.launcher/files/steam`
+  riesce (rinomina sullo stesso volume, copia verificata su un altro, anche su microSD exFAT/FAT)? Il proprietario dei file
+  creati da Shizuku è accettato da DroidDeck? Se la cartella `files/steam` non esiste ancora, crearla basta o DroidDeck
+  deve prima averla creata? Poi DroidDeck la scansiona e il gioco parte con `VIEW`? Quanto dura la copia di un gioco da
+  alcuni GB attraverso Binder e il servizio (il tasto resta bloccato su "Aggiungo il gioco")? Il permesso di Shizuku e il
+  servizio sopravvivono a un riavvio di Shizuku?
 - DroidDeck: scansiona una cartella pubblica scelta come memoria giochi? Quando (all'apertura, a
   ogni lancio)? `VIEW` su un exe con `file://` e con `content://` da un'altra app.
 - GameNative build `modern` (senza accesso a tutti i file): legge una cartella scritta da noi in `GameNative/CustomGames`? E `legacy`?
