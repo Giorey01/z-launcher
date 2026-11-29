@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.pods
 
+import dev.zlauncher.ui.pad.StickScrollTarget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -86,9 +87,11 @@ internal fun PodDialog(title: String, onDismiss: () -> Unit, maxWidth: Dp = 480.
             RoundedCornerShape(22.dp),
             elevation = 8.dp,
         ) {
+            val scroll = rememberScrollState()
+            StickScrollTarget(scroll)
             Column(
                 Modifier.focusProperties { exit = { FocusRequester.Cancel } }.focusGroup()
-                    .padding(24.dp).verticalScroll(rememberScrollState()),
+                    .padding(24.dp).verticalScroll(scroll),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(title, color = theme.textPrimary, fontSize = 21.sp, fontWeight = FontWeight.Bold)

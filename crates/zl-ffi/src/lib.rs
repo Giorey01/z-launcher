@@ -120,7 +120,8 @@ pub fn glyph_family(vendor: u32, product: u32, name: String) -> GlyphFamily {
     zl_core::glyph_family(vendor, product, &name).into()
 }
 
-/// How the left stick turns into focus moves: the thresholds and the repeat timing.
+/// How the sticks turn into input: the left one into focus moves (thresholds and repeat timing),
+/// the right one into scrolling (dead zone, speed and curve).
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct StickTuning {
     /// How far an axis must lean (0-1) to count as pressed.
@@ -131,9 +132,15 @@ pub struct StickTuning {
     pub repeat_delay_ms: u64,
     /// Milliseconds between the repeats after the first.
     pub repeat_rate_ms: u64,
+    /// Right stick lean (0-1) below which it does not scroll.
+    pub scroll_dead_zone: f32,
+    /// Right stick scrolling speed at full lean, in dp per second.
+    pub scroll_max_dp_per_s: f32,
+    /// Exponent of the right stick response curve.
+    pub scroll_curve: f32,
 }
 
-/// The left stick's thresholds and repeat timing, from the shared configuration.
+/// The sticks tuning (left stick moves, right stick scrolling), from the shared configuration.
 #[uniffi::export]
 pub fn stick_tuning() -> StickTuning {
     use zl_config::controller as c;
@@ -142,6 +149,9 @@ pub fn stick_tuning() -> StickTuning {
         release: c::STICK_RELEASE_THRESHOLD,
         repeat_delay_ms: c::STICK_REPEAT_DELAY_MS,
         repeat_rate_ms: c::STICK_REPEAT_RATE_MS,
+        scroll_dead_zone: c::SCROLL_DEAD_ZONE,
+        scroll_max_dp_per_s: c::SCROLL_MAX_DP_PER_S,
+        scroll_curve: c::SCROLL_CURVE,
     }
 }
 
@@ -175,6 +185,16 @@ mod tests {
         let t = stick_tuning();
         assert!(t.release > 0.0 && t.release < t.press && t.press <= 1.0);
         assert!(t.repeat_rate_ms > 0 && t.repeat_rate_ms < t.repeat_delay_ms);
+    }
+
+    /// The right stick has a dead zone inside the stick's range, a real speed and a curve that
+    /// keeps a light push slow.
+    #[test]
+    fn scroll_tuning_is_usable() {
+        let t = stick_tuning();
+        assert!(t.scroll_dead_zone > 0.0 && t.scroll_dead_zone < t.press);
+        assert!(t.scroll_max_dp_per_s > 0.0);
+        assert!(t.scroll_curve >= 1.0);
     }
 
     /// The exported folder name is the one defined in the configuration crate.

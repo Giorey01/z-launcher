@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.edit
 
+import dev.zlauncher.ui.pad.StickScrollTarget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -99,7 +100,9 @@ fun EditGameScreen(app: AppViewModel, screen: Screen.EditGame) {
 @Composable
 private fun EditBody(app: AppViewModel, screen: Screen.EditGame, data: EditData, memory: FocusMemory, reload: () -> Unit) {
     val d = data.details
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val scroll = rememberScrollState()
+    StickScrollTarget(scroll)
+    Column(Modifier.fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextRow(
             stringResource(R.string.edit_title), d.displayTitle, d.titleCustom, 1, memory.track(TITLE_KEY),
             open = { app.open(Screen.EditGameText(screen.game, GameTextField.TITLE, d.displayTitle)) },

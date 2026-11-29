@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.pods
 
+import dev.zlauncher.ui.pad.StickScrollTarget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,7 +73,9 @@ fun PodAside(app: AppViewModel) {
 @Composable
 internal fun PodDetails(app: AppViewModel, focus: PodFocus?, modifier: Modifier) {
     ZPanel(modifier, RoundedCornerShape(20.dp), elevation = 6.dp) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        val scroll = rememberScrollState()
+        StickScrollTarget(scroll)
+        Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             when (focus) {
                 null -> Summary(app)
                 is PodFocus.Installed -> InstalledDetails(focus)

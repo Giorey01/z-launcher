@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.info
 
+import dev.zlauncher.ui.pad.StickScrollTarget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -261,7 +262,9 @@ private fun InfoText(
         Text(playTimeLine(context, info.stats), color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp)
         info.hltb?.let { HltbRow(it) }
         if (badges.isNotEmpty()) BadgeRow(badges)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        val textScroll = rememberScrollState()
+        StickScrollTarget(textScroll)
+        Column(Modifier.weight(1f).verticalScroll(textScroll)) {
             Text(
                 d.description?.trim()?.ifEmpty { null } ?: stringResource(R.string.info_no_description),
                 color = Color.White.copy(alpha = 0.85f),
