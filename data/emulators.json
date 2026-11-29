@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 5,
+ "version": 6,
  "sources": [
   "ES-DE (MIT) es_systems.xml / es_find_rules.xml for Android"
  ],
@@ -1503,7 +1503,8 @@
     }
    ],
    "pc_import": {
-    "strategy": "scanned_folder"
+    "strategy": "scanned_folder",
+    "profile": "droiddeck-exe"
    }
   },
   {
@@ -9484,6 +9485,36 @@
      },
      "verified": true,
      "source": "es-de"
+    },
+    {
+     "id": "winlator-shortcut",
+     "label": "Winlator Cmod (shortcut)",
+     "platforms": [
+      "windows"
+     ],
+     "rom_access": "none",
+     "intent": {
+      "extras": [
+       {
+        "key": "shortcut_path",
+        "type": "string",
+        "value": "{tags.pc_shortcut}"
+       },
+       {
+        "key": "container_id",
+        "type": "int",
+        "value": "{tags.pc_container}"
+       }
+      ],
+      "flags": [
+       "clear_task",
+       "clear_top"
+      ]
+     },
+     "pc_client_only": true,
+     "verified": false,
+     "source": "upstream",
+     "note": "not yet tried on a device: starts the .desktop file the launcher wrote (pc_shortcut tag) in the container of the pc_container tag; the container must exist and Winlator needs all-files access"
     }
    ],
    "release": {
@@ -9492,6 +9523,16 @@
     "repo": "coffincolors/winlator",
     "asset": "^Winlator-Cmod-.*\\.apk$",
     "verified": true
+   },
+   "pc_import": {
+    "strategy": "desktop_shortcut",
+    "profile": "winlator-shortcut",
+    "drives": [
+     {
+      "letter": "D",
+      "root": "/storage/emulated/0/Download"
+     }
+    ]
    }
   },
   {
@@ -9625,8 +9666,51 @@
      },
      "verified": true,
      "source": "es-de"
+    },
+    {
+     "id": "winnative-boot",
+     "label": "WinNative (exe in a container)",
+     "platforms": [
+      "windows"
+     ],
+     "rom_access": "none",
+     "intent": {
+      "extras": [
+       {
+        "key": "container_id",
+        "type": "int",
+        "value": "{tags.pc_container}"
+       },
+       {
+        "key": "boot_exe",
+        "type": "string",
+        "value": "{pc_winpath}"
+       }
+      ],
+      "flags": [
+       "new_task"
+      ]
+     },
+     "pc_client_only": true,
+     "verified": false,
+     "source": "upstream",
+     "note": "not yet tried on a device: starts the exe given by its Windows path (computed from the exe tag and the client's drives) in the container of the pc_container tag; the container must exist and WinNative needs all-files access"
     }
-   ]
+   ],
+   "pc_import": {
+    "strategy": "boot_exe",
+    "profile": "winnative-boot",
+    "drives": [
+     {
+      "letter": "D",
+      "root": "/storage/emulated/0/Download"
+     },
+     {
+      "letter": "F",
+      "root": "/storage/emulated/0"
+     }
+    ]
+   }
   },
   {
    "id": "x1-box",

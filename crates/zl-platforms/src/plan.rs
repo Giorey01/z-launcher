@@ -56,6 +56,14 @@ pub const PC_CLIENT_TAG: &str = "pc_client";
 /// Tag that holds the Android path of a PC game's exe. A format fact of our own.
 pub const PC_EXE_TAG: &str = "exe";
 
+/// Tag that holds the container id (a number) a PC game runs in, for the clients that run games
+/// in containers. A format fact of our own.
+pub const PC_CONTAINER_TAG: &str = "pc_container";
+
+/// Tag that holds the Android path of the `.desktop` shortcut written for a PC game. A format
+/// fact of our own.
+pub const PC_SHORTCUT_TAG: &str = "pc_shortcut";
+
 /// Emulator id of the profile reported for an Android app game; no real emulator may use it.
 pub const ANDROID_APP_EMULATOR: &str = "android";
 
@@ -152,9 +160,18 @@ impl PlatformDb {
         request: &LaunchRequest,
     ) -> Option<ProfileRef> {
         let client = request.context.tags.get(PC_CLIENT_TAG)?.trim();
-        self.candidates(platform_id, installed)
-            .into_iter()
-            .find(|c| c.emulator == client)
+        let emulator = self.emulator(client)?;
+        if !installed.iter().any(|i| i.emulator == client) {
+            return None;
+        }
+        let wanted = emulator
+            .pc_import
+            .as_ref()
+            .and_then(|i| i.profile.as_deref());
+        let profile = emulator.profiles.iter().find(|p| {
+            p.platforms.iter().any(|x| x == platform_id) && wanted.is_none_or(|w| p.id == w)
+        })?;
+        Some(ProfileRef::new(client, &profile.id, None))
     }
 
     /// Builds the intent of the chosen `profile` and wraps it in the outcome.

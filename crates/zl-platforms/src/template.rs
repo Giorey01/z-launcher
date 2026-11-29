@@ -18,6 +18,7 @@ pub const KNOWN_VARIABLES: &[&str] = &[
     "platform",
     "platform_dir",
     "package",
+    "pc_winpath",
 ];
 
 /// Prefix of the tag variables.

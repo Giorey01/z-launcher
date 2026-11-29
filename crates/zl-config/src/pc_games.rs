@@ -44,3 +44,30 @@ pub const COPY_BUFFER_BYTES: usize = 1 << 20;
 /// Name of the probe folder created (and removed at once) in a client's games storage folder to
 /// know whether it is writable before anything is moved.
 pub const WRITE_PROBE_NAME: &str = ".zl-write-probe";
+
+/// Prefix of the settings keys of the default container of each client that needs one
+/// (`pc.container.winnative`): the container id the games of that client run in when the game
+/// has none of its own.
+pub const KEY_CONTAINER_PREFIX: &str = "pc.container.";
+
+/// Folder, relative to the Android root of the first drive of a client (its public Download
+/// folder), where the `.desktop` shortcuts of the `desktop_shortcut` strategy are written. A public
+/// folder: the client reads the shortcut from any path it is given as long as it has all-files
+/// access, so no private folder of the client is touched.
+pub const SHORTCUTS_SUBDIR: &str = "Z-Launcher/shortcuts";
+
+/// Extension (no dot) of the shortcut files.
+pub const SHORTCUT_EXTENSION: &str = "desktop";
+
+/// How many backslashes stand for one in the `Exec` line of a shortcut: the client unescapes the
+/// line twice, so a path separator is written as four backslashes (with one or two the path
+/// reaches Wine without separators).
+pub const SHORTCUT_BACKSLASHES: usize = 4;
+
+/// Prefixes under which the primary shared storage is also reachable, and what they stand for.
+/// A game folder picked by a file browser may carry any of them; the drive maps are written for
+/// the canonical form (the second element).
+pub const ANDROID_PATH_ALIASES: &[(&str, &str)] = &[
+    ("/sdcard", "/storage/emulated/0"),
+    ("/storage/self/primary", "/storage/emulated/0"),
+];

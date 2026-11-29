@@ -90,6 +90,9 @@ pub enum LaunchError {
     /// A `{tags.NAME}` variable has no such tag on the game.
     #[error("missing_tag {0}")]
     MissingTag(String),
+    /// The exe of a PC game is not under any drive of its client, so the client cannot see it.
+    #[error("outside_drives {0}")]
+    OutsideDrives(String),
     /// An integer extra did not render to a number.
     #[error("invalid_integer {0}")]
     InvalidInteger(String),

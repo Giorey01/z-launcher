@@ -8,8 +8,10 @@ use zl_config::platforms::RETROARCH_CORE_DIR;
 
 use crate::error::LaunchError;
 use crate::model::{
-    Emulator, ExtraTemplate, ExtraTemplateValue, IntTemplate, IntentTemplate, Package, Profile,
+    Emulator, ExtraTemplate, ExtraTemplateValue, IntTemplate, IntentTemplate, Package, PcImport,
+    Profile,
 };
+use crate::plan::PC_EXE_TAG;
 use crate::saf::file_uri;
 use crate::template::{self, Part, TAG_PREFIX, TAG_URI_PREFIX};
 
@@ -153,6 +155,8 @@ struct Values<'a> {
     package: &'a Package,
     /// RetroArch core file name, when the profile uses one.
     core_file: Option<&'a str>,
+    /// The drives of the emulator's containers, when it is a PC client with drives.
+    pc_import: Option<&'a PcImport>,
 }
 
 /// Part of `path` after the last `/`.
@@ -215,6 +219,7 @@ impl Values<'_> {
             "platform" => Ok(ctx.platform.clone()),
             "platform_dir" => opt(&ctx.platform_dir),
             "package" => Ok(self.package.package.clone()),
+            "pc_winpath" => self.pc_winpath(&tag_value(PC_EXE_TAG)?),
             "core" => self.core_file.map(str::to_string).ok_or_else(missing),
             "core_path" => self
                 .core_file
@@ -222,6 +227,19 @@ impl Values<'_> {
                 .ok_or_else(missing),
             _ => Err(LaunchError::UnknownVariable(name.to_string())),
         }
+    }
+
+    /// The Windows path of the exe at `android_path` through the client's drives
+    /// (`{pc_winpath}`): `missing_variable` when the client has no drives,
+    /// `outside_drives` when the path is under none of them.
+    fn pc_winpath(&self, android_path: &str) -> Result<String, LaunchError> {
+        let import = self
+            .pc_import
+            .filter(|i| !i.drives.is_empty())
+            .ok_or_else(|| LaunchError::MissingVariable("pc_winpath".to_string()))?;
+        import
+            .windows_path(android_path)
+            .ok_or_else(|| LaunchError::OutsideDrives(android_path.trim().to_string()))
     }
 
     /// Absolute path of a core file inside the installed RetroArch.
@@ -358,6 +376,7 @@ pub fn build_launch(
         ctx,
         package,
         core_file,
+        pc_import: emulator.pc_import.as_ref(),
     };
     let it = &profile.intent;
     Ok(LaunchIntent {

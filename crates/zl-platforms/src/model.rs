@@ -192,6 +192,11 @@ pub struct Profile {
     pub uses_core: bool,
     /// The intent to build.
     pub intent: IntentTemplate,
+    /// The profile only works for a PC game whose `pc_client` tag names its emulator (it needs
+    /// the tags the PC games pipeline writes): it is never offered as a candidate for the
+    /// platform, so it does not turn a single installed client into a choice.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pc_client_only: bool,
     /// Whether a source confirms the intent.
     pub verified: bool,
     /// Where the intent comes from (`es-de`, `es-de+device`, `upstream`, `manual`).
@@ -223,6 +228,12 @@ pub enum PcStrategy {
     /// The client scans a games storage folder: the game folder must be an immediate
     /// sub-folder of it, and the client gives the game an id we cannot know.
     ScannedFolder,
+    /// Nothing is registered: the client starts an exe given by its Windows path inside a
+    /// container the user chose. The folder must lie under one of the client's drives.
+    BootExe,
+    /// The launcher writes a `.desktop` shortcut in a public folder and the client starts that
+    /// file inside a container the user chose. The folder must lie under one of the drives.
+    DesktopShortcut,
 }
 
 impl PcStrategy {
@@ -230,8 +241,29 @@ impl PcStrategy {
     pub fn as_str(self) -> &'static str {
         match self {
             PcStrategy::ScannedFolder => "scanned_folder",
+            PcStrategy::BootExe => "boot_exe",
+            PcStrategy::DesktopShortcut => "desktop_shortcut",
         }
     }
+
+    /// Whether the client runs the game in a container the user chose.
+    pub fn needs_container(self) -> bool {
+        matches!(self, PcStrategy::BootExe | PcStrategy::DesktopShortcut)
+    }
+
+    /// Whether the client sees the game through drive letters (`PcImport::drives`).
+    pub fn uses_drives(self) -> bool {
+        self.needs_container()
+    }
+}
+
+/// A drive letter of a client's Wine container and the Android folder it shows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcDrive {
+    /// Upper case letter (`D`), without the colon.
+    pub letter: String,
+    /// Absolute Android path of the folder, no trailing slash (`/storage/emulated/0/Download`).
+    pub root: String,
 }
 
 /// The `pc_import` field of an emulator: it is a client that can run PC games from an exe.
@@ -239,6 +271,14 @@ impl PcStrategy {
 pub struct PcImport {
     /// How a game folder is registered in the client.
     pub strategy: PcStrategy,
+    /// The profile that launches a game of this client by its `pc_client` tag; the first profile
+    /// of the emulator that launches the platform when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<String>,
+    /// The drives of the client's containers, for the strategies that use drives: the folders a
+    /// game can live in. The Windows path of an exe is computed from them at launch.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub drives: Vec<PcDrive>,
 }
 
 /// An emulator with its packages, profiles and (for RetroArch) cores.

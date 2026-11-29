@@ -1,0 +1,261 @@
+//! PC clients that run games in containers (`docs/spec/pc-games.md` §3): the Windows path from the
+//! drives of the data, the launch plans of `winnative-boot` and `winlator-shortcut`, and the
+//! rules the validator applies to `pc_import`.
+
+use std::collections::BTreeMap;
+use std::error::Error;
+use std::path::Path;
+
+use serde_json::Value;
+use zl_platforms::{
+    DbError, ExtraValue, LaunchContext, LaunchError, LaunchRequest, Outcome, PlatformDb, ResolvedBy,
+};
+
+/// Result type of the tests.
+type Res = Result<(), Box<dyn Error>>;
+
+/// Embedded platforms text, for building variants.
+const PLATFORMS: &str = include_str!("../../../data/platforms.json");
+/// Embedded emulators text, for building variants.
+const EMULATORS: &str = include_str!("../../../data/emulators.json");
+
+/// The shared fixture of the PC games.
+fn expected() -> Result<Value, Box<dyn Error>> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/pc_games/expected.json");
+    Ok(serde_json::from_str(&std::fs::read_to_string(path)?)?)
+}
+
+/// The installed list for one package of `emulator`.
+fn installed(
+    db: &PlatformDb,
+    emulator: &str,
+) -> Result<Vec<zl_platforms::InstalledEmulator>, Box<dyn Error>> {
+    let pkg = &db.emulator(emulator).ok_or("emulator")?.packages[0].package;
+    Ok(db.detect_installed(std::slice::from_ref(pkg)).installed)
+}
+
+/// A request for a Windows game with these tags.
+fn request(tags: &[(&str, &str)]) -> LaunchRequest {
+    LaunchRequest {
+        context: LaunchContext {
+            platform: "windows".into(),
+            rom_path: "/games/windows/Game.localgameid".into(),
+            tags: tags
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect::<BTreeMap<_, _>>(),
+            ..LaunchContext::default()
+        },
+        ..LaunchRequest::default()
+    }
+}
+
+/// Every case of the fixture maps as written: the drive with the longest root, nested folders and
+/// spaces kept, and nothing when no drive holds the path.
+#[test]
+fn the_windows_path_follows_the_fixture() -> Res {
+    let db = PlatformDb::embedded()?;
+    for case in expected()?["winpath"]["cases"].as_array().ok_or("cases")? {
+        let client = case["client"].as_str().ok_or("client")?;
+        let android = case["android"].as_str().ok_or("android")?;
+        let import = db
+            .emulator(client)
+            .and_then(|e| e.pc_import.as_ref())
+            .ok_or("pc_import")?;
+        assert_eq!(
+            import.windows_path(android).as_deref(),
+            case["windows"].as_str(),
+            "{client} {android}"
+        );
+    }
+    Ok(())
+}
+
+/// WinNative: the game's client beats the platform's order, the exe goes as a Windows path and
+/// the container as a number, to the explicit activity.
+#[test]
+fn winnative_boots_the_exe_in_its_container() -> Res {
+    let db = PlatformDb::embedded()?;
+    let installed = installed(&db, "winnative")?;
+    let req = request(&[
+        ("exe", "/storage/emulated/0/Download/My Games/Foo/foo.exe"),
+        ("pc_client", "winnative"),
+        ("pc_container", "4"),
+    ]);
+    let Outcome::Launch {
+        intent,
+        profile,
+        by,
+    } = db.plan_launch(&installed, &req)?
+    else {
+        return Err("expected a launch".into());
+    };
+    assert_eq!(
+        (profile.emulator.as_str(), profile.profile.as_str()),
+        ("winnative", "winnative-boot")
+    );
+    assert_eq!(by, ResolvedBy::PcClient);
+    assert_eq!(intent.package, "com.winnative.cmod");
+    assert_eq!(
+        intent.activity.as_deref(),
+        Some("com.winlator.cmod.runtime.display.XServerDisplayActivity")
+    );
+    let extras: Vec<(&str, &ExtraValue)> = intent
+        .extras
+        .iter()
+        .map(|x| (x.key.as_str(), &x.value))
+        .collect();
+    assert_eq!(
+        extras,
+        [
+            ("container_id", &ExtraValue::Int { value: 4 }),
+            (
+                "boot_exe",
+                &ExtraValue::String {
+                    value: "D:\\My Games\\Foo\\foo.exe".into()
+                }
+            ),
+        ]
+    );
+    Ok(())
+}
+
+/// Winlator: the shortcut and the container, nothing else; the Windows path is not in the
+/// intent (it is in the shortcut file).
+#[test]
+fn winlator_starts_the_shortcut_in_its_container() -> Res {
+    let db = PlatformDb::embedded()?;
+    let installed = installed(&db, "winlator-cmod")?;
+    let req = request(&[
+        ("exe", "/storage/emulated/0/Download/Foo/foo.exe"),
+        ("pc_client", "winlator-cmod"),
+        ("pc_container", "2"),
+        (
+            "pc_shortcut",
+            "/storage/emulated/0/Download/Z-Launcher/shortcuts/Foo.desktop",
+        ),
+    ]);
+    let Outcome::Launch {
+        intent,
+        profile,
+        by,
+    } = db.plan_launch(&installed, &req)?
+    else {
+        return Err("expected a launch".into());
+    };
+    assert_eq!(profile.profile, "winlator-shortcut");
+    assert_eq!(by, ResolvedBy::PcClient);
+    let extras: Vec<(&str, &ExtraValue)> = intent
+        .extras
+        .iter()
+        .map(|x| (x.key.as_str(), &x.value))
+        .collect();
+    assert_eq!(
+        extras,
+        [
+            (
+                "shortcut_path",
+                &ExtraValue::String {
+                    value: "/storage/emulated/0/Download/Z-Launcher/shortcuts/Foo.desktop".into()
+                }
+            ),
+            ("container_id", &ExtraValue::Int { value: 2 }),
+        ]
+    );
+    Ok(())
+}
+
+/// A tag the profile needs and the game lacks, and an exe outside the drives, are structured
+/// errors, never a launch with a hole in it.
+#[test]
+fn missing_container_and_outside_drives_are_errors() -> Res {
+    let db = PlatformDb::embedded()?;
+    let installed = installed(&db, "winnative")?;
+    let no_container = request(&[
+        ("exe", "/storage/emulated/0/Download/a.exe"),
+        ("pc_client", "winnative"),
+    ]);
+    assert_eq!(
+        db.plan_launch(&installed, &no_container).err(),
+        Some(LaunchError::MissingTag("pc_container".into()))
+    );
+    let outside = request(&[
+        ("exe", "/storage/ABCD-1234/Games/a.exe"),
+        ("pc_client", "winnative"),
+        ("pc_container", "1"),
+    ]);
+    assert_eq!(
+        db.plan_launch(&installed, &outside).err(),
+        Some(LaunchError::OutsideDrives(
+            "/storage/ABCD-1234/Games/a.exe".into()
+        ))
+    );
+    Ok(())
+}
+
+/// The new profiles are only reached through `pc_client`: for an ordinary Windows game the
+/// client keeps its single `winnative` profile, so one installed client still launches without a
+/// question.
+#[test]
+fn the_pc_profiles_are_not_candidates_for_other_games() -> Res {
+    let db = PlatformDb::embedded()?;
+    for (emulator, profile) in [
+        ("winnative", "winnative"),
+        ("winlator-cmod", "winlator-cmod"),
+    ] {
+        let installed = installed(&db, emulator)?;
+        let plain = request(&[("localgameid", "123")]);
+        let Outcome::Launch {
+            profile: chosen,
+            by,
+            ..
+        } = db.plan_launch(&installed, &plain)?
+        else {
+            return Err("expected a launch".into());
+        };
+        assert_eq!(
+            (chosen.profile.as_str(), by),
+            (profile, ResolvedBy::OnlyCandidate)
+        );
+    }
+    Ok(())
+}
+
+/// The validation code of the data after `change` edited WinNative's `pc_import`.
+fn code_after(change: impl Fn(&mut Value)) -> Result<Option<&'static str>, Box<dyn Error>> {
+    let mut data: Value = serde_json::from_str(EMULATORS)?;
+    let emulators = data["emulators"].as_array_mut().ok_or("emulators")?;
+    let winnative = emulators
+        .iter_mut()
+        .find(|e| e["id"] == "winnative")
+        .ok_or("winnative")?;
+    change(&mut winnative["pc_import"]);
+    Ok(match PlatformDb::from_json(PLATFORMS, &data.to_string()) {
+        Err(DbError::Invalid { code, .. }) => Some(code),
+        _ => None,
+    })
+}
+
+/// The data rules of `pc_import`: the drives exist exactly for the strategies that use them, are
+/// well formed and unique, and the named profile exists.
+#[test]
+fn pc_import_is_validated() -> Res {
+    assert_eq!(code_after(|_| {})?, None, "the shipped data is valid");
+    for (what, root) in [("letter", "d"), ("root", "x/y"), ("root", "/x/")] {
+        let code = code_after(|i| i["drives"][0][what] = root.into())?;
+        assert_eq!(code, Some("bad_pc_drives"), "{what} {root}");
+    }
+    let duplicate = code_after(|i| i["drives"][1]["letter"] = "D".into())?;
+    assert_eq!(duplicate, Some("bad_pc_drives"));
+    let no_profile = code_after(|i| i["profile"] = "nope".into())?;
+    assert_eq!(no_profile, Some("unknown_pc_profile"));
+    let carries = code_after(|i| i["strategy"] = "scanned_folder".into())?;
+    assert_eq!(
+        carries,
+        Some("bad_pc_drives"),
+        "no drives without a strategy that uses them"
+    );
+    let none = code_after(|i| i["drives"] = Value::Array(Vec::new()))?;
+    assert_eq!(none, Some("bad_pc_drives"), "a drive strategy needs drives");
+    Ok(())
+}
