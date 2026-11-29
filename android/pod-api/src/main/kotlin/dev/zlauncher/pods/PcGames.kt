@@ -47,7 +47,7 @@ sealed interface PcGameAddResult {
     ) : PcGameAddResult
 }
 
-/** The refusal codes of [PodHost.addPcGame]: the core's (`docs/spec/pc-games.md` §6) and two of the host. */
+/** The refusal codes of [PodHost.addPcGame]: the core's (`docs/spec/pc-games.md` §6) and two of the host; `NO_CONTAINER` and `OUTSIDE_DRIVES` were added in API 5 after its first release (additive). */
 object PcGameCodes {
     /** No exe that can be the game in the folder. */
     const val NO_EXECUTABLE: String = "no_executable"
@@ -75,6 +75,18 @@ object PcGameCodes {
 
     /** The exe is already in the library; [PcGameAddResult.Refused.gameId] is that game. */
     const val ALREADY_ADDED: String = "already_added"
+
+    /**
+     * The client runs games in a container (WinNative, Winlator) and the user has set none as the default
+     * (Settings, Library, PC games).
+     */
+    const val NO_CONTAINER: String = "no_container"
+
+    /**
+     * The client cannot see the game folder: it is under none of the client's drives and there is no games folder
+     * under one to move it to.
+     */
+    const val OUTSIDE_DRIVES: String = "outside_drives"
 
     /** Host: the Pod did not declare [PERMISSION_PC_GAMES_ADD] in its manifest. */
     const val PERMISSION_DENIED: String = "permission_denied"

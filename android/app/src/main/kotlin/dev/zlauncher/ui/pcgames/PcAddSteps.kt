@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -92,8 +93,19 @@ internal fun ConfirmGame(app: AppViewModel, form: PcStep.Confirm) {
     }
     val clientText = client?.name ?: stringResource(R.string.pc_client_none)
     BrowserRow(Icons.Rounded.SportsEsports, stringResource(R.string.pc_confirm_client), clientText, memory.track("client")) { flow.nextClient() }
+    if (client?.needsContainer == true) ContainerRow(app, form, client.name, memory.track("container"))
     PadButton(stringResource(R.string.pc_add_action), flow::confirm, Modifier.fillMaxWidth().then(memory.track("add")))
     LaunchedEffect(form.folder, form.exe) { memory.requesterOf("add").requestSoon() }
+}
+
+/** The container the game will run in: the number, or that none is set; A types it. */
+@Composable
+private fun ContainerRow(app: AppViewModel, form: PcStep.Confirm, clientName: String, modifier: Modifier) {
+    val text = form.container?.let { stringResource(R.string.pc_confirm_container_value, it) } ?: stringResource(R.string.pc_confirm_container_none)
+    BrowserRow(Icons.Rounded.Inventory2, stringResource(R.string.pc_confirm_container), text, modifier) { app.pcAdd.editContainer(true) }
+    if (form.editingContainer) {
+        ContainerIdDialog(clientName, form.container, { app.pcAdd.setContainer(it) }, { app.pcAdd.editContainer(false) })
+    }
 }
 
 /** The title typed with the on-screen keyboard, in a box above it (as the name of a folder is). */

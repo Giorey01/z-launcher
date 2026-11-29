@@ -1010,4 +1010,20 @@
     <string name="st_pc_storage_unset">Not set</string>
     <string name="st_pc_copy">Copy instead of move</string>
     <string name="st_pc_copy_sub">Keep the original folder when a game is added. Needs room for both copies</string>
+    <string name="msg_pc_no_container">This client runs games in a container and none is set. Type the container number in Settings, Library, PC games.</string>
+    <string name="msg_pc_outside_drives">The client cannot see this game folder. Put it inside one of the client\'s drives (for example Download), or choose a games folder inside one in Settings, Library, PC games.</string>
+    <string name="pc_confirm_container">Container</string>
+    <string name="pc_confirm_container_value">Number %1$d. A: change</string>
+    <string name="pc_confirm_container_none">Not set. A: type the number</string>
+    <string name="pc_container_dialog_title">Container of %1$s</string>
+    <string name="pc_container_dialog_help">The number the client shows for the container that runs your games. The launcher cannot read it.</string>
+    <string name="pc_container_dialog_label">Container number</string>
+    <string name="pc_container_save">Save</string>
+    <string name="st_pc_container">Container of %1$s</string>
+    <string name="st_pc_container_sub">The container its games run in. A types the number, Y clears it.</string>
+    <string name="st_pc_container_unset">Not set</string>
+    <string name="st_pc_container_value">Number %1$d</string>
+    <string name="st_pc_drives">Drives of %1$s</string>
+    <string name="st_pc_drives_sub">The client sees a game only inside one of these folders.</string>
+    <string name="st_pc_storage_drives_sub">A folder inside one of the drives of %1$s. Used only when a game is not in one already. Y clears it.</string>
 </resources>

@@ -1010,4 +1010,20 @@
     <string name="st_pc_storage_unset">Non impostata</string>
     <string name="st_pc_copy">Copia invece di spostare</string>
     <string name="st_pc_copy_sub">Tiene la cartella originale quando aggiungi un gioco. Serve spazio per due copie</string>
+    <string name="msg_pc_no_container">Questo client avvia i giochi in un contenitore e non ne hai impostato uno. Scrivi il numero del contenitore in Impostazioni, Libreria, Giochi PC.</string>
+    <string name="msg_pc_outside_drives">Il client non vede la cartella di questo gioco. Mettila dentro una delle unità del client (per esempio Download), o scegli una cartella dei giochi dentro una di esse in Impostazioni, Libreria, Giochi PC.</string>
+    <string name="pc_confirm_container">Contenitore</string>
+    <string name="pc_confirm_container_value">Numero %1$d. A: cambia</string>
+    <string name="pc_confirm_container_none">Non impostato. A: scrivi il numero</string>
+    <string name="pc_container_dialog_title">Contenitore di %1$s</string>
+    <string name="pc_container_dialog_help">Il numero che il client mostra per il contenitore che avvia i tuoi giochi. Il launcher non può leggerlo.</string>
+    <string name="pc_container_dialog_label">Numero del contenitore</string>
+    <string name="pc_container_save">Salva</string>
+    <string name="st_pc_container">Contenitore di %1$s</string>
+    <string name="st_pc_container_sub">Il contenitore in cui girano i suoi giochi. A scrive il numero, Y lo toglie.</string>
+    <string name="st_pc_container_unset">Non impostato</string>
+    <string name="st_pc_container_value">Numero %1$d</string>
+    <string name="st_pc_drives">Unità di %1$s</string>
+    <string name="st_pc_drives_sub">Il client vede un gioco solo dentro una di queste cartelle.</string>
+    <string name="st_pc_storage_drives_sub">Una cartella dentro una delle unità di %1$s. Serve solo quando un gioco non è già in una. Y la toglie.</string>
 </resources>

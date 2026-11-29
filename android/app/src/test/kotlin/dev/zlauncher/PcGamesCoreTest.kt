@@ -11,6 +11,7 @@ import dev.zlauncher.pcgames.PcRefusalAction
 import dev.zlauncher.pcgames.pcRefusalAction
 import dev.zlauncher.pcgames.pcRefusalMessage
 import dev.zlauncher.pcgames.pickPcClient
+import dev.zlauncher.ui.pcgames.parseContainerId
 import java.io.File
 import java.nio.file.Files
 import org.json.JSONObject
@@ -78,7 +79,7 @@ class PcGamesCoreTest {
 
     /** Asks the core to add [folder] for [client] (the default client when `null`) and returns the refusal, failing on an add. */
     private fun refusal(device: Device, folder: File, client: String?): PcAddResult.Refused =
-        when (val result = device.core.addPcGame(PcGameRequest(folder.path, null, null, client), Quiet)) {
+        when (val result = device.core.addPcGame(PcGameRequest(folder.path, null, null, client, null), Quiet)) {
             is PcAddResult.Refused -> result
             is PcAddResult.Added -> error("a game was added")
         }
@@ -98,7 +99,7 @@ class PcGamesCoreTest {
             note(refusal(device, File(fixtures, "folders/$case"), "droiddeck"))
         }
         val inPlace = device.copyFixture(fixtures, "single/Super_Meat_Boy", device.storage)
-        val added = device.core.addPcGame(PcGameRequest(inPlace.path, null, null, "droiddeck"), Quiet)
+        val added = device.core.addPcGame(PcGameRequest(inPlace.path, null, null, "droiddeck", null), Quiet)
         val id = (added as PcAddResult.Added).gameId
         note(refusal(device, inPlace, "droiddeck"))
         assertEquals(
@@ -122,6 +123,63 @@ class PcGamesCoreTest {
         assertEquals(PcRefusalAction.OPEN_SETTINGS, pcRefusalAction("storage_not_set"))
         assertEquals(PcRefusalAction.OPEN_GAME, pcRefusalAction("already_added"))
         assertEquals(PcRefusalAction.NONE, pcRefusalAction("not_pe"))
+        assertEquals(PcRefusalAction.OPEN_SETTINGS, pcRefusalAction("no_container"))
+        assertEquals(PcRefusalAction.OPEN_SETTINGS, pcRefusalAction("outside_drives"))
+    }
+
+    /** The clients that run games in containers: their strategy, drives and container, and the container setting round trip. */
+    @Test
+    fun containerClientsAndTheirSettings() {
+        val core = Device().core
+        val packages = listOf("com.winnative.cmod", "com.winlator.cmod")
+        val clients = core.pcClients(packages).associateBy { it.id }
+        val native = clients.getValue("winnative")
+        assertEquals("boot_exe", native.strategy)
+        assertTrue(native.needsContainer)
+        assertEquals(listOf("D", "F"), native.drives.map { it.letter })
+        assertEquals("desktop_shortcut", clients.getValue("winlator-cmod").strategy)
+        assertEquals(listOf("D"), clients.getValue("winlator-cmod").drives.map { it.letter })
+        assertNull(native.container)
+        core.setPcContainer("winnative", 4L)
+        assertEquals(4L, core.pcContainer("winnative"))
+        assertEquals(4L, core.pcClients(packages).single { it.id == "winnative" }.container)
+        core.setPcContainer("winnative", null)
+        assertNull(core.pcContainer("winnative"))
+        assertTrue(runCatching { core.setPcContainer("droiddeck", 1L) }.isFailure)
+        assertTrue(runCatching { core.setPcContainer("winnative", -2L) }.isFailure)
+    }
+
+    /** The Windows path of the fixture cases, through the FFI. */
+    @Test
+    fun windowsPathsFollowTheFixture() {
+        val core = Device().core
+        val cases = doc.getJSONObject("winpath").getJSONArray("cases")
+        for (i in 0 until cases.length()) {
+            val case = cases.getJSONObject(i)
+            val want = if (case.isNull("windows")) null else case.getString("windows")
+            assertEquals(case.getString("android"), want, core.pcWindowsPath(case.getString("client"), case.getString("android")))
+        }
+    }
+
+    /** Without a container the core refuses with `no_container`, the code the app has a text for. */
+    @Test
+    fun noContainerIsRefusedAndHasAText() {
+        val device = Device()
+        val folder = device.copyFixture(fixtures, "single/Super_Meat_Boy", File(device.dir, "Download").also { it.mkdirs() })
+        val refused = refusal(device, folder, "winnative")
+        assertEquals("no_container", refused.code)
+        assertNotEquals(R.string.msg_pc_unknown, pcRefusalMessage(refused.code).res)
+        assertTrue("outside_drives" in PC_REFUSAL_CODES)
+    }
+
+    /** The number typed for a container keeps its digits only and is empty when there are none. */
+    @Test
+    fun containerNumbersKeepDigitsOnly() {
+        assertEquals(12L, parseContainerId("12"))
+        assertEquals(7L, parseContainerId(" 7a"))
+        assertNull(parseContainerId(""))
+        assertNull(parseContainerId("x"))
+        assertEquals(123456L, parseContainerId("1234567"))
     }
 
     /** The client list the settings and the add flow read: DroidDeck is offered when installed, and the pick follows the rules. */
@@ -136,7 +194,7 @@ class PcGamesCoreTest {
         assertEquals("droiddeck", pickPcClient(clients, null))
         assertEquals("droiddeck", pickPcClient(clients, "droiddeck"))
         assertNull(pickPcClient(emptyList(), "droiddeck"))
-        val two = listOf(PcClient("a", "A", "scanned_folder", null), PcClient("b", "B", "scanned_folder", null))
+        val two = listOf("a", "b").map { PcClient(it, it.uppercase(), "scanned_folder", null, false, null, emptyList()) }
         assertNull(pickPcClient(two, null))
         assertNull(pickPcClient(two, "gone"))
         assertEquals("b", pickPcClient(two, "b"))

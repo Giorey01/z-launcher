@@ -48,6 +48,7 @@ import dev.zlauncher.ui.settings.SettingsAside
 import dev.zlauncher.ui.settings.SettingsMain
 import dev.zlauncher.ui.settings.ScreenScraperDialog
 import dev.zlauncher.ui.settings.BackupDialogs
+import dev.zlauncher.ui.pcgames.ContainerIdDialog
 import dev.zlauncher.ui.settings.SgdbKeyDialog
 import dev.zlauncher.ui.settings.EmulatorUpdateDialog
 import dev.zlauncher.ui.settings.SteamAccountDialog
@@ -92,11 +93,27 @@ fun ScreenRoot(app: AppViewModel, role: Role, displayId: Int) {
             }
             app.settings.updates.selected?.takeIf { role != Role.HERO }?.let { EmulatorUpdateDialog(app.settings.updates, it) }
             if (role != Role.HERO) BackupDialogs(app.settings.backup)
+            PcContainerEditor(app, role)
             if (app.settings.wantScreenScraper && role != Role.HERO) {
                 ScreenScraperDialog(app) { app.settings.wantScreenScraper = false }
             }
         }
     }
+}
+
+/** The editor of the container number of a PC client (Settings, PC games), while one is being typed. */
+@Composable
+private fun PcContainerEditor(app: AppViewModel, role: Role) {
+    val client = app.settings.pcContainerFor?.takeIf { role != Role.HERO } ?: return
+    ContainerIdDialog(
+        client.name,
+        client.container,
+        { id ->
+            app.settings.pcContainerFor = null
+            app.settings.change { it.setPcContainer(client.id, id) }
+        },
+        { app.settings.pcContainerFor = null },
+    )
 }
 
 /** The grid display: main wallpaper, the setup or the Home with its screens and menus, and the message line. */

@@ -121,7 +121,7 @@ class PodAddPcGameTest {
         val core = setOf(
             PcGameCodes.NO_EXECUTABLE, PcGameCodes.AMBIGUOUS_EXECUTABLE, PcGameCodes.NOT_PE, PcGameCodes.CLIENT_MISSING,
             PcGameCodes.CLIENT_UNSUPPORTED, PcGameCodes.STORAGE_NOT_SET, PcGameCodes.STORAGE_UNREACHABLE, PcGameCodes.MOVE_FAILED,
-            PcGameCodes.ALREADY_ADDED,
+            PcGameCodes.ALREADY_ADDED, PcGameCodes.NO_CONTAINER, PcGameCodes.OUTSIDE_DRIVES,
         )
         assertEquals("the app has a text for every code of the core", core, PC_REFUSAL_CODES.toSet())
     }
@@ -143,8 +143,8 @@ class PodAddPcGameTest {
     /** The request becomes the core's with the same fields; a blank title is no title. */
     @Test
     fun requestMapsFieldByField() {
-        assertEquals(PcGameRequest("/a", "/a/b.exe", "T", "droiddeck"), PcGameAddRequest("/a", "/a/b.exe", "T", "droiddeck").toCore())
-        assertEquals(PcGameRequest("/a", null, null, null), PcGameAddRequest("/a", title = " \t").toCore())
+        assertEquals(PcGameRequest("/a", "/a/b.exe", "T", "droiddeck", null), PcGameAddRequest("/a", "/a/b.exe", "T", "droiddeck").toCore())
+        assertEquals(PcGameRequest("/a", null, null, null, null), PcGameAddRequest("/a", title = " \t").toCore())
     }
 
     /** Pods of API 4 and API 1 still load and the API 5 one declares the new permission, all through the real reader. */

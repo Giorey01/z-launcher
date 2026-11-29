@@ -230,6 +230,9 @@ class SettingsModel(private val app: AppViewModel) {
     /** Set while the SteamGridDB key editor is open. */
     var wantSgdbKey by mutableStateOf(false)
 
+    /** The PC client whose container number is being typed, `null` when no such editor is open. */
+    var pcContainerFor by mutableStateOf<PcClient?>(null)
+
     /** Set while the Steam account editor is open. */
     var wantSteamAccount by mutableStateOf(false)
 
@@ -244,7 +247,7 @@ class SettingsModel(private val app: AppViewModel) {
 
     /** Whether one of the editors (dialogs) is open or a backup job runs; the settings keys stay with it then. */
     val editing: Boolean
-        get() = wantSgdbKey || wantSteamAccount || wantScreenScraper || updates.dialog != null ||
+        get() = wantSgdbKey || wantSteamAccount || wantScreenScraper || pcContainerFor != null || updates.dialog != null ||
             backup.dialog != null || backup.running
 
     /** Closes the open editor (B); `false` when none is open, so the screen goes back. */
@@ -255,6 +258,7 @@ class SettingsModel(private val app: AppViewModel) {
         wantSgdbKey = false
         wantSteamAccount = false
         wantScreenScraper = false
+        pcContainerFor = null
         return open
     }
 

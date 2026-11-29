@@ -6,6 +6,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.SportsEsports
 import dev.zlauncher.R
 import dev.zlauncher.core.nativecore.PcClient
@@ -27,7 +28,10 @@ class PcRows(private val app: AppViewModel, private val model: SettingsModel, pr
             rows += SettingRow("pc_no_client", Icons.Rounded.Info, s(R.string.st_pc_no_client), s(R.string.st_pc_no_client_sub))
         } else {
             rows += defaultClientRow(data.pcClients, data.pcDefaultClient)
-            rows += data.pcClients.map(::storageRow)
+            for (client in data.pcClients) {
+                rows += storageRow(client)
+                if (client.needsContainer) rows += listOf(containerRow(client), drivesRow(client))
+            }
         }
         rows += copyRow(data.pcCopy)
         return rows
@@ -52,11 +56,31 @@ class PcRows(private val app: AppViewModel, private val model: SettingsModel, pr
     /** The folder [client] keeps its games in: A picks it, Y clears it. */
     private fun storageRow(client: PcClient): SettingRow {
         val where = client.storage ?: s(R.string.st_pc_storage_unset)
-        val note = s(R.string.st_pc_storage_sub, client.name)
+        val note = s(if (client.needsContainer) R.string.st_pc_storage_drives_sub else R.string.st_pc_storage_sub, client.name)
         return SettingRow(
             "pc_storage:${client.id}", Icons.Rounded.Folder, s(R.string.st_pc_storage, client.name), "$where\n$note", Control.Chevron,
             onSecondary = client.storage?.let { { model.change { core -> core.setPcStorage(client.id, null) } } },
             onActivate = { app.pcAdd.startStorage(client.id, client.name) },
+        )
+    }
+
+    /** The container [client] runs its games in: A types the number, Y clears it. */
+    private fun containerRow(client: PcClient): SettingRow {
+        val value = client.container?.let { s(R.string.st_pc_container_value, it) } ?: s(R.string.st_pc_container_unset)
+        return SettingRow(
+            "pc_container:${client.id}", Icons.Rounded.Inventory2, s(R.string.st_pc_container, client.name),
+            "$value\n${s(R.string.st_pc_container_sub)}", Control.Chevron,
+            onSecondary = client.container?.let { { model.change { core -> core.setPcContainer(client.id, null) } } },
+            onActivate = { model.pcContainerFor = client },
+        )
+    }
+
+    /** The drives of [client]: the folders a game must be in for the client to see it. */
+    private fun drivesRow(client: PcClient): SettingRow {
+        val drives = client.drives.joinToString("\n") { "${it.letter}: ${it.root}" }
+        return SettingRow(
+            "pc_drives:${client.id}", Icons.Rounded.Info, s(R.string.st_pc_drives, client.name),
+            "$drives\n${s(R.string.st_pc_drives_sub)}",
         )
     }
 

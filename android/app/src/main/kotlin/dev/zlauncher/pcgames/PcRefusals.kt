@@ -15,6 +15,8 @@ private val REFUSALS: Map<String, Int> = linkedMapOf(
     "storage_unreachable" to R.string.msg_pc_storage_unreachable,
     "move_failed" to R.string.msg_pc_move_failed,
     "already_added" to R.string.msg_pc_already_added,
+    "no_container" to R.string.msg_pc_no_container,
+    "outside_drives" to R.string.msg_pc_outside_drives,
 )
 
 /** Every refusal code the app has a text for. */
@@ -26,7 +28,7 @@ fun pcRefusalMessage(code: String): UiMessage =
 
 /** What the dialog of a refusal offers beside closing it. */
 fun pcRefusalAction(code: String): PcRefusalAction = when (code) {
-    "storage_not_set", "client_missing", "storage_unreachable" -> PcRefusalAction.OPEN_SETTINGS
+    "storage_not_set", "client_missing", "storage_unreachable", "no_container", "outside_drives" -> PcRefusalAction.OPEN_SETTINGS
     "already_added" -> PcRefusalAction.OPEN_GAME
     "ambiguous_executable" -> PcRefusalAction.CHOOSE_EXE
     else -> PcRefusalAction.NONE

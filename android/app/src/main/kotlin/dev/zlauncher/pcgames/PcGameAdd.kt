@@ -17,8 +17,8 @@ import dev.zlauncher.pods.PcGameCandidate
 suspend fun CoreProvider.addPcGame(request: PcGameRequest, listener: ScanListener): PcAddResult =
     call { it.addPcGame(request, listener) }
 
-/** The core's request for a Pod's [PcGameAddRequest]: the same four fields, a blank title counts as none. */
-fun PcGameAddRequest.toCore(): PcGameRequest = PcGameRequest(folder, exe, title?.takeIf { it.isNotBlank() }, client)
+/** The core's request for a Pod's [PcGameAddRequest]: the same four fields (the container is the client's default of the settings), a blank title counts as none. */
+fun PcGameAddRequest.toCore(): PcGameRequest = PcGameRequest(folder, exe, title?.takeIf { it.isNotBlank() }, client, null)
 
 /** The Pod-facing candidate for an executable the core found; the FFI type does not leave the app. */
 private fun PcExecutable.toPod(): PcGameCandidate = PcGameCandidate(path, relative, bits.toInt(), machine)

@@ -64,6 +64,10 @@ sealed interface PcStep {
         val client: String?,
         /** The title is being typed with the on-screen keyboard. */
         val typing: Boolean = false,
+        /** The container the game runs in, for a client that uses one; starts as the client's default of the settings. */
+        val container: Long? = null,
+        /** The container number is being typed. */
+        val editingContainer: Boolean = false,
     ) : PcStep
 
     /** The core is copying or registering the game. */
@@ -88,6 +92,7 @@ sealed interface PcStep {
  * the core examines it, the user confirms the title and the client, the core adds it. The rules (which exe, which client,
  * where the folder goes) live in the core; this keeps the steps and turns the answer into what the user sees.
  */
+@Suppress("TooManyFunctions")
 class PcAddFlow(private val app: AppViewModel) {
     /** The step on screen, `null` while the browser shows. */
     var step by mutableStateOf<PcStep?>(null)
@@ -168,7 +173,8 @@ class PcAddFlow(private val app: AppViewModel) {
                 val (name, clients, default) = app.zl.core.call {
                     Triple(title ?: it.examinePcFolder(folder).title, it.pcClients(packages), it.pcDefaultClient())
                 }
-                step = PcStep.Confirm(folder, exe, name, clients, pickPcClient(clients, default))
+                val client = pickPcClient(clients, default)
+                step = PcStep.Confirm(folder, exe, name, clients, client, container = clients.firstOrNull { it.id == client }?.container)
             } catch (e: CoreException) {
                 app.message = e.toMessage()
             }
@@ -203,7 +209,18 @@ class PcAddFlow(private val app: AppViewModel) {
         val form = step as? PcStep.Confirm ?: return
         if (form.clients.isEmpty()) return
         val index = form.clients.indexOfFirst { it.id == form.client }
-        step = form.copy(client = form.clients[(index + 1).mod(form.clients.size)].id)
+        val next = form.clients[(index + 1).mod(form.clients.size)]
+        step = form.copy(client = next.id, container = next.container)
+    }
+
+    /** Opens or closes the typing of the container number. */
+    fun editContainer(on: Boolean) {
+        (step as? PcStep.Confirm)?.let { step = it.copy(editingContainer = on) }
+    }
+
+    /** The container number typed (`null`: the client's default of the settings). */
+    fun setContainer(id: Long?) {
+        (step as? PcStep.Confirm)?.let { step = it.copy(container = id, editingContainer = false) }
     }
 
     /** Adds the game: copies or moves the folder, registers it, writes its file and rescans. */
@@ -215,7 +232,7 @@ class PcAddFlow(private val app: AppViewModel) {
                 if (event is ScanEvent.FilesSeen) step = PcStep.Working(event.count.toLong())
             }
         }
-        val request = PcGameRequest(form.folder, form.exe, form.title.takeIf { it.isNotBlank() }, form.client)
+        val request = PcGameRequest(form.folder, form.exe, form.title.takeIf { it.isNotBlank() }, form.client, form.container)
         app.viewModelScope.launch {
             try {
                 when (val result = app.zl.core.addPcGame(request, listener)) {
@@ -298,7 +315,13 @@ class PcAddFlow(private val app: AppViewModel) {
      */
     fun back(): Boolean = when (val open = step) {
         null -> browseDir?.let { browseDir = parentFolder(it, roots) } != null
-        is PcStep.Confirm -> true.also { step = if (open.typing) open.copy(typing = false) else null }
+        is PcStep.Confirm -> true.also {
+            step = when {
+                open.typing -> open.copy(typing = false)
+                open.editingContainer -> open.copy(editingContainer = false)
+                else -> null
+            }
+        }
         is PcStep.Refused -> true.also { dismissRefusal() }
         is PcStep.Working -> true
         is PcStep.Choose -> true.also { step = null }
