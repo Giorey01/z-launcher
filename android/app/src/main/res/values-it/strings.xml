@@ -1023,4 +1023,15 @@
     <string name="cap_unmark">Togli il segno</string>
     <string name="cap_delete">Elimina</string>
     <string name="cap_delete_confirm">Premi di nuovo per eliminare</string>
+    <!-- Widget della Home (RF-64) -->
+    <string name="st_home_widgets">Widget della Home</string>
+    <string name="st_home_widgets_sub">Tile all\'inizio della griglia della Home: orologio, ultimo giocato, recenti, un gioco a caso, oggi, uno screenshot</string>
+    <string name="widget_clock">Orologio</string>
+    <string name="widget_last_played">Ultimo giocato</string>
+    <string name="widget_recent">Recenti</string>
+    <string name="widget_random">Gioco a caso</string>
+    <string name="widget_today">Giocato oggi</string>
+    <string name="widget_image">Immagine dalle tue registrazioni</string>
+    <string name="widget_no_image">Ancora nessuno screenshot</string>
+    <string name="widget_recent_none">Ancora niente giocato</string>
 </resources>

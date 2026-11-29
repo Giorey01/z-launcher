@@ -1023,4 +1023,15 @@
     <string name="cap_unmark">Unmark</string>
     <string name="cap_delete">Delete</string>
     <string name="cap_delete_confirm">Press again to delete</string>
+    <!-- Home widgets (RF-64) -->
+    <string name="st_home_widgets">Home widgets</string>
+    <string name="st_home_widgets_sub">Tiles at the start of the Home grid: clock, last played, recent, a random game, today, a screenshot</string>
+    <string name="widget_clock">Clock</string>
+    <string name="widget_last_played">Last played</string>
+    <string name="widget_recent">Recent</string>
+    <string name="widget_random">Random game</string>
+    <string name="widget_today">Played today</string>
+    <string name="widget_image">Image from your captures</string>
+    <string name="widget_no_image">No screenshot yet</string>
+    <string name="widget_recent_none">Nothing played yet</string>
 </resources>

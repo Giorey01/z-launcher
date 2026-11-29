@@ -206,6 +206,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Manual folders, sort orders, multiple selection and the manual order. */
     val organize = OrganizeActions(this)
 
+    /** The Home widgets turned on, as the settings page shows them (RF-64); read when the page opens. */
+    var homeWidgets by mutableStateOf(emptyList<dev.zlauncher.core.nativecore.HomeWidget>())
+
     /** The button remapping of each controller (RF-38). */
     val remapper = dev.zlauncher.input.ButtonRemapper(viewModelScope) { key -> zl.core.call { it.controllerRemap(key) } }
 

@@ -92,6 +92,7 @@ private fun pageTitle(model: SettingsModel): String =
 private fun systemPageTitle(page: Page): String? = when (page) {
     Page.Overlay -> stringResource(R.string.st_overlay)
     Page.Remap -> stringResource(R.string.st_remap)
+    Page.HomeWidgets -> stringResource(R.string.st_home_widgets)
     Page.EmulatorUpdates -> stringResource(R.string.st_emu_updates)
     Page.Backup -> stringResource(R.string.st_backup)
     else -> null
