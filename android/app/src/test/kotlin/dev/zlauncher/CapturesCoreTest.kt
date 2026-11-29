@@ -11,6 +11,8 @@ import dev.zlauncher.pods.builtin.captures.CaptureFilter
 import dev.zlauncher.pods.builtin.captures.GalleryGroup
 import dev.zlauncher.pods.builtin.captures.filtered
 import dev.zlauncher.pods.builtin.captures.grouped
+import dev.zlauncher.pods.builtin.captures.exportName
+import dev.zlauncher.pods.builtin.captures.mimeOf
 import dev.zlauncher.pods.builtin.captures.next
 import java.io.File
 import java.nio.file.Files
@@ -70,5 +72,14 @@ class CapturesCoreTest {
         val byDay = grouped(listOf(a, b), emptyMap(), GalleryGroup.DATE, "none") { (it / 100_000).toString() }
         assertEquals(listOf("2", "1"), byDay.map { it.first })
         assertEquals(GalleryGroup.GAME, GalleryGroup.DATE.next())
+    }
+
+    /** A capture is shared and saved with the type of its file and under its own name. */
+    @Test
+    fun shareTypes() {
+        assertEquals("image/jpeg", mimeOf(Capture("/s/a.JPG", CaptureKind.SCREENSHOT, 1, null, false, false)))
+        assertEquals("image/png", mimeOf(Capture("/s/a.png", CaptureKind.SCREENSHOT, 1, null, false, false)))
+        assertEquals("video/webm", mimeOf(Capture("/m/r.webm", CaptureKind.VIDEO, 1, null, false, false)))
+        assertEquals("r.mp4", exportName(Capture("/m/r.mp4", CaptureKind.VIDEO, 1, null, false, false)))
     }
 }

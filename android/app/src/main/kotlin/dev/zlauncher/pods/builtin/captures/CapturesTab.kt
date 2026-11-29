@@ -1,7 +1,11 @@
 package dev.zlauncher.pods.builtin.captures
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -160,13 +164,19 @@ internal fun Thumb(capture: Capture, onOpen: () -> Unit, onMark: () -> Unit, mod
 
 /**
  * One capture full size: the picture, or the video with sound and controls. Under it the actions: make it the background
- * of game [gameId] (screenshots of a game), mark it, delete it (a second press confirms). B goes back to the thumbnails.
+ * of game [gameId] (screenshots of a game), mark it, share it, save a copy, delete it (a second press confirms). B goes back to the thumbnails.
  */
 @Composable
 internal fun Viewer(host: PodHost, gameId: Long?, capture: Capture, core: CoreProvider, change: (suspend () -> Unit) -> Unit, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     var confirming by remember(capture.path) { mutableStateOf(false) }
     val heroDone = stringResource(R.string.cap_hero_done)
+    val context = LocalContext.current
+    val exported = stringResource(R.string.cap_exported)
+    val exportFailed = stringResource(R.string.cap_export_failed)
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mimeOf(capture))) { uri ->
+        if (uri != null) host.toast(if (exportCapture(context.contentResolver, capture, uri)) exported else exportFailed)
+    }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
             when (capture.kind) {
@@ -174,7 +184,7 @@ internal fun Viewer(host: PodHost, gameId: Long?, capture: Capture, core: CorePr
                 CaptureKind.VIDEO -> TrailerPlayer(capture.path, sound = true, controls = true, modifier = Modifier.fillMaxSize())
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (capture.kind == CaptureKind.SCREENSHOT && gameId != null) {
                 PadButton(stringResource(R.string.cap_as_hero), {
                     change { core.call { it.setGameArt(gameId, MediaKind.HERO, capture.path) } }
@@ -185,6 +195,8 @@ internal fun Viewer(host: PodHost, gameId: Long?, capture: Capture, core: CorePr
                 change { core.call { it.setCaptureFavorite(capture.path, !capture.favorite) } }
                 onClose()
             })
+            PadButton(stringResource(R.string.cap_share), { shareCapture(context, capture) })
+            PadButton(stringResource(R.string.cap_export), { export.launch(exportName(capture)) })
             PadButton(stringResource(if (confirming) R.string.cap_delete_confirm else R.string.cap_delete), {
                 if (!confirming) {
                     confirming = true

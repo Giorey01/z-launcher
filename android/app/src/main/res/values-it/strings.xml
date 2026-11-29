@@ -1046,4 +1046,8 @@
     <string name="cap_group_console">per console</string>
     <string name="cap_group_date">per giorno</string>
     <string name="cap_none_all">Nessuno screenshot o video nelle cartelle delle catture.</string>
+    <string name="cap_share">Condividi</string>
+    <string name="cap_export">Salva una copia</string>
+    <string name="cap_exported">Copia salvata.</string>
+    <string name="cap_export_failed">Non è stato possibile salvare la copia.</string>
 </resources>
