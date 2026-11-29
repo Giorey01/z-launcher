@@ -32,6 +32,7 @@ pub const KNOWN_PERMISSIONS: &[&str] = &[
     "notifications",
     "folders",
     "audio",
+    "pc_games.add",
 ];
 
 /// The recognized ABIs supported by the launcher (`docs/spec/pods.md` §3).
