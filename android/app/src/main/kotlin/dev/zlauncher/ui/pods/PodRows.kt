@@ -105,5 +105,6 @@ internal fun permissionText(permission: String): String = when (permission) {
     "notifications" -> stringResource(R.string.pod_perm_notifications)
     "folders" -> stringResource(R.string.pod_perm_folders)
     "audio" -> stringResource(R.string.pod_perm_audio)
+    "pc_games.add" -> stringResource(R.string.pod_perm_pc_games_add)
     else -> "• $permission"
 }

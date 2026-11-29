@@ -218,7 +218,7 @@ class PcAddFlow(private val app: AppViewModel) {
         val request = PcGameRequest(form.folder, form.exe, form.title.takeIf { it.isNotBlank() }, form.client)
         app.viewModelScope.launch {
             try {
-                when (val result = app.zl.core.call { it.addPcGame(request, listener) }) {
+                when (val result = app.zl.core.addPcGame(request, listener)) {
                     is PcAddResult.Added -> added(form.title)
                     is PcAddResult.Refused -> answerRefusal(result, form)
                 }

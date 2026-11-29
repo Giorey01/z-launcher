@@ -1,6 +1,6 @@
 # Giochi PC da un exe (bozza)
 
-Stato: **approvata**; passo 1 di §8 fatto nel core, nella FFI (`zl-core/src/pc_games/`, `zl-ffi`) e nell'app (`pcgames/`, `ui/pcgames/`, Impostazioni); per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
+Stato: **approvata**; passi 1 e 2 di §8 fatti: il passo 1 nel core, nella FFI (`zl-core/src/pc_games/`, `zl-ffi`) e nell'app (`pcgames/`, `ui/pcgames/`, Impostazioni), il passo 2 è `PodHost.addPcGame` (API 5, contratto in `spec/pods.md` §8); per DroidDeck valgono entrambe le vie di §3 (cartella pubblica scelta
 dall'utente come principale, Shizuku come seconda); il file del gioco resta `.localgameid` (§4). Requisito nuovo da aggiungere alla
 roadmap (area Lancio, accanto a RF-11).
 
@@ -16,7 +16,7 @@ La pipeline è una sola, nel core (`zl-core`, modulo `pc_games`), e ha due ingre
 | Ingresso | Chi | Come |
 | --- | --- | --- |
 | "Aggiungi gioco" nella cartella "PC" | l'utente | selettore di file navigabile col pad, sceglie un `.exe` |
-| `PodHost.addPcGame(cartella, exe?, titolo?)` | un Pod (per esempio uno che scarica giochi) | chiamata dell'API dei Pod, nuova versione |
+| `PodHost.addPcGame(PcGameAddRequest)` | un Pod con il permesso `pc_games.add` (per esempio uno che scarica giochi) | chiamata dell'API dei Pod 5, stessa chiamata del core (`Core.add_pc_game`) usata dal tasto; un solo codice per entrambi |
 
 L'esito è sempre strutturato: `Added { game_id }` oppure un codice (§6). L'app lo traduce.
 
@@ -136,7 +136,7 @@ nel passo 1). `client_missing` vale anche quando non c'è né un client dato né
 
 1. Core: esame della cartella e PE, file del gioco, strategia `scanned_folder` (DroidDeck), profilo
    `droiddeck-exe`; impostazione del client predefinito; "Aggiungi gioco" nella cartella "PC".
-2. `PodHost.addPcGame`.
+2. `PodHost.addPcGame` (fatto: API 5, permesso `pc_games.add`, codici in più `permission_denied` e `core_error`).
 3. Strategie `boot_exe` (WinNative) e `desktop_shortcut` (Winlator), con la scelta del contenitore.
 4. `scanned_folder_with_id` (GameNative) e `manual_id` (GameHub).
 5. Shizuku per le cartelle private dei client.

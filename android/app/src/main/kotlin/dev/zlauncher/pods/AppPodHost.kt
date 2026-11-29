@@ -1,6 +1,7 @@
 package dev.zlauncher.pods
 
 import android.content.Context
+import dev.zlauncher.R
 import dev.zlauncher.core.KeystoreSecrets
 import dev.zlauncher.core.NewArt
 import dev.zlauncher.core.RomHashing
@@ -11,9 +12,15 @@ import dev.zlauncher.core.nativecore.PlayStats
 import dev.zlauncher.core.nativecore.ScanEvent
 import dev.zlauncher.core.nativecore.ScanListener
 import dev.zlauncher.core.nativecore.SoundAction
+import dev.zlauncher.core.nativecore.CoreException
+import dev.zlauncher.core.nativecore.PcAddResult
+import dev.zlauncher.core.nativecore.PcGameRequest
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.UiMessage
+import dev.zlauncher.pcgames.addPcGame
+import dev.zlauncher.pcgames.toCore
+import dev.zlauncher.pcgames.toPod
 import dev.zlauncher.pods.work.PodWorkRunner
 import dev.zlauncher.ui.theme.ZTheme
 import kotlinx.coroutines.CoroutineScope
@@ -128,6 +135,10 @@ class AppPodHost(
     override val theme: ZTheme,
     override val strings: PodStrings = AppPodStrings(),
     override val storage: PodStorage = MemoryPodStorage(),
+    /** Adds a PC game; the core's pipeline unless a test hands in its own. */
+    private val addPc: suspend (PcGameRequest) -> PcAddResult = { request ->
+        checkNotNull(app) { "no app: adding a game needs the launcher's core" }.zl.core.addPcGame(request, QuietScan)
+    },
 ) : PodHost {
     /** Convenience constructor for production use with [AppViewModel]. */
     constructor(
@@ -264,5 +275,34 @@ class AppPodHost(
     override suspend fun platformRoot(platformId: String): String? {
         requirePerm("folders")
         return app?.zl?.core?.call { it.platformFolder(platformId) }?.path
+    }
+
+    override suspend fun addPcGame(request: PcGameAddRequest): PcGameAddResult {
+        val result = if (permissions.contains(PERMISSION_PC_GAMES_ADD)) {
+            runPcAdd(request)
+        } else {
+            PcGameAddResult.Refused(PcGameCodes.PERMISSION_DENIED)
+        }
+        if (result is PcGameAddResult.Added) announceAdded(request)
+        return result
+    }
+
+    /** The core's answer for [request] in the Pod's types; a failure of the core that is not a refusal is `core_error`. */
+    @Suppress("SwallowedException")
+    private suspend fun runPcAdd(request: PcGameAddRequest): PcGameAddResult = try {
+        addPc(request.toCore()).toPod()
+    } catch (e: CoreException) {
+        PcGameAddResult.Refused(PcGameCodes.CORE_ERROR)
+    }
+
+    /** The game is in: the open screens read the library again and the user hears of it, as for the "Add game" button. */
+    private suspend fun announceAdded(request: PcGameAddRequest) {
+        val app = app ?: return
+        val title = request.title?.takeIf { it.isNotBlank() } ?: app.zl.core.call { it.examinePcFolder(request.folder).title }
+        withContext(Dispatchers.Main) {
+            app.message = UiMessage(R.string.msg_pc_added, listOf(title))
+            app.play(SoundAction.NOTIFICATION)
+            app.refresh()
+        }
     }
 }

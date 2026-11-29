@@ -1,0 +1,84 @@
+package dev.zlauncher.pods
+
+/** The permission a Pod declares in its manifest to call [PodHost.addPcGame] (API 5). */
+const val PERMISSION_PC_GAMES_ADD: String = "pc_games.add"
+
+/**
+ * Asks the launcher to add a portable Windows game to the "PC" folder, through the same pipeline as the "Add game"
+ * button (`docs/spec/pc-games.md` §2): examine the folder, place it where the client wants it, register it, write the
+ * game's file, rescan.
+ */
+data class PcGameAddRequest(
+    /** The game folder (absolute path). */
+    val folder: String,
+    /** The exe to run, a path inside [folder]; `null` lets the launcher pick when the folder holds one candidate. */
+    val exe: String? = null,
+    /** The title; `null` or blank gives the cleaned name of the folder. */
+    val title: String? = null,
+    /** The client (an emulator id, for example `droiddeck`); `null` is the user's default client of the settings. */
+    val client: String? = null,
+)
+
+/** An executable of a game folder that can be the game, offered with the code [PcGameCodes.AMBIGUOUS_EXECUTABLE]. */
+data class PcGameCandidate(
+    /** Absolute path; pass it back as [PcGameAddRequest.exe]. */
+    val path: String,
+    /** Path inside the game folder, with `/` separators. */
+    val relative: String,
+    /** 32 or 64. */
+    val bits: Int,
+    /** `x86`, `x64`, `arm64` or `other`. */
+    val machine: String,
+)
+
+/** The answer to [PodHost.addPcGame]: the game is in, or nothing was added and a stable code says why. */
+sealed interface PcGameAddResult {
+    /** The game is in the library; [gameId] is its id (the one of [dev.zlauncher.core.nativecore.GameEntry.id]). */
+    data class Added(val gameId: Long) : PcGameAddResult
+
+    /**
+     * Nothing was added. [code] is one of [PcGameCodes] (a launcher newer than the Pod may add more: treat an unknown
+     * code as a failure). [candidates] is filled for `ambiguous_executable`, [gameId] for `already_added`.
+     */
+    data class Refused(
+        val code: String,
+        val candidates: List<PcGameCandidate> = emptyList(),
+        val gameId: Long? = null,
+    ) : PcGameAddResult
+}
+
+/** The refusal codes of [PodHost.addPcGame]: the core's (`docs/spec/pc-games.md` §6) and two of the host. */
+object PcGameCodes {
+    /** No exe that can be the game in the folder. */
+    const val NO_EXECUTABLE: String = "no_executable"
+
+    /** Several candidates: pick one and ask again with [PcGameAddRequest.exe]. */
+    const val AMBIGUOUS_EXECUTABLE: String = "ambiguous_executable"
+
+    /** The chosen file is not a Windows executable. */
+    const val NOT_PE: String = "not_pe"
+
+    /** No client was given and the user has no default one (or it is not installed). */
+    const val CLIENT_MISSING: String = "client_missing"
+
+    /** The client is unknown or has no way to import a game. */
+    const val CLIENT_UNSUPPORTED: String = "client_unsupported"
+
+    /** The client needs a games folder and the user has not set it (Settings, Library, PC games). */
+    const val STORAGE_NOT_SET: String = "storage_not_set"
+
+    /** The client's games folder cannot be written. */
+    const val STORAGE_UNREACHABLE: String = "storage_unreachable"
+
+    /** Moving or copying the folder failed. */
+    const val MOVE_FAILED: String = "move_failed"
+
+    /** The exe is already in the library; [PcGameAddResult.Refused.gameId] is that game. */
+    const val ALREADY_ADDED: String = "already_added"
+
+    /** Host: the Pod did not declare [PERMISSION_PC_GAMES_ADD] in its manifest. */
+    const val PERMISSION_DENIED: String = "permission_denied"
+
+    /** Host: the core failed for a reason that is not a refusal (database, disk). */
+    const val CORE_ERROR: String = "core_error"
+}
