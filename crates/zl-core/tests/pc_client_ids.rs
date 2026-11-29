@@ -171,8 +171,9 @@ fn extras(intent: &LaunchIntent) -> Vec<(&str, &ExtraValue)> {
 }
 
 /// GameNative: the folder moves into the storage folder, `.gamenative` gets a positive id that
-/// the game file repeats, and the plan launches the custom game by that id with no
-/// `container_config` (the folder has one exe).
+/// the game file repeats, and the plan launches the custom game by that id with a
+/// `container_config` naming the exe even though the folder has only one (the client's own exe
+/// filter is narrower than ours).
 #[test]
 fn gamenative_moves_the_folder_and_writes_the_id() -> Res {
     let w = world()?;
@@ -201,6 +202,12 @@ fn gamenative_moves_the_folder_and_writes_the_id() -> Res {
                 }
             ),
             ("app_id", &ExtraValue::Int { value: app_id }),
+            (
+                "container_config",
+                &ExtraValue::String {
+                    value: text(single, "container_config")?.into()
+                }
+            ),
         ]
     );
     Ok(())

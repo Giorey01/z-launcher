@@ -236,7 +236,7 @@ sono concessi.
 - GameNative (`gamenative-custom-game`) e GameHub Lite (`gamehub-lite-local-2`), giochi Windows da un exe: i due
   profili vengono da ES-DE (`verified: true`) ma non sono ancora provati con i giochi che scrive la pipeline.
   Per GameNative `app_id` è l'id scelto da noi (§3.4 di `pc-games.md`) e `container_config` (`executablePath`
-  dal tag `pc_exe_rel`, solo con più exe) è letto dal sorgente pubblico del client (`IntentLaunchManager`), non da
+  dal tag `pc_exe_rel`, che la pipeline scrive sempre) è letto dal sorgente pubblico del client (`IntentLaunchManager`), non da
   ES-DE. Il lancio non legge il tag `exe`: GameNative sposta la cartella al primo avvio. Per GameHub `localGameId`
   è l'id che l'utente ha copiato. Da provare: `docs/spec/pc-games.md` §9.
 

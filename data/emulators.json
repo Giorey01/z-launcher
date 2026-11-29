@@ -2575,7 +2575,7 @@
      },
      "verified": true,
      "source": "es-de",
-     "note": "container_config (the executablePath of a folder with several exes) is read from upstream, not from ES-DE, and is only sent for a game added by the PC games pipeline whose file has pc_exe_rel; not yet tried on a device"
+     "note": "container_config (the executablePath of the exe, always written by the pipeline) is read from upstream, not from ES-DE, and is only sent for a game added by the PC games pipeline whose file has pc_exe_rel; not yet tried on a device"
     }
    ],
    "release": {

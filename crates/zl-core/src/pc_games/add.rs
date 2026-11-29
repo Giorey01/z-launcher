@@ -313,7 +313,7 @@ impl Service {
             }
         }
         let mut game_id = manual_client_id(&target, request, &exe)?;
-        let exe_rel = self.exe_to_tell(&target, &folder, &exe);
+        let exe_rel = self.exe_to_tell(&target, &exe);
         let placed = self.place_game(&target, &folder, &exe, &planned)?;
         if target.strategy == PcStrategy::ScannedFolderWithId {
             game_id = Some(self.assign_app_id(&target, &folder)?);
@@ -330,12 +330,10 @@ impl Service {
     }
 
     /// The path of `exe` inside the game folder, for the client that has to be told which exe to
-    /// run: only `scanned_folder_with_id`, and only when the folder holds several candidates (a
-    /// client finds a lone exe by itself).
-    fn exe_to_tell(&self, target: &Target, folder: &Path, exe: &PcExecutable) -> Option<String> {
-        let several = examine_folder(folder).is_ok_and(|e| e.executables.len() > 1);
-        (target.strategy == PcStrategy::ScannedFolderWithId && several)
-            .then(|| exe.relative.clone())
+    /// run: always for `scanned_folder_with_id`. GameNative's own filter drops fewer executables
+    /// than ours (only `unins*`), so a folder with one exe for us may hold several for it.
+    fn exe_to_tell(&self, target: &Target, exe: &PcExecutable) -> Option<String> {
+        (target.strategy == PcStrategy::ScannedFolderWithId).then(|| exe.relative.clone())
     }
 
     /// The id GameNative knows the game in `folder` (already placed in the storage folder) by:

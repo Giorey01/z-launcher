@@ -158,15 +158,15 @@ collocato la cartella:
 Un `.gamenative` che non si riesce a scrivere dà `storage_unreachable`.
 
 **Il file del gioco** (§4): `[localgameid] N`, `[exe]`, `[pc_client] gamenative`, e `[pc_exe_rel]` (percorso
-dell'exe scelto dentro la cartella, con `/`) solo quando dopo il filtro restano **più exe**. Il lancio usa il
-profilo `gamenative-custom-game`: `app_id` è `N` (intero), `game_source=CUSTOM_GAME`, e se il file ha
-`pc_exe_rel` anche `container_config` = `{"executablePath":"<percorso relativo>"}` (stringa JSON, con
-l'escape fatto dal core: variabile `{pc_container_config}`, `platforms.md`). GameNative trova da solo un exe
-unico; con più exe senza questa indicazione mostrerebbe "eseguibile non trovato".
+dell'exe scelto dentro la cartella, con `/`) **sempre**: il filtro degli exe di GameNative scarta meno del nostro
+(solo `unins*`), quindi una cartella con un solo exe per noi può averne più d'uno per lui. Il lancio usa il
+profilo `gamenative-custom-game`: `app_id` è `N` (intero), `game_source=CUSTOM_GAME` e `container_config` =
+`{"executablePath":"<percorso relativo>"}` (stringa JSON, con l'escape fatto dal core: variabile
+`{pc_container_config}`, `platforms.md`). Con un exe solo l'indicazione è superflua ma innocua (da provare, §9).
 
 **La cartella si sposta.** Al primo avvio GameNative **sposta** la cartella nella sua memoria interna (l'id
 resta, perché sta in `.gamenative`). Il nostro tag `exe` diventa quindi un percorso che non esiste più: il
-lancio non lo usa per questo client (solo `localgameid` e, se c'è, `pc_exe_rel`). Il tag resta il record
+lancio non lo usa per questo client (solo `localgameid` e `pc_exe_rel`). Il tag resta il record
 di dove l'abbiamo messo e serve a `already_added`. Conseguenza: aggiungere di nuovo la stessa cartella
 dopo lo spostamento dà `already_added`.
 
@@ -208,7 +208,7 @@ il lancio apre GameHub su un gioco che non c'è.
   scanner (`TagKind::PcExe` in `zl-tags`); con una sola delle due righe resta un file non valido.
 - `exe` è il percorso Android; il percorso Windows (`D:\...`) lo calcola il core dalle unità del
   client al momento del lancio (§3.1), non si salva. `pc_container` c'è solo per i client con
-  contenitori, `pc_shortcut` solo per `desktop_shortcut`, `pc_exe_rel` solo per GameNative con più exe (§3.4).
+  contenitori, `pc_shortcut` solo per `desktop_shortcut`, `pc_exe_rel` solo per GameNative, sempre (§3.4).
   Con `scanned_folder_with_id` il `exe` può diventare vecchio (il client sposta la cartella): il lancio
   non lo legge.
 - I profili leggono le chiavi con `{tags.exe}`, `{tags.pc_container}` (RF-09); per consegnare un
@@ -264,7 +264,7 @@ dato è vuoto, ha uno spazio dentro o è troppo lungo; passo 4). `client_missing
    `.desktop`, profili `winnative-boot` e `winlator-shortcut` con `verified: false`; il contenitore
    di una chiamata di un Pod è sempre il predefinito del client).
 4. `scanned_folder_with_id` (GameNative) e `manual_id` (GameHub)
-   (fatto: `.gamenative` con id scelto da noi, `container_config` opzionale con `pc_exe_rel`, id di GameHub in
+   (fatto: `.gamenative` con id scelto da noi, `pc_exe_rel` e `container_config` (dalla fine del passo 5 sempre), id di GameHub in
    due chiamate con `needs_client_id` e `bad_client_id`, `client_id` nella richiesta del core e della FFI,
    schermata con le istruzioni, riga di GameNative nelle impostazioni con il suggerimento della cartella;
    `PodHost.addPcGame(richiesta, clientId)` per i Pod, `spec/pods.md` §8).
@@ -277,8 +277,8 @@ dato è vuoto, ha uno spazio dentro o è troppo lungo; passo 4). `client_missing
 - GameNative build `modern` (senza accesso a tutti i file): legge una cartella scritta da noi in `GameNative/CustomGames`? E `legacy`?
 - GameNative: il primo lancio funziona con una cartella appena aggiunta e `.gamenative` nostro (l'id è quello)? La cartella
   viene spostata nella sua memoria interna e l'id resta? `container_config` con `executablePath` vale anche al primissimo
-  lancio, prima che il contenitore esista? Con un solo exe per noi ma più exe per GameNative (il suo filtro scarta solo
-  `unins*`) il lancio fallisce senza `pc_exe_rel`: in quel caso scrivere sempre `pc_exe_rel`?
+  lancio, prima che il contenitore esista? `pc_exe_rel` e `container_config` ora ci sono sempre: GameNative li accetta
+  anche per una cartella con un solo exe?
 - GameHub Lite: `localGameId` (il "Local Game ID") parte con `autoStartGame` per un gioco aggiunto a mano? L'activity
   principale del pacchetto (`emuready.gamehub.lite` e `gamehub.lite`) si apre dal tasto della schermata?
 - WinNative: `boot_exe` da un'app terza (componente esplicito, `new_task`); percorsi con spazi; unità `F:` per le cartelle fuori da Download.
