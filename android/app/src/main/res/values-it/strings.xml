@@ -1006,4 +1006,21 @@
     <string name="st_remap_press">Premi il pulsante da usare come %1$s…</string>
     <string name="st_remap_reset">Rimetti tutti i pulsanti al loro posto</string>
     <string name="st_remap_reset_sub">Solo questo controller</string>
+    <!-- Pod Registrazioni (RF-66) -->
+    <string name="pod_captures_title">Registrazioni</string>
+    <string name="pod_captures_tab">Registrazioni</string>
+    <string name="cap_loading">Cerco screenshot e video…</string>
+    <string name="cap_filter">Mostra: %1$s</string>
+    <string name="cap_filter_all">tutto</string>
+    <string name="cap_filter_shots">screenshot</string>
+    <string name="cap_filter_videos">video</string>
+    <string name="cap_filter_favorites">segnati</string>
+    <string name="cap_none">Ancora nessuno screenshot o video di questo gioco. Quelli fatti mentre è aperto compaiono qui.</string>
+    <string name="cap_none_filter">Niente di questo tipo.</string>
+    <string name="cap_as_hero">Usa come sfondo</string>
+    <string name="cap_hero_done">Ora è lo sfondo del gioco.</string>
+    <string name="cap_mark">Segna</string>
+    <string name="cap_unmark">Togli il segno</string>
+    <string name="cap_delete">Elimina</string>
+    <string name="cap_delete_confirm">Premi di nuovo per eliminare</string>
 </resources>

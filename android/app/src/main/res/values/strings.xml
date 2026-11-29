@@ -1006,4 +1006,21 @@
     <string name="st_remap_press">Press the button to use as %1$s…</string>
     <string name="st_remap_reset">Put every button back</string>
     <string name="st_remap_reset_sub">This controller only</string>
+    <!-- Captures Pod (RF-66) -->
+    <string name="pod_captures_title">Captures</string>
+    <string name="pod_captures_tab">Captures</string>
+    <string name="cap_loading">Looking for screenshots and videos…</string>
+    <string name="cap_filter">Show: %1$s</string>
+    <string name="cap_filter_all">all</string>
+    <string name="cap_filter_shots">screenshots</string>
+    <string name="cap_filter_videos">videos</string>
+    <string name="cap_filter_favorites">marked</string>
+    <string name="cap_none">No screenshots or videos of this game yet. The ones taken while it runs show up here.</string>
+    <string name="cap_none_filter">Nothing of this kind.</string>
+    <string name="cap_as_hero">Use as background</string>
+    <string name="cap_hero_done">It is now the background of the game.</string>
+    <string name="cap_mark">Mark</string>
+    <string name="cap_unmark">Unmark</string>
+    <string name="cap_delete">Delete</string>
+    <string name="cap_delete_confirm">Press again to delete</string>
 </resources>

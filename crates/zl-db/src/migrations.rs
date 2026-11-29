@@ -505,11 +505,28 @@ CREATE TABLE controller_remaps (
 ) WITHOUT ROWID;
 ";
 
+/// Step 23: the screenshots and videos found in the capture folders (RF-66), each with the
+/// time it was taken and the game it belongs to: matched with the sessions, or chosen by the
+/// user (`manual`), which a later match never changes. A game removed leaves its captures
+/// without a game.
+const STEP_23: &str = "
+CREATE TABLE captures (
+    path TEXT PRIMARY KEY,
+    kind TEXT NOT NULL CHECK (kind IN ('screenshot','video')),
+    taken_at INTEGER NOT NULL,
+    size INTEGER NOT NULL,
+    game_id INTEGER REFERENCES games(id) ON DELETE SET NULL,
+    manual INTEGER NOT NULL DEFAULT 0,
+    favorite INTEGER NOT NULL DEFAULT 0
+) WITHOUT ROWID;
+CREATE INDEX captures_game ON captures(game_id, taken_at);
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
     STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19, STEP_20, STEP_21,
-    STEP_22,
+    STEP_22, STEP_23,
 ];
 
 /// Reads the schema version of the open database.

@@ -22,6 +22,7 @@ mod appearance_types;
 mod art_choice;
 mod art_files;
 mod backup;
+mod captures;
 mod collections;
 mod controllers;
 mod default_sounds;
@@ -98,6 +99,7 @@ pub use backup::{
     BackupKind, BackupName, BackupPhase, BackupPlan, BackupProgress, BackupRestoreReport,
     BackupSummary, BackupUnmapped, BackupUnmappedKind, RestorePlan,
 };
+pub use captures::{Capture, CaptureKind, CaptureScan};
 pub use controllers::{glyph_family, GlyphFamily};
 pub use emulator_updates::ApkFailure;
 pub use error::CoreError;

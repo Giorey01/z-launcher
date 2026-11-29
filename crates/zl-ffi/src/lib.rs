@@ -15,6 +15,7 @@ mod achievements_api;
 mod appearance;
 mod appearance_api;
 mod backup_api;
+mod captures_api;
 mod core_object;
 mod emulators_api;
 mod error;
@@ -48,6 +49,7 @@ pub use backup_api::{
     BackupGroup, BackupInfo, BackupKind, BackupListener, BackupName, BackupPhase, BackupPlan,
     BackupRestoreReport, BackupSummary, BackupUnmapped, BackupUnmappedKind, RestorePlan,
 };
+pub use captures_api::{Capture, CaptureKind, CaptureScan};
 pub use core_object::Core;
 pub use emulators_api::{
     ApkDownloadError, EmulatorPackage, EmulatorUpdate, LatestRelease, UpdateMode, UpdateProblem,
