@@ -205,6 +205,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Manual folders, sort orders, multiple selection and the manual order. */
     val organize = OrganizeActions(this)
 
+    /** The Pods' badges on the game tiles, read once per [resumeTick] (RF-79). */
+    val tileBadges = dev.zlauncher.pods.TileBadges { zl.pods.gameBadges(it) }
+
     /** Asks every screen to read its lists again (after a change to the library). */
     fun refresh() {
         resumeTick++

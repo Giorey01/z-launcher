@@ -97,7 +97,7 @@ Ciò che il launcher deve offrire perché le funzioni più grandi stiano nei Pod
 | --- | --- | --- | --- | --- |
 | RF-73 | Estensioni | Pod esterni: una build terza può aggiungere Pod che usano tema, suoni e libreria del launcher | 0.1 | Fatto: contratto v2 (`Pod`, `PodHost`, `PodSlot`), `PodLoader` dex dinamico, store, firma Ed25519, `pod-platform`, `zpod-template`; API 2 con archivi (zip, 7z, RAR), download con ripresa e HTTP |
 | RF-78 | Estensioni | Slot tab nella scheda del gioco: un Pod aggiunge una tab con il suo contenuto | 0.1 | Fatto (`GameTab`, API 3) |
-| RF-79 | Estensioni | Slot badge: un Pod mostra un dato breve sulla scheda e sulla tile del gioco (per esempio "12/40") | 1.0 | Parziale: badge nella scheda; sulla tile no |
+| RF-79 | Estensioni | Slot badge: un Pod mostra un dato breve sulla scheda e sulla tile del gioco (per esempio "12/40") | 1.0 | Fatto: badge nella scheda e il primo sulla tile della griglia, letto una volta per ritorno in primo piano; non provato su dispositivo |
 | RF-80 | Estensioni | Avviso del Pod con un suono del tema, anche al rientro da una sessione | 0.1 | Fatto (`PodHost.toast` con suono; `GameEnded` inviato al rientro) |
 | RF-81 | Estensioni | Accesso dei Pod alle cartelle degli emulatori (dati e salvataggi), con il permesso dichiarato nel manifest. Agnostico: le posizioni stanno nel database degli emulatori (RF-07), con una cartella scelta dall'utente come ripiego; `Android/data` (Dolphin, Eden, Cemu, Vita3K, AetherSX2 sul Thor) attraverso Shizuku, opzionale; senza, l'emulatore è "non raggiungibile" | 1.0 | Fatto, da provare sul Thor |
 | RF-82 | Estensioni | Servizio delle sessioni multimediali di Android: elenco dei lettori attivi, titolo, copertina, comandi | 1.0 |  |

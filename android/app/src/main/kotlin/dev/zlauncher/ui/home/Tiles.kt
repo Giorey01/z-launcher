@@ -145,11 +145,12 @@ private fun BoxScope.NameCard(name: String) {
 
 /**
  * A game in the grid: its cover, cut and framed by the platform's icon overlay; the Y button opens the
- * menu through [onMenu]. A game without a cover shows its title.
+ * menu through [onMenu]. A game without a cover shows its title; [badge] is the short text of a Pod (RF-79).
  */
 @Composable
 fun GameTile(
     game: GameEntry,
+    badge: String?,
     onLaunch: () -> Unit,
     onMenu: () -> Unit,
     modifier: Modifier = Modifier,
@@ -173,7 +174,26 @@ fun GameTile(
             modifier = Modifier.align(Alignment.Center).fillMaxSize(GAME_COVER_FRACTION),
             colorFilter = if (theme.settings.iconStyle == IconStyle.ACCENT && !focused) GreyMatrix else null,
         ) { TitleFallback(game.displayTitle) }
+        badge?.let { PodBadge(it) }
         if (mark != TileMark.NONE) MarkBadge(mark)
+    }
+}
+
+/** Opacity of the background of a Pod's badge on a cover. */
+private const val BADGE_ALPHA = 0.65f
+
+/** A Pod's short text at the bottom right of the cover, on a dark pill so it reads on any art. */
+@Composable
+private fun BoxScope.PodBadge(text: String) {
+    Box(Modifier.align(Alignment.Center).fillMaxSize(GAME_COVER_FRACTION), contentAlignment = Alignment.BottomEnd) {
+        Text(
+            text,
+            Modifier.padding(4.dp).background(Color.Black.copy(alpha = BADGE_ALPHA), RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 1.dp),
+            color = Color.White,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
     }
 }
 
