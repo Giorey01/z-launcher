@@ -2,7 +2,8 @@
 //! non-Steam games, the games storage folder of each client and the copy-instead-of-move option.
 
 use zl_config::pc_games::{
-    KEY_CONTAINER_PREFIX, KEY_COPY_INSTEAD_OF_MOVE, KEY_DEFAULT_CLIENT, KEY_STORAGE_PREFIX,
+    GAMENATIVE_STORAGE_HINT, KEY_CONTAINER_PREFIX, KEY_COPY_INSTEAD_OF_MOVE, KEY_DEFAULT_CLIENT,
+    KEY_STORAGE_PREFIX,
 };
 use zl_platforms::{PcDrive, PcStrategy};
 
@@ -26,6 +27,11 @@ pub struct PcClient {
     pub container: Option<i64>,
     /// The drives its containers see (empty for the strategies that do not use drives).
     pub drives: Vec<PcDrive>,
+    /// Where a volume usually keeps the folder the client scans, relative to the volume's root
+    /// (`GameNative/CustomGames`): a suggestion for the storage setting.
+    pub storage_hint: Option<String>,
+    /// Whether the user has to copy the id of the game from the client (GameHub Lite).
+    pub needs_client_id: bool,
 }
 
 /// The settings key of the default container of `client`.
@@ -65,6 +71,9 @@ impl Service {
                     needs_container: import.strategy.needs_container(),
                     container: self.pc_container(&emu.id)?,
                     drives: import.drives.clone(),
+                    storage_hint: (import.strategy == PcStrategy::ScannedFolderWithId)
+                        .then(|| GAMENATIVE_STORAGE_HINT.to_string()),
+                    needs_client_id: import.strategy == PcStrategy::ManualId,
                 });
             }
         }
@@ -95,9 +104,13 @@ impl Service {
     }
 
     /// Sets (or with `None` or a blank path clears) the games storage folder of `client`.
-    /// `InvalidInput` for an id that is not a client with an import strategy.
+    /// `InvalidInput` for an id that is not a client with an import strategy, or one that has no
+    /// storage folder (the games of `manual_id` clients are added in the client).
     pub fn set_pc_storage(&self, client: &str, path: Option<&str>) -> Result<(), CoreError> {
         self.pc_client_known(client)?;
+        if self.pc_import_of(client).map(|i| i.strategy) == Some(PcStrategy::ManualId) {
+            return Err(CoreError::InvalidInput);
+        }
         let path = path.map(str::trim).unwrap_or("");
         self.db().set_setting(&storage_key(client), path)?;
         Ok(())

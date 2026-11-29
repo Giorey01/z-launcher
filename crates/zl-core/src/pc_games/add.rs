@@ -1,14 +1,17 @@
 //! The "add PC game" pipeline: from a folder to a game file in `windows/` and a rescan.
 
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use zl_config::pc_games::{GAME_FILE_EXTENSION, WINDOWS_FOLDER};
 use zl_library::ScanProgress;
 use zl_platforms::{
-    PcImport, PcStrategy, PC_CLIENT_TAG, PC_CONTAINER_TAG, PC_EXE_TAG, PC_SHORTCUT_TAG,
+    PcImport, PcStrategy, ANDROID_PACKAGE_TAG, PC_CLIENT_TAG, PC_CONTAINER_TAG, PC_EXE_REL_TAG,
+    PC_EXE_TAG, PC_SHORTCUT_TAG,
 };
 
+use super::client_id::{ensure_app_id, validate_client_id};
 use super::examine::{examine_folder, executable_at, title_of_folder, PcExecutable};
 use super::shortcut::write_shortcut;
 use super::storage::{place_in_storage, planned_folder};
@@ -32,6 +35,10 @@ pub struct PcGameRequest {
     /// The container the game runs in, for the clients that use one; the client's default of
     /// the settings when absent.
     pub container: Option<i64>,
+    /// The id the client gave the game, for the clients whose ids the user reads in the client
+    /// (`manual_id`: GameHub Lite). Without it such a client is refused with `needs_client_id`;
+    /// the other clients ignore it.
+    pub client_id: Option<String>,
 }
 
 /// The result of adding a game.
@@ -100,25 +107,37 @@ struct Target {
     container: Option<i64>,
 }
 
-/// The lines of the game file after `exe`: the client and, when it has them, its container and
-/// shortcut.
+/// The lines of the game file besides `exe`: the client's id of the game before it, the client
+/// and, when it has them, its container, shortcut and the exe to run after it.
 struct Extras<'a> {
+    /// The id the client knows the game by (`localgameid`).
+    game_id: Option<&'a str>,
     /// The client (`pc_client`).
     client: &'a str,
+    /// The exe relative to the game folder (`pc_exe_rel`), when the client must be told which
+    /// one of several to run.
+    exe_rel: Option<&'a str>,
     /// The container (`pc_container`).
     container: Option<i64>,
     /// The `.desktop` shortcut (`pc_shortcut`).
     shortcut: Option<&'a Path>,
 }
 
-/// The text of the game file: where the exe is, which client runs it and, when the client has
-/// them, its container and shortcut.
+/// The text of the game file: the client's id of the game (when it has one), where the exe is,
+/// which client runs it and, when the client has them, its container, shortcut and exe to run.
 fn game_file_text(exe: &Path, extras: &Extras<'_>) -> String {
-    let mut text = format!(
+    let mut text = String::new();
+    if let Some(id) = extras.game_id {
+        text.push_str(&format!("[{ANDROID_PACKAGE_TAG}] {id}\n"));
+    }
+    text.push_str(&format!(
         "[{PC_EXE_TAG}] {}\n[{PC_CLIENT_TAG}] {}\n",
         exe.to_string_lossy(),
         extras.client
-    );
+    ));
+    if let Some(relative) = extras.exe_rel {
+        text.push_str(&format!("[{PC_EXE_REL_TAG}] {relative}\n"));
+    }
     if let Some(id) = extras.container {
         text.push_str(&format!("[{PC_CONTAINER_TAG}] {id}\n"));
     }
@@ -146,6 +165,25 @@ fn planned_exe_on_drives(
         .windows_path(&planned.to_string_lossy())
         .ok_or(PcError::OutsideDrives)?;
     Ok(planned)
+}
+
+/// The id of the client the user read in it, for `manual_id` clients (`None` for the others):
+/// `NeedsClientId` (with the exe to pick in the client) when the request has none, `BadClientId`
+/// when it is not an id.
+fn manual_client_id(
+    target: &Target,
+    request: &PcGameRequest,
+    exe: &PcExecutable,
+) -> Result<Option<String>, PcError> {
+    if target.strategy != PcStrategy::ManualId {
+        return Ok(None);
+    }
+    match request.client_id.as_deref() {
+        None => Err(PcError::NeedsClientId {
+            exe: exe.path.clone(),
+        }),
+        Some(text) => validate_client_id(text).map(Some),
+    }
 }
 
 impl Service {
@@ -177,8 +215,11 @@ impl Service {
             .pc_import_of(&client)
             .ok_or(PcError::ClientUnsupported)?
             .strategy;
-        let storage = self.pc_storage(&client)?.map(PathBuf::from);
-        if strategy == PcStrategy::ScannedFolder && storage.is_none() {
+        let storage = match strategy {
+            PcStrategy::ManualId => None,
+            _ => self.pc_storage(&client)?.map(PathBuf::from),
+        };
+        if strategy.uses_storage_folder() && storage.is_none() {
             return Err(PcError::StorageNotSet.into());
         }
         let container = if strategy.needs_container() {
@@ -213,10 +254,11 @@ impl Service {
         exe: &PcExecutable,
     ) -> Result<PathBuf, PcError> {
         match (target.strategy, &target.storage) {
-            (PcStrategy::ScannedFolder, Some(storage)) => {
+            (s, Some(storage)) if s.uses_storage_folder() => {
                 Ok(planned_folder(folder, storage).join(&exe.relative))
             }
-            (PcStrategy::ScannedFolder, None) => Err(PcError::StorageNotSet),
+            (s, None) if s.uses_storage_folder() => Err(PcError::StorageNotSet),
+            (PcStrategy::ManualId, _) => Ok(exe.path.clone()),
             _ => {
                 let import = self
                     .pc_import_of(&target.client)
@@ -270,14 +312,58 @@ impl Service {
                 return Err(PcError::AlreadyAdded { game_id }.into());
             }
         }
+        let mut game_id = manual_client_id(&target, request, &exe)?;
+        let exe_rel = self.exe_to_tell(&target, &folder, &exe);
         let placed = self.place_game(&target, &folder, &exe, &planned)?;
+        if target.strategy == PcStrategy::ScannedFolderWithId {
+            game_id = Some(self.assign_app_id(&target, &folder)?);
+        }
         let shortcut = self.write_pc_shortcut(&target, &stem, &title, &placed)?;
         let extras = Extras {
+            game_id: game_id.as_deref(),
             client: &target.client,
+            exe_rel: exe_rel.as_deref(),
             container: target.container,
             shortcut: shortcut.as_deref(),
         };
         self.write_game_file(&root, &stem, &placed, &extras, progress)
+    }
+
+    /// The path of `exe` inside the game folder, for the client that has to be told which exe to
+    /// run: only `scanned_folder_with_id`, and only when the folder holds several candidates (a
+    /// client finds a lone exe by itself).
+    fn exe_to_tell(&self, target: &Target, folder: &Path, exe: &PcExecutable) -> Option<String> {
+        let several = examine_folder(folder).is_ok_and(|e| e.executables.len() > 1);
+        (target.strategy == PcStrategy::ScannedFolderWithId && several)
+            .then(|| exe.relative.clone())
+    }
+
+    /// The id GameNative knows the game in `folder` (already placed in the storage folder) by:
+    /// the one of its `.gamenative`, else a new one that no other folder of the storage folder
+    /// and no other GameNative game of the library has, written to the file.
+    fn assign_app_id(&self, target: &Target, folder: &Path) -> Result<String, Failure> {
+        let storage = target.storage.as_ref().ok_or(PcError::StorageNotSet)?;
+        let taken = self.pc_client_ids(&target.client)?;
+        let id = ensure_app_id(&planned_folder(folder, storage), storage, &taken)?;
+        Ok(id.to_string())
+    }
+
+    /// The ids (`localgameid`) of the games of the library that run in `client`.
+    fn pc_client_ids(&self, client: &str) -> Result<HashSet<i32>, CoreError> {
+        let games = self.listed_games(Some(WINDOWS_FOLDER))?;
+        let db = self.db();
+        let mut ids = HashSet::new();
+        for game in games {
+            let tags = db.game_tags(game.id)?;
+            let of_client = tags
+                .iter()
+                .any(|(k, v)| k == PC_CLIENT_TAG && v.trim() == client);
+            let id = tags.iter().find(|(k, _)| k == ANDROID_PACKAGE_TAG);
+            if let (true, Some((_, id))) = (of_client, id) {
+                ids.extend(id.trim().parse::<i32>().ok());
+            }
+        }
+        Ok(ids)
     }
 
     /// Puts the folder where the client finds it (nothing to do when the exe is already at its
@@ -289,7 +375,7 @@ impl Service {
         exe: &PcExecutable,
         planned: &Path,
     ) -> Result<PathBuf, Failure> {
-        let must_place = target.strategy == PcStrategy::ScannedFolder || planned != exe.path;
+        let must_place = target.strategy.uses_storage_folder() || planned != exe.path;
         let Some(storage) = target.storage.as_ref().filter(|_| must_place) else {
             return Ok(exe.path.clone());
         };

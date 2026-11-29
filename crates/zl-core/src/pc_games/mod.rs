@@ -2,17 +2,21 @@
 //! game of the "PC" folder without hand work.
 //!
 //! The pipeline, in order: examine the folder and find the exe (`examine`, `pe`), choose the
-//! client, put the folder where the client scans for games (`storage`), write the game file
+//! client, put the folder where the client scans for games (`storage`), give the game its id for
+//! the clients that have one (`client_id`), write the game file
 //! `windows/<Title>.localgameid` and rescan (`add`). The result is always structured: the new
 //! game's id or a [`PcError`] code the app translates. The settings of the pipeline (default
 //! client, the storage folder of each client, copy instead of move) are in `settings`.
 
 mod add;
+mod client_id;
 mod examine;
 mod pe;
 mod settings;
 mod shortcut;
 mod storage;
+
+use std::path::PathBuf;
 
 pub use add::{PcAddOutcome, PcGameRequest};
 pub use examine::{examine_folder, title_of_folder, FolderExam, PcExecutable};
@@ -46,6 +50,15 @@ pub enum PcError {
     /// The game would not be under any drive of the client, so the client could not see it: the
     /// folder is outside them and there is no storage folder under a drive to move it to.
     OutsideDrives,
+    /// The client gives games an id the user has to read in the client (GameHub Lite) and the
+    /// request has none: nothing was placed. The user adds `exe` in the client, copies the id it
+    /// shows and asks again with it.
+    NeedsClientId {
+        /// The exe the user has to pick in the client.
+        exe: PathBuf,
+    },
+    /// The id of the client in the request is empty, has a blank in it or is too long.
+    BadClientId,
     /// The same exe is already a game of the library.
     AlreadyAdded {
         /// The game that has it.
@@ -67,6 +80,8 @@ impl PcError {
             PcError::MoveFailed => "move_failed",
             PcError::NoContainer => "no_container",
             PcError::OutsideDrives => "outside_drives",
+            PcError::NeedsClientId { .. } => "needs_client_id",
+            PcError::BadClientId => "bad_client_id",
             PcError::AlreadyAdded { .. } => "already_added",
         }
     }

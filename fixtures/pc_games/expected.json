@@ -70,5 +70,39 @@
     "container": 3,
     "file": "Old Game.desktop",
     "windows": "D:\\Old Game (v1.0)\\bin\\Old.exe"
+  },
+  "client_ids": {
+    "_doc": "Clients that give a game an id (docs/spec/pc-games.md §3.4 and §3.5). `gamenative` (scanned_folder_with_id): the folder goes into the client's storage folder as `<storage>/<folder name>`, the id is written to `.gamenative` as {\"appId\": N} and to the game file as `localgameid`; `{id}` stands for N and `{storage}` for the storage folder. `several_exes` is a folder with two exes: the one chosen is also written as `pc_exe_rel`, and the launch carries `container_config`. `gamehub` (manual_id): nothing is placed; without `client_id` the add is refused with `needs_client_id` and the exe the user must pick in the client (`exe_in_folder`), with a bad one with `bad_client_id`; the id given is written trimmed.",
+    "gamenative": {
+      "client": "gamenative",
+      "package": "app.gamenative",
+      "profile": "gamenative-custom-game",
+      "single": {
+        "folder": "single/Super_Meat_Boy",
+        "game_file": "Super Meat Boy.localgameid",
+        "lines": ["[localgameid] {id}", "[exe] {storage}/Super_Meat_Boy/Game.exe", "[pc_client] gamenative"],
+        "extras": ["game_source", "app_id"]
+      },
+      "several_exes": {
+        "folder": "several/Two Exes",
+        "exe": "bin/Game64.exe",
+        "game_file": "Two Exes.localgameid",
+        "lines": ["[localgameid] {id}", "[exe] {storage}/Two Exes/bin/Game64.exe", "[pc_client] gamenative", "[pc_exe_rel] bin/Game64.exe"],
+        "extras": ["game_source", "app_id", "container_config"],
+        "container_config": "{\"executablePath\":\"bin/Game64.exe\"}"
+      }
+    },
+    "gamehub": {
+      "client": "gamehub-lite",
+      "package": "emuready.gamehub.lite",
+      "profile": "gamehub-lite-local-2",
+      "folder": "single/Super_Meat_Boy",
+      "exe_in_folder": "Game.exe",
+      "game_file": "Super Meat Boy.localgameid",
+      "client_id_typed": "  7f3a-91c2\n",
+      "lines": ["[localgameid] 7f3a-91c2", "[exe] {folder}/Game.exe", "[pc_client] gamehub-lite"],
+      "extras": ["autoStartGame", "localGameId"],
+      "bad_ids": ["", "   ", "7f3a 91c2", "7f3a\t91c2", "x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890"]
+    }
   }
 }

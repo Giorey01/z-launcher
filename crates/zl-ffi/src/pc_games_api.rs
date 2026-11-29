@@ -66,6 +66,10 @@ pub struct PcGameRequest {
     /// The container the game runs in, for the clients that use one; the client's default of
     /// the settings when absent.
     pub container: Option<i64>,
+    /// The id the client gave the game, for a client whose ids the user reads in it (`manual_id`,
+    /// GameHub Lite); without it that client is refused with `needs_client_id`. Ignored by the
+    /// other clients.
+    pub client_id: Option<String>,
 }
 
 impl From<PcGameRequest> for core::PcGameRequest {
@@ -77,6 +81,7 @@ impl From<PcGameRequest> for core::PcGameRequest {
             title: r.title,
             client: r.client,
             container: r.container,
+            client_id: r.client_id,
         }
     }
 }
@@ -93,12 +98,15 @@ pub enum PcAddResult {
     Refused {
         /// `no_executable`, `ambiguous_executable`, `not_pe`, `client_missing`,
         /// `client_unsupported`, `storage_not_set`, `storage_unreachable`, `move_failed`,
-        /// `already_added`, `no_container` or `outside_drives`.
+        /// `already_added`, `no_container`, `outside_drives`, `needs_client_id` or
+        /// `bad_client_id`.
         code: String,
         /// For `ambiguous_executable`: what to choose from.
         candidates: Vec<PcExecutable>,
         /// For `already_added`: the game that has the exe.
         game_id: Option<i64>,
+        /// For `needs_client_id`: the exe (absolute path) to pick in the client.
+        exe: Option<String>,
     },
 }
 
@@ -109,17 +117,21 @@ impl From<core::PcAddOutcome> for PcAddResult {
             core::PcAddOutcome::Added { game_id } => PcAddResult::Added { game_id },
             core::PcAddOutcome::Refused { error } => {
                 let code = error.code().to_string();
-                let (candidates, game_id) = match error {
+                let (candidates, game_id, exe) = match error {
                     core::PcError::AmbiguousExecutable { candidates } => {
-                        (candidates.into_iter().map(Into::into).collect(), None)
+                        (candidates.into_iter().map(Into::into).collect(), None, None)
                     }
-                    core::PcError::AlreadyAdded { game_id } => (Vec::new(), Some(game_id)),
-                    _ => (Vec::new(), None),
+                    core::PcError::AlreadyAdded { game_id } => (Vec::new(), Some(game_id), None),
+                    core::PcError::NeedsClientId { exe } => {
+                        (Vec::new(), None, Some(exe.to_string_lossy().into_owned()))
+                    }
+                    _ => (Vec::new(), None, None),
                 };
                 PcAddResult::Refused {
                     code,
                     candidates,
                     game_id,
+                    exe,
                 }
             }
         }
@@ -142,7 +154,8 @@ pub struct PcClient {
     pub id: String,
     /// Display name.
     pub name: String,
-    /// How games are put into it (`scanned_folder`, `boot_exe` or `desktop_shortcut`).
+    /// How games are put into it (`scanned_folder`, `scanned_folder_with_id`, `boot_exe`,
+    /// `desktop_shortcut` or `manual_id`).
     pub strategy: String,
     /// Its games storage folder, when the user set one.
     pub storage: Option<String>,
@@ -152,6 +165,11 @@ pub struct PcClient {
     pub container: Option<i64>,
     /// The drives its containers see (empty when its strategy does not use drives).
     pub drives: Vec<PcDrive>,
+    /// Where a volume usually keeps the folder the client scans, relative to the volume's root
+    /// (`GameNative/CustomGames`): a hint for the storage folder setting.
+    pub storage_hint: Option<String>,
+    /// Whether the user has to copy the id of each game from the client (`manual_id`).
+    pub needs_client_id: bool,
 }
 
 impl From<core::PcClient> for PcClient {
@@ -172,6 +190,8 @@ impl From<core::PcClient> for PcClient {
                     root: d.root,
                 })
                 .collect(),
+            storage_hint: c.storage_hint,
+            needs_client_id: c.needs_client_id,
         }
     }
 }

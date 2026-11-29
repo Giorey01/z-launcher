@@ -71,3 +71,14 @@ pub const ANDROID_PATH_ALIASES: &[(&str, &str)] = &[
     ("/sdcard", "/storage/emulated/0"),
     ("/storage/self/primary", "/storage/emulated/0"),
 ];
+
+/// Where a volume usually keeps the games GameNative scans, relative to the volume's root
+/// (`<volume>/GameNative/CustomGames`): the suggestion shown next to the storage folder setting
+/// of the clients that take games as folders with an id. The user may pick any folder the client
+/// scans; nothing is created or assumed from this.
+pub const GAMENATIVE_STORAGE_HINT: &str = "GameNative/CustomGames";
+
+/// Longest id of a client (`manual_id` strategy) accepted when the user types or pastes it, in
+/// characters. The ids seen are numbers or UUIDs (36); this only stops absurd text from ending
+/// up in the game file.
+pub const MAX_CLIENT_ID_CHARS: usize = 128;

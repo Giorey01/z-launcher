@@ -382,7 +382,7 @@ fn the_client_and_its_storage_are_checked() -> Res {
     let mut request = w.request(&source);
     request.client = None;
     assert_eq!(w.refused(&request)?, PcError::ClientMissing);
-    request.client = Some("gamenative".into());
+    request.client = Some("retroarch".into());
     assert_eq!(w.refused(&request)?, PcError::ClientUnsupported);
     request.client = Some("nobody".into());
     assert_eq!(w.refused(&request)?, PcError::ClientUnsupported);
@@ -420,18 +420,24 @@ fn settings_and_installed_clients() -> Res {
     w.svc.set_pc_default_client(None)?;
     assert_eq!(w.svc.pc_default_client()?, None);
     assert_eq!(
-        w.svc.set_pc_default_client(Some("gamenative")),
+        w.svc.set_pc_default_client(Some("retroarch")),
         Err(CoreError::InvalidInput)
     );
     assert_eq!(
         w.svc.set_pc_storage("retroarch", Some("/x")),
         Err(CoreError::InvalidInput)
     );
-    assert!(w.svc.pc_clients(&pkgs(&[GAMENATIVE]))?.is_empty());
+    assert!(w.svc.pc_clients(&pkgs(&["org.ppsspp.ppsspp"]))?.is_empty());
     let clients = w.svc.pc_clients(&pkgs(&[GAMENATIVE, DROIDDECK]))?;
-    assert_eq!(clients.len(), 1);
-    assert_eq!(clients[0].id, "droiddeck");
+    let ids: Vec<&str> = clients.iter().map(|c| c.id.as_str()).collect();
+    assert_eq!(ids, ["droiddeck", "gamenative"], "the order of the data");
     assert_eq!(clients[0].strategy.as_str(), "scanned_folder");
+    assert_eq!(clients[0].storage_hint, None);
+    assert_eq!(clients[1].strategy.as_str(), "scanned_folder_with_id");
+    assert_eq!(
+        clients[1].storage_hint.as_deref(),
+        Some("GameNative/CustomGames")
+    );
     assert_eq!(
         clients[0].storage.as_deref(),
         Some(&*w.storage.to_string_lossy())
