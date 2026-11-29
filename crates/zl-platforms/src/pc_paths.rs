@@ -67,6 +67,7 @@ mod tests {
                     root: "/storage/emulated/0".into(),
                 },
             ],
+            default_storage: None,
         }
     }
 

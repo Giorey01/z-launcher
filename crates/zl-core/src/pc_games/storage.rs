@@ -7,6 +7,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use zl_config::pc_games::{COPY_BUFFER_BYTES, WRITE_PROBE_NAME};
+use zl_saves::Tier;
 
 use super::PcError;
 
@@ -17,6 +18,15 @@ fn is_writable_dir(storage: &Path) -> bool {
         return false;
     }
     fs::remove_dir(&probe).is_ok()
+}
+
+/// Whether `storage` can only be written with privileges: it is inside `Android/data` or
+/// `Android/obb` (the rule of the saves, [`Tier`]) and the core cannot write there itself (as it
+/// can on Android 10 and before with all-files access). A folder that cannot be written outside
+/// those places is just unreachable.
+pub(crate) fn needs_privileged(storage: &Path) -> bool {
+    Tier::of(&storage.to_string_lossy()) == Tier::Restricted
+        && !(storage.is_dir() && is_writable_dir(storage))
 }
 
 /// Whether `folder` is an immediate sub-folder of `storage` (symbolic links resolved).

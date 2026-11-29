@@ -107,6 +107,7 @@ impl World {
         match self.svc.add_pc_game(request, &NoProgress)? {
             PcAddOutcome::Added { game_id } => Ok(game_id),
             PcAddOutcome::Refused { error } => Err(format!("refused: {}", error.code()).into()),
+            PcAddOutcome::NeedsPlacement { .. } => Err("needs a placement".into()),
         }
     }
 
@@ -115,6 +116,7 @@ impl World {
         match self.svc.add_pc_game(request, &NoProgress)? {
             PcAddOutcome::Refused { error } => Ok(error),
             PcAddOutcome::Added { .. } => Err("a game was added".into()),
+            PcAddOutcome::NeedsPlacement { .. } => Err("needs a placement".into()),
         }
     }
 

@@ -5,13 +5,16 @@
 //! client, put the folder where the client scans for games (`storage`), give the game its id for
 //! the clients that have one (`client_id`), write the game file
 //! `windows/<Title>.localgameid` and rescan (`add`). The result is always structured: the new
-//! game's id or a [`PcError`] code the app translates. The settings of the pipeline (default
+//! game's id or a [`PcError`] code the app translates. A storage folder inside `Android/data`
+//! that only Shizuku can write is the one exception: the core answers with a plan
+//! (`PcPlacement`) that the app carries out and `finish_pc_placement` completes. The settings of the pipeline (default
 //! client, the storage folder of each client, copy instead of move) are in `settings`.
 
 mod add;
 mod client_id;
 mod examine;
 mod pe;
+mod placement;
 mod settings;
 mod shortcut;
 mod storage;
@@ -21,6 +24,7 @@ use std::path::PathBuf;
 pub use add::{PcAddOutcome, PcGameRequest};
 pub use examine::{examine_folder, title_of_folder, FolderExam, PcExecutable};
 pub use pe::{Machine, PeInfo};
+pub use placement::PcPlacement;
 pub use settings::PcClient;
 
 /// Why a PC game was not added. Each one has a stable code ([`PcError::code`]).

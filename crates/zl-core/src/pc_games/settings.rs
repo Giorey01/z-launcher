@@ -35,6 +35,12 @@ pub struct PcClient {
     pub storage_hint: Option<String>,
     /// Whether the user has to copy the id of the game from the client (GameHub Lite).
     pub needs_client_id: bool,
+    /// Where the client keeps its games storage by default on a volume, relative to the
+    /// volume's root; the app offers it for each removable volume.
+    pub default_storage: Option<String>,
+    /// Whether the storage folder the user set is inside `Android/data` or `Android/obb`, where
+    /// adding a game needs Shizuku (`docs/spec/pc-games.md` §3.6).
+    pub storage_restricted: bool,
 }
 
 /// The settings key of the default container of `client`.
@@ -56,6 +62,24 @@ impl Service {
         }
     }
 
+    /// The folders `client` keeps its games in by default on each of `volumes` (roots of
+    /// removable volumes, as the app lists them), in the same order; empty when the client has no
+    /// default (the data's `pc_import.default_storage`) or is unknown.
+    pub fn pc_default_storages(&self, client: &str, volumes: &[String]) -> Vec<String> {
+        let Some(relative) = self
+            .pc_import_of(client)
+            .and_then(|i| i.default_storage.as_deref())
+        else {
+            return Vec::new();
+        };
+        volumes
+            .iter()
+            .map(|v| v.trim_end_matches('/'))
+            .filter(|v| v.starts_with('/'))
+            .map(|v| format!("{v}/{relative}"))
+            .collect()
+    }
+
     /// The PC clients that are installed (`packages` are the launcher activities on the device)
     /// and have an import strategy, in the order of the data, with their storage folder.
     pub fn pc_clients(&self, packages: &[String]) -> Result<Vec<PcClient>, CoreError> {
@@ -67,18 +91,23 @@ impl Service {
             };
             let found = installed.iter().find(|i| i.emulator == emu.id);
             if let Some(package) = found.and_then(|i| i.packages.first()) {
+                let storage = self.pc_storage(&emu.id)?;
                 out.push(PcClient {
                     id: emu.id.clone(),
                     name: emu.name.clone(),
                     package: package.clone(),
                     strategy: import.strategy,
-                    storage: self.pc_storage(&emu.id)?,
+                    storage_restricted: storage
+                        .as_deref()
+                        .is_some_and(|p| self.pc_path_restricted(p)),
+                    storage,
                     needs_container: import.strategy.needs_container(),
                     container: self.pc_container(&emu.id)?,
                     drives: import.drives.clone(),
                     storage_hint: (import.strategy == PcStrategy::ScannedFolderWithId)
                         .then(|| GAMENATIVE_STORAGE_HINT.to_string()),
                     needs_client_id: import.strategy == PcStrategy::ManualId,
+                    default_storage: import.default_storage.clone(),
                 });
             }
         }

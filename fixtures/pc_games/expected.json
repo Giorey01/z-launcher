@@ -71,6 +71,38 @@
     "file": "Old Game.desktop",
     "windows": "D:\\Old Game (v1.0)\\bin\\Old.exe"
   },
+  "placement": {
+    "_doc": "Storage folders only Shizuku can write (docs/spec/pc-games.md §3.6). `restricted`: path -> whether it is inside Android/data or Android/obb (two consecutive segments, any case; the rule of the saves). `default_storage`: the folders DroidDeck keeps its games in by default on each removable volume (a trailing slash on the volume is ignored; a client without a default gets none). `plan`: adding `folder` for DroidDeck with the storage folder `{volume}/<storage_rel>` (a place that does not exist, so the core cannot write it) answers with a plan instead of moving anything; `{target}` stands for `<storage>/<folder name>`; after the app has placed the folder, finishing the plan writes the game file with `lines`.",
+    "restricted": [
+      { "path": "/storage/ABCD-1234/Android/data/com.droiddeck.launcher/files/steam", "restricted": true },
+      { "path": "/storage/emulated/0/Android/obb/com.example.game", "restricted": true },
+      { "path": "/storage/emulated/0/android/DATA/x", "restricted": true },
+      { "path": "/storage/emulated/0/Android/data", "restricted": true },
+      { "path": "/storage/emulated/0/Android", "restricted": false },
+      { "path": "/storage/emulated/0/Android/media/com.example", "restricted": false },
+      { "path": "/storage/emulated/0/Games/Android/Games/data", "restricted": false },
+      { "path": "/storage/emulated/0/Data/Android", "restricted": false },
+      { "path": "/storage/ABCD-1234/PC Games", "restricted": false }
+    ],
+    "default_storage": {
+      "client": "droiddeck",
+      "volumes": ["/storage/ABCD-1234", "/storage/1234-ABCD/"],
+      "paths": [
+        "/storage/ABCD-1234/Android/data/com.droiddeck.launcher/files/steam",
+        "/storage/1234-ABCD/Android/data/com.droiddeck.launcher/files/steam"
+      ],
+      "without_default": "gamenative"
+    },
+    "plan": {
+      "volume": "/zl-test-volume",
+      "storage_rel": "Android/data/com.droiddeck.launcher/files/steam",
+      "folder": "single/Super_Meat_Boy",
+      "title": "Super Meat Boy",
+      "exe_relative": "Game.exe",
+      "game_file": "Super Meat Boy.localgameid",
+      "lines": ["[exe] {target}/Game.exe", "[pc_client] droiddeck"]
+    }
+  },
   "client_ids": {
     "_doc": "Clients that give a game an id (docs/spec/pc-games.md §3.4 and §3.5). `gamenative` (scanned_folder_with_id): the folder goes into the client's storage folder as `<storage>/<folder name>`, the id is written to `.gamenative` as {\"appId\": N} and to the game file as `localgameid`; `{id}` stands for N and `{storage}` for the storage folder. `pc_exe_rel` is always written (the client's own exe filter is narrower than ours) and the launch always carries `container_config`; `several_exes` is a folder with two exes, where the one chosen is the one named. `gamehub` (manual_id): nothing is placed; without `client_id` the add is refused with `needs_client_id` and the exe the user must pick in the client (`exe_in_folder`), with a bad one with `bad_client_id`; the id given is written trimmed.",
     "gamenative": {

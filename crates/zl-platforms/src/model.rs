@@ -305,6 +305,12 @@ pub struct PcImport {
     /// game can live in. The Windows path of an exe is computed from them at launch.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub drives: Vec<PcDrive>,
+    /// Where the client keeps its games storage by default on a volume, relative to the volume's
+    /// root (`Android/data/com.droiddeck.launcher/files/steam`), for the strategies that use a
+    /// storage folder: the app offers it for each removable volume. Inside `Android/data` the
+    /// folder can only be written through Shizuku (`docs/spec/pc-games.md` §3.6).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_storage: Option<String>,
 }
 
 /// An emulator with its packages, profiles and (for RetroArch) cores.

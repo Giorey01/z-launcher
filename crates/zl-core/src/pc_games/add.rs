@@ -13,8 +13,9 @@ use zl_platforms::{
 
 use super::client_id::{ensure_app_id, validate_client_id};
 use super::examine::{examine_folder, executable_at, title_of_folder, PcExecutable};
+use super::placement::PcPlacement;
 use super::shortcut::write_shortcut;
-use super::storage::{place_in_storage, planned_folder};
+use super::storage::{needs_privileged, place_in_storage, planned_folder};
 use super::PcError;
 use crate::app_games::{file_stem, free_path};
 use crate::error::CoreError;
@@ -54,12 +55,22 @@ pub enum PcAddOutcome {
         /// The reason.
         error: PcError,
     },
+    /// The client's storage folder is inside `Android/data` and the core cannot write there:
+    /// nothing was moved or written. The app places the folder with its privileged service and
+    /// calls [`Service::finish_pc_placement`] with this plan (`docs/spec/pc-games.md` §3.6).
+    NeedsPlacement {
+        /// What to place and where.
+        placement: PcPlacement,
+    },
 }
 
-/// A failure inside the pipeline: a refusal the user can act on, or a failure of the core.
-enum Failure {
+/// A failure inside the pipeline: a refusal the user can act on, a plan only the app can carry
+/// out, or a failure of the core.
+pub(super) enum Failure {
     /// A coded refusal.
     Refused(PcError),
+    /// The folder has to be placed by the app (a restricted storage folder).
+    Placement(Box<PcPlacement>),
     /// Something broke (database, file system).
     Core(CoreError),
 }
@@ -109,18 +120,18 @@ struct Target {
 
 /// The lines of the game file besides `exe`: the client's id of the game before it, the client
 /// and, when it has them, its container, shortcut and the exe to run after it.
-struct Extras<'a> {
+pub(super) struct Extras<'a> {
     /// The id the client knows the game by (`localgameid`).
-    game_id: Option<&'a str>,
+    pub(super) game_id: Option<&'a str>,
     /// The client (`pc_client`).
-    client: &'a str,
+    pub(super) client: &'a str,
     /// The exe relative to the game folder (`pc_exe_rel`), when the client must be told which
     /// one of several to run.
-    exe_rel: Option<&'a str>,
+    pub(super) exe_rel: Option<&'a str>,
     /// The container (`pc_container`).
-    container: Option<i64>,
+    pub(super) container: Option<i64>,
     /// The `.desktop` shortcut (`pc_shortcut`).
-    shortcut: Option<&'a Path>,
+    pub(super) shortcut: Option<&'a Path>,
 }
 
 /// The text of the game file: the client's id of the game (when it has one), where the exe is,
@@ -167,6 +178,32 @@ fn planned_exe_on_drives(
     Ok(planned)
 }
 
+/// The plan the app carries out for a storage folder only Shizuku can write: the folder goes to
+/// `<storage>/<its name>`. Clients that need more than the folder (an id file, a shortcut) are
+/// refused with `storage_unreachable` instead.
+fn privileged_plan(
+    target: &Target,
+    folder: &Path,
+    exe: &PcExecutable,
+    title: &str,
+    copy_instead: bool,
+) -> Failure {
+    let (Some(storage), Some(name)) = (target.storage.as_ref(), folder.file_name()) else {
+        return PcError::MoveFailed.into();
+    };
+    if target.strategy != PcStrategy::ScannedFolder {
+        return PcError::StorageUnreachable.into();
+    }
+    Failure::Placement(Box::new(PcPlacement {
+        client: target.client.clone(),
+        title: title.to_string(),
+        source: folder.to_path_buf(),
+        target: storage.join(name),
+        exe_relative: exe.relative.clone(),
+        copy_instead,
+    }))
+}
+
 /// The id of the client the user read in it, for `manual_id` clients (`None` for the others):
 /// `NeedsClientId` (with the exe to pick in the client) when the request has none, `BadClientId`
 /// when it is not an id.
@@ -199,6 +236,9 @@ impl Service {
         match self.add_pc_game_inner(request, progress) {
             Ok(game_id) => Ok(PcAddOutcome::Added { game_id }),
             Err(Failure::Refused(error)) => Ok(PcAddOutcome::Refused { error }),
+            Err(Failure::Placement(placement)) => Ok(PcAddOutcome::NeedsPlacement {
+                placement: *placement,
+            }),
             Err(Failure::Core(e)) => Err(e),
         }
     }
@@ -269,7 +309,7 @@ impl Service {
     }
 
     /// The game already in the library that runs `exe`, if any.
-    fn pc_game_with_exe(&self, exe: &Path) -> Result<Option<i64>, CoreError> {
+    pub(super) fn pc_game_with_exe(&self, exe: &Path) -> Result<Option<i64>, CoreError> {
         let wanted = exe.to_string_lossy();
         let games = self.listed_games(Some(WINDOWS_FOLDER))?;
         let db = self.db();
@@ -314,7 +354,7 @@ impl Service {
         }
         let mut game_id = manual_client_id(&target, request, &exe)?;
         let exe_rel = self.exe_to_tell(&target, &exe);
-        let placed = self.place_game(&target, &folder, &exe, &planned)?;
+        let placed = self.place_game(&target, &folder, &exe, &planned, &title)?;
         if target.strategy == PcStrategy::ScannedFolderWithId {
             game_id = Some(self.assign_app_id(&target, &folder)?);
         }
@@ -366,18 +406,25 @@ impl Service {
 
     /// Puts the folder where the client finds it (nothing to do when the exe is already at its
     /// planned place) and returns the exe's final path.
+    ///
+    /// A storage folder only Shizuku can write becomes a [`Failure::Placement`] for the app
+    /// (`ScannedFolder` clients only: the others need files written next to the game).
     fn place_game(
         &self,
         target: &Target,
         folder: &Path,
         exe: &PcExecutable,
         planned: &Path,
+        title: &str,
     ) -> Result<PathBuf, Failure> {
         let must_place = target.strategy.uses_storage_folder() || planned != exe.path;
         let Some(storage) = target.storage.as_ref().filter(|_| must_place) else {
             return Ok(exe.path.clone());
         };
         let copy = self.pc_copy_instead_of_move()?;
+        if needs_privileged(storage) {
+            return Err(privileged_plan(target, folder, exe, title, copy));
+        }
         Ok(place_in_storage(folder, storage, copy)?.join(&exe.relative))
     }
 
@@ -407,7 +454,7 @@ impl Service {
 
     /// Writes `windows/<stem>.localgameid` in the first games folder, rescans and returns the
     /// game's id.
-    fn write_game_file(
+    pub(super) fn write_game_file(
         &self,
         root: &Path,
         stem: &str,

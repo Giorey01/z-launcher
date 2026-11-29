@@ -106,7 +106,7 @@ pub use orchestrator::{MetaReport, MetaTrigger, SourceReport, SourceStatus};
 pub use overlay::OverlayChoice;
 pub use pc_games::{
     examine_folder, title_of_folder, FolderExam, Machine, PcAddOutcome, PcClient, PcError,
-    PcExecutable, PcGameRequest, PeInfo,
+    PcExecutable, PcGameRequest, PcPlacement, PeInfo,
 };
 pub use platform_root::PlatformRoot;
 pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};

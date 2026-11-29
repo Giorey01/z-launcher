@@ -223,12 +223,20 @@ fn the_pc_profiles_are_not_candidates_for_other_games() -> Res {
 
 /// The validation code of the data after `change` edited WinNative's `pc_import`.
 fn code_after(change: impl Fn(&mut Value)) -> Result<Option<&'static str>, Box<dyn Error>> {
+    code_after_of("winnative", change)
+}
+
+/// The validation code of the data after `change` edited the `pc_import` of the emulator `id`.
+fn code_after_of(
+    id: &str,
+    change: impl Fn(&mut Value),
+) -> Result<Option<&'static str>, Box<dyn Error>> {
     let mut data: Value = serde_json::from_str(EMULATORS)?;
     let emulators = data["emulators"].as_array_mut().ok_or("emulators")?;
     let winnative = emulators
         .iter_mut()
-        .find(|e| e["id"] == "winnative")
-        .ok_or("winnative")?;
+        .find(|e| e["id"] == id)
+        .ok_or("emulator")?;
     change(&mut winnative["pc_import"]);
     Ok(match PlatformDb::from_json(PLATFORMS, &data.to_string()) {
         Err(DbError::Invalid { code, .. }) => Some(code),
@@ -363,5 +371,29 @@ fn the_id_clients_are_in_the_data() -> Res {
             .err(),
         Some(LaunchError::MissingTag("pc_exe_rel".into()))
     );
+    Ok(())
+}
+
+/// The default storage folder of a client: shipped for DroidDeck, and only a relative path of a
+/// client that has a storage folder (WinNative, a drive client, has none).
+#[test]
+fn default_storage_is_a_relative_path_of_a_storage_client() -> Res {
+    let data: Value = serde_json::from_str(EMULATORS)?;
+    let droiddeck = data["emulators"]
+        .as_array()
+        .and_then(|a| a.iter().find(|e| e["id"] == "droiddeck"))
+        .ok_or("droiddeck")?;
+    assert_eq!(
+        droiddeck["pc_import"]["default_storage"],
+        "Android/data/com.droiddeck.launcher/files/steam"
+    );
+    for bad in ["/abs/path", "", "a//b", "a/../b", "a/./b", "a/"] {
+        let code = code_after_of("droiddeck", |i| i["default_storage"] = bad.into())?;
+        assert_eq!(code, Some("bad_pc_default_storage"), "{bad:?}");
+    }
+    let drive_client = code_after(|i| i["default_storage"] = "Games".into())?;
+    assert_eq!(drive_client, Some("bad_pc_default_storage"));
+    let fine = code_after_of("droiddeck", |i| i["default_storage"] = "Games/PC".into())?;
+    assert_eq!(fine, None);
     Ok(())
 }

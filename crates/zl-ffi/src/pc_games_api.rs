@@ -86,6 +86,53 @@ impl From<PcGameRequest> for core::PcGameRequest {
     }
 }
 
+/// What the app does with its privileged file service before a game can be written down: put
+/// the folder `source` at `target` (inside `Android/data`). Nothing was moved when the core made
+/// it; the app hands it back unchanged to `finish_pc_placement`.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct PcPlacement {
+    /// The client (emulator id).
+    pub client: String,
+    /// The title of the game.
+    pub title: String,
+    /// The game folder to place (absolute path, readable by the app).
+    pub source: String,
+    /// Where it goes (absolute path, inside `Android/data` or `Android/obb`, not existing).
+    pub target: String,
+    /// The exe inside the folder, relative, with `/`.
+    pub exe_relative: String,
+    /// Keep the source (copy) instead of removing it after the copy (move).
+    pub copy_instead: bool,
+}
+
+impl From<core::PcPlacement> for PcPlacement {
+    /// Paths as text.
+    fn from(p: core::PcPlacement) -> Self {
+        PcPlacement {
+            client: p.client,
+            title: p.title,
+            source: p.source.to_string_lossy().into_owned(),
+            target: p.target.to_string_lossy().into_owned(),
+            exe_relative: p.exe_relative,
+            copy_instead: p.copy_instead,
+        }
+    }
+}
+
+impl From<PcPlacement> for core::PcPlacement {
+    /// Paths from text.
+    fn from(p: PcPlacement) -> Self {
+        core::PcPlacement {
+            client: p.client,
+            title: p.title,
+            source: p.source.into(),
+            target: p.target.into(),
+            exe_relative: p.exe_relative,
+            copy_instead: p.copy_instead,
+        }
+    }
+}
+
 /// The result of adding a game.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
 pub enum PcAddResult {
@@ -99,7 +146,8 @@ pub enum PcAddResult {
         /// `no_executable`, `ambiguous_executable`, `not_pe`, `client_missing`,
         /// `client_unsupported`, `storage_not_set`, `storage_unreachable`, `move_failed`,
         /// `already_added`, `no_container`, `outside_drives`, `needs_client_id` or
-        /// `bad_client_id`.
+        /// `bad_client_id` (the app adds `shizuku_not_installed`, `shizuku_not_running` and
+        /// `shizuku_no_permission` when it cannot carry out a `NeedsPlacement`).
         code: String,
         /// For `ambiguous_executable`: what to choose from.
         candidates: Vec<PcExecutable>,
@@ -108,6 +156,12 @@ pub enum PcAddResult {
         /// For `needs_client_id`: the exe (absolute path) to pick in the client.
         exe: Option<String>,
     },
+    /// Nothing was moved or written yet: the client's storage folder is inside `Android/data`.
+    /// The app places the folder with its privileged service and calls `finish_pc_placement`.
+    NeedsPlacement {
+        /// What to place and where.
+        placement: PcPlacement,
+    },
 }
 
 impl From<core::PcAddOutcome> for PcAddResult {
@@ -115,6 +169,9 @@ impl From<core::PcAddOutcome> for PcAddResult {
     fn from(o: core::PcAddOutcome) -> Self {
         match o {
             core::PcAddOutcome::Added { game_id } => PcAddResult::Added { game_id },
+            core::PcAddOutcome::NeedsPlacement { placement } => PcAddResult::NeedsPlacement {
+                placement: placement.into(),
+            },
             core::PcAddOutcome::Refused { error } => {
                 let code = error.code().to_string();
                 let (candidates, game_id, exe) = match error {
@@ -173,6 +230,13 @@ pub struct PcClient {
     pub storage_hint: Option<String>,
     /// Whether the user has to copy the id of each game from the client (`manual_id`).
     pub needs_client_id: bool,
+    /// Where the client keeps its games storage by default on a volume, relative to the
+    /// volume's root (`Android/data/com.droiddeck.launcher/files/steam`); see
+    /// `pc_default_storages`.
+    pub default_storage: Option<String>,
+    /// Whether the storage folder the user set is inside `Android/data` or `Android/obb`, where
+    /// adding a game needs Shizuku.
+    pub storage_restricted: bool,
 }
 
 impl From<core::PcClient> for PcClient {
@@ -196,6 +260,8 @@ impl From<core::PcClient> for PcClient {
                 .collect(),
             storage_hint: c.storage_hint,
             needs_client_id: c.needs_client_id,
+            default_storage: c.default_storage,
+            storage_restricted: c.storage_restricted,
         }
     }
 }
@@ -236,6 +302,27 @@ impl Core {
             .service()
             .add_pc_game(&request.into(), &Bridge(listener))?;
         Ok(outcome.into())
+    }
+
+    /// Finishes an add answered with `PcAddResult::NeedsPlacement`, once the app has put the
+    /// folder at `placement.target`: writes the game file and rescans. The plan is checked
+    /// against the settings again; one that does not match is `InvalidInput`. Blocks (it
+    /// rescans): call it off the main thread.
+    pub fn finish_pc_placement(
+        &self,
+        placement: PcPlacement,
+        listener: Arc<dyn ScanListener>,
+    ) -> Res<PcAddResult> {
+        let outcome = self
+            .service()
+            .finish_pc_placement(&placement.into(), &Bridge(listener))?;
+        Ok(outcome.into())
+    }
+
+    /// The folders `client` keeps its games in by default on each of `volumes` (roots of the
+    /// removable volumes), in the same order; empty when the client has no default.
+    pub fn pc_default_storages(&self, client: String, volumes: Vec<String>) -> Vec<String> {
+        self.service().pc_default_storages(&client, &volumes)
     }
 
     /// The installed clients that have a PC import strategy, with their storage folder.

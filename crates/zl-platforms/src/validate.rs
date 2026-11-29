@@ -153,7 +153,8 @@ fn validate_emulator(emu: &crate::model::Emulator, ids: &HashSet<&str>) -> Resul
 
 /// Checks the `pc_import` of an emulator: its profile exists and launches `windows`, the drives
 /// exist exactly for the strategies that use them (upper case letter `A`-`Z`, unique, absolute
-/// root without trailing slash), and `{pc_winpath}` is only used by a client that has drives.
+/// root without trailing slash), `{pc_winpath}` is only used by a client that has drives, and a
+/// default storage folder is a relative path of a client that has a storage folder.
 fn validate_pc_import(emu: &crate::model::Emulator) -> Result<(), DbError> {
     let uses_winpath = emu
         .profiles
@@ -190,6 +191,14 @@ fn validate_pc_import(emu: &crate::model::Emulator) -> Result<(), DbError> {
     }
     if uses_winpath && import.drives.is_empty() {
         return Err(bad("pc_winpath_without_drives"));
+    }
+    if let Some(rel) = &import.default_storage {
+        let relative = rel
+            .split('/')
+            .all(|s| !s.is_empty() && s != "." && s != "..");
+        if !import.strategy.uses_storage_folder() || !relative {
+            return Err(bad("bad_pc_default_storage"));
+        }
     }
     Ok(())
 }
