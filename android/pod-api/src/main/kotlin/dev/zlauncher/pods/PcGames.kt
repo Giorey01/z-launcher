@@ -38,16 +38,28 @@ sealed interface PcGameAddResult {
 
     /**
      * Nothing was added. [code] is one of [PcGameCodes] (a launcher newer than the Pod may add more: treat an unknown
-     * code as a failure). [candidates] is filled for `ambiguous_executable`, [gameId] for `already_added`.
+     * code as a failure). [candidates] is filled for `ambiguous_executable`, [gameId] for `already_added`, [exe] for
+     * `needs_client_id`.
+     *
+     * Compatibility: [exe] was added after the first API 5 as a fourth constructor parameter. A Pod only reads this class,
+     * and `getCode`, `getCandidates`, `getGameId`, `component1..3` are unchanged, so a Pod compiled before keeps working;
+     * the three-parameter constructor is kept for code that builds one (tests). `copy` and `componentN` are not for Pods.
      */
     data class Refused(
         val code: String,
         val candidates: List<PcGameCandidate> = emptyList(),
         val gameId: Long? = null,
-    ) : PcGameAddResult
+        val exe: String? = null,
+    ) : PcGameAddResult {
+        /** The constructor of the first API 5, without [exe]. */
+        constructor(code: String, candidates: List<PcGameCandidate>, gameId: Long?) : this(code, candidates, gameId, null)
+    }
 }
 
-/** The refusal codes of [PodHost.addPcGame]: the core's (`docs/spec/pc-games.md` §6) and two of the host; `NO_CONTAINER` and `OUTSIDE_DRIVES` were added in API 5 after its first release (additive). */
+/**
+ * The refusal codes of [PodHost.addPcGame]: the core's (`docs/spec/pc-games.md` §6) and two of the host; `NO_CONTAINER`,
+ * `OUTSIDE_DRIVES`, `NEEDS_CLIENT_ID` and `BAD_CLIENT_ID` were added in API 5 after its first release (additive).
+ */
 object PcGameCodes {
     /** No exe that can be the game in the folder. */
     const val NO_EXECUTABLE: String = "no_executable"
@@ -87,6 +99,16 @@ object PcGameCodes {
      * under one to move it to.
      */
     const val OUTSIDE_DRIVES: String = "outside_drives"
+
+    /**
+     * The client gives each game an id the user can only read in the client (GameHub Lite) and the call had none; nothing
+     * was added. [PcGameAddResult.Refused.exe] is the exe the user has to pick in the client; call
+     * [PodHost.addPcGame] with the overload that takes the id once the user has it.
+     */
+    const val NEEDS_CLIENT_ID: String = "needs_client_id"
+
+    /** The id of the client passed to [PodHost.addPcGame] is empty, has a blank in it or is too long. */
+    const val BAD_CLIENT_ID: String = "bad_client_id"
 
     /** Host: the Pod did not declare [PERMISSION_PC_GAMES_ADD] in its manifest. */
     const val PERMISSION_DENIED: String = "permission_denied"

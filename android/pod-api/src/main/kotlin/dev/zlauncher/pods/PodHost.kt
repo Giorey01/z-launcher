@@ -179,4 +179,13 @@ interface PodHost {
      * `pc_games.add` (API 5).
      */
     suspend fun addPcGame(request: PcGameAddRequest): PcGameAddResult
+
+    /**
+     * [addPcGame] with the id the client gave the game, for a client whose ids the user can only read in the client
+     * (GameHub Lite): ask first without it, and on [PcGameCodes.NEEDS_CLIENT_ID] tell the user to add
+     * [PcGameAddResult.Refused.exe] in the client and copy the id it shows, then call this. A client that gives ids
+     * itself ignores [clientId]. A separate overload, not a field of [PcGameAddRequest], so Pods compiled against the
+     * first API 5 keep working unchanged. Requires permission `pc_games.add` (API 5).
+     */
+    suspend fun addPcGame(request: PcGameAddRequest, clientId: String?): PcGameAddResult
 }

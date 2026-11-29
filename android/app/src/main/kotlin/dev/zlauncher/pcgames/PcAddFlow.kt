@@ -70,6 +70,27 @@ sealed interface PcStep {
         val editingContainer: Boolean = false,
     ) : PcStep
 
+    /**
+     * The client gives each game an id the user reads in it (GameHub Lite): nothing was placed; the screen says what to do
+     * in the client and takes the id the user copies from there.
+     */
+    data class NeedsId(
+        /** The form to go back to. */
+        val form: Confirm,
+        /** The exe the user has to pick in the client (absolute path), as the core named it. */
+        val exe: String,
+        /** The client's name. */
+        val clientName: String,
+        /** The package to open to reach the client. */
+        val clientPackage: String,
+        /** The id typed or pasted so far. */
+        val clientId: String = "",
+        /** The id is being typed. */
+        val editing: Boolean = false,
+        /** The core did not accept the last id (`bad_client_id`). */
+        val bad: Boolean = false,
+    ) : PcStep
+
     /** The core is copying or registering the game. */
     data class Working(
         /** Files the rescan looked at so far. */
@@ -226,22 +247,44 @@ class PcAddFlow(private val app: AppViewModel) {
     /** Adds the game: copies or moves the folder, registers it, writes its file and rescans. */
     fun confirm() {
         val form = step as? PcStep.Confirm ?: return
+        add(form, null)
+    }
+
+    /** The "add" of the screen that took the client's id: asks the core again with it. */
+    fun submitClientId() {
+        val ask = step as? PcStep.NeedsId ?: return
+        add(ask.form, ask)
+    }
+
+    /** Opens or closes the typing of the client's id. */
+    fun editClientId(on: Boolean) {
+        (step as? PcStep.NeedsId)?.let { step = it.copy(editing = on) }
+    }
+
+    /** The id typed or pasted (blanks are not part of an id). */
+    fun setClientId(id: String) {
+        (step as? PcStep.NeedsId)?.let { step = it.copy(clientId = id, editing = false, bad = false) }
+    }
+
+    /** Calls the core for [form]; [ask] is the screen of the client's id when this is its second call. */
+    private fun add(form: PcStep.Confirm, ask: PcStep.NeedsId?) {
         step = PcStep.Working()
         val listener = object : ScanListener {
             override fun onEvent(event: ScanEvent) {
                 if (event is ScanEvent.FilesSeen) step = PcStep.Working(event.count.toLong())
             }
         }
-        val request = PcGameRequest(form.folder, form.exe, form.title.takeIf { it.isNotBlank() }, form.client, form.container)
+        val title = form.title.takeIf { it.isNotBlank() }
+        val request = PcGameRequest(form.folder, form.exe, title, form.client, form.container, ask?.clientId)
         app.viewModelScope.launch {
             try {
                 when (val result = app.zl.core.addPcGame(request, listener)) {
                     is PcAddResult.Added -> added(form.title)
-                    is PcAddResult.Refused -> answerRefusal(result, form)
+                    is PcAddResult.Refused -> answerRefusal(result, form, ask)
                 }
             } catch (e: CoreException) {
                 app.message = e.toMessage()
-                step = form
+                step = ask ?: form
             }
         }
     }
@@ -253,12 +296,19 @@ class PcAddFlow(private val app: AppViewModel) {
         app.refresh()
     }
 
-    /** A refusal that carries candidates goes back to the choice; any other one shows its dialog. */
-    private fun answerRefusal(result: PcAddResult.Refused, form: PcStep.Confirm) {
-        if (result.code == "ambiguous_executable" && result.candidates.isNotEmpty()) {
-            step = PcStep.Choose(form.folder, form.title, result.candidates)
-        } else {
-            refuse(result.code, result.gameId, form)
+    /**
+     * A refusal that carries candidates goes back to the choice, the client's id has its own screen (the same one again, with
+     * the id marked as not accepted, when [ask] was it); any other one shows its dialog.
+     */
+    private fun answerRefusal(result: PcAddResult.Refused, form: PcStep.Confirm, ask: PcStep.NeedsId?) {
+        val client = form.clients.firstOrNull { it.id == form.client }
+        when {
+            result.code == "ambiguous_executable" && result.candidates.isNotEmpty() ->
+                step = PcStep.Choose(form.folder, form.title, result.candidates)
+            result.code == "needs_client_id" && client != null ->
+                step = PcStep.NeedsId(form, result.exe ?: form.exe ?: form.folder, client.name, client.`package`)
+            result.code == "bad_client_id" && ask != null -> step = ask.copy(bad = true)
+            else -> refuse(result.code, result.gameId, form)
         }
     }
 
@@ -315,15 +365,17 @@ class PcAddFlow(private val app: AppViewModel) {
      */
     fun back(): Boolean = when (val open = step) {
         null -> browseDir?.let { browseDir = parentFolder(it, roots) } != null
-        is PcStep.Confirm -> true.also {
-            step = when {
-                open.typing -> open.copy(typing = false)
-                open.editingContainer -> open.copy(editingContainer = false)
-                else -> null
-            }
-        }
+        is PcStep.Confirm -> true.also { step = closeOnForm(open) }
+        is PcStep.NeedsId -> true.also { step = if (open.editing) open.copy(editing = false) else open.form }
         is PcStep.Refused -> true.also { dismissRefusal() }
         is PcStep.Working -> true
         is PcStep.Choose -> true.also { step = null }
+    }
+
+    /** What B closes on the form: the title being typed, the container being typed, else the form itself. */
+    private fun closeOnForm(open: PcStep.Confirm): PcStep? = when {
+        open.typing -> open.copy(typing = false)
+        open.editingContainer -> open.copy(editingContainer = false)
+        else -> null
     }
 }

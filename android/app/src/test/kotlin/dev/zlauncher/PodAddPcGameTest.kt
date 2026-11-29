@@ -122,8 +122,29 @@ class PodAddPcGameTest {
             PcGameCodes.NO_EXECUTABLE, PcGameCodes.AMBIGUOUS_EXECUTABLE, PcGameCodes.NOT_PE, PcGameCodes.CLIENT_MISSING,
             PcGameCodes.CLIENT_UNSUPPORTED, PcGameCodes.STORAGE_NOT_SET, PcGameCodes.STORAGE_UNREACHABLE, PcGameCodes.MOVE_FAILED,
             PcGameCodes.ALREADY_ADDED, PcGameCodes.NO_CONTAINER, PcGameCodes.OUTSIDE_DRIVES,
+            PcGameCodes.NEEDS_CLIENT_ID, PcGameCodes.BAD_CLIENT_ID,
         )
         assertEquals("the app has a text for every code of the core", core, PC_REFUSAL_CODES.toSet())
+    }
+
+    /**
+     * GameHub Lite through the Pod call: without an id the answer is `needs_client_id` with the exe to pick; the overload with
+     * the id adds the game, and the one-argument call is the same as passing no id. The old three-argument `Refused` still builds.
+     */
+    @Test
+    fun clientIdOverloadAsksThenAdds() {
+        val device = Device(setOf(PERMISSION_PC_GAMES_ADD))
+        val folder = device.fixture("single/Super_Meat_Boy")
+        val request = PcGameAddRequest(folder.path, client = "gamehub-lite")
+        val asked = add(device, request) as PcGameAddResult.Refused
+        assertEquals(PcGameCodes.NEEDS_CLIENT_ID, asked.code)
+        assertEquals(File(folder, "Game.exe").path, asked.exe)
+        val bad = runBlocking { device.host.addPcGame(request, "a b") } as PcGameAddResult.Refused
+        assertEquals(PcGameCodes.BAD_CLIENT_ID, bad.code)
+        val added = runBlocking { device.host.addPcGame(request, "abc-1") }
+        assertTrue(added is PcGameAddResult.Added)
+        assertEquals(listOf<String?>(null, "a b", "abc-1"), device.calls.map { it.clientId })
+        assertEquals(PcGameAddResult.Refused("x", emptyList(), null), PcGameAddResult.Refused("x"))
     }
 
     /** A failure of the core that is not a refusal is `core_error`, not an exception in the Pod. */
@@ -143,8 +164,9 @@ class PodAddPcGameTest {
     /** The request becomes the core's with the same fields; a blank title is no title. */
     @Test
     fun requestMapsFieldByField() {
-        assertEquals(PcGameRequest("/a", "/a/b.exe", "T", "droiddeck", null), PcGameAddRequest("/a", "/a/b.exe", "T", "droiddeck").toCore())
-        assertEquals(PcGameRequest("/a", null, null, null, null), PcGameAddRequest("/a", title = " \t").toCore())
+        assertEquals(PcGameRequest("/a", "/a/b.exe", "T", "droiddeck", null, null), PcGameAddRequest("/a", "/a/b.exe", "T", "droiddeck").toCore())
+        assertEquals(PcGameRequest("/a", null, null, null, null, null), PcGameAddRequest("/a", title = " \t").toCore())
+        assertEquals(PcGameRequest("/a", null, null, "gamehub-lite", null, "42"), PcGameAddRequest("/a", client = "gamehub-lite").toCore("42"))
     }
 
     /** Pods of API 4 and API 1 still load and the API 5 one declares the new permission, all through the real reader. */

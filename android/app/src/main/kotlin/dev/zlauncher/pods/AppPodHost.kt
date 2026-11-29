@@ -277,9 +277,11 @@ class AppPodHost(
         return app?.zl?.core?.call { it.platformFolder(platformId) }?.path
     }
 
-    override suspend fun addPcGame(request: PcGameAddRequest): PcGameAddResult {
+    override suspend fun addPcGame(request: PcGameAddRequest): PcGameAddResult = addPcGame(request, null)
+
+    override suspend fun addPcGame(request: PcGameAddRequest, clientId: String?): PcGameAddResult {
         val result = if (permissions.contains(PERMISSION_PC_GAMES_ADD)) {
-            runPcAdd(request)
+            runPcAdd(request, clientId)
         } else {
             PcGameAddResult.Refused(PcGameCodes.PERMISSION_DENIED)
         }
@@ -289,8 +291,8 @@ class AppPodHost(
 
     /** The core's answer for [request] in the Pod's types; a failure of the core that is not a refusal is `core_error`. */
     @Suppress("SwallowedException")
-    private suspend fun runPcAdd(request: PcGameAddRequest): PcGameAddResult = try {
-        addPc(request.toCore()).toPod()
+    private suspend fun runPcAdd(request: PcGameAddRequest, clientId: String?): PcGameAddResult = try {
+        addPc(request.toCore(clientId)).toPod()
     } catch (e: CoreException) {
         PcGameAddResult.Refused(PcGameCodes.CORE_ERROR)
     }

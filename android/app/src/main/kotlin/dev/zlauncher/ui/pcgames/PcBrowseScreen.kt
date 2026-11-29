@@ -84,6 +84,7 @@ fun PcBrowseScreen(app: AppViewModel, screen: Screen.PcBrowse) {
             null -> BrowserBody(app, screen.purpose, roots)
             is PcStep.Choose -> ChooseExe(app, step)
             is PcStep.Confirm -> ConfirmGame(app, step)
+            is PcStep.NeedsId -> NeedsClientId(app, step)
             is PcStep.Working -> Working(step)
             is PcStep.Refused -> {
                 step.form?.let { ConfirmGame(app, it) }

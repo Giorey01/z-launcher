@@ -11,11 +11,13 @@ import dev.zlauncher.pcgames.PcRefusalAction
 import dev.zlauncher.pcgames.pcRefusalAction
 import dev.zlauncher.pcgames.pcRefusalMessage
 import dev.zlauncher.pcgames.pickPcClient
+import dev.zlauncher.ui.pcgames.parseClientId
 import dev.zlauncher.ui.pcgames.parseContainerId
 import java.io.File
 import java.nio.file.Files
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -79,7 +81,7 @@ class PcGamesCoreTest {
 
     /** Asks the core to add [folder] for [client] (the default client when `null`) and returns the refusal, failing on an add. */
     private fun refusal(device: Device, folder: File, client: String?): PcAddResult.Refused =
-        when (val result = device.core.addPcGame(PcGameRequest(folder.path, null, null, client, null), Quiet)) {
+        when (val result = device.core.addPcGame(PcGameRequest(folder.path, null, null, client, null, null), Quiet)) {
             is PcAddResult.Refused -> result
             is PcAddResult.Added -> error("a game was added")
         }
@@ -99,7 +101,7 @@ class PcGamesCoreTest {
             note(refusal(device, File(fixtures, "folders/$case"), "droiddeck"))
         }
         val inPlace = device.copyFixture(fixtures, "single/Super_Meat_Boy", device.storage)
-        val added = device.core.addPcGame(PcGameRequest(inPlace.path, null, null, "droiddeck", null), Quiet)
+        val added = device.core.addPcGame(PcGameRequest(inPlace.path, null, null, "droiddeck", null, null), Quiet)
         val id = (added as PcAddResult.Added).gameId
         note(refusal(device, inPlace, "droiddeck"))
         assertEquals(
@@ -125,6 +127,64 @@ class PcGamesCoreTest {
         assertEquals(PcRefusalAction.NONE, pcRefusalAction("not_pe"))
         assertEquals(PcRefusalAction.OPEN_SETTINGS, pcRefusalAction("no_container"))
         assertEquals(PcRefusalAction.OPEN_SETTINGS, pcRefusalAction("outside_drives"))
+        assertEquals(PcRefusalAction.NONE, pcRefusalAction("needs_client_id"))
+        assertEquals(PcRefusalAction.NONE, pcRefusalAction("bad_client_id"))
+    }
+
+    /** GameNative and GameHub Lite in the client list: strategy, storage hint, the id flag and the package to open. */
+    @Test
+    fun idClientsCarryTheirHintsAndFlags() {
+        val core = Device().core
+        val clients = core.pcClients(listOf("app.gamenative", "gamehub.lite")).associateBy { it.id }
+        val native = clients.getValue("gamenative")
+        assertEquals("scanned_folder_with_id", native.strategy)
+        assertEquals("GameNative/CustomGames", native.storageHint)
+        assertFalse(native.needsClientId)
+        val hub = clients.getValue("gamehub-lite")
+        assertEquals("manual_id", hub.strategy)
+        assertTrue(hub.needsClientId)
+        assertEquals("gamehub.lite", hub.`package`)
+        assertNull(hub.storageHint)
+        assertTrue(runCatching { core.setPcStorage("gamehub-lite", "/x") }.isFailure)
+    }
+
+    /** The two-step GameHub flow through the FFI, with the cases of the fixture: `needs_client_id` with the exe, `bad_client_id`, then the game. */
+    @Test
+    fun gameHubAsksForTheIdThenAdds() {
+        val device = Device()
+        val case = doc.getJSONObject("client_ids").getJSONObject("gamehub")
+        val folder = device.copyFixture(fixtures, case.getString("folder"), File(device.dir, "Download").also { it.mkdirs() })
+        val client = case.getString("client")
+        fun add(clientId: String?) = device.core.addPcGame(PcGameRequest(folder.path, null, null, client, null, clientId), Quiet)
+        val first = add(null) as PcAddResult.Refused
+        assertEquals("needs_client_id", first.code)
+        assertEquals(File(folder, case.getString("exe_in_folder")).path, first.exe)
+        assertNotEquals(R.string.msg_pc_unknown, pcRefusalMessage(first.code).res)
+        val bad = case.getJSONArray("bad_ids")
+        for (i in 0 until bad.length()) assertEquals(bad.getString(i), "bad_client_id", (add(bad.getString(i)) as PcAddResult.Refused).code)
+        assertTrue(File(device.games, "windows").list().isNullOrEmpty())
+        val added = add(case.getString("client_id_typed")) as PcAddResult.Added
+        assertTrue(device.core.games(null).any { it.id == added.gameId })
+        val want = case.getJSONArray("lines").let { lines -> (0 until lines.length()).map { lines.getString(it).replace("{folder}", folder.path) } }
+        assertEquals(want, File(device.games, "windows/${case.getString("game_file")}").readLines())
+    }
+
+    /** GameNative through the FFI: the folder goes to its storage with the id file, and the game file has the fixture's lines. */
+    @Test
+    fun gameNativePlacesTheFolderAndWritesTheId() {
+        val device = Device()
+        val case = doc.getJSONObject("client_ids").getJSONObject("gamenative")
+        val single = case.getJSONObject("single")
+        val storage = File(device.dir, "GameNative/CustomGames").also { it.mkdirs() }
+        device.core.setPcStorage(case.getString("client"), storage.path)
+        val folder = device.copyFixture(fixtures, single.getString("folder"), File(device.dir, "Download").also { it.mkdirs() })
+        val request = PcGameRequest(folder.path, null, null, case.getString("client"), null, null)
+        assertTrue(device.core.addPcGame(request, Quiet) is PcAddResult.Added)
+        val id = JSONObject(File(storage, "Super_Meat_Boy/.gamenative").readText()).getInt("appId")
+        assertTrue(id > 0)
+        val lines = single.getJSONArray("lines")
+        val want = (0 until lines.length()).map { lines.getString(it).replace("{id}", "$id").replace("{storage}", storage.path) }
+        assertEquals(want, File(device.games, "windows/${single.getString("game_file")}").readLines())
     }
 
     /** The clients that run games in containers: their strategy, drives and container, and the container setting round trip. */
@@ -182,6 +242,15 @@ class PcGamesCoreTest {
         assertEquals(123456L, parseContainerId("1234567"))
     }
 
+    /** The id typed or pasted loses its blanks (a copied id often has a newline) and is cut at the core's limit. */
+    @Test
+    fun clientIdsLoseTheirBlanks() {
+        assertEquals("7f3a-91c2", parseClientId(" 7f3a-91c2\n"))
+        assertEquals("ab", parseClientId("a b"))
+        assertEquals("", parseClientId("  "))
+        assertEquals(128, parseClientId("x".repeat(300)).length)
+    }
+
     /** The client list the settings and the add flow read: DroidDeck is offered when installed, and the pick follows the rules. */
     @Test
     fun clientsAndTheDefaultPick() {
@@ -194,7 +263,7 @@ class PcGamesCoreTest {
         assertEquals("droiddeck", pickPcClient(clients, null))
         assertEquals("droiddeck", pickPcClient(clients, "droiddeck"))
         assertNull(pickPcClient(emptyList(), "droiddeck"))
-        val two = listOf("a", "b").map { PcClient(it, it.uppercase(), "scanned_folder", null, false, null, emptyList()) }
+        val two = listOf("a", "b").map { PcClient(it, it.uppercase(), "x.$it", "scanned_folder", null, false, null, emptyList(), null, false) }
         assertNull(pickPcClient(two, null))
         assertNull(pickPcClient(two, "gone"))
         assertEquals("b", pickPcClient(two, "b"))

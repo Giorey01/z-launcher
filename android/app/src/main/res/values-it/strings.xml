@@ -1026,4 +1026,19 @@
     <string name="st_pc_drives">Unità di %1$s</string>
     <string name="st_pc_drives_sub">Il client vede un gioco solo dentro una di queste cartelle.</string>
     <string name="st_pc_storage_drives_sub">Una cartella dentro una delle unità di %1$s. Serve solo quando un gioco non è già in una. Y la toglie.</string>
+    <string name="msg_pc_needs_client_id">Questo client vuole l\'id che dà al gioco. Aggiungi il gioco nel client, copia il suo Local Game ID e incollalo qui.</string>
+    <string name="msg_pc_bad_client_id">Quell\'id non è valido: non deve essere vuoto né contenere spazi.</string>
+    <string name="msg_pc_open_client_failed">Non si è potuto aprire %1$s.</string>
+    <string name="pc_id_title">Prima aggiungi il gioco in %1$s</string>
+    <string name="pc_id_steps">1. Apri %1$s e scegli \"Add windows game\".\n2. Scegli questo file: %2$s (%3$s).\n3. Apri la schermata del gioco e copia il suo \"Local Game ID\".\n4. Torna qui e incolla l\'id.</string>
+    <string name="pc_id_open">Apri %1$s</string>
+    <string name="pc_id_label">Local Game ID</string>
+    <string name="pc_id_unset">Non impostato. A: scrivilo o incollalo</string>
+    <string name="pc_id_paste">Incolla</string>
+    <string name="pc_id_dialog_title">Local Game ID da %1$s</string>
+    <string name="pc_id_dialog_help">L\'id che %1$s mostra nella schermata del gioco. Usa il suo tasto di copia, poi Incolla.</string>
+    <string name="st_pc_storage_scan_sub">Una cartella che %1$s scansiona per i giochi personalizzati. Y la toglie.</string>
+    <string name="st_pc_storage_hint">Di solito %1$s nella memoria dove stanno i tuoi giochi. Il client sposta il gioco nella sua memoria la prima volta che lo avvia.</string>
+    <string name="st_pc_client_id">Giochi di %1$s</string>
+    <string name="st_pc_client_id_sub">Niente da impostare: aggiungi ogni gioco in %1$s e incolli qui l\'id che mostra.</string>
 </resources>

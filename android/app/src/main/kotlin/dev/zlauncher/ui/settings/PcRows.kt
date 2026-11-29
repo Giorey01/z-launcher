@@ -29,7 +29,7 @@ class PcRows(private val app: AppViewModel, private val model: SettingsModel, pr
         } else {
             rows += defaultClientRow(data.pcClients, data.pcDefaultClient)
             for (client in data.pcClients) {
-                rows += storageRow(client)
+                rows += if (client.needsClientId) clientIdRow(client) else storageRow(client)
                 if (client.needsContainer) rows += listOf(containerRow(client), drivesRow(client))
             }
         }
@@ -56,13 +56,22 @@ class PcRows(private val app: AppViewModel, private val model: SettingsModel, pr
     /** The folder [client] keeps its games in: A picks it, Y clears it. */
     private fun storageRow(client: PcClient): SettingRow {
         val where = client.storage ?: s(R.string.st_pc_storage_unset)
-        val note = s(if (client.needsContainer) R.string.st_pc_storage_drives_sub else R.string.st_pc_storage_sub, client.name)
+        val base = s(if (client.needsContainer) R.string.st_pc_storage_drives_sub else R.string.st_pc_storage_sub, client.name)
+        val note = when {
+            client.storageHint != null -> "${s(R.string.st_pc_storage_scan_sub, client.name)}\n${s(R.string.st_pc_storage_hint, client.storageHint!!)}"
+            else -> base
+        }
         return SettingRow(
             "pc_storage:${client.id}", Icons.Rounded.Folder, s(R.string.st_pc_storage, client.name), "$where\n$note", Control.Chevron,
             onSecondary = client.storage?.let { { model.change { core -> core.setPcStorage(client.id, null) } } },
             onActivate = { app.pcAdd.startStorage(client.id, client.name) },
         )
     }
+
+    /** A client whose games are added in the client itself: there is nothing to set, the id is asked for each game. */
+    private fun clientIdRow(client: PcClient) = SettingRow(
+        "pc_client_id:${client.id}", Icons.Rounded.Info, s(R.string.st_pc_client_id, client.name), s(R.string.st_pc_client_id_sub, client.name),
+    )
 
     /** The container [client] runs its games in: A types the number, Y clears it. */
     private fun containerRow(client: PcClient): SettingRow {

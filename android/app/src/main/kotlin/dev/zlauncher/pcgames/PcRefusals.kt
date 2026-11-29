@@ -17,6 +17,8 @@ private val REFUSALS: Map<String, Int> = linkedMapOf(
     "already_added" to R.string.msg_pc_already_added,
     "no_container" to R.string.msg_pc_no_container,
     "outside_drives" to R.string.msg_pc_outside_drives,
+    "needs_client_id" to R.string.msg_pc_needs_client_id,
+    "bad_client_id" to R.string.msg_pc_bad_client_id,
 )
 
 /** Every refusal code the app has a text for. */

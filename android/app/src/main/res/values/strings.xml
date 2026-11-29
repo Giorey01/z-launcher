@@ -1026,4 +1026,19 @@
     <string name="st_pc_drives">Drives of %1$s</string>
     <string name="st_pc_drives_sub">The client sees a game only inside one of these folders.</string>
     <string name="st_pc_storage_drives_sub">A folder inside one of the drives of %1$s. Used only when a game is not in one already. Y clears it.</string>
+    <string name="msg_pc_needs_client_id">This client needs the id it gives the game. Add the game in the client, copy its Local Game ID and paste it here.</string>
+    <string name="msg_pc_bad_client_id">That is not a valid id: it must not be empty or contain spaces.</string>
+    <string name="msg_pc_open_client_failed">Could not open %1$s.</string>
+    <string name="pc_id_title">Add the game in %1$s first</string>
+    <string name="pc_id_steps">1. Open %1$s and choose \"Add windows game\".\n2. Pick this file: %2$s (%3$s).\n3. Open the game\'s detail screen and copy its \"Local Game ID\".\n4. Come back here and paste the id.</string>
+    <string name="pc_id_open">Open %1$s</string>
+    <string name="pc_id_label">Local Game ID</string>
+    <string name="pc_id_unset">Not set. A: type or paste it</string>
+    <string name="pc_id_paste">Paste</string>
+    <string name="pc_id_dialog_title">Local Game ID from %1$s</string>
+    <string name="pc_id_dialog_help">The id %1$s shows on the game\'s detail screen. Use its copy button, then Paste.</string>
+    <string name="st_pc_storage_scan_sub">A folder %1$s scans for custom games. Y clears it.</string>
+    <string name="st_pc_storage_hint">Usually %1$s on the storage that holds your games. The client moves a game to its own storage the first time it starts it.</string>
+    <string name="st_pc_client_id">Games of %1$s</string>
+    <string name="st_pc_client_id_sub">Nothing to set: you add each game in %1$s and paste the id it shows when you add it here.</string>
 </resources>
