@@ -236,3 +236,28 @@ fn store_details_stop_when_offline() -> Res {
     );
     Ok(())
 }
+
+/// The friends need a key; with one, they come sorted with the players first; a private list
+/// is told as such.
+#[test]
+fn friends_come_sorted_or_with_the_problem() -> Res {
+    let dir = tempfile::tempdir()?;
+    let svc = Service::open(dir.path())?;
+    let none = svc.steam_friends(&MockHttpClient::new())?;
+    assert_eq!(none.problem, Some(SteamProblem::NotSet));
+    svc.set_steam_account(Some(KEY), Some("76561197960287930"))?;
+    let all = answers()?;
+    let http = MockHttpClient::new();
+    http.register("GetFriendList", &all["friend_list"].to_string());
+    http.register("GetPlayerSummaries", &all["player_summaries"].to_string());
+    let got = svc.steam_friends(&http)?;
+    assert_eq!(got.problem, None);
+    let names: Vec<&str> = got.friends.iter().map(|f| f.name.as_str()).collect();
+    assert_eq!(names, ["Bea", "Cleo", "Ada"]);
+    let private = MockHttpClient::new();
+    private.register_status("GetFriendList", 401, "");
+    let got = svc.steam_friends(&private)?;
+    assert!(got.friends.is_empty());
+    assert_eq!(got.problem, Some(SteamProblem::PrivateProfile));
+    Ok(())
+}

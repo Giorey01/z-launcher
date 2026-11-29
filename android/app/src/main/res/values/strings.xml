@@ -976,4 +976,16 @@
     <string name="media_source_screenscraper">ScreenScraper</string>
     <string name="media_source_eshop">Nintendo</string>
     <string name="media_source_thumbnails">libretro</string>
+    <!-- Social panel (RF-69) -->
+    <string name="social_title">Steam friends</string>
+    <string name="social_loading">Reading your friends…</string>
+    <string name="social_no_friends">No friends on this Steam account yet.</string>
+    <string name="social_playing">Playing %1$s</string>
+    <string name="social_online">Online</string>
+    <string name="social_offline">Offline</string>
+    <string name="social_busy">Busy</string>
+    <string name="social_away">Away</string>
+    <string name="social_trade">Looking to trade</string>
+    <string name="social_looking">Looking to play</string>
+    <string name="social_private">This profile keeps its friends private. Make the friends list public in the Steam privacy settings.</string>
 </resources>

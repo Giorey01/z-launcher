@@ -976,4 +976,16 @@
     <string name="media_source_screenscraper">ScreenScraper</string>
     <string name="media_source_eshop">Nintendo</string>
     <string name="media_source_thumbnails">libretro</string>
+    <!-- Pannello social (RF-69) -->
+    <string name="social_title">Amici Steam</string>
+    <string name="social_loading">Leggo i tuoi amici…</string>
+    <string name="social_no_friends">Nessun amico su questo account Steam.</string>
+    <string name="social_playing">Gioca a %1$s</string>
+    <string name="social_online">Online</string>
+    <string name="social_offline">Offline</string>
+    <string name="social_busy">Occupato</string>
+    <string name="social_away">Assente</string>
+    <string name="social_trade">Cerca scambi</string>
+    <string name="social_looking">Cerca una partita</string>
+    <string name="social_private">Questo profilo tiene privati gli amici. Rendi pubblico l\'elenco degli amici nelle impostazioni della privacy di Steam.</string>
 </resources>

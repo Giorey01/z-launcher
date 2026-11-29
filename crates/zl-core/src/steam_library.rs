@@ -70,7 +70,7 @@ pub struct SteamImport {
 }
 
 /// The problem a Steam error stands for.
-fn problem_of(e: &SteamError) -> SteamProblem {
+pub(crate) fn problem_of(e: &SteamError) -> SteamProblem {
     match e {
         SteamError::KeyRefused => SteamProblem::KeyRefused,
         SteamError::PrivateProfile => SteamProblem::PrivateProfile,

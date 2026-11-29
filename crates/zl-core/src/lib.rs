@@ -61,6 +61,7 @@ mod sessions;
 mod smart_folders;
 mod sort_order;
 mod steam_details;
+mod steam_friends;
 mod steam_library;
 mod switch_eu;
 mod switch_meta;
@@ -118,6 +119,7 @@ pub use screenscraper::{AccountCheck, ScreenScraperReport, ScreenScraperState, S
 pub use search::FuzzySearch;
 pub use secrets::{MemorySecrets, SecretStore};
 pub use sessions::{PendingSession, SessionEnd};
+pub use steam_friends::SteamFriends;
 pub use steam_library::{SteamAccount, SteamImport, SteamProblem};
 pub use today::{TodayPlay, TodaySession};
 pub use types::{

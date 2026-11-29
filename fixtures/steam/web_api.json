@@ -13,5 +13,23 @@
   "owned_games_private": {"response": {}},
   "owned_games_empty": {"response": {"game_count": 0}},
   "vanity_found": {"response": {"steamid": "76561197960287930", "success": 1}},
-  "vanity_missing": {"response": {"success": 42, "message": "No match"}}
+  "vanity_missing": {"response": {"success": 42, "message": "No match"}},
+  "friend_list": {
+    "friendslist": {
+      "friends": [
+        {"steamid": "76561197960265731", "relationship": "friend", "friend_since": 1500000000},
+        {"steamid": "76561197960265732", "relationship": "friend", "friend_since": 1600000000},
+        {"steamid": "76561197960265733", "relationship": "friend", "friend_since": 1650000000}
+      ]
+    }
+  },
+  "player_summaries": {
+    "response": {
+      "players": [
+        {"steamid": "76561197960265732", "personaname": "Bea", "avatarfull": "https://avatars.steamstatic.com/b_full.jpg", "personastate": 1, "gameextrainfo": "Portal 2", "gameid": "620", "lastlogoff": 1700000100},
+        {"steamid": "76561197960265731", "personaname": "Ada", "avatarfull": "https://avatars.steamstatic.com/a_full.jpg", "personastate": 0, "lastlogoff": 1699990000},
+        {"steamid": "76561197960265733", "personaname": "Cleo", "avatarfull": "", "personastate": 3}
+      ]
+    }
+  }
 }

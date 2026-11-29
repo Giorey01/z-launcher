@@ -2137,6 +2137,7 @@ dependencies = [
  "zl-platforms",
  "zl-saves",
  "zl-sessions",
+ "zl-steam",
  "zl-theme",
 ]
 

@@ -67,7 +67,9 @@ pub use scan::{ScanEvent, ScanIssue, ScanListener, ScanSummary};
 pub use screenscraper_api::{AccountCheck, ScreenScraperState};
 pub use secrets_api::SecretStore;
 pub use sessions_api::{PendingSession, PlayStats, SessionEnd, UsageEvent, UsageKind};
-pub use steam_api::{SteamAccount, SteamImport, SteamProblem};
+pub use steam_api::{
+    SteamAccount, SteamFriend, SteamFriends, SteamImport, SteamPresence, SteamProblem,
+};
 pub use transfer_api::{
     download_file, extract_archive, http_get, http_post, TransferError, TransferListener,
 };

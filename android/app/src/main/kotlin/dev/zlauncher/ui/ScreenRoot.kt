@@ -141,6 +141,7 @@ internal fun OpenOverlay(app: AppViewModel) {
         Overlay.SortMenu -> SortMenu(app)
         Overlay.SelectionMenu -> SelectionMenu(app)
         is Overlay.FolderMenu -> FolderTileMenu(app, menu)
+        Overlay.SocialPanel -> dev.zlauncher.ui.social.SocialPanel(app)
     }
 }
 

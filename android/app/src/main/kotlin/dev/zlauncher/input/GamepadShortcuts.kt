@@ -10,7 +10,8 @@ import dev.zlauncher.nav.isAppFolder
 
 /**
  * The launcher's gamepad shortcuts, for the buttons the focus system does not use: B back, Start the settings
- * (RF-36), Select the Start menu, X search or sort, LB and RB step platforms, tabs of a sheet or of the Pod screen.
+ * (RF-36), Select the Start menu, X search or sort, LB and RB step platforms, tabs of a sheet or of the Pod screen;
+ * on the Home and in the drawer RB opens the quick panel and LB the social panel.
  */
 class GamepadShortcuts(private val app: AppViewModel) {
     /** Handles the launcher shortcut of [keyCode]; `false` when it is not one. */
@@ -43,13 +44,9 @@ class GamepadShortcuts(private val app: AppViewModel) {
         }
     }
 
-    /** Steps platforms when in a folder, tabs in the Pod screen and in a game's sheet; RB opens the status panel where it is free. */
+    /** Steps platforms when in a folder, tabs in the Pod screen and in a game's sheet; RB opens the status panel and LB the social one where they are free. */
     private fun handleBumper(delta: Int): Boolean = when {
-        app.overlay == Overlay.StatusPanel -> {
-            if (delta > 0) closeStatusPanel()
-            true
-        }
-        delta > 0 && canOpenStatusPanel() -> true.also { openStatusPanel() }
+        handlePanels(delta) -> true
         app.top is Screen.Platform && app.overlay == null -> {
             app.stepPlatform(delta)
             true
@@ -66,6 +63,15 @@ class GamepadShortcuts(private val app: AppViewModel) {
         else -> false
     }
 
+    /** RB opens or closes the quick panel and LB the social one; `false` when the bumper is not for a panel here. */
+    private fun handlePanels(delta: Int): Boolean = when {
+        app.overlay == Overlay.StatusPanel -> true.also { if (delta > 0) closeStatusPanel() }
+        app.overlay == Overlay.SocialPanel -> true.also { if (delta < 0) closeSocialPanel() }
+        !canOpenStatusPanel() -> false
+        delta > 0 -> true.also { openStatusPanel() }
+        else -> true.also { openSocialPanel() }
+    }
+
     /** Whether RB may open the status panel: on the Home and in the app drawer, with nothing else open or grabbed. */
     private fun canOpenStatusPanel(): Boolean =
         app.boot == Boot.Ready && app.overlay == null && !app.drawerSearching && app.organize.grabbed == null &&
@@ -76,6 +82,18 @@ class GamepadShortcuts(private val app: AppViewModel) {
         app.quickPanel.reset()
         app.overlay = Overlay.StatusPanel
         app.play(SoundAction.OPEN_EDIT)
+    }
+
+    /** Opens the social panel (RF-69). */
+    private fun openSocialPanel() {
+        app.overlay = Overlay.SocialPanel
+        app.play(SoundAction.DISCORD_OPEN)
+    }
+
+    /** LB (L1) again closes the social panel. */
+    private fun closeSocialPanel() {
+        app.overlay = null
+        app.play(SoundAction.DISCORD_CLOSE)
     }
 
     /** RB (R1) again closes the quick panel. */
@@ -99,7 +117,7 @@ class GamepadShortcuts(private val app: AppViewModel) {
 
     /** Select opens the Start menu on the Home and closes it when it is open. */
     private fun toggleStartMenu() {
-        if (app.top != null || app.overlay == Overlay.StatusPanel) return
+        if (app.top != null || app.overlay == Overlay.StatusPanel || app.overlay == Overlay.SocialPanel) return
         app.overlay = if (app.overlay == Overlay.StartMenu) null else Overlay.StartMenu.also { app.play(SoundAction.OPEN_EDIT) }
     }
 }

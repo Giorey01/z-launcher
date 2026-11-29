@@ -115,6 +115,9 @@ sealed interface Overlay {
     /** The status panel (RF-68): the status pill unfolded downward at the top right corner into toggles, sliders and notifications. */
     data object StatusPanel : Overlay
 
+    /** The social panel (LB, RF-69): the Steam friends, read only. */
+    data object SocialPanel : Overlay
+
     /** The Start menu: Apps, Sort, Settings. */
     data object StartMenu : Overlay
 
