@@ -1040,4 +1040,10 @@
     <string name="st_overlay_shortcut">Scorciatoia dal pad</string>
     <string name="st_overlay_shortcut_on">Attiva: tieni premuti insieme Select e R3 (pressione dello stick destro) durante un gioco</string>
     <string name="st_overlay_shortcut_off">Spenta: A apre le impostazioni di accessibilità, dove puoi attivare la scorciatoia dal pad di Z-Launcher</string>
+    <string name="cap_no_game">Senza gioco</string>
+    <string name="cap_group">Raggruppa: %1$s</string>
+    <string name="cap_group_game">per gioco</string>
+    <string name="cap_group_console">per console</string>
+    <string name="cap_group_date">per giorno</string>
+    <string name="cap_none_all">Nessuno screenshot o video nelle cartelle delle catture.</string>
 </resources>

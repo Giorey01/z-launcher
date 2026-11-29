@@ -1040,4 +1040,10 @@
     <string name="st_overlay_shortcut">Pad shortcut</string>
     <string name="st_overlay_shortcut_on">On: hold Select and R3 (right stick press) together during a game</string>
     <string name="st_overlay_shortcut_off">Off: A opens the accessibility settings, where you can turn on the Z-Launcher pad shortcut</string>
+    <string name="cap_no_game">Without a game</string>
+    <string name="cap_group">Group: %1$s</string>
+    <string name="cap_group_game">by game</string>
+    <string name="cap_group_console">by console</string>
+    <string name="cap_group_date">by day</string>
+    <string name="cap_none_all">No screenshots or videos found in the capture folders.</string>
 </resources>

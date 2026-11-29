@@ -86,7 +86,7 @@ internal fun filtered(all: List<Capture>, filter: CaptureFilter): List<Capture> 
 
 /** The label of [filter]. */
 @Composable
-private fun filterLabel(filter: CaptureFilter): String = stringResource(
+internal fun filterLabel(filter: CaptureFilter): String = stringResource(
     when (filter) {
         CaptureFilter.ALL -> R.string.cap_filter_all
         CaptureFilter.SCREENSHOTS -> R.string.cap_filter_shots
@@ -119,7 +119,7 @@ fun CapturesTab(host: PodHost, game: GameEntry) {
     val shown = filtered(list, filter)
     val change: (suspend () -> Unit) -> Unit = { block -> scope.launch { runCatching { block() }; tick++ } }
     open?.let { capture ->
-        Viewer(host, game, capture, core, change) { open = null }
+        Viewer(host, game.id, capture, core, change) { open = null }
         return
     }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -130,7 +130,7 @@ fun CapturesTab(host: PodHost, game: GameEntry) {
         }
         LazyVerticalGrid(GridCells.Fixed(COLUMNS), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(shown, key = { it.path }) { capture ->
-                Thumb(capture, { open = capture }) { change { core.call { it.setCaptureFavorite(capture.path, !capture.favorite) } } }
+                Thumb(capture, { open = capture }, { change { core.call { it.setCaptureFavorite(capture.path, !capture.favorite) } } })
             }
         }
     }
@@ -138,7 +138,7 @@ fun CapturesTab(host: PodHost, game: GameEntry) {
 
 /** A line of text in the tab. */
 @Composable
-private fun Note(text: String) {
+internal fun Note(text: String) {
     Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
         Text(text, color = LocalZTheme.current.textSecondary, fontSize = 16.sp)
     }
@@ -146,8 +146,8 @@ private fun Note(text: String) {
 
 /** One thumbnail: the picture (a video shows a play mark), a star when marked. */
 @Composable
-private fun Thumb(capture: Capture, onOpen: () -> Unit, onMark: () -> Unit) {
-    PadTile(onOpen, Modifier.fillMaxWidth().aspectRatio(WIDE), onSecondary = onMark, surface = TileSurface.NONE) {
+internal fun Thumb(capture: Capture, onOpen: () -> Unit, onMark: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
+    PadTile(onOpen, modifier.aspectRatio(WIDE), onSecondary = onMark, surface = TileSurface.NONE) {
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(Color.Black)) {
             if (capture.kind == CaptureKind.SCREENSHOT) ArtImage(capture.path, Modifier.fillMaxSize(), ContentScale.Crop)
             if (capture.kind == CaptureKind.VIDEO) {
@@ -159,11 +159,11 @@ private fun Thumb(capture: Capture, onOpen: () -> Unit, onMark: () -> Unit) {
 }
 
 /**
- * One capture full size in the tab: the picture, or the video with sound and controls. Under it the actions: make it the
- * game's background (screenshots), mark it, delete it (a second press confirms). B goes back to the thumbnails.
+ * One capture full size: the picture, or the video with sound and controls. Under it the actions: make it the background
+ * of game [gameId] (screenshots of a game), mark it, delete it (a second press confirms). B goes back to the thumbnails.
  */
 @Composable
-private fun Viewer(host: PodHost, game: GameEntry, capture: Capture, core: CoreProvider, change: (suspend () -> Unit) -> Unit, onClose: () -> Unit) {
+internal fun Viewer(host: PodHost, gameId: Long?, capture: Capture, core: CoreProvider, change: (suspend () -> Unit) -> Unit, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     var confirming by remember(capture.path) { mutableStateOf(false) }
     val heroDone = stringResource(R.string.cap_hero_done)
@@ -175,9 +175,9 @@ private fun Viewer(host: PodHost, game: GameEntry, capture: Capture, core: CoreP
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (capture.kind == CaptureKind.SCREENSHOT) {
+            if (capture.kind == CaptureKind.SCREENSHOT && gameId != null) {
                 PadButton(stringResource(R.string.cap_as_hero), {
-                    change { core.call { it.setGameArt(game.id, MediaKind.HERO, capture.path) } }
+                    change { core.call { it.setGameArt(gameId, MediaKind.HERO, capture.path) } }
                     host.toast(heroDone)
                 })
             }

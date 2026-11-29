@@ -3,10 +3,14 @@ package dev.zlauncher
 import dev.zlauncher.core.nativecore.Capture
 import dev.zlauncher.core.nativecore.CaptureKind
 import dev.zlauncher.core.nativecore.Core
+import dev.zlauncher.core.nativecore.GameEntry
+import dev.zlauncher.core.nativecore.GameKind
 import dev.zlauncher.core.nativecore.ScanEvent
 import dev.zlauncher.core.nativecore.ScanListener
 import dev.zlauncher.pods.builtin.captures.CaptureFilter
+import dev.zlauncher.pods.builtin.captures.GalleryGroup
 import dev.zlauncher.pods.builtin.captures.filtered
+import dev.zlauncher.pods.builtin.captures.grouped
 import dev.zlauncher.pods.builtin.captures.next
 import java.io.File
 import java.nio.file.Files
@@ -51,5 +55,20 @@ class CapturesCoreTest {
         assertEquals(listOf(video), filtered(all, CaptureFilter.VIDEOS))
         assertEquals(listOf(shot), filtered(all, CaptureFilter.FAVORITES))
         assertEquals(CaptureFilter.ALL, CaptureFilter.FAVORITES.next())
+    }
+
+    /** By game the captures without a game come last; by day they follow the order of the captures. */
+    @Test
+    fun galleryGroups() {
+        val game = GameEntry(1L, "t", "gba", "Game Boy Advance", GameKind.ROM, false, "Alpha", null, null, null, null, false)
+        val a = Capture("/a.png", CaptureKind.SCREENSHOT, 200_000, null, false, false)
+        val b = Capture("/b.png", CaptureKind.SCREENSHOT, 100_000, 1L, false, false)
+        val byGame = grouped(listOf(a, b), mapOf(1L to game), GalleryGroup.GAME, "none") { "d" }
+        assertEquals(listOf("Alpha", "none"), byGame.map { it.first })
+        val byConsole = grouped(listOf(a, b), mapOf(1L to game), GalleryGroup.CONSOLE, "none") { "d" }
+        assertEquals("Game Boy Advance", byConsole.first().first)
+        val byDay = grouped(listOf(a, b), emptyMap(), GalleryGroup.DATE, "none") { (it / 100_000).toString() }
+        assertEquals(listOf("2", "1"), byDay.map { it.first })
+        assertEquals(GalleryGroup.GAME, GalleryGroup.DATE.next())
     }
 }
