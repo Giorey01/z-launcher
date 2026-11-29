@@ -447,10 +447,43 @@ CREATE TABLE save_folders (
 );
 ";
 
+/// Step 20: the digests of the entries of a RAR, as for a zip or a 7z. The table is rebuilt to
+/// accept the `rar` container; the rows of a `.rar` file hashed before (the archive itself, as a
+/// plain file) are dropped so the next run hashes its entries.
+const STEP_20: &str = "
+CREATE TABLE rom_hashes_new (
+    game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    file_path TEXT NOT NULL,
+    entry TEXT NOT NULL DEFAULT '',
+    file_size INTEGER NOT NULL,
+    file_mtime INTEGER NOT NULL,
+    container TEXT NOT NULL CHECK (container IN ('raw','zip','7z','chd','rar')),
+    size INTEGER NOT NULL DEFAULT 0,
+    crc32 TEXT,
+    md5 TEXT,
+    sha1 TEXT,
+    header_bytes INTEGER NOT NULL DEFAULT 0,
+    hl_crc32 TEXT,
+    hl_md5 TEXT,
+    hl_sha1 TEXT,
+    error TEXT,
+    hashed_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    PRIMARY KEY (game_id, file_path, entry)
+) WITHOUT ROWID;
+INSERT INTO rom_hashes_new SELECT
+    game_id, file_path, entry, file_size, file_mtime, container, size, crc32, md5, sha1,
+    header_bytes, hl_crc32, hl_md5, hl_sha1, error, hashed_at
+FROM rom_hashes WHERE lower(file_path) NOT LIKE '%.rar';
+DROP TABLE rom_hashes;
+ALTER TABLE rom_hashes_new RENAME TO rom_hashes;
+CREATE INDEX rom_hashes_crc32 ON rom_hashes(crc32);
+CREATE INDEX rom_hashes_sha1 ON rom_hashes(sha1);
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
-    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19,
+    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19, STEP_20,
 ];
 
 /// Reads the schema version of the open database.

@@ -215,6 +215,72 @@
     {
       "file": "empty.zip",
       "error": "empty"
+    },
+    {
+      "file": "../archive/rar/rar5-single/set.rar",
+      "container": "rar",
+      "entries": [
+        {
+          "entry": "game/data/disc.bin",
+          "size": 210000,
+          "crc32": "7d89282a",
+          "md5": "7bcfce1fb79838140ec14d018f7175a0",
+          "sha1": "e77efd9ab59e22d70b3fea120429eb58e8d2575f",
+          "headerless": null
+        },
+        {
+          "entry": "game/data/track00.raw",
+          "size": 6625,
+          "crc32": "3207f807",
+          "md5": "102bd82134b7b8df26d9acb65dccf876",
+          "sha1": "a7debea268864fa0ec413fa71a21385c853a81b8",
+          "headerless": null
+        },
+        {
+          "entry": "game/data/track01.raw",
+          "size": 29232,
+          "crc32": "cb2488bf",
+          "md5": "f02b53ffe2fc9cba0ca8d0df62d6e4ec",
+          "sha1": "ca693c64714bfa41aaf380773731d993eb3c5a75",
+          "headerless": null
+        },
+        {
+          "entry": "game/data/track02.raw",
+          "size": 4972,
+          "crc32": "572a057d",
+          "md5": "e0981c1121c53e3861ee852c28a73471",
+          "sha1": "0e1faa024a261d016e0a77c075a1b9126d00b0a3",
+          "headerless": null
+        },
+        {
+          "entry": "game/data/track03.raw",
+          "size": 26372,
+          "crc32": "9ee3ad12",
+          "md5": "b1b51e084be3fed60d988947d9349e16",
+          "sha1": "7e74ee383b0c3642acf987e699a30648e9644eb3",
+          "headerless": null
+        },
+        {
+          "entry": "game/data/track04.raw",
+          "size": 23894,
+          "crc32": "afd500ff",
+          "md5": "716615a1e37ba3888d1a484a758e0ff2",
+          "sha1": "8654fac297615055a4a84a3e843ca4e176756f35",
+          "headerless": null
+        },
+        {
+          "entry": "game/readme.txt",
+          "size": 2080,
+          "crc32": "c2846851",
+          "md5": "fa12fda75834da572ff99dea4abeaebc",
+          "sha1": "9912e1e683ce5804e1dc6200119f5854a2be53c3",
+          "headerless": null
+        }
+      ]
+    },
+    {
+      "file": "../archive/rar/rar5-headers/set.rar",
+      "error": "password"
     }
   ]
 }

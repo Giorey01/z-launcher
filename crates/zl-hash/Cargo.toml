@@ -1,6 +1,6 @@
 [package]
 name = "zl-hash"
-description = "CRC32, MD5 and SHA1 of ROM files, also inside zip and 7z archives and from the header of CHD images"
+description = "CRC32, MD5 and SHA1 of ROM files, also inside zip, 7z and RAR archives and from the header of CHD images"
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
@@ -10,6 +10,7 @@ license.workspace = true
 thiserror = { workspace = true }
 zip = { workspace = true }
 sevenz-rust2 = { version = "0.25" }
+rars = { version = "0.13", default-features = false }
 zl-archive = { path = "../zl-archive" }
 zl-config = { path = "../zl-config" }
 crc32fast = "1.4"

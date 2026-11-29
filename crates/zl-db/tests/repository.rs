@@ -697,3 +697,48 @@ fn hltb_times_round_trip() -> TestResult {
     assert_eq!(db.hltb_of(id)?, Some(second));
     Ok(())
 }
+
+/// Step 20 accepts the `rar` container and drops the rows of a `.rar` hashed as a plain file,
+/// keeping the others.
+#[test]
+fn migration_to_rar_hashes_rehashes_rar_files() -> TestResult {
+    let dir = tempfile::tempdir()?;
+    let db_path = dir.path().join("library.db");
+    {
+        let conn = rusqlite::Connection::open(&db_path)?;
+        for sql in &zl_db::migrations::MIGRATIONS[..19] {
+            conn.execute_batch(sql)?;
+        }
+        conn.execute_batch("PRAGMA user_version = 19")?;
+        conn.execute(
+            "INSERT INTO rom_roots (path, enabled, scan_subfolders) VALUES ('/roms', 1, 1)",
+            [],
+        )?;
+        conn.execute("INSERT INTO platforms (id) VALUES ('gba')", [])?;
+        conn.execute(
+            "INSERT INTO games (root_id, platform_id, title, path, kind, size, mtime, fingerprint, missing, added_at, last_seen_scan)
+             VALUES (1, 'gba', 'A', '/roms/gba/a.zip', 'rom', 1, 1, 1, 0, 1, 1)",
+            [],
+        )?;
+        for (path, container) in [("/roms/gba/a.zip", "zip"), ("/roms/gba/B.RAR", "raw")] {
+            conn.execute(
+                "INSERT INTO rom_hashes (game_id, file_path, entry, file_size, file_mtime, container, crc32)
+                 VALUES (1, ?1, '', 1, 1, ?2, 'abcd1234')",
+                rusqlite::params![path, container],
+            )?;
+        }
+    }
+    drop(Db::open(&db_path)?);
+    let conn = rusqlite::Connection::open(&db_path)?;
+    let kept: Vec<String> = conn
+        .prepare("SELECT file_path FROM rom_hashes")?
+        .query_map([], |r| r.get(0))?
+        .collect::<Result<_, _>>()?;
+    assert_eq!(kept, ["/roms/gba/a.zip"]);
+    conn.execute(
+        "INSERT INTO rom_hashes (game_id, file_path, entry, file_size, file_mtime, container)
+         VALUES (1, '/roms/gba/B.RAR', 'b.gba', 1, 1, 'rar')",
+        [],
+    )?;
+    Ok(())
+}

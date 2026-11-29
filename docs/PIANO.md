@@ -33,7 +33,7 @@ riferimento è quello di Cocoon (clean-room, vedi `CLAUDE.md`), con identità no
 | `zl-media` | Media già presenti accanto alla libreria (ES-DE, Cocoon), `gamelist.xml`, titoli a schermo |
 | `zl-meta` | Regole di scelta, abbinamento e fonti online dei metadati (una per file in `sources/`); l'orchestratore che le esegue sta in `zl-core` |
 | `zl-net` | Client HTTP sincrono condiviso: trait `HttpClient`, implementazione `ureq` con rustls, retry, backoff, `Retry-After`, limite per host, download con ripresa, finto per i test |
-| `zl-hash` | CRC32, MD5 e SHA1 dei ROM (anche dentro zip, 7z, CHD) per DAT e fonti online |
+| `zl-hash` | CRC32, MD5 e SHA1 dei ROM (anche dentro zip, 7z, RAR, CHD) per DAT e fonti online |
 | `zl-archive` | Estrazione di archivi (.zip, .7z, .rar) con protezione dai percorsi ostili e rollback |
 | `zl-achievements` | Achievement di RetroAchievements (hash rcheevos) e di Steam, abbinamento gioco-set |
 | `zl-saves` | Salvataggi degli emulatori: posizioni, istantanee con hash, ripristino, import ed export |

@@ -4,7 +4,7 @@
 //! What is hashed:
 //! - a plain file: the whole content, and, for the formats that carry a copier or loader header
 //!   the DATs leave out (iNES, Lynx, Atari 7800, SNES copiers), also the content without it;
-//! - a `.zip` or `.7z`: every entry, decompressed on the fly (nothing is written to disk);
+//! - a `.zip`, `.7z` or `.rar`: every entry, decompressed on the fly (nothing is written to disk);
 //! - a `.chd`: only the header is read, which declares the SHA1 of the raw data, so a disc
 //!   image of gigabytes costs a few bytes of reading.
 //!
@@ -21,6 +21,7 @@ mod chd;
 mod digest;
 mod error;
 mod header;
+mod rar;
 mod sevenz;
 mod stream;
 mod zipfile;
@@ -42,6 +43,8 @@ pub enum Container {
     Zip,
     /// A 7z archive.
     SevenZ,
+    /// A RAR archive in one file.
+    Rar,
     /// A CHD disc image (only its header is read).
     Chd,
 }
@@ -53,6 +56,7 @@ impl Container {
             Container::Raw => "raw",
             Container::Zip => "zip",
             Container::SevenZ => "7z",
+            Container::Rar => "rar",
             Container::Chd => "chd",
         }
     }
@@ -63,6 +67,7 @@ impl Container {
             "raw" => Some(Container::Raw),
             "zip" => Some(Container::Zip),
             "7z" => Some(Container::SevenZ),
+            "rar" => Some(Container::Rar),
             "chd" => Some(Container::Chd),
             _ => None,
         }
@@ -78,6 +83,7 @@ impl Container {
         match ext.as_str() {
             "zip" => Container::Zip,
             "7z" => Container::SevenZ,
+            "rar" => Container::Rar,
             "chd" => Container::Chd,
             _ => Container::Raw,
         }
@@ -119,7 +125,8 @@ pub struct FileHashes {
     pub truncated: bool,
 }
 
-/// Hashes the file at `path` as its extension says (`.zip`, `.7z`, `.chd`, anything else plain).
+/// Hashes the file at `path` as its extension says (`.zip`, `.7z`, `.rar`, `.chd`, anything else
+/// plain).
 /// `stop` is asked between chunks; when it answers `true` the call ends with
 /// [`HashError::Cancelled`].
 pub fn hash_file(
@@ -135,5 +142,6 @@ pub fn hash_file(
         Container::Raw => stream::hash_plain(&mut file, path, size, limits, stop),
         Container::Zip => zipfile::hash_zip(file, size, limits, stop),
         Container::SevenZ => sevenz::hash_sevenz(file, size, limits, stop),
+        Container::Rar => rar::hash_rar(path, size, limits, stop),
     }
 }

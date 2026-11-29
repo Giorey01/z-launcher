@@ -57,6 +57,9 @@ struct Headerless {
     sha1: String,
 }
 
+/// A RAR 5 in one file, shared with the archive fixtures.
+const RAR: &str = "../archive/rar/rar5-single/set.rar";
+
 /// Folder of the fixtures.
 fn dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/hash")
@@ -117,7 +120,7 @@ fn fixtures_match_the_expected_digests() {
 /// A stop request ends the work with `Cancelled`, whatever the container.
 #[test]
 fn stop_request_cancels() {
-    for name in ["plain.bin", "set.zip", "set.7z"] {
+    for name in ["plain.bin", "set.zip", "set.7z", RAR] {
         let err = hash_file(&dir().join(name), &Limits::default(), &|| true).unwrap_err();
         assert!(matches!(err, HashError::Cancelled), "{name}: {err}");
     }
@@ -132,7 +135,7 @@ fn limits_are_enforced() {
         max_entry_bytes: 100,
         ..Limits::default()
     };
-    for name in ["plain.bin", "set.zip", "set.7z"] {
+    for name in ["plain.bin", "set.zip", "set.7z", RAR] {
         let err = hash_file(&dir().join(name), &small, &|| false).unwrap_err();
         assert_eq!(err.code(), "too_large", "{name}");
     }
@@ -159,4 +162,24 @@ fn missing_file_is_transient() {
     let err = hash_file(&dir().join("nope.bin"), &Limits::default(), &|| false).unwrap_err();
     assert!(err.is_transient());
     assert_eq!(err.code(), "io");
+}
+
+/// A RAR stops at the entry limit and says so; the first volume of a set, alone, is not read as
+/// if it were the whole archive.
+#[test]
+fn rar_entry_limit_and_split_sets() {
+    let two = Limits {
+        max_entries: 2,
+        ..Limits::default()
+    };
+    let done = hash_file(&dir().join(RAR), &two, &|| false).unwrap();
+    assert_eq!(done.entries.len(), 2);
+    assert!(done.truncated);
+    let first = dir().join("../archive/rar/rar5-volumes/set.part1.rar");
+    let err = hash_file(&first, &Limits::default(), &|| false).unwrap_err();
+    assert_eq!(
+        err.code(),
+        "damaged",
+        "a member split over volumes is not hashed from one part"
+    );
 }
