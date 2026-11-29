@@ -154,6 +154,9 @@ pub struct PcClient {
     pub id: String,
     /// Display name.
     pub name: String,
+    /// The installed package that provides it: what to open when the user has to do something in
+    /// the client.
+    pub package: String,
     /// How games are put into it (`scanned_folder`, `scanned_folder_with_id`, `boot_exe`,
     /// `desktop_shortcut` or `manual_id`).
     pub strategy: String,
@@ -178,6 +181,7 @@ impl From<core::PcClient> for PcClient {
         PcClient {
             id: c.id,
             name: c.name,
+            package: c.package,
             strategy: c.strategy.as_str().to_string(),
             storage: c.storage,
             needs_container: c.needs_container,

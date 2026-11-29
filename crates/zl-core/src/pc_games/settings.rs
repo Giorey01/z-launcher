@@ -17,6 +17,9 @@ pub struct PcClient {
     pub id: String,
     /// Display name.
     pub name: String,
+    /// The installed package that provides it (the first one of the data that is installed),
+    /// the one to open when the user has to do something in the client.
+    pub package: String,
     /// How games are put into it.
     pub strategy: PcStrategy,
     /// Its games storage folder, when the user set one.
@@ -62,10 +65,12 @@ impl Service {
             let Some(import) = &emu.pc_import else {
                 continue;
             };
-            if installed.iter().any(|i| i.emulator == emu.id) {
+            let found = installed.iter().find(|i| i.emulator == emu.id);
+            if let Some(package) = found.and_then(|i| i.packages.first()) {
                 out.push(PcClient {
                     id: emu.id.clone(),
                     name: emu.name.clone(),
+                    package: package.clone(),
                     strategy: import.strategy,
                     storage: self.pc_storage(&emu.id)?,
                     needs_container: import.strategy.needs_container(),

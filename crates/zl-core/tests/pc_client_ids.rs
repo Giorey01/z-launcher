@@ -461,6 +461,8 @@ fn the_client_list_has_the_hint_and_the_id_flag() -> Res {
         Some("GameNative/CustomGames")
     );
     assert!(!native.needs_client_id && native.storage.is_some());
+    assert_eq!(hub.package, "emuready.gamehub.lite");
+    assert_eq!(native.package, "app.gamenative");
     assert_eq!(hub.strategy.as_str(), "manual_id");
     assert!(hub.needs_client_id && hub.storage_hint.is_none() && hub.storage.is_none());
     Ok(())
