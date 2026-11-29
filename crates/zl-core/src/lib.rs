@@ -19,6 +19,7 @@ mod activity;
 mod app_folders;
 mod app_games;
 mod appearance_types;
+mod art_choice;
 mod art_files;
 mod backup;
 mod collections;
@@ -88,6 +89,7 @@ pub use appearance_types::{
     OverlayArt, PackRef, ResolvedTheme, ScheduleTrack, ScreenMode, SingleRowStyle, SoundEntry,
     ThemeColors, ThemeIssue, ThemeSelection, UserSettings, Wallpaper, WallpaperKind,
 };
+pub use art_choice::ArtChoice;
 pub use backup::{
     backup_file_name, backup_is_due, backups_to_delete, list_backups, BackupGroup, BackupInfo,
     BackupKind, BackupName, BackupPhase, BackupPlan, BackupProgress, BackupRestoreReport,

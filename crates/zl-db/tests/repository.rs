@@ -253,6 +253,45 @@ fn media_precedence_and_protection() -> TestResult {
     Ok(())
 }
 
+/// Choosing an imported file keeps it as an alternative: a later choice or a clear gives it back
+/// its source instead of dropping it, while a picked `user` file goes away.
+#[test]
+fn choosing_an_alternative_keeps_the_others() -> TestResult {
+    let db = Db::open_in_memory()?;
+    let root = db.upsert_root("/roms", true)?;
+    let id = db.upsert_game(&game(root, "gba", "A", "/roms/gba/a.gba"), 1)?;
+    let items = [
+        media(id, "/m/esde.png", MediaSource::Esde, None),
+        media(id, "/m/cocoon.png", MediaSource::Cocoon, None),
+    ];
+    db.replace_media(&[MediaSource::Cocoon, MediaSource::Esde], &items)?;
+    db.set_user_media(id, MediaKind::Icon, Some("/m/esde.png"))?;
+    let rows = db.game_media(id)?;
+    assert_eq!(rows[0].path, "/m/esde.png");
+    assert!(rows[0].protected);
+    assert_eq!(rows[0].source, MediaSource::Esde, "the source is kept");
+    db.replace_media(&[MediaSource::Cocoon, MediaSource::Esde], &items)?;
+    assert_eq!(
+        db.game_media(id)?.len(),
+        2,
+        "an import keeps the chosen row once"
+    );
+    db.set_user_media(id, MediaKind::Icon, Some("/u/mine.png"))?;
+    db.set_user_media(id, MediaKind::Icon, Some("/m/cocoon.png"))?;
+    let rows = db.game_media(id)?;
+    let paths: Vec<_> = rows.iter().map(|r| r.path.as_str()).collect();
+    assert_eq!(paths, ["/m/cocoon.png", "/m/esde.png"], "{rows:?}");
+    db.set_user_media(id, MediaKind::Icon, None)?;
+    let rows = db.game_media(id)?;
+    assert_eq!(rows.len(), 2);
+    assert!(rows.iter().all(|r| !r.protected));
+    assert_eq!(
+        rows[0].path, "/m/cocoon.png",
+        "Cocoon wins again over ES-DE"
+    );
+    Ok(())
+}
+
 /// Metadata CRUD, user overrides and protected field behavior.
 #[test]
 fn meta_crud_and_overrides() -> TestResult {

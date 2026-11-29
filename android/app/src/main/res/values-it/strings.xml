@@ -955,4 +955,25 @@
     <string name="msg_backup_busy">Un altro backup, un ripristino o il calcolo degli hash è in corso. Riprova quando finisce.</string>
     <string name="msg_backup_failed">Il backup non è riuscito (%1$s).</string>
     <string name="msg_backup_folder_needed">Scegli una cartella per i backup, o dai all\'app l\'accesso a tutti i file.</string>
+    <!-- Modifica dei dati di un gioco (RF-20, RF-22) -->
+    <string name="menu_edit_data">Modifica titolo, testo e immagini</string>
+    <string name="info_edit">Modifica</string>
+    <string name="edit_game_title">Modifica: %1$s</string>
+    <string name="edit_title">Titolo</string>
+    <string name="edit_description">Descrizione</string>
+    <string name="edit_blank_hint">Lascialo vuoto per usare quello scaricato</string>
+    <string name="edit_custom_reset">Tuo · Y ripristina quello scaricato</string>
+    <string name="edit_art_cover">Copertina</string>
+    <string name="edit_art_hero">Immagine di sfondo</string>
+    <string name="edit_art_logo">Logo</string>
+    <string name="edit_art_auto">Automatica</string>
+    <string name="edit_art_none">Nessuna immagine: scaricale da Impostazioni, Metadati</string>
+    <string name="media_source_cocoon">Cocoon</string>
+    <string name="media_source_esde">ES-DE</string>
+    <string name="media_source_user">Tua</string>
+    <string name="media_source_sgdb">SteamGridDB</string>
+    <string name="media_source_steam">Steam</string>
+    <string name="media_source_screenscraper">ScreenScraper</string>
+    <string name="media_source_eshop">Nintendo</string>
+    <string name="media_source_thumbnails">libretro</string>
 </resources>

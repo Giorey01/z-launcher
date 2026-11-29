@@ -18,6 +18,7 @@ import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -201,6 +202,10 @@ private fun mainEntries(
         app.overlay = null
         app.chooseEmulator(game)
     }
+    val editData = MenuEntry(Icons.Rounded.Image, stringResource(R.string.menu_edit_data)) {
+        app.overlay = null
+        app.open(Screen.EditGame(game))
+    }
     val art = MenuEntry(Icons.Rounded.Download, stringResource(R.string.menu_download_art)) {
         app.overlay = null
         app.downloadArt(game)
@@ -221,7 +226,8 @@ private fun mainEntries(
     }
     val organize = organizeEntries(app, game, setLevel)
     val jingle = MenuEntry(Icons.Rounded.MusicNote, stringResource(R.string.menu_jingle), submenu = true) { setLevel(MenuLevel.Jingle) }
-    return listOfNotNull(launch, info, favorite, rating, edit.takeIf { game.appPackage == null }, art, jingle) + organize + pods + listOfNotNull(hide, unfile)
+    val own = listOfNotNull(launch, info, favorite, rating, edit.takeIf { game.appPackage == null }, editData, art, jingle)
+    return own + organize + pods + listOfNotNull(hide, unfile)
 }
 
 /** The displays that are on, the larger as the top screen. */

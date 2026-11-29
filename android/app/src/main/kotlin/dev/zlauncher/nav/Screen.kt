@@ -56,6 +56,22 @@ sealed interface Screen {
         val thenMoveFrom: Long? = null,
     ) : Screen
 
+    /** The editing of a game's data: title, description and the art shown (RF-20, RF-22). */
+    data class EditGame(
+        /** The game. */
+        val game: GameEntry,
+    ) : Screen
+
+    /** A text of a game typed with the gamepad keyboard; saving makes it the user's, blank goes back to the scraped one. */
+    data class EditGameText(
+        /** The game. */
+        val game: GameEntry,
+        /** Which text. */
+        val field: GameTextField,
+        /** The text the screen opens with. */
+        val initial: String,
+    ) : Screen
+
     /** The consoles an Android app (a recomp or port) can be filed under. */
     data class ConsolePicker(
         /** Package of the app. */
@@ -63,6 +79,15 @@ sealed interface Screen {
         /** Label of the app, used as the game's title. */
         val label: String,
     ) : Screen
+}
+
+/** A text of a game the user can write over the scraped one. */
+enum class GameTextField {
+    /** The title shown everywhere. */
+    TITLE,
+
+    /** The description on the Info tab. */
+    DESCRIPTION,
 }
 
 /** A menu floating over the Home. At most one is open. */

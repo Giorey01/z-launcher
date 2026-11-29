@@ -53,7 +53,9 @@ pub use emulators_api::{
 };
 pub use error::CoreError;
 pub use hash_api::{HashEvent, HashListener, HashReport, HashRun, HashStatus, RomHash};
-pub use meta_api::{GameDetails, ImageScrapeReport, KeyCheck, ScrapeListener, ScrapeStop};
+pub use meta_api::{
+    ArtChoice, GameDetails, ImageScrapeReport, KeyCheck, ScrapeListener, ScrapeStop,
+};
 pub use orchestrator_api::{
     FillField, MetaConfig, MetaMode, MetaReport, MetaSource, MetaTrigger, SourceReport,
     SourceStatus,

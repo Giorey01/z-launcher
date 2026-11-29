@@ -274,7 +274,7 @@ private fun InfoText(
     }
 }
 
-/** Play, favourite, rating and (for games run by an emulator) the emulator of this game. */
+/** Play, favourite, rating, (for games run by an emulator) the emulator of this game, and the editing of its data. */
 @Composable
 private fun Actions(
     app: AppViewModel,
@@ -307,6 +307,7 @@ private fun Actions(
         if (game.appPackage == null) {
             PadButton(stringResource(R.string.info_emulator_game), { app.chooseGameEmulator(game) }, memory.track("info:emulator"))
         }
+        PadButton(stringResource(R.string.info_edit), { app.open(Screen.EditGame(game)) }, memory.track("info:edit"))
     }
 }
 

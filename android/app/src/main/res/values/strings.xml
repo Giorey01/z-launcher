@@ -955,4 +955,25 @@
     <string name="msg_backup_busy">Another backup, a restore or the file hashing is running. Try again when it ends.</string>
     <string name="msg_backup_failed">The backup failed (%1$s).</string>
     <string name="msg_backup_folder_needed">Pick a backup folder, or give the app access to all files.</string>
+    <!-- Editing a game's data (RF-20, RF-22) -->
+    <string name="menu_edit_data">Edit title, text and art</string>
+    <string name="info_edit">Edit</string>
+    <string name="edit_game_title">Edit: %1$s</string>
+    <string name="edit_title">Title</string>
+    <string name="edit_description">Description</string>
+    <string name="edit_blank_hint">Leave it empty to use the downloaded one</string>
+    <string name="edit_custom_reset">Yours · Y restores the downloaded one</string>
+    <string name="edit_art_cover">Cover</string>
+    <string name="edit_art_hero">Background image</string>
+    <string name="edit_art_logo">Logo</string>
+    <string name="edit_art_auto">Automatic</string>
+    <string name="edit_art_none">No images yet: download them from Settings, Metadata</string>
+    <string name="media_source_cocoon">Cocoon</string>
+    <string name="media_source_esde">ES-DE</string>
+    <string name="media_source_user">Yours</string>
+    <string name="media_source_sgdb">SteamGridDB</string>
+    <string name="media_source_steam">Steam</string>
+    <string name="media_source_screenscraper">ScreenScraper</string>
+    <string name="media_source_eshop">Nintendo</string>
+    <string name="media_source_thumbnails">libretro</string>
 </resources>

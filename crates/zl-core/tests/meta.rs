@@ -80,6 +80,36 @@ fn test_game_details_and_overrides() -> TestResult {
     Ok(())
 }
 
+/// A user description is marked as the user's, wins over the stored one, keeps its line breaks,
+/// and a blank one clears it so the scraped text shows again.
+#[test]
+fn user_description_overrides_and_clears() -> TestResult {
+    let dir = tempfile::tempdir()?;
+    let service = setup_service_with_rom(dir.path())?;
+    let game_id = service.games(Some("gba"))?[0].id;
+    let fresh = service.game_details(game_id)?;
+    assert!(!fresh.title_custom && !fresh.description_custom);
+
+    service.set_game_description(game_id, Some("  Line one\nLine two  "))?;
+    let edited = service.game_details(game_id)?;
+    assert_eq!(edited.description.as_deref(), Some("Line one\nLine two"));
+    assert!(edited.description_custom);
+    assert!(!edited.title_custom);
+
+    service.set_game_title(game_id, Some("Mine"))?;
+    assert!(service.game_details(game_id)?.title_custom);
+
+    service.set_game_description(game_id, Some("   "))?;
+    let cleared = service.game_details(game_id)?;
+    assert_eq!(cleared.description, None);
+    assert!(!cleared.description_custom);
+    assert!(matches!(
+        service.set_game_description(9999, Some("x")),
+        Err(CoreError::NotFound)
+    ));
+    Ok(())
+}
+
 /// The defaults are every source in the default order, nothing switched off, only the empty
 /// fields, and downloads on an unmetered connection; every choice survives a save.
 #[test]

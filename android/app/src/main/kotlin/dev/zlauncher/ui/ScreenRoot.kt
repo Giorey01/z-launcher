@@ -154,11 +154,22 @@ private fun ReadyScreens(app: AppViewModel, single: Boolean) {
         Screen.Drawer -> DrawerScreen(app, null)
         Screen.Picker -> EmulatorPickerScreen(app)
         is Screen.ConsolePicker -> ConsolePickerScreen(app, screen)
-        is Screen.GameInfo -> GameInfoScreen(app, screen)
+        is Screen.GameInfo, is Screen.EditGame, is Screen.EditGameText -> GameScreens(app, screen)
         is Screen.Pod -> PodScreen(app, screen)
         Screen.PodManagement -> dev.zlauncher.ui.pods.PodManagementScreen(app, single)
         Screen.Search -> dev.zlauncher.ui.search.SearchScreen(app)
         Screen.Settings -> if (single) SettingsMain(app) else SettingsAside(app)
+    }
+}
+
+/** The screens of one game: its Info tabs and the editing of its data. */
+@Composable
+private fun GameScreens(app: AppViewModel, screen: Screen) {
+    when (screen) {
+        is Screen.GameInfo -> GameInfoScreen(app, screen)
+        is Screen.EditGame -> dev.zlauncher.ui.edit.EditGameScreen(app, screen)
+        is Screen.EditGameText -> dev.zlauncher.ui.edit.EditTextScreen(app, screen)
+        else -> Unit
     }
 }
 
