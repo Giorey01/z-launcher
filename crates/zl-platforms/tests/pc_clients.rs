@@ -259,3 +259,109 @@ fn pc_import_is_validated() -> Res {
     assert_eq!(none, Some("bad_pc_drives"), "a drive strategy needs drives");
     Ok(())
 }
+
+/// The extras of the launch of a GameNative game with these tags.
+fn gamenative_extras(
+    db: &PlatformDb,
+    tags: &[(&str, &str)],
+) -> Result<Vec<(String, ExtraValue)>, Box<dyn Error>> {
+    let mut all = vec![("pc_client", "gamenative")];
+    all.extend_from_slice(tags);
+    let Outcome::Launch {
+        intent,
+        profile,
+        by,
+    } = db.plan_launch(&installed(db, "gamenative")?, &request(&all))?
+    else {
+        return Err("expected a launch".into());
+    };
+    assert_eq!(profile.profile, "gamenative-custom-game");
+    assert_eq!(by, ResolvedBy::PcClient);
+    Ok(intent
+        .extras
+        .into_iter()
+        .map(|x| (x.key, x.value))
+        .collect())
+}
+
+/// GameNative: the id from `localgameid` is a number and no exe is read. `container_config` is
+/// only there when the game has `pc_exe_rel`, and it is JSON whatever the path holds.
+#[test]
+fn gamenative_container_config_is_optional_and_json() -> Res {
+    let db = PlatformDb::embedded()?;
+    let plain = gamenative_extras(&db, &[("localgameid", "4242")])?;
+    let keys: Vec<&str> = plain.iter().map(|(k, _)| k.as_str()).collect();
+    assert_eq!(keys, ["game_source", "app_id"]);
+    assert_eq!(plain[1].1, ExtraValue::Int { value: 4242 });
+    let path = "bin\\\"x\"/Game \u{e8}.exe";
+    let with = gamenative_extras(&db, &[("localgameid", "4242"), ("pc_exe_rel", path)])?;
+    let ExtraValue::String { value } = &with[2].1 else {
+        return Err("a string".into());
+    };
+    assert_eq!(with[2].0, "container_config");
+    let parsed: Value = serde_json::from_str(value)?;
+    assert_eq!(parsed["executablePath"], path);
+    assert_eq!(parsed.as_object().map(|o| o.len()), Some(1));
+    Ok(())
+}
+
+/// An id that is missing or not a number is still an error: only `container_config` is optional.
+#[test]
+fn gamenative_still_needs_its_id() -> Res {
+    let db = PlatformDb::embedded()?;
+    let installed = installed(&db, "gamenative")?;
+    let none = request(&[("pc_client", "gamenative"), ("pc_exe_rel", "a.exe")]);
+    assert_eq!(
+        db.plan_launch(&installed, &none).err(),
+        Some(LaunchError::MissingTag("localgameid".into()))
+    );
+    let text = request(&[("pc_client", "gamenative"), ("localgameid", "abc")]);
+    assert_eq!(
+        db.plan_launch(&installed, &text).err(),
+        Some(LaunchError::InvalidInteger("app_id".into()))
+    );
+    Ok(())
+}
+
+/// The two clients of this step carry their strategy and profile in the data, and a profile whose
+/// extra is not marked optional still fails the launch when its tag is missing.
+#[test]
+fn the_id_clients_are_in_the_data() -> Res {
+    let db = PlatformDb::embedded()?;
+    for (client, strategy, profile) in [
+        (
+            "gamenative",
+            "scanned_folder_with_id",
+            "gamenative-custom-game",
+        ),
+        ("gamehub-lite", "manual_id", "gamehub-lite-local-2"),
+    ] {
+        let import = db
+            .emulator(client)
+            .and_then(|e| e.pc_import.as_ref())
+            .ok_or("pc_import")?;
+        assert_eq!(import.strategy.as_str(), strategy);
+        assert_eq!(import.profile.as_deref(), Some(profile));
+        assert!(import.drives.is_empty());
+        assert!(import.strategy.has_client_id() && !import.strategy.needs_container());
+    }
+    let mut data: Value = serde_json::from_str(EMULATORS)?;
+    let native = data["emulators"]
+        .as_array_mut()
+        .and_then(|e| e.iter_mut().find(|e| e["id"] == "gamenative"))
+        .ok_or("gamenative")?;
+    for p in native["profiles"].as_array_mut().ok_or("profiles")? {
+        if p["id"] == "gamenative-custom-game" {
+            p["intent"]["extras"][2]["optional"] = false.into();
+        }
+    }
+    let strict = PlatformDb::from_json(PLATFORMS, &data.to_string())?;
+    let req = request(&[("pc_client", "gamenative"), ("localgameid", "1")]);
+    assert_eq!(
+        strict
+            .plan_launch(&installed(&strict, "gamenative")?, &req)
+            .err(),
+        Some(LaunchError::MissingTag("pc_exe_rel".into()))
+    );
+    Ok(())
+}

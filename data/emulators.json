@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 6,
+ "version": 7,
  "sources": [
   "ES-DE (MIT) es_systems.xml / es_find_rules.xml for Android"
  ],
@@ -2392,7 +2392,11 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "pc_import": {
+    "strategy": "manual_id",
+    "profile": "gamehub-lite-local-2"
+   }
   },
   {
    "id": "gamenative",
@@ -2559,12 +2563,19 @@
         "key": "app_id",
         "type": "int",
         "value": "{tags.localgameid}"
+       },
+       {
+        "key": "container_config",
+        "type": "string",
+        "value": "{pc_container_config}",
+        "optional": true
        }
       ],
       "flags": []
      },
      "verified": true,
-     "source": "es-de"
+     "source": "es-de",
+     "note": "container_config (the executablePath of a folder with several exes) is read from upstream, not from ES-DE, and is only sent for a game added by the PC games pipeline whose file has pc_exe_rel; not yet tried on a device"
     }
    ],
    "release": {
@@ -2573,6 +2584,10 @@
     "repo": "utkarshdalal/GameNative",
     "asset": "^gamenative-v[\\d.]+\\.apk$",
     "verified": true
+   },
+   "pc_import": {
+    "strategy": "scanned_folder_with_id",
+    "profile": "gamenative-custom-game"
    }
   },
   {

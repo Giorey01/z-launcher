@@ -11,7 +11,7 @@ use crate::model::{
     Emulator, ExtraTemplate, ExtraTemplateValue, IntTemplate, IntentTemplate, Package, PcImport,
     Profile,
 };
-use crate::plan::PC_EXE_TAG;
+use crate::plan::{PC_EXE_REL_TAG, PC_EXE_TAG};
 use crate::saf::file_uri;
 use crate::template::{self, Part, TAG_PREFIX, TAG_URI_PREFIX};
 
@@ -181,6 +181,16 @@ fn dir_of(path: &str) -> &str {
     }
 }
 
+/// Key of the exe in the JSON that GameNative takes as `container_config`: a format fact of that
+/// client, the path being relative to the game folder.
+const CONTAINER_CONFIG_EXE_KEY: &str = "executablePath";
+
+/// The JSON object handed to GameNative as `container_config` to run the exe at `relative` (a
+/// path inside the game folder): quotes and backslashes of the path are escaped.
+fn container_config(relative: &str) -> String {
+    serde_json::json!({ CONTAINER_CONFIG_EXE_KEY: relative.trim() }).to_string()
+}
+
 impl Values<'_> {
     /// Value of the variable `name`.
     fn lookup(&self, name: &str) -> Result<String, LaunchError> {
@@ -220,6 +230,7 @@ impl Values<'_> {
             "platform_dir" => opt(&ctx.platform_dir),
             "package" => Ok(self.package.package.clone()),
             "pc_winpath" => self.pc_winpath(&tag_value(PC_EXE_TAG)?),
+            "pc_container_config" => Ok(container_config(&tag_value(PC_EXE_REL_TAG)?)),
             "core" => self.core_file.map(str::to_string).ok_or_else(missing),
             "core_path" => self
                 .core_file
@@ -263,6 +274,20 @@ impl Values<'_> {
     /// Substitutes an optional template.
     fn render_opt(&self, text: &Option<String>) -> Result<Option<String>, LaunchError> {
         text.as_deref().map(|t| self.render(t)).transpose()
+    }
+
+    /// Substitutes the extras; an optional one whose tag or variable is missing is dropped.
+    fn extras(&self, it: &IntentTemplate) -> Result<Vec<Extra>, LaunchError> {
+        let mut out = Vec::new();
+        for x in &it.extras {
+            match self.extra(x) {
+                Ok(extra) => out.push(extra),
+                Err(LaunchError::MissingVariable(_) | LaunchError::MissingTag(_)) if x.optional => {
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(out)
     }
 
     /// Substitutes one extra.
@@ -386,11 +411,7 @@ pub fn build_launch(
         categories: it.category.clone(),
         data: values.render_opt(&it.data)?,
         mime: it.mime.clone(),
-        extras: it
-            .extras
-            .iter()
-            .map(|x| values.extra(x))
-            .collect::<Result<_, _>>()?,
+        extras: values.extras(it)?,
         flags: it.flags.clone(),
         clip_data: it
             .clip_data

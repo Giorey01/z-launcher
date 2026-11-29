@@ -64,6 +64,11 @@ pub const PC_CONTAINER_TAG: &str = "pc_container";
 /// fact of our own.
 pub const PC_SHORTCUT_TAG: &str = "pc_shortcut";
 
+/// Tag that holds the path of the exe relative to the game folder (`/` separators), written only
+/// when the folder holds several candidates and the client has to be told which one to run
+/// (`{pc_container_config}`). A format fact of our own.
+pub const PC_EXE_REL_TAG: &str = "pc_exe_rel";
+
 /// Emulator id of the profile reported for an Android app game; no real emulator may use it.
 pub const ANDROID_APP_EMULATOR: &str = "android";
 

@@ -119,6 +119,10 @@ pub enum ExtraTemplateValue {
 pub struct ExtraTemplate {
     /// Name of the extra.
     pub key: String,
+    /// The extra is left out (instead of failing the launch) when a variable of its value is
+    /// missing, like `optional` of a URI grant.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub optional: bool,
     /// Its typed value.
     #[serde(flatten)]
     pub value: ExtraTemplateValue,
@@ -234,6 +238,12 @@ pub enum PcStrategy {
     /// The launcher writes a `.desktop` shortcut in a public folder and the client starts that
     /// file inside a container the user chose. The folder must lie under one of the drives.
     DesktopShortcut,
+    /// Like `ScannedFolder`, but the client reads the game's id from a hidden file in the game
+    /// folder (`.gamenative`), so we choose it and write it.
+    ScannedFolderWithId,
+    /// Nothing can be registered from outside: the user adds the game in the client and tells us
+    /// the id the client gave it.
+    ManualId,
 }
 
 impl PcStrategy {
@@ -243,7 +253,23 @@ impl PcStrategy {
             PcStrategy::ScannedFolder => "scanned_folder",
             PcStrategy::BootExe => "boot_exe",
             PcStrategy::DesktopShortcut => "desktop_shortcut",
+            PcStrategy::ScannedFolderWithId => "scanned_folder_with_id",
+            PcStrategy::ManualId => "manual_id",
         }
+    }
+
+    /// Whether the client scans a games storage folder the game folder must sit in.
+    pub fn uses_storage_folder(self) -> bool {
+        matches!(
+            self,
+            PcStrategy::ScannedFolder | PcStrategy::ScannedFolderWithId
+        )
+    }
+
+    /// Whether the game has an id of the client, written as the `localgameid` line of the game
+    /// file.
+    pub fn has_client_id(self) -> bool {
+        matches!(self, PcStrategy::ScannedFolderWithId | PcStrategy::ManualId)
     }
 
     /// Whether the client runs the game in a container the user chose.
