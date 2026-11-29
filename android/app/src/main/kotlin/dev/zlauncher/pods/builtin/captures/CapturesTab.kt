@@ -162,20 +162,36 @@ internal fun Thumb(capture: Capture, onOpen: () -> Unit, onMark: () -> Unit, mod
     }
 }
 
+/** What the viewer's actions need: where they run and how they reach the core. */
+internal class ViewerContext(
+    /** The Pod's host (toasts). */
+    val host: PodHost,
+    /** The game the capture is on, if any. */
+    val gameId: Long?,
+    /** The core. */
+    val core: CoreProvider,
+    /** Runs a change on the core, then reads the captures again. */
+    val change: (suspend () -> Unit) -> Unit,
+    /** Goes back to the thumbnails. */
+    val onClose: () -> Unit,
+)
+
 /**
  * One capture full size: the picture, or the video with sound and controls. Under it the actions: make it the background
- * of game [gameId] (screenshots of a game), mark it, share it, save a copy, delete it (a second press confirms). B goes back to the thumbnails.
+ * of game [gameId] (screenshots of a game), mark it, move it to another game, share it, save a copy, delete it (a
+ * second press confirms). B goes back to the thumbnails.
  */
 @Composable
 internal fun Viewer(host: PodHost, gameId: Long?, capture: Capture, core: CoreProvider, change: (suspend () -> Unit) -> Unit, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
-    var confirming by remember(capture.path) { mutableStateOf(false) }
-    val heroDone = stringResource(R.string.cap_hero_done)
-    val context = LocalContext.current
-    val exported = stringResource(R.string.cap_exported)
-    val exportFailed = stringResource(R.string.cap_export_failed)
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mimeOf(capture))) { uri ->
-        if (uri != null) host.toast(if (exportCapture(context.contentResolver, capture, uri)) exported else exportFailed)
+    var moving by remember(capture.path) { mutableStateOf(false) }
+    val ctx = ViewerContext(host, gameId, core, change, onClose)
+    if (moving) {
+        MovePicker(core, gameId, { target ->
+            change { core.call { it.moveCapture(capture.path, target) } }
+            onClose()
+        }) { moving = false }
+        return
     }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
@@ -184,27 +200,43 @@ internal fun Viewer(host: PodHost, gameId: Long?, capture: Capture, core: CorePr
                 CaptureKind.VIDEO -> TrailerPlayer(capture.path, sound = true, controls = true, modifier = Modifier.fillMaxSize())
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (capture.kind == CaptureKind.SCREENSHOT && gameId != null) {
-                PadButton(stringResource(R.string.cap_as_hero), {
-                    change { core.call { it.setGameArt(gameId, MediaKind.HERO, capture.path) } }
-                    host.toast(heroDone)
-                })
-            }
-            PadButton(stringResource(if (capture.favorite) R.string.cap_unmark else R.string.cap_mark), {
-                change { core.call { it.setCaptureFavorite(capture.path, !capture.favorite) } }
-                onClose()
-            })
-            PadButton(stringResource(R.string.cap_share), { shareCapture(context, capture) })
-            PadButton(stringResource(R.string.cap_export), { export.launch(exportName(capture)) })
-            PadButton(stringResource(if (confirming) R.string.cap_delete_confirm else R.string.cap_delete), {
-                if (!confirming) {
-                    confirming = true
-                } else {
-                    change { core.call { it.deleteCapture(capture.path) } }
-                    onClose()
-                }
+        ViewerActions(ctx, capture) { moving = true }
+    }
+}
+
+/** The row of the viewer's actions; it scrolls when it does not fit. */
+@Composable
+private fun ViewerActions(ctx: ViewerContext, capture: Capture, onMove: () -> Unit) {
+    var confirming by remember(capture.path) { mutableStateOf(false) }
+    val heroDone = stringResource(R.string.cap_hero_done)
+    val context = LocalContext.current
+    val exported = stringResource(R.string.cap_exported)
+    val exportFailed = stringResource(R.string.cap_export_failed)
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mimeOf(capture))) { uri ->
+        if (uri != null) ctx.host.toast(if (exportCapture(context.contentResolver, capture, uri)) exported else exportFailed)
+    }
+    val gameId = ctx.gameId
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (capture.kind == CaptureKind.SCREENSHOT && gameId != null) {
+            PadButton(stringResource(R.string.cap_as_hero), {
+                ctx.change { ctx.core.call { it.setGameArt(gameId, MediaKind.HERO, capture.path) } }
+                ctx.host.toast(heroDone)
             })
         }
+        PadButton(stringResource(if (capture.favorite) R.string.cap_unmark else R.string.cap_mark), {
+            ctx.change { ctx.core.call { it.setCaptureFavorite(capture.path, !capture.favorite) } }
+            ctx.onClose()
+        })
+        PadButton(stringResource(R.string.cap_move), onMove)
+        PadButton(stringResource(R.string.cap_share), { shareCapture(context, capture) })
+        PadButton(stringResource(R.string.cap_export), { export.launch(exportName(capture)) })
+        PadButton(stringResource(if (confirming) R.string.cap_delete_confirm else R.string.cap_delete), {
+            if (!confirming) {
+                confirming = true
+            } else {
+                ctx.change { ctx.core.call { it.deleteCapture(capture.path) } }
+                ctx.onClose()
+            }
+        })
     }
 }

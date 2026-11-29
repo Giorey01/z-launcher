@@ -1050,4 +1050,6 @@
     <string name="cap_export">Save a copy</string>
     <string name="cap_exported">Copy saved.</string>
     <string name="cap_export_failed">The copy could not be saved.</string>
+    <string name="cap_move">Move to a game</string>
+    <string name="cap_move_title">Which game is it from?</string>
 </resources>

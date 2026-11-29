@@ -13,6 +13,7 @@ import dev.zlauncher.pods.builtin.captures.filtered
 import dev.zlauncher.pods.builtin.captures.grouped
 import dev.zlauncher.pods.builtin.captures.exportName
 import dev.zlauncher.pods.builtin.captures.mimeOf
+import dev.zlauncher.pods.builtin.captures.moveTargets
 import dev.zlauncher.pods.builtin.captures.next
 import java.io.File
 import java.nio.file.Files
@@ -81,5 +82,13 @@ class CapturesCoreTest {
         assertEquals("image/png", mimeOf(Capture("/s/a.png", CaptureKind.SCREENSHOT, 1, null, false, false)))
         assertEquals("video/webm", mimeOf(Capture("/m/r.webm", CaptureKind.VIDEO, 1, null, false, false)))
         assertEquals("r.mp4", exportName(Capture("/m/r.mp4", CaptureKind.VIDEO, 1, null, false, false)))
+    }
+
+    /** The move list leaves out the capture's own game and sorts by title without regard to case. */
+    @Test
+    fun moveTargetsSkipTheCurrentGame() {
+        fun g(id: Long, title: String) = GameEntry(id, title, "gba", "GBA", GameKind.ROM, false, title, null, null, null, null, false)
+        val list = moveTargets(listOf(g(1, "beta"), g(2, "Alpha"), g(3, "Gamma")), current = 3)
+        assertEquals(listOf(2L, 1L), list.map { it.id })
     }
 }
