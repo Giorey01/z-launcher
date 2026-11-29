@@ -224,7 +224,7 @@ l'host chiama `Pod.Content(host, route)`. Il manifest elenca i tipi di slot che 
 | `status_widget` | Widget nella barra della Home (per esempio un mini player) | contenuto Compose compatto, larghezza massima |
 | `home_shortcut` | Scorciatoia nella Home | etichetta, icona, route |
 | `game_tab` | Tab nella scheda del gioco, dopo Info e Activity (api 3) | etichetta, condizione sul gioco, contenuto Compose in funzione del gioco |
-| `game_badge` | Badge con un testo breve nella scheda del gioco (api 3) | testo in funzione del gioco (può sospendere; `null` o vuoto: nessun badge) |
+| `game_badge` | Badge con un testo breve nella scheda del gioco e sulla sua tile (api 3) | testo in funzione del gioco (può sospendere; `null` o vuoto: nessun badge) |
 | `overlay` | Pannello mostrato mentre un gioco è in primo piano (api 4, `docs/spec/overlay.md`) | id, etichetta, vista compatta, vista espansa |
 
 **Regole di disegno**
@@ -239,7 +239,12 @@ l'host chiama `Pod.Content(host, route)`. Il manifest elenca i tipi di slot che 
   Il testo di un badge si taglia a `MAX_BADGE_CHARS` (12) caratteri; un'eccezione nel calcolo del
   testo conta come guasto e il badge sparisce. Mentre un tab di un Pod è aperto vale lo stesso
   controllo delle schermate del Pod: se il processo muore, il Pod conta un guasto (§10).
-- Il focus del pad entra negli elementi come in quelli del launcher, con gli stessi suoni.
+- **Tile del gioco**: la tile nella griglia mostra il primo badge della scheda. Il testo si chiede
+  una volta e si richiede solo quando il launcher torna in primo piano o la libreria cambia, non a
+  ogni scorrimento della griglia.
+- Il focus del pad entra negli elementi come in quelli del launcher, con gli stessi suoni. Un testo
+  lungo che il focus non scorre (perché non ha elementi focalizzabili) si registra con
+  `StickScrollTarget(state)` di `pod-ui`: lo stick destro lo scorre finché resta sullo schermo.
 - Un errore mentre si dichiara o si disegna uno slot conta come guasto del Pod (§10) e lo slot
   sparisce; il resto della schermata non cambia.
 
