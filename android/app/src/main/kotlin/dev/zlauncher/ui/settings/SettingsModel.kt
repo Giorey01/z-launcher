@@ -142,6 +142,12 @@ sealed interface Page {
     /** The overlays shown during a game: the switches, their order and the permission. */
     data object Overlay : Page
 
+    /** The button remapping of the controller used last (RF-38). */
+    data object Remap : Page
+
+    /** The widgets of the Home grid (RF-64). */
+    data object HomeWidgets : Page
+
     /** Now playing dimming and saturation. */
     data object NowPlaying : Page
 }

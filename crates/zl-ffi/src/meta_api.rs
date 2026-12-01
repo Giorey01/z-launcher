@@ -96,6 +96,24 @@ mirror_record! {
         list screenshots: String,
         /// Video.
         opt video: String,
+        /// The title is the user's.
+        plain title_custom: bool,
+        /// The description is the user's.
+        plain description_custom: bool,
+    }
+}
+
+mirror_record! {
+    /// A file the user can pick for one kind of art of a game.
+    ArtChoice <=> core::ArtChoice {
+        /// Absolute path.
+        plain path: String,
+        /// Where it comes from.
+        plain source: crate::appearance::MediaSource,
+        /// The file shown now.
+        plain shown: bool,
+        /// The user picked it.
+        plain chosen: bool,
     }
 }
 
@@ -211,5 +229,35 @@ impl Core {
     /// Sets or clears a custom title for a game.
     pub fn set_game_title(&self, game_id: i64, title: Option<String>) -> Res<()> {
         Ok(self.service().set_game_title(game_id, title.as_deref())?)
+    }
+
+    /// Sets or clears a custom description for a game (blank clears it).
+    pub fn set_game_description(&self, game_id: i64, description: Option<String>) -> Res<()> {
+        Ok(self
+            .service()
+            .set_game_description(game_id, description.as_deref())?)
+    }
+
+    /// The files the user can pick for one kind of art of a game, the one shown first.
+    pub fn game_art_choices(
+        &self,
+        game_id: i64,
+        kind: crate::appearance::MediaKind,
+    ) -> Res<Vec<ArtChoice>> {
+        let rows = self.service().art_choices(game_id, kind.into())?;
+        Ok(rows.into_iter().map(Into::into).collect())
+    }
+
+    /// Picks a file as one kind of art of a game (a choice imports and scraping keep), or with
+    /// `None` goes back to the imported and downloaded art.
+    pub fn set_game_art(
+        &self,
+        game_id: i64,
+        kind: crate::appearance::MediaKind,
+        path: Option<String>,
+    ) -> Res<()> {
+        Ok(self
+            .service()
+            .set_game_media(game_id, kind.into(), path.as_deref())?)
     }
 }

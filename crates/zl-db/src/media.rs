@@ -83,9 +83,11 @@ impl Db {
         Ok(())
     }
 
-    /// Sets the user's choice of one kind for a game: the file becomes a protected `user` row and
-    /// the previous protected choice of that kind goes away. With `None` the choice is cleared and
-    /// the imported media is used again.
+    /// Sets the user's choice of one kind for a game. A file already stored (an import or a
+    /// download) keeps its source and only becomes the protected choice; a new file becomes a
+    /// protected `user` row. The previous choice of that kind goes back to an alternative (a
+    /// `user` file is removed). With `None` the choice is cleared and the imported media is used
+    /// again.
     pub fn set_user_media(
         &self,
         game_id: i64,
@@ -94,15 +96,20 @@ impl Db {
     ) -> Result<(), DbError> {
         self.transaction::<(), DbError>(|db| {
             db.conn.execute(
-                "DELETE FROM game_media WHERE game_id = ?1 AND kind = ?2 AND protected = 1",
+                "DELETE FROM game_media
+                 WHERE game_id = ?1 AND kind = ?2 AND protected = 1 AND source = 'user'",
+                params![game_id, kind.as_str()],
+            )?;
+            db.conn.execute(
+                "UPDATE game_media SET protected = 0
+                 WHERE game_id = ?1 AND kind = ?2 AND protected = 1",
                 params![game_id, kind.as_str()],
             )?;
             if let Some(path) = path {
                 db.conn.execute(
                     "INSERT INTO game_media (game_id, kind, path, source, edit, protected)
                      VALUES (?1, ?2, ?3, 'user', NULL, 1)
-                     ON CONFLICT(game_id, kind, path)
-                     DO UPDATE SET source = 'user', edit = NULL, protected = 1",
+                     ON CONFLICT(game_id, kind, path) DO UPDATE SET protected = 1",
                     params![game_id, kind.as_str(), path],
                 )?;
             }

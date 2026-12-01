@@ -1,5 +1,8 @@
 package dev.zlauncher.ui.settings
 
+import kotlinx.coroutines.launch
+import androidx.lifecycle.viewModelScope
+import androidx.compose.material.icons.rounded.Widgets
 import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -115,6 +118,8 @@ class SettingsRows(
     /** The rows of a system page (overlay, emulator updates, backup), or null when the current page is not one. */
     private fun systemRows(): List<SettingRow>? = when (model.page) {
         Page.Overlay -> OverlayRows(app, context).build()
+        Page.Remap -> RemapRows(app, context).build()
+        Page.HomeWidgets -> WidgetRows(app, context).build(app.homeWidgets)
         Page.EmulatorUpdates -> EmulatorUpdateRows(model, context).page()
         Page.Backup -> BackupRows(model, context).page()
         else -> null
@@ -288,7 +293,23 @@ class SettingsRows(
                 st.cornerHints,
             ) { c, v -> c.setCornerHints(v) },
             choice(glyphsMeta, ButtonGlyphs.entries, glyphLabels, st.buttonGlyphs) { c, v -> c.setButtonGlyphs(v) },
+            SettingRow(
+                "remap", Icons.Rounded.Gamepad, s(R.string.st_remap), s(R.string.st_remap_sub), Control.Chevron,
+                onActivate = { model.push(Page.Remap) },
+            ),
+            SettingRow(
+                "home_widgets", Icons.Rounded.Widgets, s(R.string.st_home_widgets), s(R.string.st_home_widgets_sub), Control.Chevron,
+                onActivate = { openWidgets() },
+            ),
         )
+    }
+
+    /** Reads the widgets turned on, then opens their page. */
+    private fun openWidgets() {
+        app.viewModelScope.launch {
+            app.homeWidgets = runCatching { app.zl.core.call { it.homeWidgets() } }.getOrDefault(emptyList())
+            model.push(Page.HomeWidgets)
+        }
     }
 
     /** The accent colour row with 11 swatches. */

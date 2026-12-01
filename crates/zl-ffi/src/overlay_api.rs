@@ -41,6 +41,24 @@ mirror_record! {
     }
 }
 
+/// The buttons the pad shortcut holds together to open the overlays, from the shared
+/// configuration.
+#[uniffi::export]
+pub fn overlay_combo() -> Vec<crate::remap_api::RemapButton> {
+    zl_config::overlay::OVERLAY_COMBO
+        .iter()
+        .filter_map(|name| core::PadButton::parse(name))
+        .map(Into::into)
+        .collect()
+}
+
+/// How long the buttons of the pad shortcut are held together before it opens the overlays, in
+/// milliseconds, from the shared configuration.
+#[uniffi::export]
+pub fn overlay_combo_hold_ms() -> u64 {
+    zl_config::overlay::OVERLAY_COMBO_HOLD_MS
+}
+
 #[uniffi::export]
 impl Core {
     /// Whether overlays are on at all.

@@ -5,7 +5,7 @@ use std::path::Path;
 use serde_json::Value;
 use zl_net::MockHttpClient;
 use zl_steam::store::{iso_date, plain_text};
-use zl_steam::{AccountInput, SteamError, SteamStore, SteamWeb};
+use zl_steam::{AccountInput, Presence, SteamError, SteamStore, SteamWeb};
 
 /// Result type of the tests.
 type Res = Result<(), Box<dyn std::error::Error>>;
@@ -151,4 +151,65 @@ fn dates_and_text_of_the_store() {
         plain_text("<b>Bold</b>, then <i>end</i>."),
         "Bold, then end."
     );
+}
+
+/// The friends come from the list and their public profiles: name, avatar, state and the game
+/// being played; an empty avatar is no avatar.
+#[test]
+fn friends_are_read_with_their_profiles() -> Res {
+    let http = MockHttpClient::new();
+    http.register(
+        "GetFriendList",
+        &fixture("web_api.json")?["friend_list"].to_string(),
+    );
+    http.register(
+        "GetPlayerSummaries",
+        &fixture("web_api.json")?["player_summaries"].to_string(),
+    );
+    let friends = SteamWeb::new(&http, KEY).friends(76_561_197_960_287_930)?;
+    let names: Vec<&str> = friends.iter().map(|f| f.name.as_str()).collect();
+    assert_eq!(names, ["Bea", "Ada", "Cleo"]);
+    let bea = &friends[0];
+    assert_eq!(bea.presence, Presence::Online);
+    assert_eq!(
+        (bea.game.as_deref(), bea.game_appid),
+        (Some("Portal 2"), Some(620))
+    );
+    assert_eq!(friends[1].presence, Presence::Offline);
+    assert_eq!(friends[1].last_online, Some(1_699_990_000));
+    assert_eq!(
+        (friends[2].presence, friends[2].avatar.as_deref()),
+        (Presence::Away, None)
+    );
+    let urls = http.requested_urls();
+    assert!(
+        urls[0].contains("steamid=76561197960287930") && urls[0].contains("relationship=friend")
+    );
+    assert!(
+        urls[1].contains("steamids=76561197960265731,76561197960265732,76561197960265733"),
+        "{}",
+        urls[1]
+    );
+    Ok(())
+}
+
+/// A friends list the profile keeps private (HTTP 401) is not a refused key (403); more than a
+/// hundred friends take more than one profiles call.
+#[test]
+fn private_friends_and_long_lists() -> Res {
+    let http = MockHttpClient::new();
+    http.register_status("GetFriendList", 401, "");
+    let got = SteamWeb::new(&http, KEY).friends(1);
+    assert_eq!(got, Err(SteamError::PrivateProfile));
+    let http = MockHttpClient::new();
+    http.register_status("GetPlayerSummaries", 403, "");
+    let got = SteamWeb::new(&http, KEY).summaries(&[1]);
+    assert_eq!(got, Err(SteamError::KeyRefused));
+    let http = MockHttpClient::new();
+    http.register("GetPlayerSummaries", r#"{"response":{"players":[]}}"#);
+    let ids: Vec<u64> = (1..=250).collect();
+    SteamWeb::new(&http, KEY).summaries(&ids)?;
+    assert_eq!(http.requested_urls().len(), 3);
+    assert_eq!(Presence::from_code(9), Presence::Offline);
+    Ok(())
 }

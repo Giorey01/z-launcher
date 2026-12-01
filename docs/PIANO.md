@@ -38,6 +38,7 @@ riferimento è quello di Cocoon (clean-room, vedi `CLAUDE.md`), con identità no
 | `zl-achievements` | Achievement di RetroAchievements (hash rcheevos, anche dentro zip, 7z e RAR) e di Steam, abbinamento gioco-set |
 | `zl-saves` | Salvataggi degli emulatori: posizioni, istantanee con hash, ripristino, import ed export |
 | `zl-steam` | Steam: Web API ufficiale con la chiave dell'utente (giochi posseduti, nome del profilo) e `appdetails` pubblico dello store (dettagli del gioco, senza chiave) |
+| `zl-captures` | Screenshot e video dei giochi: file delle cartelle di cattura e abbinamento alle sessioni, senza database né API Android |
 | `zl-sessions` | Tempo di gioco dagli eventi di utilizzo del sistema (in primo piano / in pausa), con pause e riprese |
 | `zl-core` | Servizio applicativo: compone i crate, emette eventi strutturati |
 | `zl-ffi` | Superficie UniFFI verso Kotlin |

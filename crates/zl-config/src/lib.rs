@@ -17,6 +17,7 @@ pub mod achievements;
 pub mod app;
 pub mod appearance;
 pub mod backup;
+pub mod captures;
 pub mod controller;
 pub mod db;
 pub mod emulators;

@@ -169,12 +169,15 @@ fn store_details_fill_steam_games_without_a_description() -> Res {
     http.register("appids=400", &store["app_400"].to_string());
     http.register("steamstatic.com/a.jpg", "jpeg-a");
     http.register("steamstatic.com/b.jpg", "jpeg-b");
+    // The library art: the double-size cover is missing, so the single one is taken; no logo.
+    http.register("/apps/400/library_600x900.jpg", "cover-1x");
+    http.register("/apps/400/library_hero.jpg", "hero");
     let all = zl_core::ScrapeTarget::All;
     let pause = std::time::Duration::ZERO;
     let report = svc.fetch_steam_details(&all, &http, &Quiet, pause)?;
     assert_eq!(
         (report.games, report.updated, report.images, report.complete),
-        (2, 1, 2, 1)
+        (2, 1, 4, 1)
     );
     assert_eq!(report.stopped, None);
     let portal = svc.games(Some("steam"))?[0].id;
@@ -186,6 +189,33 @@ fn store_details_fill_steam_games_without_a_description() -> Res {
         .is_some_and(|d| d.starts_with("Portal™")));
     assert_eq!(details.screenshots.len(), 2);
     assert_eq!(fs::read_to_string(&details.screenshots[0])?, "jpeg-a");
+    assert_eq!(
+        fs::read_to_string(details.icon.as_deref().unwrap_or_default())?,
+        "cover-1x"
+    );
+    assert_eq!(
+        fs::read_to_string(details.hero.as_deref().unwrap_or_default())?,
+        "hero"
+    );
+    assert_eq!(
+        details.logo, None,
+        "a kind the host lacks is left to the other sources"
+    );
+    let art_urls: Vec<String> = http
+        .requested_urls()
+        .into_iter()
+        .filter(|u| u.contains("/apps/400/"))
+        .collect();
+    assert!(
+        art_urls
+            .iter()
+            .all(|u| u.starts_with("https://") && u.contains(".steamstatic.com/")),
+        "{art_urls:?}"
+    );
+    assert!(
+        art_urls[0].ends_with("library_600x900_2x.jpg"),
+        "the double size is tried first"
+    );
     assert_eq!(
         details.video.as_deref(),
         Some("https://video.akamai.steamstatic.com/t_max.mp4"),
@@ -234,5 +264,30 @@ fn store_details_stop_when_offline() -> Res {
         (report.failed, report.stopped),
         (3, Some(zl_core::ScrapeStop::Offline))
     );
+    Ok(())
+}
+
+/// The friends need a key; with one, they come sorted with the players first; a private list
+/// is told as such.
+#[test]
+fn friends_come_sorted_or_with_the_problem() -> Res {
+    let dir = tempfile::tempdir()?;
+    let svc = Service::open(dir.path())?;
+    let none = svc.steam_friends(&MockHttpClient::new())?;
+    assert_eq!(none.problem, Some(SteamProblem::NotSet));
+    svc.set_steam_account(Some(KEY), Some("76561197960287930"))?;
+    let all = answers()?;
+    let http = MockHttpClient::new();
+    http.register("GetFriendList", &all["friend_list"].to_string());
+    http.register("GetPlayerSummaries", &all["player_summaries"].to_string());
+    let got = svc.steam_friends(&http)?;
+    assert_eq!(got.problem, None);
+    let names: Vec<&str> = got.friends.iter().map(|f| f.name.as_str()).collect();
+    assert_eq!(names, ["Bea", "Cleo", "Ada"]);
+    let private = MockHttpClient::new();
+    private.register_status("GetFriendList", 401, "");
+    let got = svc.steam_friends(&private)?;
+    assert!(got.friends.is_empty());
+    assert_eq!(got.problem, Some(SteamProblem::PrivateProfile));
     Ok(())
 }

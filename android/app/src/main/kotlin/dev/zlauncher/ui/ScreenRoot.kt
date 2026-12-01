@@ -158,6 +158,7 @@ internal fun OpenOverlay(app: AppViewModel) {
         Overlay.SortMenu -> SortMenu(app)
         Overlay.SelectionMenu -> SelectionMenu(app)
         is Overlay.FolderMenu -> FolderTileMenu(app, menu)
+        Overlay.SocialPanel -> dev.zlauncher.ui.social.SocialPanel(app)
     }
 }
 
@@ -171,7 +172,7 @@ private fun ReadyScreens(app: AppViewModel, single: Boolean) {
         Screen.Drawer -> DrawerScreen(app, null)
         Screen.Picker -> EmulatorPickerScreen(app)
         is Screen.ConsolePicker, is Screen.PcBrowse -> PickerScreen(app, screen)
-        is Screen.GameInfo -> GameInfoScreen(app, screen)
+        is Screen.GameInfo, is Screen.EditGame, is Screen.EditGameText -> GameScreens(app, screen)
         is Screen.Pod -> PodScreen(app, screen)
         Screen.PodManagement -> dev.zlauncher.ui.pods.PodManagementScreen(app, single)
         Screen.Search -> dev.zlauncher.ui.search.SearchScreen(app)
@@ -185,6 +186,17 @@ private fun PickerScreen(app: AppViewModel, screen: Screen) {
     when (screen) {
         is Screen.ConsolePicker -> ConsolePickerScreen(app, screen)
         is Screen.PcBrowse -> dev.zlauncher.ui.pcgames.PcBrowseScreen(app, screen)
+        else -> Unit
+    }
+}
+
+/** The screens of one game: its Info tabs and the editing of its data. */
+@Composable
+private fun GameScreens(app: AppViewModel, screen: Screen) {
+    when (screen) {
+        is Screen.GameInfo -> GameInfoScreen(app, screen)
+        is Screen.EditGame -> dev.zlauncher.ui.edit.EditGameScreen(app, screen)
+        is Screen.EditGameText -> dev.zlauncher.ui.edit.EditTextScreen(app, screen)
         else -> Unit
     }
 }

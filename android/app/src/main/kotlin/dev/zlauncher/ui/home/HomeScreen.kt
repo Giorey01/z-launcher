@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.home
 
+import dev.zlauncher.core.nativecore.HomeWidget
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,7 +71,13 @@ fun HomeScreen(app: AppViewModel, vm: HomeViewModel = viewModel()) {
     val firstKey = initialHomeKey(ui)
     val gridState = rememberLazyGridState()
     val dockOnTop = LocalZTheme.current.settings.dockOnTop
-    val gridKeys = if (ui.mode == LibraryMode.SIMPLE) ui.games.map { gameKey(it.id) } else ui.platforms.map { platformKey(it.id) }
+    val (widgets, widgetData) = rememberWidgets(app)
+    val shownWidgets = if (ui.mode == LibraryMode.SIMPLE) emptyList() else widgets
+    val gridKeys = if (ui.mode == LibraryMode.SIMPLE) {
+        ui.games.map { gameKey(it.id) }
+    } else {
+        shownWidgets.map(::widgetKey) + ui.platforms.map { platformKey(it.id) }
+    }
     val dock: @Composable () -> Unit = {
         Dock(
             ui.dock,
@@ -86,13 +93,12 @@ fun HomeScreen(app: AppViewModel, vm: HomeViewModel = viewModel()) {
     }
     Column(Modifier.fillMaxSize()) {
         if (dockOnTop) dock()
-        HomeContent(ui, app, firstKey, gridState, memory, Modifier.weight(1f))
+        HomeContent(ui, app, firstKey, gridState, memory, WidgetCells(shownWidgets, widgetData), Modifier.weight(1f))
         if (!dockOnTop) dock()
     }
     val target = firstKey ?: DOCK_ALL_APPS_KEY
     FocusRestorer(memory, app.resumeTick, !ui.loading && app.overlay == null, target) { key ->
-        val keys = if (ui.mode == LibraryMode.SIMPLE) ui.games.map { gameKey(it.id) } else ui.platforms.map { platformKey(it.id) }
-        keys.indexOf(key).takeIf { it >= 0 }?.let { gridState.scrollToItem(it) }
+        gridKeys.indexOf(key).takeIf { it >= 0 }?.let { gridState.scrollToItem(it) }
     }
 }
 
@@ -108,17 +114,26 @@ private fun HomeContent(
     firstKey: String?,
     gridState: LazyGridState,
     memory: FocusMemory,
-    modifier: Modifier = Modifier
+    widgets: WidgetCells,
+    modifier: Modifier = Modifier,
 ) {
     Box(modifier) {
         when {
             ui.loading -> Box(Modifier.fillMaxSize())
             firstKey == null -> EmptyLibrary { app.open(Screen.Settings) }
             ui.mode == LibraryMode.SIMPLE -> SimpleGames(app, ui.games, gridState, memory)
-            else -> PlatformGrid(app, ui.platforms, gridState, memory)
+            else -> PlatformGrid(app, ui.platforms, gridState, memory, widgets)
         }
     }
 }
+
+/** The widgets the Home grid starts with (RF-64) and what they show. */
+internal data class WidgetCells(
+    /** The widgets turned on, in order. */
+    val widgets: List<HomeWidget>,
+    /** What they show. */
+    val data: WidgetData,
+)
 
 /** The platform folders in three full-width columns, each cell as tall as it is wide. */
 @Composable
@@ -126,7 +141,8 @@ private fun PlatformGrid(
     app: AppViewModel,
     platforms: List<dev.zlauncher.core.nativecore.PlatformEntry>,
     state: LazyGridState,
-    memory: FocusMemory
+    memory: FocusMemory,
+    widgets: WidgetCells,
 ) {
     val spec = LocalGridSpec.current
     val tile: @Composable (dev.zlauncher.core.nativecore.PlatformEntry, Modifier) -> Unit = { platform, modifier ->
@@ -149,9 +165,10 @@ private fun PlatformGrid(
         OneRow(platforms, spec, Modifier.padding(top = 4.dp), tile)
         return
     }
+    val w = widgets.widgets
     val columns = if (spec.rows == 0) PLATFORM_COLUMNS else spec.platformColumns
     val topPadding = if (spec.rows == 0) 29.dp else 4.dp
-    val keys = remember(platforms) { platforms.map { platformKey(it.id) } }
+    val keys = remember(platforms, w) { w.map(::widgetKey) + platforms.map { platformKey(it.id) } }
     val pager = rememberGridPager(state, memory, keys, columns)
     PagingFrame(pager) {
         LazyVerticalGrid(
@@ -161,8 +178,9 @@ private fun PlatformGrid(
             contentPadding = PaddingValues(top = topPadding),
             userScrollEnabled = pager == null,
         ) {
+            items(w, key = ::widgetKey) { widget -> WidgetTile(app, widget, widgets.data, memory) }
             items(platforms, key = { it.id }) { platform -> tile(platform, Modifier) }
-            pageFiller(pager, platforms.size)
+            pageFiller(pager, w.size + platforms.size)
         }
     }
 }

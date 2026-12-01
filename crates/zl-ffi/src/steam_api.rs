@@ -1,5 +1,5 @@
-//! The Steam half of the [`Core`] object: the account (Web API key and profile), its check and
-//! the import of the owned games as `.steamappid` files.
+//! The Steam half of the [`Core`] object: the account (Web API key and profile), its check,
+//! the import of the owned games as `.steamappid` files and the friends for the social panel.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -43,8 +43,47 @@ mirror_record! {
     }
 }
 
+mirror_enum! {
+    /// What a Steam friend is doing.
+    SteamPresence <=> zl_steam::Presence { Offline, Online, Busy, Away, Snooze, LookingToTrade, LookingToPlay }
+}
+mirror_record! {
+    /// A Steam friend, as their public profile shows them.
+    SteamFriend <=> zl_steam::Friend {
+        /// SteamID64.
+        plain steam_id: u64,
+        /// Public name.
+        plain name: String,
+        /// URL of the largest avatar.
+        opt avatar: String,
+        /// What they are doing.
+        plain presence: SteamPresence,
+        /// The game they are playing.
+        opt game: String,
+        /// Its app id.
+        opt game_appid: u32,
+        /// Unix time they were last online.
+        opt last_online: i64,
+    }
+}
+mirror_record! {
+    /// The friends of the stored account, or why they could not be read.
+    SteamFriends <=> core::SteamFriends {
+        /// Playing first, then online, then offline.
+        list friends: SteamFriend,
+        /// Why the list is empty, when it could not be read.
+        opt problem: SteamProblem,
+    }
+}
+
 #[uniffi::export]
 impl Core {
+    /// The Steam friends of the stored account (network calls). Blocks: call it off the main
+    /// thread.
+    pub fn steam_friends(&self) -> Res<SteamFriends> {
+        Ok(self.service().steam_friends(&UreqClient::new())?.into())
+    }
+
     /// The stored Steam account.
     pub fn steam_account(&self) -> Res<SteamAccount> {
         Ok(self.service().steam_account()?.into())

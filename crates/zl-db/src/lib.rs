@@ -37,13 +37,16 @@
 
 mod achievements;
 mod backup;
+mod captures;
 mod collections;
+mod controller_remaps;
 mod db;
 mod emulators;
 mod error;
 mod field_sources;
 mod games;
 mod hltb;
+mod launch_screens;
 mod lookups;
 mod media;
 mod meta;
@@ -58,6 +61,7 @@ mod settings;
 
 pub use achievements::{AchievementGame, CachedAchievements};
 pub use backup::PathMapper;
+pub use captures::CaptureRow;
 pub use collections::Collection;
 pub use db::Db;
 pub use error::DbError;

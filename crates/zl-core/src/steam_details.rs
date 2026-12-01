@@ -1,6 +1,7 @@
 //! Details of Steam games from the public store (no key): description, release date,
 //! developers, publishers, genres, Metacritic score, screenshots saved next to the other
-//! downloaded media, and the first trailer kept as an address to stream.
+//! downloaded media, the first trailer kept as an address to stream, and the library art Steam
+//! shows for the app (cover, hero, logo) from its public media host (RF-67).
 //!
 //! Only games with a `steamappid` tag are asked, and only when the run's policy lets the store
 //! write a field the game lacks (by default the empty ones; see `crate::fill`), so metadata from
@@ -19,6 +20,7 @@ use zl_meta::{Field, FillPolicy};
 use zl_net::HttpClient;
 use zl_steam::{SteamError, SteamStore, StoreApp};
 
+use crate::art_files::{ArtFile, ArtHome};
 use crate::error::CoreError;
 use crate::fill::{Fill, TextValues};
 use crate::libretro::now_secs;
@@ -41,6 +43,23 @@ const STORE_FIELDS: [Field; 6] = [
     Field::Genres,
     Field::Rating,
 ];
+
+/// The file of each kind of library art under `<base>/<appid>/`, best first. A format fact of
+/// the Steam media host: the tall cover at double then single size, the wide hero, the logo.
+const LIBRARY_ART: [(MediaKind, &[&str]); 3] = [
+    (
+        MediaKind::Icon,
+        &["library_600x900_2x.jpg", "library_600x900.jpg"],
+    ),
+    (MediaKind::Hero, &["library_hero.jpg"]),
+    (MediaKind::Logo, &["logo.png"]),
+];
+
+/// Where the library art is kept and what it is called in the media table.
+const STEAM_ART: ArtHome = ArtHome {
+    source: MediaSource::Steam,
+    folder: "steam",
+};
 
 /// What happened to one game.
 enum Outcome {
@@ -145,7 +164,9 @@ impl Service {
         };
         let source = ScraperSource::SteamStore.as_str();
         let asked = self.db().meta_lookups(source)?.contains_key(&game.id);
-        if (asked && !fill.asks_again()) || !self.text_wanted(game.id, &STORE_FIELDS, fill)? {
+        let wanted = self.text_wanted(game.id, &STORE_FIELDS, fill)?
+            || !self.wanted_art(game.id, fill)?.is_empty();
+        if (asked && !fill.asks_again()) || !wanted {
             return Ok(None);
         }
         Ok(value.trim().parse().ok())
@@ -195,8 +216,9 @@ impl Service {
         self.apply_text(game.id, source, &values_of(&app), fill)
             .map_err(|_| database())?;
         self.save_trailer(game.id, &app);
+        let shots = self.save_screenshots(http, game.id, appid, &app);
         Ok(Outcome::Saved(
-            self.save_screenshots(http, game.id, appid, &app),
+            shots + self.save_library_art(http, game, appid, fill),
         ))
     }
 
@@ -243,11 +265,61 @@ impl Service {
         saved
     }
 
+    /// Downloads the library art of `appid` for the kinds the run may write (the first file of
+    /// a kind that the host has); returns how many pictures were saved. A kind the host lacks is
+    /// left to the other sources.
+    fn save_library_art(
+        &self,
+        http: &dyn HttpClient,
+        game: &GameEntry,
+        appid: u32,
+        fill: &Fill,
+    ) -> u32 {
+        let Ok(wanted) = self.wanted_art(game.id, fill) else {
+            return 0;
+        };
+        let headers = [("User-Agent", zl_config::media::HTTP_USER_AGENT)];
+        let mut saved = 0;
+        for (kind, replaces) in wanted {
+            let Some((_, files)) = LIBRARY_ART.iter().find(|(k, _)| *k == kind) else {
+                continue;
+            };
+            for file in *files {
+                let url = format!("{}/{appid}/{file}", cfg::STEAM_LIBRARY_ART_BASE);
+                let art = ArtFile {
+                    game,
+                    kind,
+                    url: &url,
+                    number: 0,
+                    replaces,
+                };
+                if self
+                    .save_downloaded(http, STEAM_ART, &art, &headers)
+                    .is_ok()
+                {
+                    fill.wrote(game.id, art_field(kind));
+                    saved += 1;
+                    break;
+                }
+            }
+        }
+        saved
+    }
+
     /// The folder of the downloaded store media of one app.
     fn steam_media_dir(&self, appid: u32) -> PathBuf {
         self.data_dir
             .join(cfg::STEAM_MEDIA_FOLDER)
             .join(appid.to_string())
+    }
+}
+
+/// The field of a kind of library art.
+fn art_field(kind: MediaKind) -> Field {
+    match kind {
+        MediaKind::Hero => Field::Hero,
+        MediaKind::Logo => Field::Logo,
+        _ => Field::Cover,
     }
 }
 
