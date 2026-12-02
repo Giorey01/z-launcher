@@ -522,11 +522,54 @@ CREATE TABLE captures (
 CREATE INDEX captures_game ON captures(game_id, taken_at);
 ";
 
+/// Step 24: the recorded performance sessions (RF-91, `docs/spec/perf.md`). A row of `perf_runs`
+/// is one recording of a game: when, at what interval, whether Shizuku gave the frame data, the
+/// session it was linked to, the summary numbers a list shows and the compressed series
+/// (`data`). A game removed takes its recordings with it; a session removed only unlinks them.
+/// `perf_games` holds the games the user asked to record every time. Recordings are left out of
+/// backups (`Db::copy_to`).
+const STEP_24: &str = "
+CREATE TABLE perf_runs (
+    id INTEGER PRIMARY KEY,
+    game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    session_id INTEGER REFERENCES game_sessions(id) ON DELETE SET NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER NOT NULL,
+    interval_ms INTEGER NOT NULL,
+    shizuku INTEGER NOT NULL DEFAULT 0,
+    complete INTEGER NOT NULL DEFAULT 0,
+    samples INTEGER NOT NULL DEFAULT 0,
+    frames INTEGER NOT NULL DEFAULT 0,
+    fps_avg REAL,
+    fps_low1 REAL,
+    fps_low01 REAL,
+    frame_time_max_ms REAL,
+    power_avg_mw REAL,
+    temp_max_c REAL,
+    cpu_load_avg_pct REAL,
+    gpu_load_avg_pct REAL,
+    data BLOB NOT NULL
+);
+CREATE INDEX perf_runs_game ON perf_runs(game_id, started_at);
+CREATE INDEX perf_runs_session ON perf_runs(session_id);
+CREATE TABLE perf_games (
+    game_id INTEGER PRIMARY KEY REFERENCES games(id) ON DELETE CASCADE,
+    always INTEGER NOT NULL DEFAULT 0
+);
+";
+
+/// Step 25: the number of hitches (frames that stutter, `docs/spec/perf.md` §5.1) of a recording,
+/// a summary column next to the frame rate. Empty for recordings made before it and for those
+/// without frame data: a missing count is not a zero.
+const STEP_25: &str = "
+ALTER TABLE perf_runs ADD COLUMN hitches INTEGER;
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
     STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19, STEP_20, STEP_21,
-    STEP_22, STEP_23,
+    STEP_22, STEP_23, STEP_24, STEP_25,
 ];
 
 /// Reads the schema version of the open database.

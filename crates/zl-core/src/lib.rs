@@ -32,6 +32,7 @@ mod error;
 mod esde_import;
 mod fill;
 mod gametdb_meta;
+mod grid_zoom;
 mod hashing;
 mod hltb;
 mod home_widgets;
@@ -49,6 +50,8 @@ mod music;
 mod orchestrator;
 mod overlay;
 mod pc_games;
+mod perf;
+mod perf_types;
 mod platform_root;
 mod platform_settings;
 mod pods;
@@ -105,6 +108,7 @@ pub use captures::{Capture, CaptureKind, CaptureScan};
 pub use controllers::{glyph_family, GlyphFamily};
 pub use emulator_updates::ApkFailure;
 pub use error::CoreError;
+pub use grid_zoom::{arrange, clamp_level, grid_columns, level_for_pinch, step_level, GridColumns};
 pub use hashing::{HashEvent, HashObserver, HashReport, HashRun, HashStatus, RomHash};
 pub use home_widgets::HomeWidget;
 pub use jingles::{JingleSource, JingleTarget};
@@ -117,6 +121,14 @@ pub use overlay::OverlayChoice;
 pub use pc_games::{
     examine_folder, title_of_folder, FolderExam, Machine, PcAddOutcome, PcClient, PcError,
     PcExecutable, PcGameRequest, PcPlacement, PeInfo,
+};
+pub use perf::{
+    perf_clamp_interval_ms, perf_clamp_level, perf_default_interval_ms, perf_default_level,
+    perf_interval_choices, perf_level_choices, perf_pick_layer, perf_sampler_plan,
+};
+pub use perf_types::{
+    PerfComparison, PerfFrameDelta, PerfLive, PerfPush, PerfRecentFrames, PerfRunInfo,
+    PerfSamplerPlan, PerfSeries, PerfStart, PerfValue,
 };
 pub use platform_root::PlatformRoot;
 pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
@@ -146,6 +158,12 @@ pub use zl_emulators::{
     ApkError, EmulatorUpdate, InstalledPackage, LatestRelease, Mode as UpdateMode,
     Problem as UpdateProblem, UpdateState,
 };
+pub use zl_perf::{
+    Delta as PerfDelta, FrameStat as PerfFrameStat, FrameStats as PerfFrameStats,
+    GraphPoint as PerfGraphPoint, Metric as PerfMetric, MetricDelta as PerfMetricDelta,
+    MetricStats as PerfMetricStats, RawReading as PerfReading, RunStats as PerfStats,
+    ZoneText as PerfZone,
+};
 pub use zl_saves::{AccessError, AccessState, Entry, FileAccess, ShizukuState};
 
 /// The service: an open library database and the platform data, shared by every call.
@@ -169,6 +187,8 @@ pub struct Service {
     screenscraper: Mutex<screenscraper::Setup>,
     /// The saves vault: the access the app registered, the blob store and the operation lock.
     saves: saves::Runtime,
+    /// The recordings and live views of the Performance Pod in progress.
+    perf: perf::Runtime,
     /// Held while a backup or a restore runs, so two never overlap.
     backup: Mutex<()>,
 }
@@ -195,6 +215,7 @@ impl Service {
             hashing: Arc::default(),
             screenscraper: Mutex::default(),
             saves: saves::Runtime::default(),
+            perf: perf::Runtime::default(),
             backup: Mutex::new(()),
         })
     }

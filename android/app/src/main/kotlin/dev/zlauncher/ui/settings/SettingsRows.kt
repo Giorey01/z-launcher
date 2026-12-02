@@ -77,8 +77,8 @@ private const val MIN_HIGHLIGHT_THICKNESS = 0.5f
 private const val MAX_HIGHLIGHT_THICKNESS = 1.0f
 private const val MIN_HERO_SPLIT = 0.2f
 private const val MAX_HERO_SPLIT = 0.7f
-private const val MIN_SINGLE_SCREEN_ROWS = 1f
-private const val MAX_SINGLE_SCREEN_ROWS = 5f
+private const val MIN_GRID_ZOOM_LEVEL = 1f
+private const val MAX_GRID_ZOOM_LEVEL = 5f
 private const val ROW_COUNT_STEP = 1f
 
 private data class RowMeta(val id: String, val icon: ImageVector, val title: Int, val subtitle: Int)
@@ -358,9 +358,9 @@ class SettingsRows(
             st.heroSplit, MIN_HERO_SPLIT, MAX_HERO_SPLIT, PERCENT_STEP, percent(st.heroSplit),
         ) { v -> model.change { it.setHeroSplit(v) } }
         val rowsSlider = Control.Slider(
-            st.singleScreenRows.toFloat(), MIN_SINGLE_SCREEN_ROWS, MAX_SINGLE_SCREEN_ROWS,
-            ROW_COUNT_STEP, st.singleScreenRows.toString(),
-        ) { v -> model.change { it.setSingleScreenRows(v.toInt().toUByte()) } }
+            st.gridZoomLevel.toFloat(), MIN_GRID_ZOOM_LEVEL, MAX_GRID_ZOOM_LEVEL,
+            ROW_COUNT_STEP, st.gridZoomLevel.toString(),
+        ) { v -> model.change { it.setGridZoomLevel(v.toInt().toUByte()) } }
         return listOf(
             choice(screensMeta, ScreenMode.entries, listOf(R.string.st_dual, R.string.st_single), st.screenMode) { c, v ->
                 c.setScreenMode(v)

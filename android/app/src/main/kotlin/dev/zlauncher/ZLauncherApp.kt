@@ -19,6 +19,9 @@ import dev.zlauncher.audio.MusicVisibility
 import dev.zlauncher.audio.SoundFx
 import dev.zlauncher.core.CoreProvider
 import dev.zlauncher.core.KeystoreSecrets
+import dev.zlauncher.core.nativecore.ShizukuState
+import dev.zlauncher.perf.PerfController
+import dev.zlauncher.perf.createPerfController
 import dev.zlauncher.ui.art.ArtResolver
 import dev.zlauncher.ui.theme.ThemeStore
 import dev.zlauncher.pcgames.PlacementEnvironment
@@ -49,6 +52,10 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner, Bui
 
     /** The optional Shizuku connection of the saves vault. */
     lateinit var shizuku: ShizukuClient
+        private set
+
+    /** The sampling of the performance Pod (RF-91, RF-93): started and stopped around a game session. */
+    override lateinit var perf: PerfController
         private set
 
     /** The privileged file work that puts a PC game into a client's folder under `Android/data` (`docs/spec/pc-games.md` §3.6). */
@@ -98,6 +105,7 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner, Bui
         shizuku = ShizukuClient(this)
         pcPlacement = ShizukuPlacementEnvironment(shizuku)
         core = CoreProvider(filesDir, KeystoreSecrets(this), AppSaveFiles(SystemSaveEnvironment(Storage::hasAllFilesAccess, shizuku)))
+        perf = createPerfController(this, core, shizuku)
         apps = InstalledApps(packageManager)
         recent = RecentApps(this)
         art = ArtResolver(core)
@@ -146,6 +154,8 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner, Bui
     override suspend fun installedPackages(): List<String> = apps.list().map { it.packageName }
 
     override fun requestShizukuPermission(then: () -> Unit) = shizuku.requestPermission { then() }
+
+    override fun shizukuState(): ShizukuState = shizuku.state()
 
     /** The image loader of the whole app: decodes animated GIF and WebP too. */
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)

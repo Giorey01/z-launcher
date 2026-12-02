@@ -182,8 +182,8 @@ class PersonalizationSubRows(
         ) { v -> model.change { it.setDiscretePaging(v) } },
         sliderRow(
             SubMeta("rows", Icons.Rounded.ViewStream, R.string.st_rows, R.string.st_rows_sub),
-            SliderSpec(st.singleScreenRows.toFloat(), ROWS_MIN, ROWS_MAX, ROWS_STEP, "${st.singleScreenRows}"),
-        ) { v -> model.change { it.setSingleScreenRows(v.toInt().toUByte()) } },
+            SliderSpec(st.gridZoomLevel.toFloat(), ROWS_MIN, ROWS_MAX, ROWS_STEP, "${st.gridZoomLevel}"),
+        ) { v -> model.change { it.setGridZoomLevel(v.toInt().toUByte()) } },
         choiceRow(
             SubMeta("rowstyle", Icons.Rounded.ViewAgenda, R.string.st_row_style, R.string.st_row_style_sub),
             SingleRowStyle.entries,

@@ -231,10 +231,10 @@ impl Core {
         Ok(())
     }
 
-    /// Single screen: number of grid rows (1-5).
-    pub fn set_single_screen_rows(&self, rows: u8) -> Res<()> {
+    /// Zoom level of the Home grid (1-5).
+    pub fn set_grid_zoom_level(&self, level: u8) -> Res<()> {
         self.service()
-            .update_user_settings(|s| s.single_screen_rows = rows)?;
+            .update_user_settings(|s| s.grid_zoom_level = level)?;
         Ok(())
     }
 
@@ -453,7 +453,7 @@ mod tests {
         let core = Core::new(dir.path().to_string_lossy().into_owned())?;
         let theme = core.active_theme()?;
         assert_eq!(theme.settings.screen_mode, ScreenMode::Dual);
-        assert_eq!(theme.settings.single_screen_rows, 3);
+        assert_eq!(theme.settings.grid_zoom_level, 3);
         assert!(theme.settings.discrete_paging);
         Ok(())
     }
@@ -464,10 +464,10 @@ mod tests {
         let dir = tempfile::tempdir()?;
         let core = Core::new(dir.path().to_string_lossy().into_owned())?;
         core.set_screen_mode(ScreenMode::Single)?;
-        core.set_single_screen_rows(4)?;
+        core.set_grid_zoom_level(4)?;
         let theme = core.active_theme()?;
         assert_eq!(theme.settings.screen_mode, ScreenMode::Single);
-        assert_eq!(theme.settings.single_screen_rows, 4);
+        assert_eq!(theme.settings.grid_zoom_level, 4);
         Ok(())
     }
 

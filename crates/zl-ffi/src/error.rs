@@ -85,6 +85,11 @@ impl From<ServiceError> for CoreError {
             ServiceError::Saves { code } => CoreError::Saves { code },
             ServiceError::Backup { code, subject } => CoreError::Backup { code, subject },
             ServiceError::Pod { issues } => CoreError::Pod { issues },
+            // Carried as `Data` with a `perf_` prefix so the app's exhaustive error handling keeps
+            // compiling; it can be promoted to a variant of its own with the Kotlin side.
+            ServiceError::Perf { code } => CoreError::Data {
+                code: format!("perf_{code}"),
+            },
         }
     }
 }

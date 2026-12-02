@@ -7,11 +7,14 @@ import dev.zlauncher.nav.Boot
 import dev.zlauncher.nav.Overlay
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.isAppFolder
+import dev.zlauncher.ui.home.zoomDelta
+import dev.zlauncher.ui.home.zoomGridBy
 
 /**
  * The launcher's gamepad shortcuts, for the buttons the focus system does not use: B back, Start the settings
  * (RF-36), Select the Start menu, X search or sort, LB and RB step platforms, tabs of a sheet or of the Pod screen;
- * on the Home and in the drawer RB opens the quick panel and LB the social panel.
+ * on the Home and in the drawer RB opens the quick panel and LB the social panel; on the Home R2 zooms the grid
+ * closer and L2 farther (RF-23).
  */
 class GamepadShortcuts(private val app: AppViewModel) {
     /** Handles the launcher shortcut of [keyCode]; `false` when it is not one. */
@@ -22,7 +25,15 @@ class GamepadShortcuts(private val app: AppViewModel) {
         KeyEvent.KEYCODE_BUTTON_L1 -> handleBumper(-1)
         KeyEvent.KEYCODE_BUTTON_R1 -> handleBumper(1)
         KeyEvent.KEYCODE_BUTTON_X -> handleX()
-        else -> false
+        else -> zoomDelta(keyCode)?.let { handleZoom(it) } ?: false
+    }
+
+    /** R2 and L2 zoom the Home grid, with nothing open or grabbed; `false` elsewhere, so the key goes on. */
+    private fun handleZoom(delta: Int): Boolean {
+        val onHome = app.boot == Boot.Ready && app.top == null && app.overlay == null &&
+            !app.drawerSearching && app.organize.grabbed == null
+        if (onHome) app.zoomGridBy(delta)
+        return onHome
     }
 
     /** X toggles search when inside the app drawer. */

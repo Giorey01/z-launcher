@@ -24,9 +24,6 @@ import dev.zlauncher.pcgames.isAddPcGameTile
 import dev.zlauncher.pods.LeadTileSlotItem
 import dev.zlauncher.ui.pad.FocusMemory
 
-/** Columns of the game grid. */
-const val GAME_COLUMNS = 5
-
 /** Rows the grid fills with empty slots when there are fewer games. */
 private const val MIN_ROWS = 3
 
@@ -42,17 +39,17 @@ private sealed interface Cell {
     data class Empty(val index: Int) : Cell
 }
 
-/** The lead items and games followed by empty slots that complete the last row and fill [MIN_ROWS] rows. */
-private fun cellsOf(leads: List<LeadTileSlotItem>, games: List<GameEntry>): List<Cell> {
+/** The lead items and games followed by empty slots that complete the last row of [columns] and fill [MIN_ROWS] rows. */
+private fun cellsOf(leads: List<LeadTileSlotItem>, games: List<GameEntry>, columns: Int): List<Cell> {
     val items = leads.map { Cell.Lead(it) } + games.map { Cell.Game(it) }
-    val rows = maxOf(MIN_ROWS, (items.size + GAME_COLUMNS - 1) / GAME_COLUMNS)
-    val total = rows * GAME_COLUMNS
+    val rows = maxOf(MIN_ROWS, (items.size + columns - 1) / columns)
+    val total = rows * columns
     return items + (items.size until total).map { Cell.Empty(it) }
 }
 
 /**
- * The covers of [games] preceded by optional [leads] (Pod lead tiles), in five square columns
- * with faint empty slots after the last one.
+ * The covers of [games] preceded by optional [leads] (Pod lead tiles), in square columns
+ * with faint empty slots after the last one. The columns are the grid spec's (the zoom level, RF-23).
  */
 @Composable
 fun GameGrid(
@@ -63,14 +60,14 @@ fun GameGrid(
     leads: List<LeadTileSlotItem> = emptyList(),
 ) {
     val spec = LocalGridSpec.current
-    app.organize.columns = if (spec.rows == 0) GAME_COLUMNS else spec.gameColumns
-    val allCells = cellsOf(leads, games)
+    val columns = spec.gameColumns
+    app.organize.columns = columns
+    val allCells = cellsOf(leads, games, columns)
     if (spec.rows == 1) {
         val nonEmpties = leads.map { Cell.Lead(it) } + games.map { Cell.Game(it) }
         OneRow(nonEmpties, spec) { cell, _ -> RenderCell(app, cell, memory) }
         return
     }
-    val columns = if (spec.rows == 0) GAME_COLUMNS else spec.gameColumns
     val keys = remember(leads, games) { leads.map { leadKey(it) } + games.map { gameKey(it.id) } }
     val pager = rememberGridPager(state, memory, keys, columns)
     PagingFrame(pager) {

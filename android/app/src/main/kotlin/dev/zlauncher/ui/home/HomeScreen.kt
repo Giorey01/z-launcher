@@ -42,9 +42,6 @@ import dev.zlauncher.ui.theme.LocalZTheme
 /** Id of the Home in the focus memories. */
 private const val HOME_ID = "home"
 
-/** Columns of the platform grid. */
-private const val PLATFORM_COLUMNS = 3
-
 /** Focus key of a platform tile. */
 private fun platformKey(id: String) = "p:$id"
 
@@ -73,11 +70,10 @@ fun HomeScreen(app: AppViewModel, vm: HomeViewModel = viewModel()) {
     val dockOnTop = LocalZTheme.current.settings.dockOnTop
     val (widgets, widgetData) = rememberWidgets(app)
     val shownWidgets = if (ui.mode == LibraryMode.SIMPLE) emptyList() else widgets
-    val gridKeys = if (ui.mode == LibraryMode.SIMPLE) {
-        ui.games.map { gameKey(it.id) }
-    } else {
-        shownWidgets.map(::widgetKey) + ui.platforms.map { platformKey(it.id) }
-    }
+    val level = LocalZTheme.current.settings.gridZoomLevel.toInt()
+    val folderKeys = shownWidgets.map(::widgetKey) + ui.platforms.map { platformKey(it.id) }
+    val arranged = rememberArrangedKeys(app, level, folderKeys)
+    val gridKeys = if (ui.mode == LibraryMode.SIMPLE) ui.games.map { gameKey(it.id) } else arranged
     val dock: @Composable () -> Unit = {
         Dock(
             ui.dock,
@@ -93,11 +89,12 @@ fun HomeScreen(app: AppViewModel, vm: HomeViewModel = viewModel()) {
     }
     Column(Modifier.fillMaxSize()) {
         if (dockOnTop) dock()
-        HomeContent(ui, app, firstKey, gridState, memory, WidgetCells(shownWidgets, widgetData), Modifier.weight(1f))
+        HomeContent(ui, app, firstKey, gridState, memory, WidgetCells(shownWidgets, widgetData, arranged), Modifier.weight(1f))
         if (!dockOnTop) dock()
     }
     val target = firstKey ?: DOCK_ALL_APPS_KEY
-    FocusRestorer(memory, app.resumeTick, !ui.loading && app.overlay == null, target) { key ->
+    // A change of the zoom level puts the focus back on the element it was on, which may have scrolled out of view.
+    FocusRestorer(memory, zoomRestoreTick(app.resumeTick, level), !ui.loading && app.overlay == null, target) { key ->
         gridKeys.indexOf(key).takeIf { it >= 0 }?.let { gridState.scrollToItem(it) }
     }
 }
@@ -117,7 +114,7 @@ private fun HomeContent(
     widgets: WidgetCells,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier) {
+    Box(modifier.gridPinchZoom(app)) {
         when {
             ui.loading -> Box(Modifier.fillMaxSize())
             firstKey == null -> EmptyLibrary { app.open(Screen.Settings) }
@@ -133,9 +130,34 @@ internal data class WidgetCells(
     val widgets: List<HomeWidget>,
     /** What they show. */
     val data: WidgetData,
+    /** The keys of the widgets and folders in the order saved for the zoom level now (see [rememberArrangedKeys]). */
+    val order: List<String>,
 )
 
-/** The platform folders in three full-width columns, each cell as tall as it is wide. */
+/** What a cell of the folder grid holds: a widget or a folder. */
+private sealed interface HomeEntry {
+    /** The focus key of the cell, also the key of the lazy grid item. */
+    val key: String
+
+    /** A widget of RF-64. */
+    data class Widget(val widget: HomeWidget) : HomeEntry {
+        override val key: String get() = widgetKey(widget)
+    }
+
+    /** A platform or Smart Folder. */
+    data class Folder(val platform: dev.zlauncher.core.nativecore.PlatformEntry) : HomeEntry {
+        override val key: String get() = platformKey(platform.id)
+    }
+}
+
+/** The widgets and folders as cells, in the order of [order] (a key without a cell is skipped). */
+private fun entriesOf(widgets: List<HomeWidget>, platforms: List<dev.zlauncher.core.nativecore.PlatformEntry>, order: List<String>): List<HomeEntry> {
+    val all = widgets.map { HomeEntry.Widget(it) } + platforms.map { HomeEntry.Folder(it) }
+    val byKey = all.associateBy { it.key }
+    return order.mapNotNull { byKey[it] }.let { if (it.size == all.size) it else all }
+}
+
+/** The widgets and platform folders in the columns of the zoom level, each cell as tall as it is wide. */
 @Composable
 private fun PlatformGrid(
     app: AppViewModel,
@@ -165,10 +187,10 @@ private fun PlatformGrid(
         OneRow(platforms, spec, Modifier.padding(top = 4.dp), tile)
         return
     }
-    val w = widgets.widgets
-    val columns = if (spec.rows == 0) PLATFORM_COLUMNS else spec.platformColumns
+    val columns = spec.platformColumns
     val topPadding = if (spec.rows == 0) 29.dp else 4.dp
-    val keys = remember(platforms, w) { w.map(::widgetKey) + platforms.map { platformKey(it.id) } }
+    val entries = remember(platforms, widgets) { entriesOf(widgets.widgets, platforms, widgets.order) }
+    val keys = remember(entries) { entries.map { it.key } }
     val pager = rememberGridPager(state, memory, keys, columns)
     PagingFrame(pager) {
         LazyVerticalGrid(
@@ -178,9 +200,13 @@ private fun PlatformGrid(
             contentPadding = PaddingValues(top = topPadding),
             userScrollEnabled = pager == null,
         ) {
-            items(w, key = ::widgetKey) { widget -> WidgetTile(app, widget, widgets.data, memory) }
-            items(platforms, key = { it.id }) { platform -> tile(platform, Modifier) }
-            pageFiller(pager, w.size + platforms.size)
+            items(entries, key = { it.key }) { entry ->
+                when (entry) {
+                    is HomeEntry.Widget -> WidgetTile(app, entry.widget, widgets.data, memory)
+                    is HomeEntry.Folder -> tile(entry.platform, Modifier)
+                }
+            }
+            pageFiller(pager, entries.size)
         }
     }
 }

@@ -1,8 +1,16 @@
 package dev.zlauncher.overlay
 
+import androidx.compose.runtime.staticCompositionLocalOf
 import dev.zlauncher.pods.OverlayItem
 import dev.zlauncher.pods.PodHost
 import dev.zlauncher.pods.OverlaySession
+
+/**
+ * The surface the views of the overlays are being drawn on. The Pod's views do not know the surface by contract; a built-in Pod
+ * may read this to size what it draws (the second display has a whole screen, the sheet over a game a small panel). The default
+ * is the sheet over the game, the smaller of the two.
+ */
+val LocalOverlaySurface = staticCompositionLocalOf { SurfaceKind.FLOATING }
 
 /** An overlay that is on for the game in progress: the declaration of its Pod and the name to show. */
 data class ActiveOverlay(

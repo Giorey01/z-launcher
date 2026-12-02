@@ -43,7 +43,7 @@ private const val MIN_COLUMNS = 3
 
 /**
  * The single-screen mode: the hero area on the top part (`hero_split` of the height), the grid below with
- * `single_screen_rows` rows (one row becomes a horizontal row in the chosen style). While the settings,
+ * as many rows as the grid zoom level (`grid_zoom_level`, 1 to 5) (one row becomes a horizontal row in the chosen style). While the settings,
  * drawer or picker are open they take the whole screen. Overlays, panels and messages sit at full-screen scope.
  */
 @Composable
@@ -76,7 +76,7 @@ private fun SingleContent(app: AppViewModel, settings: UserSettings) {
                 if (app.overlay != Overlay.StatusPanel) StatusPill(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 10.dp))
             }
             val gridHeight = totalHeight - heroHeight - DOCK_HEIGHT
-            val rows = settings.singleScreenRows.toInt().coerceIn(1, 5)
+            val rows = settings.gridZoomLevel.toInt().coerceIn(1, 5)
             val cell = gridHeight / rows
             val columns = floor(totalWidth / cell).toInt().coerceAtLeast(MIN_COLUMNS)
             val spec = GridSpec(columns, columns, if (rows == 1) 1 else rows, settings.singleRowStyle, cell)

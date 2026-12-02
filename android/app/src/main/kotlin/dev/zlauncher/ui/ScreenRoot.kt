@@ -14,7 +14,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -28,6 +30,8 @@ import dev.zlauncher.overlay.OverlayDashboard
 import dev.zlauncher.ui.drawer.DrawerScreen
 import dev.zlauncher.ui.hero.HeroRoot
 import dev.zlauncher.ui.home.HomeScreen
+import dev.zlauncher.ui.home.LocalGridSpec
+import dev.zlauncher.ui.home.dualGridSpec
 import dev.zlauncher.ui.home.PlatformScreen
 import dev.zlauncher.ui.home.FolderNameScreen
 import dev.zlauncher.ui.menus.AppMenu
@@ -116,12 +120,19 @@ private fun PcContainerEditor(app: AppViewModel, role: Role) {
     )
 }
 
-/** The grid display: main wallpaper, the setup or the Home with its screens and menus, and the message line. */
+/**
+ * The grid display: main wallpaper, the setup or the Home with its screens and menus, and the message line. Its
+ * columns are the ones of the zoom level (RF-23).
+ */
 @Composable
 fun GridRoot(app: AppViewModel) {
-    WallpaperScreen(LocalZTheme.current.wallpaperMain) {
-        GridContent(app, single = false)
-        app.message?.let { MessageLine(it, { app.message = null }, Modifier.align(Alignment.BottomCenter)) }
+    val level = LocalZTheme.current.settings.gridZoomLevel.toInt()
+    val spec = remember(level) { dualGridSpec(level) }
+    CompositionLocalProvider(LocalGridSpec provides spec) {
+        WallpaperScreen(LocalZTheme.current.wallpaperMain) {
+            GridContent(app, single = false)
+            app.message?.let { MessageLine(it, { app.message = null }, Modifier.align(Alignment.BottomCenter)) }
+        }
     }
 }
 

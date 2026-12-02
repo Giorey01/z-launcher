@@ -82,13 +82,21 @@ Il launcher fornisce il meccanismo; il contenuto viene dai Pod, integrati o este
 
 - **Registrazione solo su richiesta**, per un gioco ("registra sempre questo gioco") o per la
   sessione in corso dall'overlay.
-- **Campioni** a intervallo fisso (in `zl-config`): FPS, carico e frequenze di CPU e GPU, RAM,
-  temperature, corrente e consumo. Ogni valore ha una fonte: senza Shizuku FPS e GPU mancano.
-- **Raccolta** in Kotlin (API di Android, `/sys`, Shizuku) dietro un'interfaccia; **memoria e
-  calcoli** nel core (`zl-perf`): serie compresse per sessione, media, 1% low, picchi, confronto
-  tra sessioni.
-- **Overlay**: compatto con FPS e temperatura, espanso con tutti i valori e la curva degli ultimi
-  minuti. **Scheda del gioco**: curva di ogni sessione registrata e confronto.
+- **Campioni** a intervallo fisso (500, 1000, 2000 o 4000 ms, in `zl-config`). Senza Shizuku:
+  batteria (corrente, tensione, consumo, temperatura), RAM, frequenze CPU e margine termico di
+  Android, dove leggibili. Con Shizuku in più FPS e tempi dei frame (SurfaceFlinger), carico CPU,
+  carico e frequenza GPU, temperature da `/sys`. Ogni valore ha la sua fonte; uno assente non è
+  uno zero. Dettagli e definizioni in `docs/spec/perf.md`.
+- **Raccolta** in Kotlin (API di Android, `/sys`, Shizuku) dietro un'interfaccia; **interpretazione
+  dei testi, calcoli e memoria** nel core (`zl-perf`): deduplica dei frame, serie compresse per
+  sessione (ultime 20 per gioco, fuori dal backup), media, 1% e 0,1% low, picchi, confronto.
+- **Overlay**: quattro livelli come SteamOS (solo FPS; FPS e grafico dei tempi dei frame; in più CPU,
+  GPU e temperature; tutto), scelti dall'overlay o dalle impostazioni e salvati dal core. Sulla
+  bolla il compatto è una riga (FPS e temperatura) e l'espanso il livello scelto in piccolo; sul
+  secondo schermo la dashboard mostra il livello scelto, a tutta superficie nella pagina espansa
+  (`LocalOverlaySurface` dice alla vista dove è disegnata). Il grafico dei tempi dei frame evidenzia
+  gli scatti. **Scheda del gioco**: elenco delle registrazioni, grafico nel tempo con gli scatti e
+  confronto. Dettagli in `docs/spec/perf.md` §13.
 
 ## 8. Struttura del codice
 
