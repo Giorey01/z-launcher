@@ -119,6 +119,8 @@ mirror_record! {
         list times_us: u32,
         /// For each time, whether it was a hitch.
         list hitch_flags: bool,
+        /// The 1% low frame time of these frames, microseconds; absent while there are too few.
+        opt low1_us: u32,
     }
 }
 mirror_record! {

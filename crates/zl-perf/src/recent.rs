@@ -8,6 +8,8 @@ use std::collections::VecDeque;
 
 use zl_config::perf as cfg;
 
+use crate::frames::percentile_rank;
+
 /// The newest frames of the layer being read.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RecentFrames {
@@ -57,6 +59,21 @@ impl RecentFrames {
     /// For each frame of [`times_us`](Self::times_us), whether it is a hitch.
     pub fn hitch_flags(&self) -> Vec<bool> {
         self.frames.iter().map(|&(_, h)| h).collect()
+    }
+
+    /// The 1% low of the ring: the frame time at the 1% rank counted from the slowest (the same
+    /// rule as the statistics of a run, `docs/spec/perf.md` §5), microseconds. Absent while the
+    /// ring holds fewer than `RECENT_LOW_MIN_FRAMES` frames.
+    pub fn low1_us(&self) -> Option<u32> {
+        if self.frames.len() < cfg::RECENT_LOW_MIN_FRAMES {
+            return None;
+        }
+        let mut times = self.times_us();
+        times.sort_unstable_by(|a, b| b.cmp(a));
+        let rank = percentile_rank(times.len() as u64, cfg::LOW_1_PERMILLE);
+        times
+            .get(usize::try_from(rank).ok()?.checked_sub(1)?)
+            .copied()
     }
 
     /// Refresh period of the display, microseconds, when a reading gave it.

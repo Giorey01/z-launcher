@@ -54,6 +54,8 @@ pub struct PerfRecentFrames {
     pub times_us: Vec<u32>,
     /// For each time, whether it was a hitch (`docs/spec/perf.md` §5.1).
     pub hitch_flags: Vec<bool>,
+    /// The 1% low frame time of these frames, microseconds; absent while there are too few.
+    pub low1_us: Option<u32>,
 }
 
 /// What pushing a block of readings did.

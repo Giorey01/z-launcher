@@ -290,6 +290,7 @@ impl Service {
             refresh_us: recent.refresh_us(),
             times_us: recent.times_us(),
             hitch_flags: recent.hitch_flags(),
+            low1_us: recent.low1_us(),
         })
     }
 

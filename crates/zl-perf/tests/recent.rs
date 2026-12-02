@@ -96,6 +96,23 @@ fn one_slow_frame_among_sixty_is_one_hitch() {
 }
 
 #[test]
+fn the_live_one_percent_low_waits_for_enough_frames_and_follows_the_slowest() {
+    let mut tracker = FrameTracker::new();
+    tracker.ingest("game", &reading(steady(0, 1)));
+    tracker.ingest(
+        "game",
+        &reading(steady(0, cfg::RECENT_LOW_MIN_FRAMES as i64 - 5)),
+    );
+    assert_eq!(tracker.recent().low1_us(), None);
+    let mut presents = steady(0, 200);
+    presents.push(presents[199] + 40_000_000);
+    tracker.ingest("game", &reading(presents));
+    // 200 frames of 16.667 ms and one of 40 ms: 1% of 201 is rank 3, so the slowest does not count alone.
+    assert_eq!(tracker.recent().low1_us(), Some(16_667));
+    assert_eq!(tracker.recent().times_us().iter().max(), Some(&40_000));
+}
+
+#[test]
 fn a_steady_slow_rhythm_is_not_a_stutter() {
     let mut detector = HitchDetector::new();
     assert!((0..200).all(|_| !detector.check(40_000)));

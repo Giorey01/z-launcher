@@ -122,3 +122,8 @@ pub const LEVEL_MAX: u32 = 4;
 
 /// The level used until the user picks one: frame rate and the frame-time graph.
 pub const LEVEL_DEFAULT: u32 = 2;
+
+/// Frames the live ring must hold before it gives a "1% low". With fewer than a hundred frames the
+/// 1% rank is the single slowest frame, which is a maximum and not a percentile; the live view
+/// leaves the figure out until the ring is large enough to mean something.
+pub const RECENT_LOW_MIN_FRAMES: usize = 100;
