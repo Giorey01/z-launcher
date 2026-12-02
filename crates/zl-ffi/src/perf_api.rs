@@ -372,6 +372,16 @@ impl Core {
     pub fn perf_always_games(&self) -> Res<Vec<i64>> {
         Ok(self.service().perf_always_games()?)
     }
+
+    /// The sampling interval the user chose, ms (the default until one is chosen).
+    pub fn perf_interval_ms(&self) -> Res<u32> {
+        Ok(self.service().perf_interval_ms()?)
+    }
+
+    /// Saves the sampling interval, brought to the nearest valid choice, which is returned.
+    pub fn set_perf_interval_ms(&self, ms: u32) -> Res<u32> {
+        Ok(self.service().set_perf_interval_ms(ms)?)
+    }
 }
 
 #[cfg(test)]

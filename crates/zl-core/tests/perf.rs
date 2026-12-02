@@ -461,3 +461,16 @@ fn the_series_stay_out_of_a_backup_but_the_choice_to_record_goes() -> Res {
     assert!(restored.perf_game_always(alpha)?);
     Ok(())
 }
+
+/// The interval is the default until chosen, a choice is kept, and an odd value is brought to a valid one.
+#[test]
+fn the_interval_is_remembered_and_kept_valid() -> Res {
+    let dir = tempfile::tempdir()?;
+    let (svc, _, _) = setup(dir.path())?;
+    assert_eq!(svc.perf_interval_ms()?, cfg::SAMPLE_INTERVAL_DEFAULT_MS);
+    assert_eq!(svc.set_perf_interval_ms(2_000)?, 2_000);
+    assert_eq!(svc.perf_interval_ms()?, 2_000);
+    assert_eq!(svc.set_perf_interval_ms(700)?, perf_clamp_interval_ms(700));
+    assert_eq!(svc.perf_interval_ms()?, perf_clamp_interval_ms(700));
+    Ok(())
+}

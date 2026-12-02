@@ -25,6 +25,9 @@ use crate::perf_types::{
 };
 use crate::Service;
 
+/// Setting key of the sampling interval the user chose.
+const KEY_INTERVAL: &str = "perf_interval_ms";
+
 /// A recording or live view in progress.
 struct Live {
     /// Turns readings into the series.
@@ -352,6 +355,23 @@ impl Service {
     /// The games recorded every time they run.
     pub fn perf_always_games(&self) -> Result<Vec<i64>, CoreError> {
         Ok(self.db().perf_always_games()?)
+    }
+
+    /// The sampling interval the user chose, ms; the default until one is chosen. A stored value
+    /// that is no longer a valid choice is brought to the nearest valid one.
+    pub fn perf_interval_ms(&self) -> Result<u32, CoreError> {
+        let stored = self
+            .db()
+            .setting(KEY_INTERVAL)?
+            .and_then(|v| v.parse::<u32>().ok());
+        Ok(stored.map_or(cfg::SAMPLE_INTERVAL_DEFAULT_MS, perf_clamp_interval_ms))
+    }
+
+    /// Saves the sampling interval; `ms` is brought to the nearest valid choice, which is returned.
+    pub fn set_perf_interval_ms(&self, ms: u32) -> Result<u32, CoreError> {
+        let valid = perf_clamp_interval_ms(ms);
+        self.db().set_setting(KEY_INTERVAL, &valid.to_string())?;
+        Ok(valid)
     }
 }
 
