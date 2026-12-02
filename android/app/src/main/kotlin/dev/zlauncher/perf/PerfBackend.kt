@@ -27,7 +27,7 @@ interface PerfBackend {
     suspend fun setLevel(level: Int): Int
 
     /** The level used until the user chooses one. */
-    fun defaultLevel(): Int
+    val defaultLevel: Int
 
     /** Whether [gameId] is recorded every time it runs. */
     suspend fun always(gameId: Long): Boolean
@@ -66,7 +66,7 @@ class CorePerfBackend(private val core: CoreProvider) : PerfBackend {
 
     override suspend fun setLevel(level: Int): Int = core.call { it.setPerfLevel(level.coerceAtLeast(0).toUInt()) }.toInt()
 
-    override fun defaultLevel(): Int = perfDefaultLevel().toInt()
+    override val defaultLevel: Int = perfDefaultLevel().toInt()
 
     override suspend fun always(gameId: Long): Boolean = core.call { it.perfGameAlways(gameId) }
 

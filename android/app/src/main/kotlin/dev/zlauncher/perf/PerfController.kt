@@ -78,7 +78,7 @@ class PerfController(
     private val recentState = MutableStateFlow<PerfRecentFrames?>(null)
 
     /** The detail level of the overlay; the core's choice is read when a game starts. */
-    private val levelState = MutableStateFlow(backend.defaultLevel())
+    private val levelState = MutableStateFlow(backend.defaultLevel)
 
     /** Whether the readings that run include Shizuku's. */
     private val privilegedState = MutableStateFlow(false)

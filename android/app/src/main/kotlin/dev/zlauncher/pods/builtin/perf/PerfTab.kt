@@ -29,7 +29,6 @@ import dev.zlauncher.core.CoreProvider
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.PerfRunInfo
 import dev.zlauncher.core.nativecore.PerfSeries
-import dev.zlauncher.pods.PodHost
 import dev.zlauncher.pods.builtin.builtinServices
 import dev.zlauncher.ui.info.formatDay
 import dev.zlauncher.ui.info.formatDuration
@@ -51,7 +50,7 @@ private const val MS_PER_SECOND = 1000L
  * slowest frame over time with the stutters marked, and the comparison with another recording. B steps back out of a recording.
  */
 @Composable
-fun PerfTab(host: PodHost, game: GameEntry) {
+fun PerfTab(game: GameEntry) {
     val core = LocalContext.current.builtinServices().core
     val scope = rememberCoroutineScope()
     var tick by remember { mutableIntStateOf(0) }

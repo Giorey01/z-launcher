@@ -57,7 +57,7 @@ private class FakeBackend(private val plan: PerfSamplerPlan, var always: Boolean
         return chosenLevel
     }
 
-    override fun defaultLevel(): Int = 2
+    override val defaultLevel: Int = 2
 
     override suspend fun recentFrames(handle: ULong): PerfRecentFrames {
         recentAsked.incrementAndGet()

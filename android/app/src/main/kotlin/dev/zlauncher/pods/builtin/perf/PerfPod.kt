@@ -31,7 +31,7 @@ class PerfPod : Pod {
         PodSlot.GameTab(
             label = context.getString(R.string.pod_perf_tab),
             condition = { true },
-            content = { host, game -> PerfTab(host, game) },
+            content = { _, game -> PerfTab(game) },
         ),
     )
 
