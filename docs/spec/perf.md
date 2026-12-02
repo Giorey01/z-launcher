@@ -326,8 +326,53 @@ costa un processo per lettura).
 - L'overlay dice, senza Shizuku, che FPS, carico GPU e carico CPU lo richiedono, con lo stato di
   Shizuku (non installato, non in esecuzione, senza permesso, pronto).
 
-### 12.6 Che cosa manca (aggiornato in 13)
+### 12.6 Che cosa manca
 
-Tab nella scheda del gioco con elenco, grafico e confronto (RF-92); riga nelle impostazioni per
-l'intervallo e per "sempre per questo gioco"; la vista nel secondo schermo oltre alla colonna degli
-overlay; la misura del costo reale sul dispositivo (§10).
+La misura del costo reale sul dispositivo (§10) e la prova su dispositivo di tutta la parte
+grafica (§13).
+
+## 13. L'HUD: overlay, secondo schermo e scheda del gioco
+
+Stile SteamOS (gamescope e mangoapp), con l'aspetto del launcher: i colori vengono sempre dal tema
+(`LocalZTheme`). I dati dei frame vengono dal compositore: **senza Shizuku non ci sono né FPS né
+grafico**, e la UI lo dice (riga "serve Shizuku" e, sotto, lo stato di Shizuku e come attivarlo).
+
+### 13.1 Il grafico dei tempi dei frame
+
+`FrameTimeGraph` (Canvas) disegna `perf_recent_frames` (§4.1): la linea dei tempi dei frame (il più
+nuovo a destra, un anello più corto lascia vuota la sinistra), una linea tratteggiata al periodo di
+refresh dello schermo (16,7 ms a 60 Hz, 8,3 ms a 120 Hz; 16,7 finché una lettura non lo dà) e una
+barra su ogni frame a scatto (§5.1). La scala verticale è sempre un multiplo intero del periodo
+(2, 3, 4, 6 o 8 volte), il più piccolo che contiene il frame più lento con un margine del 15%: le linee
+restano ferme mentre il gioco gira e un frame oltre il tetto (8 periodi) si taglia in cima. La
+logica (`FrameTimeScale`) è pura e provata sulla JVM; se i frame superano le colonne ogni colonna
+tiene il frame più lento del gruppo e il segno di scatto, così nessun picco si perde.
+
+Costo: il grafico non ha stato né animazioni; si ridisegna solo quando arriva un nuovo anello, cioè a
+ogni intervallo (500 ms–4 s), e alloca un solo percorso per disegno. Il controller chiede l'anello al
+core (300 numeri) **solo** se qualcuno osserva la vista dal vivo **e** il livello disegna il grafico
+(da 2 in su).
+
+### 13.2 Dove si vede
+
+- **Sopra il gioco** (schermo singolo, bolla e foglio): compatto = una riga (FPS e °C, come il
+  livello 1); espanso = il livello scelto, piccolo (numero grande di FPS, grafico alto 72 dp, righe
+  da 14 sp), più il pulsante del livello, l'interruttore "registra questo gioco ogni volta" e il
+  pulsante per registrare o fermare la sessione. Si ridisegna una volta per intervallo.
+- **Secondo schermo** (dashboard): la scheda compatta mostra già il livello scelto alla dimensione
+  della scheda; la pagina espansa (un tocco, A) lo mostra a tutta superficie: FPS in grande, grafico
+  alto 200 dp con didascalia, righe su due colonne. L'host passa la superficie alle viste con
+  `LocalOverlaySurface` (non cambia il contratto dei Pod).
+
+### 13.3 Impostazioni e scheda del gioco
+
+- Sezione "Prestazioni" nelle impostazioni dei Pod (`PodSlot.SettingsSection`, rotta `settings`):
+  intervallo di misura e livello di dettaglio, salvati dal core. Lo stesso livello si cambia dal
+  pulsante dell'overlay espanso (passa al successivo e riparte dal primo).
+- Tab "Prestazioni" nella scheda del gioco (`PodSlot.GameTab`, RF-92): interruttore "registra ogni
+  volta", elenco delle registrazioni (data, durata, FPS medio, 1% low, scatti; "interrotta" se
+  incompleta; "nessun dato sui frame" se senza Shizuku), e per quella aperta il grafico degli FPS nel
+  tempo e quello del frame più lento di ogni campione con i campioni a scatti segnati (fascia e punto),
+  dalla serie salvata (`perf_run_series`). "Confronta con un'altra registrazione" mostra
+  `perf_compare`: per ogni statistica i due valori, la variazione percentuale e "meglio" o "peggio"
+  (più FPS è meglio, più ms o scatti è peggio: lo decide l'app, §5). Elimina con doppia pressione.
