@@ -92,6 +92,13 @@ impl Recorder {
         &self.series
     }
 
+    /// Drops the oldest samples beyond the last `keep`, for a view that only shows a window of the
+    /// recent past. The frame histogram and the counters keep everything counted so far.
+    pub fn keep_last_samples(&mut self, keep: usize) {
+        let extra = self.series.samples.len().saturating_sub(keep);
+        self.series.samples.drain(..extra);
+    }
+
     /// Takes the series, leaving the recorder empty.
     pub fn into_series(self) -> Series {
         self.series

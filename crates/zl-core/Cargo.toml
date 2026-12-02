@@ -23,6 +23,7 @@ zl-meta = { path = "../zl-meta" }
 zl-net = { path = "../zl-net" }
 zl-steam = { path = "../zl-steam" }
 zl-sessions = { path = "../zl-sessions" }
+zl-perf = { path = "../zl-perf" }
 zl-pods = { path = "../zl-pods" }
 zl-saves = { path = "../zl-saves" }
 serde = { workspace = true }
@@ -30,6 +31,7 @@ unicode-normalization = { workspace = true }
 
 [dev-dependencies]
 ring = { workspace = true }
+rusqlite = { workspace = true }
 serde_json = { workspace = true }
 tempfile = { workspace = true }
 zip = { workspace = true }

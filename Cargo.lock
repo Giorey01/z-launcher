@@ -2078,6 +2078,7 @@ name = "zl-core"
 version = "0.2.0"
 dependencies = [
  "ring",
+ "rusqlite",
  "serde",
  "serde_json",
  "tempfile",
@@ -2095,6 +2096,7 @@ dependencies = [
  "zl-media",
  "zl-meta",
  "zl-net",
+ "zl-perf",
  "zl-platforms",
  "zl-pods",
  "zl-saves",

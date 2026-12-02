@@ -63,6 +63,13 @@ pub enum CoreError {
         /// What the code is about, possibly empty.
         subject: String,
     },
+    /// A performance recording could not be read or kept; `code` is the code of
+    /// `docs/spec/perf.md` (`blob_corrupt`, `blob_truncated`, `blob_too_large`, `layer_not_found`...).
+    #[error("perf {code}")]
+    Perf {
+        /// Stable code of the problem.
+        code: String,
+    },
     /// A Pod operation failed; `issues` contains the structured issue codes.
     #[error("pod {issues:?}")]
     Pod {
