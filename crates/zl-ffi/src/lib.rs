@@ -19,6 +19,7 @@ mod captures_api;
 mod core_object;
 mod emulators_api;
 mod error;
+mod grid_zoom_api;
 mod hash_api;
 mod home_widgets_api;
 mod jingles_api;
@@ -58,6 +59,10 @@ pub use emulators_api::{
     UpdateState,
 };
 pub use error::CoreError;
+pub use grid_zoom_api::{
+    grid_columns, grid_level_for_pinch, grid_step_level, grid_zoom_range, GridColumns,
+    GridZoomRange,
+};
 pub use hash_api::{HashEvent, HashListener, HashReport, HashRun, HashStatus, RomHash};
 pub use home_widgets_api::HomeWidget;
 pub use launch_screen_api::LaunchScreenChoice;

@@ -1,0 +1,24 @@
+{
+  "note": "Shared by the Rust tests of zl-core and the Kotlin tests (through the FFI). Pinch: a pinch that started at `level` and changed the spread of the fingers by `scale` ends on `expect` (pinch step factor 1.3, levels 1 to 5). Layout: the `saved` order applied to the `current` Home items gives `expect`.",
+  "pinch": [
+    { "level": 3, "scale": 1.0, "expect": 3 },
+    { "level": 3, "scale": 1.1, "expect": 3 },
+    { "level": 3, "scale": 0.92, "expect": 3 },
+    { "level": 3, "scale": 1.3, "expect": 2 },
+    { "level": 3, "scale": 1.7, "expect": 1 },
+    { "level": 4, "scale": 1.7, "expect": 2 },
+    { "level": 3, "scale": 0.75, "expect": 4 },
+    { "level": 3, "scale": 0.58, "expect": 5 },
+    { "level": 3, "scale": 0.3, "expect": 5 },
+    { "level": 2, "scale": 5.0, "expect": 1 },
+    { "level": 3, "scale": 0.0, "expect": 3 },
+    { "level": 9, "scale": 1.0, "expect": 5 }
+  ],
+  "layout": [
+    { "saved": [], "current": ["a", "b", "c"], "expect": ["a", "b", "c"] },
+    { "saved": ["c", "a", "b"], "current": ["a", "b", "c"], "expect": ["c", "a", "b"] },
+    { "saved": ["c", "x", "a"], "current": ["a", "b", "c", "d"], "expect": ["c", "a", "b", "d"] },
+    { "saved": ["b", "b", "a"], "current": ["a", "b"], "expect": ["b", "a"] },
+    { "saved": ["a"], "current": [], "expect": [] }
+  ]
+}

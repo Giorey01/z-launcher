@@ -12,6 +12,9 @@ use crate::appearance_types::{
 use crate::error::CoreError;
 use crate::Service;
 
+/// Name the zoom level was stored under when it was only the row count of the single screen.
+const LEGACY_ROWS_KEY: &str = "single_screen_rows";
+
 /// Limits `value` to `range`; a NaN becomes the lower bound.
 fn clamp(value: f32, range: (f32, f32)) -> f32 {
     if value.is_nan() {
@@ -39,8 +42,8 @@ impl UserSettings {
         self.glass_tint = clamp(self.glass_tint, cfg::GLASS_UNIT_RANGE);
         self.highlight_thickness = clamp(self.highlight_thickness, cfg::HIGHLIGHT_THICKNESS_RANGE);
         self.hero_split = clamp(self.hero_split, cfg::HERO_SPLIT_RANGE);
-        let rows = cfg::SINGLE_SCREEN_ROWS_RANGE;
-        self.single_screen_rows = self.single_screen_rows.clamp(rows.0, rows.1);
+        let levels = zl_config::grid_zoom::LEVEL_RANGE;
+        self.grid_zoom_level = self.grid_zoom_level.clamp(levels.0, levels.1);
         self.sfx_volume = clamp(self.sfx_volume, cfg::VOLUME_RANGE);
         self.music_volume = clamp(self.music_volume, cfg::VOLUME_RANGE);
         self.jingle_volume = clamp(self.jingle_volume, cfg::VOLUME_RANGE);
@@ -153,7 +156,7 @@ fn system_pairs(s: &UserSettings) -> Vec<(&'static str, String)> {
             s.external_display_docking.as_str().into(),
         ),
         ("hero_split", s.hero_split.to_string()),
-        ("single_screen_rows", s.single_screen_rows.to_string()),
+        ("grid_zoom_level", s.grid_zoom_level.to_string()),
         ("single_row_style", s.single_row_style.as_str().into()),
         ("sfx_enabled", flag(s.sfx_enabled)),
         ("sfx_volume", s.sfx_volume.to_string()),
@@ -229,10 +232,13 @@ fn read_rest(r: &Reader<'_>, base: UserSettings) -> Result<UserSettings, CoreErr
             ExternalDisplayDocking::parse_text,
         )?,
         hero_split: r.num("hero_split", base.hero_split)?,
-        single_screen_rows: r
-            .text("single_screen_rows")?
+        // Before the zoom the same number was the row count of the single screen, kept under
+        // another name: a database from then still reads as a level.
+        grid_zoom_level: r
+            .text("grid_zoom_level")?
+            .or(r.text(LEGACY_ROWS_KEY)?)
             .and_then(|t| t.parse().ok())
-            .unwrap_or(base.single_screen_rows),
+            .unwrap_or(base.grid_zoom_level),
         single_row_style: r.text_choice(
             "single_row_style",
             base.single_row_style,
@@ -362,12 +368,12 @@ mod tests {
         assert_eq!(s.sfx_volume, 0.0);
         assert_eq!(s.glass_blur, 0.0);
         let rows = UserSettings {
-            single_screen_rows: 9,
+            grid_zoom_level: 9,
             hero_split: 3.0,
             ..UserSettings::default()
         }
         .clamped();
-        assert_eq!((rows.single_screen_rows, rows.hero_split), (5, 1.0));
+        assert_eq!((rows.grid_zoom_level, rows.hero_split), (5, 1.0));
     }
 
     /// User settings roundtrip through a real database.
@@ -382,7 +388,7 @@ mod tests {
         let modified = UserSettings {
             screen_mode: ScreenMode::Single,
             discrete_paging: false,
-            single_screen_rows: 4,
+            grid_zoom_level: 4,
             animation_speed: AnimationSpeed::Fast,
             app_icon_pack: Some("org.example.pack".to_string()),
             now_playing_dimming: 0.75,
@@ -395,12 +401,26 @@ mod tests {
         let loaded = svc.user_settings()?;
         assert_eq!(loaded.screen_mode, ScreenMode::Single);
         assert!(!loaded.discrete_paging);
-        assert_eq!(loaded.single_screen_rows, 4);
+        assert_eq!(loaded.grid_zoom_level, 4);
         assert_eq!(loaded.animation_speed, AnimationSpeed::Fast);
         assert_eq!(loaded.app_icon_pack.as_deref(), Some("org.example.pack"));
         assert!((loaded.now_playing_dimming - 0.75).abs() < 1e-4);
         assert!((loaded.now_playing_saturation - 0.25).abs() < 1e-4);
         assert!((loaded.secondary_brightness - 0.2).abs() < 1e-4);
+        Ok(())
+    }
+
+    /// A row count stored before the zoom existed reads as the level; the new key wins when both
+    /// are there.
+    #[test]
+    fn legacy_row_count_reads_as_level() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let svc = Service::open(dir.path())?;
+        assert_eq!(svc.user_settings()?.grid_zoom_level, 3);
+        svc.db().set_setting("ui.single_screen_rows", "4")?;
+        assert_eq!(svc.user_settings()?.grid_zoom_level, 4);
+        svc.update_user_settings(|s| s.grid_zoom_level = 2)?;
+        assert_eq!(svc.user_settings()?.grid_zoom_level, 2);
         Ok(())
     }
 

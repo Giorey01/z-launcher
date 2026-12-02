@@ -22,6 +22,7 @@ pub mod controller;
 pub mod db;
 pub mod emulators;
 pub mod gametdb;
+pub mod grid_zoom;
 pub mod hashing;
 pub mod hltb;
 pub mod jingles;

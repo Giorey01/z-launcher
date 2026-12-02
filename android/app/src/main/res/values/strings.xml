@@ -216,8 +216,8 @@
     <string name="st_dock_never">Never</string>
     <string name="st_hero_split">Hero size</string>
     <string name="st_hero_split_sub">Share of the screen for the hero (single screen)</string>
-    <string name="st_rows">Rows</string>
-    <string name="st_rows_sub">Grid rows (single screen)</string>
+    <string name="st_rows">Grid zoom</string>
+    <string name="st_rows_sub">Zoom level of the Home grid, 1 closest to 5 farthest (also a pinch, or L2 and R2)</string>
     <string name="st_row_style">Single row style</string>
     <string name="st_row_style_sub">Look of a one-row grid</string>
     <string name="st_row_standard">Standard</string>

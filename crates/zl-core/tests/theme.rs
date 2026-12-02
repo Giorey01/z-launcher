@@ -352,7 +352,7 @@ fn screen_settings() -> Res {
         (ScreenMode::Dual, false, Dock::Automatic)
     );
     assert_eq!(
-        (d.hero_split, d.single_screen_rows, d.single_row_style),
+        (d.hero_split, d.grid_zoom_level, d.single_row_style),
         (0.4, 3, SingleRowStyle::Standard)
     );
     let s = svc.update_user_settings(|s| {
@@ -360,7 +360,7 @@ fn screen_settings() -> Res {
         s.reverse_display_roles = true;
         s.external_display_docking = Dock::NeverDock;
         s.hero_split = 2.0;
-        s.single_screen_rows = 0;
+        s.grid_zoom_level = 0;
         s.single_row_style = SingleRowStyle::CoverFlow;
     })?;
     assert_eq!(
@@ -372,7 +372,7 @@ fn screen_settings() -> Res {
         (ScreenMode::Single, true, Dock::NeverDock)
     );
     assert_eq!(
-        (s.hero_split, s.single_screen_rows, s.single_row_style),
+        (s.hero_split, s.grid_zoom_level, s.single_row_style),
         (1.0, 1, SingleRowStyle::CoverFlow)
     );
     assert_eq!(svc.user_settings()?, s);

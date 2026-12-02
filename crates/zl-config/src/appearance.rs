@@ -156,10 +156,6 @@ pub const EXTERNAL_DISPLAY_DOCKING: &str = "AUTOMATIC";
 pub const HERO_SPLIT: f32 = 0.4;
 /// Range of `hero_split`.
 pub const HERO_SPLIT_RANGE: (f32, f32) = (0.0, 1.0);
-/// Default number of grid rows on a single screen.
-pub const SINGLE_SCREEN_ROWS: u8 = 3;
-/// Range of `single_screen_rows`.
-pub const SINGLE_SCREEN_ROWS_RANGE: (u8, u8) = (1, 5);
 /// Default style of the rows on a single screen.
 pub const SINGLE_ROW_STYLE: &str = "STANDARD";
 

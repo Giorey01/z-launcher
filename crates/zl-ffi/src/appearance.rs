@@ -227,8 +227,8 @@ mirror_record! {
         plain external_display_docking: ExternalDisplayDocking,
         /// Single screen: fraction (0-1) of the screen given to the hero area.
         plain hero_split: f32,
-        /// Single screen: number of grid rows, 1-5.
-        plain single_screen_rows: u8,
+        /// Zoom level of the Home grid, 1-5 (on a single screen also its number of rows).
+        plain grid_zoom_level: u8,
         /// Single screen: style of the rows.
         plain single_row_style: SingleRowStyle,
         /// Interface sound effects on.

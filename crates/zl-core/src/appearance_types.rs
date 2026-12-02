@@ -229,8 +229,8 @@ pub struct UserSettings {
     pub external_display_docking: ExternalDisplayDocking,
     /// Single screen: fraction (0-1) of the screen given to the hero area.
     pub hero_split: f32,
-    /// Single screen: number of grid rows, 1-5.
-    pub single_screen_rows: u8,
+    /// Zoom level of the Home grid, 1-5 (on a single screen also its number of rows).
+    pub grid_zoom_level: u8,
     /// Single screen: style of the rows.
     pub single_row_style: SingleRowStyle,
     /// Interface sound effects on.
@@ -313,7 +313,7 @@ impl UserSettings {
             ExternalDisplayDocking::parse_text(defaults::EXTERNAL_DISPLAY_DOCKING)
                 .unwrap_or(ExternalDisplayDocking::Automatic);
         self.hero_split = defaults::HERO_SPLIT;
-        self.single_screen_rows = defaults::SINGLE_SCREEN_ROWS;
+        self.grid_zoom_level = zl_config::grid_zoom::DEFAULT_LEVEL;
         self.single_row_style = SingleRowStyle::parse_text(defaults::SINGLE_ROW_STYLE)
             .unwrap_or(SingleRowStyle::Standard);
         self.show_battery_percentage = defaults::SHOW_BATTERY_PERCENTAGE;
@@ -373,7 +373,7 @@ impl UserSettings {
             reverse_display_roles: false,
             external_display_docking: ExternalDisplayDocking::Automatic,
             hero_split: 0.0,
-            single_screen_rows: 1,
+            grid_zoom_level: 1,
             single_row_style: SingleRowStyle::Standard,
             sfx_enabled: false,
             sfx_volume: 0.0,

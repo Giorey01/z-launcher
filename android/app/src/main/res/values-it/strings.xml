@@ -216,8 +216,8 @@
     <string name="st_dock_never">Mai</string>
     <string name="st_hero_split">Dimensione hero</string>
     <string name="st_hero_split_sub">Parte dello schermo per l\'hero (schermo singolo)</string>
-    <string name="st_rows">Righe</string>
-    <string name="st_rows_sub">Righe della griglia (schermo singolo)</string>
+    <string name="st_rows">Zoom della griglia</string>
+    <string name="st_rows_sub">Livello di zoom della griglia della Home, da 1 più vicino a 5 più lontano (anche con il pinch, o L2 e R2)</string>
     <string name="st_row_style">Stile della riga singola</string>
     <string name="st_row_style_sub">Aspetto della griglia a una riga</string>
     <string name="st_row_standard">Standard</string>

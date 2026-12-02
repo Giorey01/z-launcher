@@ -76,7 +76,7 @@ private fun SingleContent(app: AppViewModel, settings: UserSettings) {
                 if (app.overlay != Overlay.StatusPanel) StatusPill(Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 10.dp))
             }
             val gridHeight = totalHeight - heroHeight - DOCK_HEIGHT
-            val rows = settings.singleScreenRows.toInt().coerceIn(1, 5)
+            val rows = settings.gridZoomLevel.toInt().coerceIn(1, 5)
             val cell = gridHeight / rows
             val columns = floor(totalWidth / cell).toInt().coerceAtLeast(MIN_COLUMNS)
             val spec = GridSpec(columns, columns, if (rows == 1) 1 else rows, settings.singleRowStyle, cell)
