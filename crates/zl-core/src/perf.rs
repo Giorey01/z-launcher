@@ -20,13 +20,16 @@ use zl_perf::{
 
 use crate::error::CoreError;
 use crate::perf_types::{
-    series_view, PerfComparison, PerfFrameDelta, PerfLive, PerfPush, PerfRunInfo, PerfSamplerPlan,
-    PerfSeries, PerfStart, PerfValue,
+    series_view, PerfComparison, PerfFrameDelta, PerfLive, PerfPush, PerfRecentFrames, PerfRunInfo,
+    PerfSamplerPlan, PerfSeries, PerfStart, PerfValue,
 };
 use crate::Service;
 
 /// Setting key of the sampling interval the user chose.
 const KEY_INTERVAL: &str = "perf_interval_ms";
+
+/// Setting key of the detail level of the overlay the user chose.
+const KEY_LEVEL: &str = "perf_level";
 
 /// A recording or live view in progress.
 struct Live {
@@ -86,6 +89,21 @@ pub fn perf_interval_choices() -> Vec<u32> {
 /// The interval used until the user picks one, milliseconds.
 pub fn perf_default_interval_ms() -> u32 {
     cfg::SAMPLE_INTERVAL_DEFAULT_MS
+}
+
+/// The detail levels of the overlay, 1 (frame rate only) to 4 (everything), lowest first.
+pub fn perf_level_choices() -> Vec<u32> {
+    (cfg::LEVEL_MIN..=cfg::LEVEL_MAX).collect()
+}
+
+/// The level used until the user picks one.
+pub fn perf_default_level() -> u32 {
+    cfg::LEVEL_DEFAULT
+}
+
+/// `level` brought into the range of valid levels.
+pub fn perf_clamp_level(level: u32) -> u32 {
+    level.clamp(cfg::LEVEL_MIN, cfg::LEVEL_MAX)
 }
 
 /// The pacing of the app's sampling, from `zl-config`.
@@ -261,6 +279,20 @@ impl Service {
         Ok(self.db().save_perf_run(id, &save)?)
     }
 
+    /// The latest individual frame times of a run in progress, with the refresh period of the
+    /// display: what the stutter graph draws. Empty before the first frames are counted and after
+    /// the layer changes.
+    pub fn perf_recent_frames(&self, handle: u64) -> Result<PerfRecentFrames, CoreError> {
+        let runs = self.perf.lock();
+        let live = runs.get(&handle).ok_or(CoreError::NotFound)?;
+        let recent = live.recorder.recent_frames();
+        Ok(PerfRecentFrames {
+            refresh_us: recent.refresh_us(),
+            times_us: recent.times_us(),
+            hitch_flags: recent.hitch_flags(),
+        })
+    }
+
     /// The graph of the recent past of a run in progress, at most `max_points` points.
     pub fn perf_recent(&self, handle: u64, max_points: u32) -> Result<PerfSeries, CoreError> {
         let runs = self.perf.lock();
@@ -381,6 +413,22 @@ impl Service {
             .setting(KEY_INTERVAL)?
             .and_then(|v| v.parse::<u32>().ok());
         Ok(stored.map_or(cfg::SAMPLE_INTERVAL_DEFAULT_MS, perf_clamp_interval_ms))
+    }
+
+    /// The detail level of the overlay the user chose, 1 to 4; the default until one is chosen.
+    pub fn perf_level(&self) -> Result<u32, CoreError> {
+        let stored = self
+            .db()
+            .setting(KEY_LEVEL)?
+            .and_then(|v| v.parse::<u32>().ok());
+        Ok(stored.map_or(cfg::LEVEL_DEFAULT, perf_clamp_level))
+    }
+
+    /// Saves the detail level; `level` is brought into range and the saved value returned.
+    pub fn set_perf_level(&self, level: u32) -> Result<u32, CoreError> {
+        let valid = perf_clamp_level(level);
+        self.db().set_setting(KEY_LEVEL, &valid.to_string())?;
+        Ok(valid)
     }
 
     /// Saves the sampling interval; `ms` is brought to the nearest valid choice, which is returned.

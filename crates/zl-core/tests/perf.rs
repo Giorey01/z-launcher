@@ -477,3 +477,71 @@ fn the_interval_is_remembered_and_kept_valid() -> Res {
     assert_eq!(svc.perf_interval_ms()?, perf_clamp_interval_ms(700));
     Ok(())
 }
+
+#[test]
+fn the_level_is_remembered_and_kept_in_range() -> Res {
+    let dir = tempfile::tempdir()?;
+    let (svc, _, _) = setup(dir.path())?;
+    assert_eq!(svc.perf_level()?, cfg::LEVEL_DEFAULT);
+    assert_eq!(svc.set_perf_level(4)?, 4);
+    assert_eq!(svc.perf_level()?, 4);
+    assert_eq!(svc.set_perf_level(0)?, cfg::LEVEL_MIN);
+    assert_eq!(svc.set_perf_level(9)?, cfg::LEVEL_MAX);
+    assert_eq!(svc.perf_level()?, cfg::LEVEL_MAX);
+    assert_eq!(zl_core::perf_level_choices(), vec![1, 2, 3, 4]);
+    assert_eq!(zl_core::perf_default_level(), 2);
+    assert_eq!(zl_core::perf_clamp_level(17), 4);
+    Ok(())
+}
+
+#[test]
+fn the_live_view_hands_out_the_recent_frame_times_and_never_stores_them() -> Res {
+    let dir = tempfile::tempdir()?;
+    let (svc, alpha, _) = setup(dir.path())?;
+    let live = PerfStart {
+        record: false,
+        ..recording(alpha, 1_000)
+    };
+    let handle = svc.perf_start(&live)?;
+    let empty = svc.perf_recent_frames(handle)?;
+    assert!(empty.times_us.is_empty() && empty.refresh_us.is_none());
+    // One reading per push, as the controller does while the overlay is watched.
+    for (i, name) in ["latency_seq_1.txt", "latency_seq_2.txt", "latency_seq_3.txt"]
+        .into_iter()
+        .enumerate()
+    {
+        let one = reading(i as u32 * 1000, name, "proc_stat_b.txt")?;
+        svc.perf_push(handle, &[one])?;
+    }
+    let recent = svc.perf_recent_frames(handle)?;
+    assert_eq!(recent.times_us.len(), 120, "60 frames from each of two readings");
+    assert_eq!(recent.hitch_flags.len(), 120);
+    assert_eq!(recent.refresh_us, Some(8_333));
+    assert!(recent.times_us.iter().all(|&t| t > 0 && t < 1_000_000));
+    assert!(svc.perf_stop(handle, 2_000)?.is_none());
+    assert_eq!(svc.perf_recent_frames(handle), Err(CoreError::NotFound));
+    assert!(svc.perf_runs(alpha)?.is_empty());
+    Ok(())
+}
+
+#[test]
+fn hitches_of_a_recording_reach_the_list_and_are_absent_without_frames() -> Res {
+    let dir = tempfile::tempdir()?;
+    let (svc, alpha, beta) = setup(dir.path())?;
+    let handle = svc.perf_start(&recording(alpha, 10_000))?;
+    let push = svc.perf_push(handle, &block()?)?;
+    let last = push.last.ok_or("no last")?;
+    assert!(last.hitches.is_some());
+    let info = svc.perf_stop(handle, 10_003)?.ok_or("no run")?;
+    assert_eq!(info.hitches, Some(last.hitches_total));
+    assert_eq!(svc.perf_run_stats(info.id)?.frames.hitches, info.hitches);
+    let series = svc.perf_run_series(info.id, 10)?;
+    let marked: u32 = series.points.iter().map(|p| p.hitches).sum();
+    assert_eq!(Some(marked), info.hitches);
+    // Without frame data the count is absent, not zero.
+    let plain = svc.perf_start(&recording(beta, 20_000))?;
+    svc.perf_push(plain, &[battery(0), battery(1000)])?;
+    let none = svc.perf_stop(plain, 20_002)?.ok_or("no run")?;
+    assert_eq!(none.hitches, None);
+    Ok(())
+}

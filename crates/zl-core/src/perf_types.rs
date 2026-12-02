@@ -44,6 +44,18 @@ pub struct PerfLive {
     pub hitches_total: u32,
 }
 
+/// The individual frame times of the live view, newest last, for the stutter graph. Kept in memory
+/// only (`docs/spec/perf.md` §4.1).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PerfRecentFrames {
+    /// Refresh period of the display, microseconds; absent until a reading gave it.
+    pub refresh_us: Option<u32>,
+    /// Frame times, microseconds, oldest first (at most `RECENT_FRAMES`).
+    pub times_us: Vec<u32>,
+    /// For each time, whether it was a hitch (`docs/spec/perf.md` §5.1).
+    pub hitch_flags: Vec<bool>,
+}
+
 /// What pushing a block of readings did.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PerfPush {

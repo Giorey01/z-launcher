@@ -123,12 +123,12 @@ pub use pc_games::{
     PcExecutable, PcGameRequest, PcPlacement, PeInfo,
 };
 pub use perf::{
-    perf_clamp_interval_ms, perf_default_interval_ms, perf_interval_choices, perf_pick_layer,
-    perf_sampler_plan,
+    perf_clamp_interval_ms, perf_clamp_level, perf_default_interval_ms, perf_default_level,
+    perf_interval_choices, perf_level_choices, perf_pick_layer, perf_sampler_plan,
 };
 pub use perf_types::{
-    PerfComparison, PerfFrameDelta, PerfLive, PerfPush, PerfRunInfo, PerfSamplerPlan, PerfSeries,
-    PerfStart, PerfValue,
+    PerfComparison, PerfFrameDelta, PerfLive, PerfPush, PerfRecentFrames, PerfRunInfo,
+    PerfSamplerPlan, PerfSeries, PerfStart, PerfValue,
 };
 pub use platform_root::PlatformRoot;
 pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
