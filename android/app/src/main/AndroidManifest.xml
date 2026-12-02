@@ -15,6 +15,8 @@
     <!-- Long tasks of the Pods (a download) run in a foreground service with a notification. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Recording or watching the performance of a game (docs/spec/perf.md) runs in a foreground service for its length only. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Status panel (RF-68). Wi-Fi state; the network name needs the location permission (asked when the user chooses to show it). -->
@@ -96,6 +98,15 @@
             android:name=".pods.work.PodWorkService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <!-- Holds the process while the performance of a game is recorded or watched (docs/spec/perf.md); started by the user's choice only. -->
+        <service
+            android:name=".perf.PerfForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Measures the frame rate, load, temperature and power of the game in progress, only while the user records it or watches it live." />
+        </service>
         <!-- The Quick Settings tile that opens the overlays during a game; the system binds it only while the panel is open. -->
         <service
             android:name=".overlay.OverlayTileService"

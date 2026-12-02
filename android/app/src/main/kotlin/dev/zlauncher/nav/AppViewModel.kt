@@ -182,6 +182,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 val end = zl.sessions.end()
+                // The session is closed: the recording of the game, if any, is saved and linked to it.
+                if (end is SessionEnd.Recorded || end is SessionEnd.Dropped) zl.perf.onGameEnded()
                 if (end is SessionEnd.Recorded) {
                     resumeTick++
                     dev.zlauncher.pods.builtin.saves.SavesAfterGame.run(this@AppViewModel, end.gameId)
@@ -226,6 +228,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** [game] started through [packageName] on [displayId]: its play time starts counting and the overlays open. */
     fun onGameStarted(game: GameEntry, packageName: String, displayId: Int) {
         overlays.onGameStarted(game, packageName, displayId)
+        zl.perf.onGameStarted(game.id, packageName)
         viewModelScope.launch {
             try {
                 zl.sessions.begin(game.id, packageName)

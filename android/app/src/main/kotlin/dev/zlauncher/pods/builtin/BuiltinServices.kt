@@ -2,6 +2,8 @@ package dev.zlauncher.pods.builtin
 
 import android.content.Context
 import dev.zlauncher.core.CoreProvider
+import dev.zlauncher.core.nativecore.ShizukuState
+import dev.zlauncher.perf.PerfController
 
 /**
  * What the Pods built into the launcher may reach besides the Pod contract: the core, the installed packages and the
@@ -11,6 +13,12 @@ import dev.zlauncher.core.CoreProvider
 interface BuiltinServices {
     /** The Rust core. */
     val core: CoreProvider
+
+    /** The sampling of the performance Pod: its live values and the controls to record. */
+    val perf: PerfController
+
+    /** The state of Shizuku now (installed, running, allowed). */
+    fun shizukuState(): ShizukuState
 
     /** Package names of the launcher activities installed on the device. */
     suspend fun installedPackages(): List<String>
