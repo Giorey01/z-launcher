@@ -34,6 +34,8 @@ pub struct FrameWindow {
     pub max_us: u32,
     /// The 1% low time of the window (the time at the 1% rank), microseconds.
     pub low1_us: u32,
+    /// How many of the frames were hitches (`docs/spec/perf.md` §5.1).
+    pub hitches: u32,
 }
 
 impl FrameWindow {
@@ -54,6 +56,7 @@ impl FrameWindow {
             sum_us: self.sum_us.saturating_add(other.sum_us),
             max_us: self.max_us.max(other.max_us),
             low1_us: self.low1_us.max(other.low1_us),
+            hitches: self.hitches.saturating_add(other.hitches),
         }
     }
 }
@@ -75,6 +78,7 @@ impl FrameTimes {
             sum_us: sorted.iter().map(|&t| u64::from(t)).sum(),
             max_us: slowest,
             low1_us: low,
+            hitches: 0,
         })
     }
 }

@@ -22,10 +22,12 @@ mod error;
 mod frames;
 mod gpu;
 mod graph;
+mod hitch;
 mod latency;
 mod layers;
 mod memory;
 mod model;
+mod recent;
 mod record;
 mod stats;
 mod thermal;
@@ -38,10 +40,12 @@ pub use error::PerfError;
 pub use frames::{fps_of_us, percentile_rank, FrameHistogram, FrameTimes, FrameWindow};
 pub use gpu::{parse_gpu_freq_mhz, parse_gpu_load_pm};
 pub use graph::{graph_points, GraphPoint};
+pub use hitch::{is_hitch, HitchDetector};
 pub use latency::{parse_latency, LatencyReading, RING_FULL_MIN_ROWS, RING_ROWS};
 pub use layers::pick_layer;
 pub use memory::{parse_meminfo, Memory};
 pub use model::{Metric, Sample, Series};
+pub use recent::RecentFrames;
 pub use record::{RawReading, Recorded, Recorder};
 pub use stats::{
     compare, run_stats, Comparison, Delta, FrameStat, FrameStats, MetricDelta, MetricStats,

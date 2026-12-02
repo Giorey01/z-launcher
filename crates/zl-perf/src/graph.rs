@@ -15,6 +15,8 @@ pub struct GraphPoint {
     pub t_ms: u32,
     /// The value of each metric, in the order of [`Metric::ALL`].
     pub values: Vec<Option<f64>>,
+    /// Hitches among the frames of the point (0 when it has none or has no frames).
+    pub hitches: u32,
 }
 
 /// The value of `metric` over a run of samples.
@@ -47,6 +49,10 @@ pub fn graph_points(samples: &[Sample], max_points: usize) -> Vec<GraphPoint> {
         .chunks(per_point)
         .map(|chunk| GraphPoint {
             t_ms: chunk[0].t_ms,
+            hitches: chunk
+                .iter()
+                .filter_map(|s| s.frames)
+                .fold(0u32, |sum, w| sum.saturating_add(w.hitches)),
             values: Metric::ALL
                 .into_iter()
                 .map(|m| bucket_value(chunk, m))

@@ -21,7 +21,9 @@ use crate::varint::{put, put_signed, Reader};
 /// First bytes of a stored series.
 const MAGIC: &[u8; 4] = b"ZLPF";
 /// Version of the format this code writes and reads.
-const VERSION: u8 = 1;
+const VERSION: u8 = 2;
+/// The oldest version still read: its windows carry no hitch count (they read as zero).
+const VERSION_NO_HITCHES: u8 = 1;
 /// Bytes before the zlib stream: signature, version, expanded length, CRC-32 of the expanded bytes.
 const HEADER_LEN: usize = 13;
 /// Scalar fields of a sample.
@@ -110,6 +112,7 @@ fn put_sample(out: &mut Vec<u8>, s: &Sample, prev: &mut Previous) -> Result<(), 
         put(out, w.sum_us);
         put(out, u64::from(w.max_us));
         put(out, u64::from(w.low1_us));
+        put(out, u64::from(w.hitches));
     }
     Ok(())
 }
@@ -141,7 +144,7 @@ fn get_list(r: &mut Reader<'_>, prev: &mut Vec<u32>) -> Result<Vec<u32>, PerfErr
 }
 
 /// Reads one sample.
-fn get_sample(r: &mut Reader<'_>, prev: &mut Previous) -> Result<Sample, PerfError> {
+fn get_sample(r: &mut Reader<'_>, prev: &mut Previous, version: u8) -> Result<Sample, PerfError> {
     let step = r.get_u32()?;
     prev.t_ms = prev.t_ms.checked_add(step).ok_or(PerfError::BlobCorrupt)?;
     let mask = r.get_u32()?;
@@ -169,6 +172,7 @@ fn get_sample(r: &mut Reader<'_>, prev: &mut Previous) -> Result<Sample, PerfErr
             sum_us: r.get()?,
             max_us: r.get_u32()?,
             low1_us: r.get_u32()?,
+            hitches: if version >= VERSION { r.get_u32()? } else { 0 },
         });
     }
     Ok(sample)
@@ -225,7 +229,7 @@ pub fn encode(series: &Series) -> Result<Vec<u8>, PerfError> {
 }
 
 /// The expanded bytes of a blob, checked against the length it declares.
-fn expand(blob: &[u8]) -> Result<Vec<u8>, PerfError> {
+fn expand(blob: &[u8]) -> Result<(u8, Vec<u8>), PerfError> {
     if blob.len() > cfg::MAX_BLOB_BYTES {
         return Err(PerfError::BlobTooLarge);
     }
@@ -243,7 +247,7 @@ fn expand(blob: &[u8]) -> Result<Vec<u8>, PerfError> {
     if blob[4] > VERSION {
         return Err(PerfError::BlobVersion);
     }
-    if blob[4] != VERSION {
+    if blob[4] < VERSION_NO_HITCHES {
         return Err(PerfError::BlobCorrupt);
     }
     let declared = u32::from_le_bytes([blob[5], blob[6], blob[7], blob[8]]) as usize;
@@ -263,7 +267,7 @@ fn expand(blob: &[u8]) -> Result<Vec<u8>, PerfError> {
     if raw.len() != declared || crc_of(&raw) != crc {
         return Err(PerfError::BlobCorrupt);
     }
-    Ok(raw)
+    Ok((blob[4], raw))
 }
 
 /// Reads the histogram that closes the blob.
@@ -288,7 +292,7 @@ fn get_histogram(r: &mut Reader<'_>) -> Result<FrameHistogram, PerfError> {
 /// Reads a stored series. The errors are `blob_truncated`, `blob_corrupt`, `blob_version` and
 /// `blob_too_large`.
 pub fn decode(blob: &[u8]) -> Result<Series, PerfError> {
-    let raw = expand(blob)?;
+    let (version, raw) = expand(blob)?;
     let mut r = Reader::new(&raw);
     let lost_gaps = r.get_u32()?;
     let ignored_frames = r.get_u32()?;
@@ -299,16 +303,21 @@ pub fn decode(blob: &[u8]) -> Result<Series, PerfError> {
     let mut prev = Previous::default();
     let mut samples = Vec::with_capacity(count);
     for _ in 0..count {
-        samples.push(get_sample(&mut r, &mut prev)?);
+        samples.push(get_sample(&mut r, &mut prev, version)?);
     }
     let histogram = get_histogram(&mut r)?;
     if r.remaining() != 0 {
         return Err(PerfError::BlobCorrupt);
     }
+    let hitches = samples
+        .iter()
+        .filter_map(|s| s.frames)
+        .fold(0u32, |sum, w| sum.saturating_add(w.hitches));
     Ok(Series {
         samples,
         histogram,
         lost_gaps,
         ignored_frames,
+        hitches,
     })
 }

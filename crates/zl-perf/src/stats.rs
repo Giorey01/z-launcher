@@ -31,6 +31,8 @@ pub struct FrameStats {
     pub lost_gaps: u32,
     /// Frames left out because they were pauses.
     pub ignored_frames: u32,
+    /// Frames that were hitches (`docs/spec/perf.md` §5.1); absent when the run has no frames.
+    pub hitches: Option<u32>,
 }
 
 /// Summary of one metric over the samples that have it.
@@ -95,6 +97,7 @@ fn frame_stats(series: &Series) -> FrameStats {
         frame_time_max_ms: h.max_us().map(|t| f64::from(t) / 1000.0),
         lost_gaps: series.lost_gaps,
         ignored_frames: series.ignored_frames,
+        hitches: (total > 0).then_some(series.hitches),
     }
 }
 
@@ -178,6 +181,8 @@ pub enum FrameStat {
     FrameTimeAvgMs,
     /// Slowest frame time.
     FrameTimeMaxMs,
+    /// Hitches counted.
+    Hitches,
 }
 
 /// The change of a metric's summary between two runs.
@@ -203,7 +208,7 @@ pub struct Comparison {
 }
 
 /// Every frame statistic of `s`, keyed.
-fn frame_values(s: &FrameStats) -> [(FrameStat, Option<f64>); 7] {
+fn frame_values(s: &FrameStats) -> [(FrameStat, Option<f64>); 8] {
     [
         (FrameStat::FpsAvg, s.fps_avg),
         (FrameStat::FpsLow1, s.fps_low1),
@@ -212,6 +217,7 @@ fn frame_values(s: &FrameStats) -> [(FrameStat, Option<f64>); 7] {
         (FrameStat::FpsMax, s.fps_max),
         (FrameStat::FrameTimeAvgMs, s.frame_time_avg_ms),
         (FrameStat::FrameTimeMaxMs, s.frame_time_max_ms),
+        (FrameStat::Hitches, s.hitches.map(f64::from)),
     ]
 }
 

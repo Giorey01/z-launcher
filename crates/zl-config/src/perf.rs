@@ -93,3 +93,32 @@ pub const SAMPLER_LAYER_RETRY_MIN: u32 = 2;
 
 /// Longest wait between two asks for the layer list, in readings.
 pub const SAMPLER_LAYER_RETRY_MAX: u32 = 16;
+
+/// Individual frame times the live view keeps for the stutter graph. Three hundred is five
+/// seconds at 60 fps and as wide as a phone-sized graph can draw without merging columns; it is
+/// kept in memory only and never written to the database.
+pub const RECENT_FRAMES: usize = 300;
+
+/// A frame is a hitch when it took more than this percentage of the median of the frames just
+/// before it. Twice the median is where a single frame is clearly seen as a stutter.
+pub const HITCH_FACTOR_PERCENT: u32 = 200;
+
+/// A hitch also takes at least this many milliseconds. At 120 fps twice the median is only 17 ms,
+/// which nobody sees; 25 ms is three dropped frames at 120 Hz and one and a half at 60 Hz.
+pub const HITCH_MIN_MS: u32 = 25;
+
+/// Frames before the one judged that the median is taken over. Thirty is half a second at 60 fps:
+/// short enough to follow a change of rhythm, long enough that one bad frame does not move it.
+pub const HITCH_MEDIAN_FRAMES: usize = 30;
+
+/// Frames that must be known before any is judged: a median of two or three frames says nothing.
+pub const HITCH_MIN_HISTORY: usize = 8;
+
+/// The lowest detail level of the performance overlay: frame rate only.
+pub const LEVEL_MIN: u32 = 1;
+
+/// The highest detail level: everything the overlay can show.
+pub const LEVEL_MAX: u32 = 4;
+
+/// The level used until the user picks one: frame rate and the frame-time graph.
+pub const LEVEL_DEFAULT: u32 = 2;

@@ -14,6 +14,7 @@ use crate::gpu::{parse_gpu_freq_mhz, parse_gpu_load_pm};
 use crate::latency::parse_latency;
 use crate::memory::parse_meminfo;
 use crate::model::{Sample, Series};
+use crate::recent::RecentFrames;
 use crate::thermal::{pick_temps, ZoneText};
 use crate::tracker::{FrameEvent, FrameTracker};
 
@@ -56,6 +57,8 @@ pub struct Recorded {
     pub sample: Sample,
     /// Codes of what could not be read or was unusual (`docs/spec/perf.md` §11), without repeats.
     pub issues: Vec<&'static str>,
+    /// Hitches of the whole recording so far, this sample included.
+    pub hitches_total: u32,
 }
 
 /// Turns readings into a series.
@@ -92,6 +95,11 @@ impl Recorder {
         &self.series
     }
 
+    /// The newest individual frame times, for the live graph.
+    pub fn recent_frames(&self) -> &RecentFrames {
+        self.tracker.recent()
+    }
+
     /// Drops the oldest samples beyond the last `keep`, for a view that only shows a window of the
     /// recent past. The frame histogram and the counters keep everything counted so far.
     pub fn keep_last_samples(&mut self, keep: usize) {
@@ -126,7 +134,11 @@ impl Recorder {
         sample.battery_mv = reading.battery_mv;
         sample.thermal_headroom_milli = reading.thermal_headroom_milli;
         self.series.samples.push(sample.clone());
-        Ok(Recorded { sample, issues })
+        Ok(Recorded {
+            sample,
+            issues,
+            hitches_total: self.series.hitches,
+        })
     }
 
     /// The frames of the reading: parsed, counted once, put in the window and the histogram.
@@ -155,8 +167,13 @@ impl Recorder {
             self.series.ignored_frames = self.series.ignored_frames.saturating_add(counted.ignored);
             note(issues, "frames_ignored");
         }
+        let hitches = counted.hitches;
         let times = FrameTimes(counted.times_us);
-        sample.frames = times.window(cfg::LOW_1_PERMILLE);
+        sample.frames = times.window(cfg::LOW_1_PERMILLE).map(|mut w| {
+            w.hitches = hitches;
+            w
+        });
+        self.series.hitches = self.series.hitches.saturating_add(hitches);
         self.series.histogram.add_all(&times);
     }
 

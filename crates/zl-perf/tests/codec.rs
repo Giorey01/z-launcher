@@ -59,7 +59,11 @@ fn recording(samples: u32, interval: u32) -> Series {
     let mut noise = Noise(42);
     let mut series = Series::default();
     for i in 0..samples {
-        let s = full_sample(i, interval, &mut noise);
+        let mut s = full_sample(i, interval, &mut noise);
+        if let (0, Some(w)) = (i % 7, s.frames.as_mut()) {
+            w.hitches = 2;
+            series.hitches += 2;
+        }
         let frames = (interval as u64 * 60 / 1000) as usize;
         for _ in 0..frames {
             series.histogram.add(15_500 + noise.below(2500) as u32);
@@ -203,7 +207,7 @@ fn another_signature_or_a_newer_version_is_told_apart() -> Res {
     other[0] = b'X';
     assert_eq!(decode(&other), Err(PerfError::BlobCorrupt));
     let mut newer = blob.clone();
-    newer[4] = 2;
+    newer[4] = 3;
     assert_eq!(decode(&newer), Err(PerfError::BlobVersion));
     let mut zero = blob;
     zero[4] = 0;
@@ -255,5 +259,52 @@ fn a_valid_stream_with_impossible_content_is_corrupt() -> Res {
         blob.extend_from_slice(&body);
         assert_eq!(decode(&blob), Err(PerfError::BlobCorrupt), "{raw:?}");
     }
+    Ok(())
+}
+
+/// LEB128 of `v`, as the blob writes its counts.
+fn leb(mut v: u64) -> Vec<u8> {
+    let mut out = Vec::new();
+    loop {
+        let byte = (v & 0x7f) as u8;
+        v >>= 7;
+        if v == 0 {
+            out.push(byte);
+            return out;
+        }
+        out.push(byte | 0x80);
+    }
+}
+
+#[test]
+fn a_version_1_blob_without_hitch_counts_still_reads_as_zero_hitches() -> Res {
+    // lost gaps, ignored frames, one sample; the sample: step, mask with only the frame bit,
+    // frames, sum, max, low 1% (no hitch count in version 1); then one histogram bin.
+    let mut raw = Vec::new();
+    for v in [0u64, 0, 1, 0, 1 << 14, 10, 160_000, 20_000, 20_000, 1, 16_000, 10] {
+        raw.extend(leb(v));
+    }
+    let mut crc = flate2::Crc::new();
+    crc.update(&raw);
+    let mut blob = b"ZLPF\x01".to_vec();
+    blob.extend_from_slice(&(raw.len() as u32).to_le_bytes());
+    blob.extend_from_slice(&crc.sum().to_le_bytes());
+    let mut zlib = ZlibEncoder::new(blob, Compression::default());
+    zlib.write_all(&raw)?;
+    let series = decode(&zlib.finish()?)?;
+    let window = series.samples[0].frames.ok_or("no frames")?;
+    assert_eq!((window.frames, window.max_us, window.hitches), (10, 20_000, 0));
+    assert_eq!(series.hitches, 0);
+    assert_eq!(series.histogram.total(), 10);
+    Ok(())
+}
+
+#[test]
+fn the_hitches_of_the_samples_come_back_and_add_up() -> Res {
+    let series = recording(30, 1000);
+    assert!(series.hitches > 0);
+    let back = decode(&encode(&series)?)?;
+    let from_samples: u32 = back.samples.iter().filter_map(|s| s.frames).map(|w| w.hitches).sum();
+    assert_eq!((back.hitches, from_samples), (series.hitches, series.hitches));
     Ok(())
 }

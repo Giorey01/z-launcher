@@ -190,6 +190,8 @@ pub struct Series {
     pub lost_gaps: u32,
     /// Frames whose time was left out because it was a pause, not a frame.
     pub ignored_frames: u32,
+    /// Frames that were hitches. In a stored series this is the sum of the samples' hitches.
+    pub hitches: u32,
 }
 
 impl Series {
