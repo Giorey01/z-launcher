@@ -1,0 +1,67 @@
+//! Tunables of the Performance Pod (RF-91..93, `docs/spec/perf.md`): how often the app samples,
+//! how many recorded sessions a game keeps and the ceilings that keep one recording, one block
+//! of data and one stored series bounded. The facts of the system's own text formats (the length
+//! of the SurfaceFlinger ring, the files under `/sys`) stay next to the parsers in `zl-perf`.
+
+/// Sampling intervals the user can choose, in milliseconds, fastest first. Half a second gives a
+/// lively curve at a small cost; four seconds is for long sessions on a battery. Four steps are
+/// enough to tell apart and keep the settings page to one row of choices.
+pub const SAMPLE_INTERVAL_CHOICES_MS: [u32; 4] = [500, 1_000, 2_000, 4_000];
+
+/// Interval used until the user picks one. One second reads naturally as "per second" and costs
+/// well under 1% of the game's frame rate: one `dumpsys` call and a few small file reads.
+pub const SAMPLE_INTERVAL_DEFAULT_MS: u32 = 1_000;
+
+/// Recorded sessions kept for each game; recording a new one prunes the oldest beyond this. Twenty
+/// is enough to compare a setting before and after a change and keeps the table small.
+pub const KEEP_RUNS_PER_GAME: usize = 20;
+
+/// Longest recording, in seconds. Six hours is longer than any play session of a handheld on its
+/// battery; a recording that reaches it stops accepting data (the app sees the code and closes it).
+pub const MAX_RUN_SECS: u32 = 6 * 3_600;
+
+/// Most samples in one recording: the longest recording at the fastest interval.
+/// (6 h at 500 ms is 43 200; a little more is allowed for readings that arrive early.)
+pub const MAX_SAMPLES_PER_RUN: usize = 45_000;
+
+/// Most readings the app may hand to the core in one block. A block is what the app sends after
+/// buffering for a while; the limit keeps one call from holding the core for long.
+pub const MAX_READINGS_PER_BLOCK: usize = 240;
+
+/// Most frames one reading may bring (the compositor keeps 127; a bigger number means the text is
+/// not what it should be and the reading is rejected rather than trusted).
+pub const MAX_FRAMES_PER_READING: usize = 512;
+
+/// A gap between two presented frames longer than this many milliseconds is not a frame time but
+/// a pause (loading, a menu that stopped drawing, the screen off): it is left out of the frame
+/// statistics and counted as ignored.
+pub const MAX_FRAME_TIME_MS: u32 = 1_000;
+
+/// Largest stored series, in bytes. A two-hour recording at the fastest interval with every value
+/// present stays far below it (see the size test of `zl-perf`); a bigger blob is refused on write.
+pub const MAX_BLOB_BYTES: usize = 2 * 1024 * 1024;
+
+/// Largest series after decompression, in bytes. Bounds what a damaged or hostile blob can
+/// expand to; a full six-hour recording needs about a fifth of it.
+pub const MAX_DECODED_BYTES: usize = 24 * 1024 * 1024;
+
+/// Seconds between two checkpoints of a running recording, which write the series so far. A
+/// crash or a killed app loses at most this much; between checkpoints nothing touches the
+/// database, so the game is not slowed.
+pub const CHECKPOINT_SECS: u32 = 60;
+
+/// Most points the series handed to a graph keeps when the caller asks for no more than this.
+/// A phone-sized graph cannot show more columns than this, so a longer series is reduced.
+pub const MAX_GRAPH_POINTS: usize = 600;
+
+/// Samples a live (not recorded) view keeps in memory for the curve of the last minutes.
+pub const LIVE_WINDOW_SAMPLES: usize = 240;
+
+/// Percentile, in per mille of the frames, of the "1% low" statistic.
+pub const LOW_1_PERMILLE: u32 = 10;
+
+/// Percentile, in per mille of the frames, of the "0.1% low" statistic.
+pub const LOW_01_PERMILLE: u32 = 1;
+
+/// Seconds a recording may start before or end after a play session and still be linked to it.
+pub const SESSION_LINK_GRACE_SECS: i64 = 120;
