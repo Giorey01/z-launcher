@@ -82,7 +82,7 @@ class PerfSourcesTest {
     fun shizukuTextsWin() {
         val device = FakeDevice()
         val sample = RawSample(latency = "lat", procStat = "ps", meminfo = "remote mem", gpuBusy = "47", cpuFreqsKhz = listOf("1"))
-        val reading = source(device, FakeRemote { sample }).read(0L, "SurfaceView[x]")
+        val reading = source(device, FakeRemote(answer = { sample })).read(0L, "SurfaceView[x]")
         assertEquals(
             listOf("lat", "SurfaceView[x]", "ps", "remote mem", "47"),
             listOf(reading.latency, reading.layer, reading.procStat, reading.meminfo, reading.gpuBusy),
@@ -94,7 +94,7 @@ class PerfSourcesTest {
     /** A reader that is gone, or that throws, leaves the app's own readings and no frames. */
     @Test
     fun aLostReaderFallsBackToTheAppsOwnFiles() {
-        for (remote in listOf(FakeRemote { null }, FakeRemote { error("binder died") })) {
+        for (remote in listOf(FakeRemote(answer = { null }), FakeRemote(answer = { error("binder died") }))) {
             val reading = source(FakeDevice(), remote).read(0L, "L")
             assertNull(reading.latency)
             assertNull("no latency, so no layer either", reading.layer)
