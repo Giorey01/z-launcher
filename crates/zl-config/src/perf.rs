@@ -50,8 +50,8 @@ pub const MAX_DECODED_BYTES: usize = 24 * 1024 * 1024;
 /// database, so the game is not slowed.
 pub const CHECKPOINT_SECS: u32 = 60;
 
-/// Most points the series handed to a graph keeps when the caller asks for no more than this.
-/// A phone-sized graph cannot show more columns than this, so a longer series is reduced.
+/// Most points of a series handed to a graph, whatever the caller asks for. A phone-sized graph
+/// cannot show more columns than this, so a longer series is reduced (`zl_perf::graph_points`).
 pub const MAX_GRAPH_POINTS: usize = 600;
 
 /// Samples a live (not recorded) view keeps in memory for the curve of the last minutes.

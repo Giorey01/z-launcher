@@ -1,0 +1,14 @@
+Display 0 HWC layers:
+Background for SurfaceView[com.aethersx2.android/com.aethersx2.android.EmulationActivity]@0(BLAST)#0
+Bounds for - com.aethersx2.android/com.aethersx2.android.EmulationActivity@0#0
+SurfaceView[com.aethersx2.android/com.aethersx2.android.EmulationActivity]@0#0
+SurfaceView[com.aethersx2.android/com.aethersx2.android.EmulationActivity]@0(BLAST)#0
+com.aethersx2.android/com.aethersx2.android.EmulationActivity#0
+Task=312#0
+ActivityRecord{1d3f2a u0 com.aethersx2.android/.EmulationActivity t312}#0
+com.aethersx2.androidx.helper/com.aethersx2.androidx.helper.Main#0
+SurfaceView[dev.zlauncher/dev.zlauncher.MainActivity]@0(BLAST)#0
+dev.zlauncher/dev.zlauncher.MainActivity#0
+StatusBar#0
+NavigationBar0#0
+ScreenDecorOverlay#0

@@ -1,0 +1,58 @@
+[
+ {
+  "type": "cpu-0-0-usr",
+  "temp": "45300\n"
+ },
+ {
+  "type": "cpu-1-2-usr",
+  "temp": "51800\n"
+ },
+ {
+  "type": "cpuss-0",
+  "temp": "49100\n"
+ },
+ {
+  "type": "gpuss-0",
+  "temp": "47200\n"
+ },
+ {
+  "type": "gpuss-1",
+  "temp": "49900\n"
+ },
+ {
+  "type": "battery",
+  "temp": "33400\n"
+ },
+ {
+  "type": "skin-msm-therm",
+  "temp": "38700\n"
+ },
+ {
+  "type": "xo-therm",
+  "temp": "36100\n"
+ },
+ {
+  "type": "pm8350b-bcl-lvl0",
+  "temp": "0\n"
+ },
+ {
+  "type": "aoss-0",
+  "temp": "44000\n"
+ },
+ {
+  "type": "nsphvx-0",
+  "temp": "43000\n"
+ },
+ {
+  "type": "ddr",
+  "temp": "41000\n"
+ },
+ {
+  "type": "cpu-1-3-usr",
+  "temp": "-274000\n"
+ },
+ {
+  "type": "gpuss-2",
+  "temp": "0\n"
+ }
+]

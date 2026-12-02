@@ -2227,6 +2227,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "zl-perf"
+version = "0.2.0"
+dependencies = [
+ "flate2",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "zl-config",
+]
+
+[[package]]
 name = "zl-platforms"
 version = "0.2.0"
 dependencies = [

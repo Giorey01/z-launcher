@@ -23,7 +23,9 @@ compositore (SurfaceFlinger), nessuna iniezione nel gioco.** Il gioco non sa di 
 ## 2. Metriche e fonti
 
 Ogni valore è **facoltativo e ha la sua fonte**. Un valore assente non è uno zero: non entra in
-nessuna media, minimo o massimo, e il grafico lascia un vuoto.
+nessuna media, minimo o massimo, e il grafico lascia un vuoto. Unica eccezione di forma: la
+frequenza dei core è una lista con un posto per core, e un core spento o illeggibile ha 0 MHz;
+la frequenza media la calcola sui core con valore maggiore di zero.
 
 | Metrica | Unità | Fonte | Senza Shizuku | Con Shizuku |
 | --- | --- | --- | --- | --- |
@@ -158,8 +160,9 @@ temperatura massima, carico medio di CPU e GPU) e il **blob** della serie. Le st
 si ricalcolano dal blob. `perf_games` tiene i giochi con "sempre". Cancellare un gioco cancella le
 sue righe (`ON DELETE CASCADE`); cancellare una sessione scollega la registrazione.
 
-Blob (`zl-perf`, versione 1): `ZLPF` · versione (1 byte) · lunghezza decompressa (u32 LE) · flusso
-zlib. Dentro, interi a lunghezza variabile (LEB128, con zigzag per i segni):
+Blob (`zl-perf`, versione 1): `ZLPF` · versione (1 byte) · lunghezza decompressa (u32 LE) · CRC-32
+dei byte decompressi (u32 LE) · flusso zlib. Il CRC-32 si aggiunge all'Adler-32 di zlib, che qualche
+modifica correlata dei byte lascia invariato. Dentro, interi a lunghezza variabile (LEB128, con zigzag per i segni):
 
 - i contatori della sessione (buchi, frame ignorati) e il numero di campioni;
 - per ogni campione: la differenza del tempo dal precedente, una maschera di presenza dei campi e,
