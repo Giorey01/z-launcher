@@ -43,7 +43,7 @@ private const val MIN_COLUMNS = 3
 
 /**
  * The single-screen mode: the hero area on the top part (`hero_split` of the height), the grid below with
- * `single_screen_rows` rows (one row becomes a horizontal row in the chosen style). While the settings,
+ * as many rows as the grid zoom level (`grid_zoom_level`, 1 to 5) (one row becomes a horizontal row in the chosen style). While the settings,
  * drawer or picker are open they take the whole screen. Overlays, panels and messages sit at full-screen scope.
  */
 @Composable
