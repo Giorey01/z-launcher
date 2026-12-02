@@ -24,6 +24,9 @@
 //!   archive), current while the file's size and mtime are unchanged.
 //! - `game_flags` holds the user's favourite and hidden flags, `game_sessions` the play time.
 //!
+//! - `perf_runs` holds the recorded performance sessions (an opaque compressed series and the
+//!   summary numbers, the newest 20 per game) and `perf_games` the games recorded every time;
+//!   the series are left out of backups.
 //! - `collections` and `collection_games` hold the manual folders and the games in them, with
 //!   their hand-made order.
 //!
@@ -52,6 +55,7 @@ mod media;
 mod meta;
 pub mod migrations;
 mod models;
+mod perf;
 mod pods;
 mod rom_hashes;
 mod roots;
@@ -73,6 +77,7 @@ pub use models::{
     MediaSource, MetaField, MetaOverride, NewGame, NewMedia, NewRomHash, PlatformCount, RomHash,
     Root, ScrapeMode, ScraperSource,
 };
+pub use perf::{NewPerfRun, PerfRunRow, PerfSave};
 pub use pods::{InstalledPod, PodState};
 pub use saves::{NewSnapshot, SnapshotFile, SnapshotRow};
 pub use sessions::{GameFlags, NewSession, PlayStats, SessionRow, SessionSource};

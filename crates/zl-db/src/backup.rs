@@ -30,11 +30,23 @@ const PATH_COLUMNS: [(&str, &str); 7] = [
 /// Name of the SQL function that applies the [`PathMapper`] inside a statement.
 const MAP_FUNCTION: &str = "zl_map_path";
 
+/// Empties the performance recordings of a copy and shrinks the file, so the series stay out of
+/// the backup (`docs/spec/perf.md` §9). The games recorded every time (`perf_games`) are a
+/// preference and stay.
+fn drop_perf_runs(copy: &Connection) -> Result<(), DbError> {
+    let removed = copy.execute("DELETE FROM perf_runs", [])?;
+    if removed > 0 {
+        copy.execute_batch("VACUUM")?;
+    }
+    Ok(())
+}
+
 impl Db {
     /// Writes a consistent copy of the database to `dest` (which must not exist): `VACUUM INTO`
     /// reads one snapshot of the file, so a write by another connection never tears it. The
-    /// copy is left in rollback-journal mode (one file) and the settings rows named in
-    /// `blank_settings` are emptied in it; the live database is not touched.
+    /// copy is left in rollback-journal mode (one file), the settings rows named in
+    /// `blank_settings` are emptied in it and the performance recordings are dropped from it;
+    /// the live database is not touched.
     pub fn copy_to(&self, dest: &Path, blank_settings: &[&str]) -> Result<(), DbError> {
         let target = dest.to_string_lossy();
         self.conn.execute("VACUUM INTO ?1", [target.as_ref()])?;
@@ -47,6 +59,7 @@ impl Db {
                 params_from_iter(blank_settings.iter()),
             )?;
         }
+        drop_perf_runs(&copy)?;
         Ok(())
     }
 
