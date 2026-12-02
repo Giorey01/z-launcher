@@ -20,6 +20,7 @@ members = [
     "crates/zl-hash",
     "crates/zl-saves",
     "crates/zl-backup",
+    "crates/zl-captures",
     "crates/zl-ffi",
 ]
 

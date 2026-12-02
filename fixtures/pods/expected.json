@@ -1,9 +1,14 @@
 {
   "constants": {
-    "api_current": 4,
+    "api_current": 5,
     "api_min": 1
   },
   "manifests": {
+    "valid-pc-games.json": {
+      "ok": true,
+      "id": "sample.pcgames",
+      "version": "1.2.0"
+    },
     "valid-minimal.json": {
       "ok": true,
       "id": "sample.min",
@@ -179,6 +184,18 @@
     "valid.zlpod": {
       "ok": true,
       "id": "sample.hello",
+      "version": "1.2.0",
+      "signer": "56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c"
+    },
+    "valid-api4.zlpod": {
+      "ok": true,
+      "id": "sample.overlay",
+      "version": "1.2.0",
+      "signer": "56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c"
+    },
+    "valid-api5-pc-games.zlpod": {
+      "ok": true,
+      "id": "sample.pcgames",
       "version": "1.2.0",
       "signer": "56475aa75463474c0285df5dbf2bcab73da651358839e9b77481b2eab107708c"
     },

@@ -3,6 +3,7 @@ package dev.zlauncher.ui.settings
 import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Gamepad
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.SwapVert
@@ -24,7 +25,7 @@ class OverlayRows(private val app: AppViewModel, private val context: Context) {
     /** The rows of the page. */
     fun build(): List<SettingRow> {
         val prefs = app.overlays.prefs
-        return listOf(enabledRow(prefs.enabled)) + perOverlayRows(prefs.entries) + listOf(permissionRow(), tileRow())
+        return listOf(enabledRow(prefs.enabled)) + perOverlayRows(prefs.entries) + listOf(permissionRow(), tileRow(), shortcutRow())
     }
 
     /** The switch of overlays as a whole. */
@@ -70,6 +71,17 @@ class OverlayRows(private val app: AppViewModel, private val context: Context) {
             s(if (granted) R.string.st_overlay_permission_on else R.string.st_overlay_permission_off),
             Control.Chevron,
             onActivate = { runCatching { context.startActivity(OverlayPermission.settingsIntent(context)) } },
+        )
+    }
+
+    /** The pad shortcut (RF-88): whether its accessibility service is on; A opens the system page that turns it on. */
+    private fun shortcutRow(): SettingRow {
+        val on = OverlayPermission.keyServiceOn(context)
+        return SettingRow(
+            "overlay_shortcut", Icons.Rounded.Gamepad, s(R.string.st_overlay_shortcut),
+            s(if (on) R.string.st_overlay_shortcut_on else R.string.st_overlay_shortcut_off),
+            Control.Chevron,
+            onActivate = { runCatching { context.startActivity(OverlayPermission.accessibilityIntent()) } },
         )
     }
 

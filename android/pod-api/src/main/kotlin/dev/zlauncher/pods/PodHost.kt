@@ -168,4 +168,24 @@ interface PodHost {
 
     /** Long tasks kept running by the launcher with a notification. Requires permission `work`. */
     val work: PodWork
+
+    /**
+     * Adds a portable Windows game ([request]) to the "PC" folder through the launcher's own pipeline
+     * (`docs/spec/pc-games.md`), as the "Add game" button does, with the user's settings (default client, games folder
+     * of the client, copy instead of move). It may copy a whole game: it suspends until done, runs off the main thread,
+     * and a cancelled coroutine does not stop a copy already running. The user is not asked; when the game is in, the
+     * launcher shows a notice with its sound. A refusal is not an exception: the answer is [PcGameAddResult.Refused]
+     * with a [PcGameCodes] code, `permission_denied` when the manifest lacks `pc_games.add`. Requires permission
+     * `pc_games.add` (API 5).
+     */
+    suspend fun addPcGame(request: PcGameAddRequest): PcGameAddResult
+
+    /**
+     * [addPcGame] with the id the client gave the game, for a client whose ids the user can only read in the client
+     * (GameHub Lite): ask first without it, and on [PcGameCodes.NEEDS_CLIENT_ID] tell the user to add
+     * [PcGameAddResult.Refused.exe] in the client and copy the id it shows, then call this. A client that gives ids
+     * itself ignores [clientId]. A separate overload, not a field of [PcGameAddRequest], so Pods compiled against the
+     * first API 5 keep working unchanged. Requires permission `pc_games.add` (API 5).
+     */
+    suspend fun addPcGame(request: PcGameAddRequest, clientId: String?): PcGameAddResult
 }

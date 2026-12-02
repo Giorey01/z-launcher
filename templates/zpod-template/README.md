@@ -54,7 +54,7 @@ zpod-template/
    - `author.signer`: l'impronta generata al punto 2.
    - `entry`: classe che implementa `PodProvider` (es. `dev.example.pod.SamplePodProvider`).
    - `slots`: slot dell'interfaccia in cui il Pod desidera mostrarsi (`start_menu`, `platform_grid_lead`, `settings_section`, etc.).
-   - `permissions`: permessi richiesti (`library.read`, `library.rescan`, `launch`). Dichiara solo quelli necessari.
+   - `permissions`: permessi richiesti (`library.read`, `library.rescan`, `launch`, `pc_games.add`). Dichiara solo quelli necessari.
 
 ---
 

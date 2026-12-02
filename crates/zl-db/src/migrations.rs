@@ -201,7 +201,7 @@ CREATE INDEX pod_health_pod ON pod_health(pod_id, crashed_at);
 ";
 
 /// Step 9: the digests of the files of each game (CRC32, MD5, SHA1), for matching metadata
-/// and, later, achievements. One row per file, or per entry for a zip or a 7z (`entry` is the
+/// and, later, achievements. One row per file, or per entry for a zip, a 7z or a RAR (`entry` is the
 /// path inside, empty otherwise). `file_size` and `file_mtime` are those of the file when it was
 /// hashed: the row is current only while they equal the ones in `game_files`, so an unchanged
 /// file is never read again. A file that cannot be hashed for a lasting reason (too large,
@@ -447,10 +447,86 @@ CREATE TABLE save_folders (
 );
 ";
 
+/// Step 20: the digests of the entries of a RAR, as for a zip or a 7z. The table is rebuilt to
+/// accept the `rar` container; the rows of a `.rar` file hashed before (the archive itself, as a
+/// plain file) are dropped so the next run hashes its entries.
+const STEP_20: &str = "
+CREATE TABLE rom_hashes_new (
+    game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    file_path TEXT NOT NULL,
+    entry TEXT NOT NULL DEFAULT '',
+    file_size INTEGER NOT NULL,
+    file_mtime INTEGER NOT NULL,
+    container TEXT NOT NULL CHECK (container IN ('raw','zip','7z','chd','rar')),
+    size INTEGER NOT NULL DEFAULT 0,
+    crc32 TEXT,
+    md5 TEXT,
+    sha1 TEXT,
+    header_bytes INTEGER NOT NULL DEFAULT 0,
+    hl_crc32 TEXT,
+    hl_md5 TEXT,
+    hl_sha1 TEXT,
+    error TEXT,
+    hashed_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    PRIMARY KEY (game_id, file_path, entry)
+) WITHOUT ROWID;
+INSERT INTO rom_hashes_new SELECT
+    game_id, file_path, entry, file_size, file_mtime, container, size, crc32, md5, sha1,
+    header_bytes, hl_crc32, hl_md5, hl_sha1, error, hashed_at
+FROM rom_hashes WHERE lower(file_path) NOT LIKE '%.rar';
+DROP TABLE rom_hashes;
+ALTER TABLE rom_hashes_new RENAME TO rom_hashes;
+CREATE INDEX rom_hashes_crc32 ON rom_hashes(crc32);
+CREATE INDEX rom_hashes_sha1 ON rom_hashes(sha1);
+";
+
+/// Step 21: the display a game starts on in the dual-screen mode, chosen for one game or for a
+/// whole console (`HERO` or `GRID`); without a row the global setting decides.
+const STEP_21: &str = "
+CREATE TABLE game_launch_screen (
+    game_id INTEGER PRIMARY KEY REFERENCES games(id) ON DELETE CASCADE,
+    screen TEXT NOT NULL CHECK (screen IN ('HERO','GRID'))
+);
+CREATE TABLE platform_launch_screen (
+    platform_id TEXT PRIMARY KEY,
+    screen TEXT NOT NULL CHECK (screen IN ('HERO','GRID'))
+);
+";
+
+/// Step 22: the button remapping of each controller (RF-38): which button a physical button
+/// acts as, for one controller (`controller` is the app's key of the device). Only the buttons
+/// moved from their own place have a row.
+const STEP_22: &str = "
+CREATE TABLE controller_remaps (
+    controller TEXT NOT NULL,
+    physical TEXT NOT NULL,
+    logical TEXT NOT NULL,
+    PRIMARY KEY (controller, physical)
+) WITHOUT ROWID;
+";
+
+/// Step 23: the screenshots and videos found in the capture folders (RF-66), each with the
+/// time it was taken and the game it belongs to: matched with the sessions, or chosen by the
+/// user (`manual`), which a later match never changes. A game removed leaves its captures
+/// without a game.
+const STEP_23: &str = "
+CREATE TABLE captures (
+    path TEXT PRIMARY KEY,
+    kind TEXT NOT NULL CHECK (kind IN ('screenshot','video')),
+    taken_at INTEGER NOT NULL,
+    size INTEGER NOT NULL,
+    game_id INTEGER REFERENCES games(id) ON DELETE SET NULL,
+    manual INTEGER NOT NULL DEFAULT 0,
+    favorite INTEGER NOT NULL DEFAULT 0
+) WITHOUT ROWID;
+CREATE INDEX captures_game ON captures(game_id, taken_at);
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
-    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19,
+    STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19, STEP_20, STEP_21,
+    STEP_22, STEP_23,
 ];
 
 /// Reads the schema version of the open database.

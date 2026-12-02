@@ -17,3 +17,11 @@ pub const MAX_OVERLAY_KEY_BYTES: usize = 160;
 /// Sessions of the day the Log overlay lists in its expanded view, newest first. The total of the
 /// day counts all of them; the list only has to fit a panel.
 pub const TODAY_SESSION_LIMIT: usize = 12;
+
+/// The buttons the pad shortcut holds together to open the overlays during a game (RF-88), by
+/// the names of the core's buttons. Select with the right stick press: few games use the pair.
+pub const OVERLAY_COMBO: [&str; 2] = ["SELECT", "R3"];
+
+/// How long the buttons of [`OVERLAY_COMBO`] must be held together, in milliseconds, before the
+/// shortcut fires. A quick press of both stays shorter than this and is left to the game.
+pub const OVERLAY_COMBO_HOLD_MS: u64 = 800;

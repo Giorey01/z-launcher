@@ -131,3 +131,63 @@ fn lasting_error_is_remembered() -> TestResult {
     assert_eq!(stored[0].crc32, None);
     Ok(())
 }
+
+/// A RAR file stores its entries like a zip does, and an unknown container is still refused.
+#[test]
+fn rar_container_is_accepted() -> TestResult {
+    let (db, a, _) = library()?;
+    let inside = NewRomHash {
+        entry: "roms/a.nes".into(),
+        container: "rar".into(),
+        ..row(100, 7, "66666666")
+    };
+    db.replace_file_hashes(a, "/roms/a.nes", &[inside])?;
+    let stored = db.game_hashes(a)?;
+    assert_eq!(stored[0].container, "rar");
+    assert_eq!(stored[0].entry, "roms/a.nes");
+    let bad = NewRomHash {
+        container: "tar".into(),
+        ..row(100, 7, "77777777")
+    };
+    assert!(db.replace_file_hashes(a, "/roms/a.nes", &[bad]).is_err());
+    Ok(())
+}
+
+/// The rows hashed before the step that added `rar` survive the rebuild of the table.
+#[test]
+fn rom_hashes_survive_the_rar_migration() -> TestResult {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("library.db");
+    {
+        let conn = rusqlite::Connection::open(&path)?;
+        for sql in &zl_db::migrations::MIGRATIONS[..19] {
+            conn.execute_batch(sql)?;
+        }
+        conn.execute_batch("PRAGMA user_version = 19")?;
+        conn.execute(
+            "INSERT INTO rom_roots (path, enabled, scan_subfolders) VALUES ('/roms', 1, 1)",
+            [],
+        )?;
+        conn.execute("INSERT INTO platforms (id) VALUES ('nes')", [])?;
+        conn.execute(
+            "INSERT INTO games (root_id, platform_id, title, path, kind, size, mtime, fingerprint, missing, added_at, last_seen_scan)
+             VALUES (1, 'nes', 'a', '/roms/a.nes', 'rom', 100, 7, 1, 0, 1, 1)",
+            [],
+        )?;
+        conn.execute(
+            "INSERT INTO game_files (game_id, path, size, mtime) VALUES (1, '/roms/a.nes', 100, 7)",
+            [],
+        )?;
+        conn.execute(
+            "INSERT INTO rom_hashes (game_id, file_path, entry, file_size, file_mtime, container, size, crc32)
+             VALUES (1, '/roms/a.nes', '', 100, 7, 'raw', 100, '12345678')",
+            [],
+        )?;
+    }
+    let db = Db::open(&path)?;
+    let rows = db.game_hashes(1)?;
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].crc32.as_deref(), Some("12345678"));
+    assert_eq!(db.games_with_digest("crc32", "12345678")?, vec![1]);
+    Ok(())
+}

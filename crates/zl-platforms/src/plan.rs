@@ -49,6 +49,26 @@ pub enum Outcome {
 /// Tag that names an Android package (Cocoon's `.localgameid`). A format fact.
 pub const ANDROID_PACKAGE_TAG: &str = "localgameid";
 
+/// Tag that names the client chosen for a PC game (`droiddeck`, an emulator id). A format fact
+/// of our own, written by the PC games pipeline (`docs/spec/pc-games.md`).
+pub const PC_CLIENT_TAG: &str = "pc_client";
+
+/// Tag that holds the Android path of a PC game's exe. A format fact of our own.
+pub const PC_EXE_TAG: &str = "exe";
+
+/// Tag that holds the container id (a number) a PC game runs in, for the clients that run games
+/// in containers. A format fact of our own.
+pub const PC_CONTAINER_TAG: &str = "pc_container";
+
+/// Tag that holds the Android path of the `.desktop` shortcut written for a PC game. A format
+/// fact of our own.
+pub const PC_SHORTCUT_TAG: &str = "pc_shortcut";
+
+/// Tag that holds the path of the exe relative to the game folder (`/` separators), written only
+/// when the folder holds several candidates and the client has to be told which one to run
+/// (`{pc_container_config}`). A format fact of our own.
+pub const PC_EXE_REL_TAG: &str = "pc_exe_rel";
+
 /// Emulator id of the profile reported for an Android app game; no real emulator may use it.
 pub const ANDROID_APP_EMULATOR: &str = "android";
 
@@ -102,6 +122,17 @@ impl PlatformDb {
         if let Some(package) = package.filter(|p| self.is_android_app(&platform.id, p)) {
             return Ok(android_app_outcome(package));
         }
+        if request.game_override.is_none() {
+            if let Some(profile) = self.pc_client_profile(&platform.id, installed, request) {
+                return self.launch_with(
+                    profile,
+                    ResolvedBy::PcClient,
+                    installed,
+                    request,
+                    &platform.id,
+                );
+            }
+        }
         let file_name = request
             .context
             .rom_path
@@ -119,18 +150,54 @@ impl PlatformDb {
         match self.resolve_profile(&input)? {
             Resolution::NeedsChoice { candidates } => Ok(Outcome::NeedsChoice { candidates }),
             Resolution::Resolved { profile, by } => {
-                let intent = self.intent_for(&profile, installed, request, &platform.id)?;
-                let mut profile = profile;
-                if profile.core.is_some() && request.context.core.is_some() {
-                    profile.core.clone_from(&request.context.core);
-                }
-                Ok(Outcome::Launch {
-                    intent: Box::new(intent),
-                    profile,
-                    by,
-                })
+                self.launch_with(profile, by, installed, request, &platform.id)
             }
         }
+    }
+
+    /// The profile of the client a PC game's `pc_client` tag names: the first profile of that
+    /// emulator that launches the platform, when the emulator is installed. The per-game client
+    /// beats the platform's order (RF-08 keeps the game override above it).
+    fn pc_client_profile(
+        &self,
+        platform_id: &str,
+        installed: &[InstalledEmulator],
+        request: &LaunchRequest,
+    ) -> Option<ProfileRef> {
+        let client = request.context.tags.get(PC_CLIENT_TAG)?.trim();
+        let emulator = self.emulator(client)?;
+        if !installed.iter().any(|i| i.emulator == client) {
+            return None;
+        }
+        let wanted = emulator
+            .pc_import
+            .as_ref()
+            .and_then(|i| i.profile.as_deref());
+        let profile = emulator.profiles.iter().find(|p| {
+            p.platforms.iter().any(|x| x == platform_id) && wanted.is_none_or(|w| p.id == w)
+        })?;
+        Some(ProfileRef::new(client, &profile.id, None))
+    }
+
+    /// Builds the intent of the chosen `profile` and wraps it in the outcome.
+    fn launch_with(
+        &self,
+        profile: ProfileRef,
+        by: ResolvedBy,
+        installed: &[InstalledEmulator],
+        request: &LaunchRequest,
+        platform_id: &str,
+    ) -> Result<Outcome, LaunchError> {
+        let intent = self.intent_for(&profile, installed, request, platform_id)?;
+        let mut profile = profile;
+        if profile.core.is_some() && request.context.core.is_some() {
+            profile.core.clone_from(&request.context.core);
+        }
+        Ok(Outcome::Launch {
+            intent: Box::new(intent),
+            profile,
+            by,
+        })
     }
 
     /// Whether a game of `platform` (id or alias) whose `localgameid` tag is `value` is an

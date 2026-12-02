@@ -1,6 +1,7 @@
 {
   "cases": [
     {"path": "steam/Portal.steamappid", "platform": "steam", "name": "Portal", "extension": "steamappid", "kind": "SteamAppId", "tags": [["steamappid", "400"]], "issues": []},
+    {"path": "windows/Hades.localgameid", "platform": "windows", "name": "Hades", "extension": "localgameid", "kind": "PcExe", "tags": [["exe", "/storage/ABCD-1234/PC Games/Hades/Hades.exe"], ["pc_client", "droiddeck"]], "issues": []},
     {"path": "windows/Puzzle Box.localgameid", "platform": "windows", "name": "Puzzle Box", "extension": "localgameid", "kind": "LocalGameId", "tags": [["localgameid", "com.example.puzzle"]], "issues": []},
     {"path": "scummvm/Island Tales.dpt", "platform": "scummvm", "name": "Island Tales", "extension": "dpt", "kind": "ScummvmId", "tags": [["scummvm_id", "monkey:en"]], "issues": []},
     {"path": "psvita/Vita Quest.dpt", "platform": "psvita", "name": "Vita Quest", "extension": "dpt", "kind": "VitaGameId", "tags": [["vita_game_id", "PCSE00001"]], "issues": []},

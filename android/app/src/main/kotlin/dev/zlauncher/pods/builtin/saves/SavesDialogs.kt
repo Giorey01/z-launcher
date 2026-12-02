@@ -1,6 +1,5 @@
 package dev.zlauncher.pods.builtin.saves
 
-import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,6 +23,7 @@ import dev.zlauncher.core.nativecore.SaveEmulator
 import dev.zlauncher.core.nativecore.SaveScope
 import dev.zlauncher.core.nativecore.ScopeRef
 import dev.zlauncher.core.nativecore.pathOfSafTree
+import dev.zlauncher.saves.shizuku.openShizukuApp
 import dev.zlauncher.storage.Storage
 import dev.zlauncher.ui.pad.PadButton
 import dev.zlauncher.ui.pods.DialogButtons
@@ -167,7 +167,7 @@ private fun UnreachableDialog(state: SavesState, emulator: SaveEmulator, pickers
             )
             "SHIZUKU_NOT_INSTALLED", "SHIZUKU_NOT_RUNNING" -> PadButton(
                 stringResource(R.string.saves_open_shizuku),
-                { openShizuku(context); close() },
+                { openShizukuApp(context); close() },
                 main,
             )
             else -> PadButton(stringResource(R.string.saves_choose_folder), { pickers.folder(emulator.id) }, main)
@@ -177,13 +177,3 @@ private fun UnreachableDialog(state: SavesState, emulator: SaveEmulator, pickers
         PadButton(stringResource(R.string.saves_close), close, wide)
     }
 }
-
-/** Opens the Shizuku app (its store page when it is not installed). */
-private fun openShizuku(context: android.content.Context) {
-    val launch = context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)
-    val intent = launch ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/"))
-    runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-}
-
-/** Package of the Shizuku app. */
-private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"

@@ -20,7 +20,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "fixtures" / "pods"
-API_CURRENT = 4
+API_CURRENT = 5
 API_MIN = 1
 DEX = b"dex\n035\x00 test classes\n"
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)
@@ -91,7 +91,8 @@ def manifest_cases():
     game_slots = base_manifest(
         id="sample.gamesheet", api=3, slots=["game_tab", "game_badge"], permissions=["library.read"])
     overlay_slot = base_manifest(id="sample.overlay", api=4, slots=["overlay"], permissions=[])
-    cases = [("valid-minimal", minimal, ok(minimal)), ("valid-full", full, ok(full)),
+    pc_games = base_manifest(id="sample.pcgames", api=5, slots=[], permissions=["pc_games.add"])
+    cases = [("valid-pc-games", pc_games, ok(pc_games)), ("valid-minimal", minimal, ok(minimal)), ("valid-full", full, ok(full)),
              ("valid-overlay-slot", overlay_slot, ok(overlay_slot)),
              ("valid-game-slots", game_slots, ok(game_slots))]
     bad = lambda name, content, code: cases.append((name, content, {"issues": [code]}))
@@ -179,7 +180,10 @@ def package_cases():
     plain = base_manifest()
     full_extra = {"lib/arm64-v8a/libsample.so": b"\x7fELF test", "assets/data.txt": b"data\n",
                   "i18n/en.json": dumps({"title": "Hello"}), "i18n/it.json": dumps({"title": "Ciao"})}
+    api4 = base_manifest(id="sample.overlay", api=4, slots=["overlay"], permissions=[])
+    api5 = base_manifest(id="sample.pcgames", api=5, slots=[], permissions=["pc_games.add"])
     cases = [("valid", package(), info(plain)),
+             ("valid-api4", package(api4), info(api4)), ("valid-api5-pc-games", package(api5), info(api5)),
              ("valid-with-lib", package(lib, full_extra), info(lib)),
              ("valid-v1.3.0", package(base_manifest(version="1.3.0")), info(base_manifest(version="1.3.0"))),
              ("valid-signed-by-b", package(base_manifest(version="1.3.0", author=author(signer=KEY_B.fingerprint)),

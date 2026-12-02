@@ -60,8 +60,9 @@ Il launcher fornisce il meccanismo; il contenuto viene dai Pod, integrati o este
 - Un servizio di accessibilità del launcher, spento di default, attivato dall'utente dalle
   impostazioni con una spiegazione di cosa legge: solo gli eventi del pad, solo per riconoscere la
   combinazione, senza conservarli.
-- Combinazione configurabile (default Select + R3); tenuta per un tempo minimo, per non
-  confondersi con il gioco.
+- Combinazione in `zl-config` (`OVERLAY_COMBO`, default Select + R3) tenuta per
+  `OVERLAY_COMBO_HOLD_MS`, per non confondersi con il gioco. La scelta della combinazione dalle
+  impostazioni non c'è ancora.
 - Riconosciuta: apre la bolla o passa il focus alla dashboard. Gli altri eventi passano al gioco
   intatti.
 

@@ -38,6 +38,7 @@ import dev.zlauncher.core.nativecore.CoreException
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.SortOrder
 import dev.zlauncher.nav.OrganizeActions
+import dev.zlauncher.pcgames.hostLeadTiles
 import dev.zlauncher.ui.menus.sortLabel
 import dev.zlauncher.launch.toMessage
 import dev.zlauncher.nav.AppViewModel
@@ -77,7 +78,7 @@ fun PlatformScreen(
     SideEffect { app.organize.shown = list }
     DisposableEffect(screen.id) { onDispose { app.organize.reset() } }
     val gridState = rememberLazyGridState()
-    val leads = app.zl.pods.platformGridLeadSlots(screen.id)
+    val leads = hostLeadTiles(screen.id, stringResource(R.string.pc_add_game)) + app.zl.pods.platformGridLeadSlots(screen.id)
     val gridKeys = leads.map { "lead:${it.podId}:${it.label}" } + list.map { gameKey(it.id) }
     val dockOnTop = LocalZTheme.current.settings.dockOnTop
     val dock: @Composable () -> Unit = {

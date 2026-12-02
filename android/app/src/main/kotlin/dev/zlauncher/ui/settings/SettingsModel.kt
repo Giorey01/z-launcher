@@ -20,6 +20,7 @@ import dev.zlauncher.core.nativecore.MetaConfig
 import dev.zlauncher.core.nativecore.ScreenScraperState
 import dev.zlauncher.core.nativecore.MetaReport
 import dev.zlauncher.core.nativecore.MetaSource
+import dev.zlauncher.core.nativecore.PcClient
 import dev.zlauncher.core.nativecore.PlatformEmulatorSetting
 import dev.zlauncher.core.nativecore.RomRoot
 import dev.zlauncher.core.nativecore.SteamAccount
@@ -96,6 +97,9 @@ sealed interface Page {
     /** Backup and restore of the whole configuration (RF-71). */
     data object Backup : Page
 
+    /** Windows games from an exe: the client, its games folder, copy or move (RF-94). */
+    data object PcGames : Page
+
     /** Games that disappeared from disk (RF-03). */
     data object MissingGames : Page
 
@@ -138,6 +142,12 @@ sealed interface Page {
     /** The overlays shown during a game: the switches, their order and the permission. */
     data object Overlay : Page
 
+    /** The button remapping of the controller used last (RF-38). */
+    data object Remap : Page
+
+    /** The widgets of the Home grid (RF-64). */
+    data object HomeWidgets : Page
+
     /** Now playing dimming and saturation. */
     data object NowPlaying : Page
 }
@@ -160,6 +170,12 @@ data class SettingsData(
     val hasSgdbKey: Boolean = false,
     /** The Steam account (Web API key set, profile as typed). */
     val steam: SteamAccount = SteamAccount(false, null),
+    /** The installed clients that can run a Windows game from an exe, with their games folder. */
+    val pcClients: List<PcClient> = emptyList(),
+    /** The client games that are not from Steam go to, `null` when none is set. */
+    val pcDefaultClient: String? = null,
+    /** Adding a PC game copies its folder instead of moving it. */
+    val pcCopy: Boolean = false,
     /** The metadata choices, `null` until read. */
     val meta: MetaConfig? = null,
     /** The games the source of the open [Page.Unmatched] page did not find; empty on any other page. */
@@ -220,6 +236,9 @@ class SettingsModel(private val app: AppViewModel) {
     /** Set while the SteamGridDB key editor is open. */
     var wantSgdbKey by mutableStateOf(false)
 
+    /** The PC client whose container number is being typed, `null` when no such editor is open. */
+    var pcContainerFor by mutableStateOf<PcClient?>(null)
+
     /** Set while the Steam account editor is open. */
     var wantSteamAccount by mutableStateOf(false)
 
@@ -234,7 +253,7 @@ class SettingsModel(private val app: AppViewModel) {
 
     /** Whether one of the editors (dialogs) is open or a backup job runs; the settings keys stay with it then. */
     val editing: Boolean
-        get() = wantSgdbKey || wantSteamAccount || wantScreenScraper || updates.dialog != null ||
+        get() = wantSgdbKey || wantSteamAccount || wantScreenScraper || pcContainerFor != null || updates.dialog != null ||
             backup.dialog != null || backup.running
 
     /** Closes the open editor (B); `false` when none is open, so the screen goes back. */
@@ -245,6 +264,7 @@ class SettingsModel(private val app: AppViewModel) {
         wantSgdbKey = false
         wantSteamAccount = false
         wantScreenScraper = false
+        pcContainerFor = null
         return open
     }
 
@@ -371,6 +391,9 @@ class SettingsModel(private val app: AppViewModel) {
                         roots = core.roots(),
                         emulators = core.platformEmulators(packages),
                         libraryMode = core.libraryMode(),
+                        pcClients = core.pcClients(packages),
+                        pcDefaultClient = core.pcDefaultClient(),
+                        pcCopy = core.pcCopyInsteadOfMove(),
                         hasSgdbKey = core.hasSteamgriddbKey(),
                         steam = core.steamAccount(),
                         meta = core.metadataConfig(),

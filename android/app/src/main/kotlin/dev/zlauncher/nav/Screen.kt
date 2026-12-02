@@ -56,6 +56,28 @@ sealed interface Screen {
         val thenMoveFrom: Long? = null,
     ) : Screen
 
+    /** The in-app browser that picks an exe to add as a PC game, or a client's games storage folder. */
+    data class PcBrowse(
+        /** What the pick is for. */
+        val purpose: dev.zlauncher.pcgames.PcPurpose,
+    ) : Screen
+
+    /** The editing of a game's data: title, description and the art shown (RF-20, RF-22). */
+    data class EditGame(
+        /** The game. */
+        val game: GameEntry,
+    ) : Screen
+
+    /** A text of a game typed with the gamepad keyboard; saving makes it the user's, blank goes back to the scraped one. */
+    data class EditGameText(
+        /** The game. */
+        val game: GameEntry,
+        /** Which text. */
+        val field: GameTextField,
+        /** The text the screen opens with. */
+        val initial: String,
+    ) : Screen
+
     /** The consoles an Android app (a recomp or port) can be filed under. */
     data class ConsolePicker(
         /** Package of the app. */
@@ -63,6 +85,15 @@ sealed interface Screen {
         /** Label of the app, used as the game's title. */
         val label: String,
     ) : Screen
+}
+
+/** A text of a game the user can write over the scraped one. */
+enum class GameTextField {
+    /** The title shown everywhere. */
+    TITLE,
+
+    /** The description on the Info tab. */
+    DESCRIPTION,
 }
 
 /** A menu floating over the Home. At most one is open. */
@@ -89,6 +120,9 @@ sealed interface Overlay {
 
     /** The status panel (RF-68): the status pill unfolded downward at the top right corner into toggles, sliders and notifications. */
     data object StatusPanel : Overlay
+
+    /** The social panel (LB, RF-69): the Steam friends, read only. */
+    data object SocialPanel : Overlay
 
     /** The Start menu: Apps, Sort, Settings. */
     data object StartMenu : Overlay
@@ -135,6 +169,8 @@ sealed interface UiEvent {
         val displayId: Int? = null,
         /** The game, shown on the other display while it runs. */
         val game: GameEntry? = null,
+        /** The screen chosen for the game or its console, over the `launch_screen` setting; `null` for the setting. */
+        val screen: dev.zlauncher.core.nativecore.LaunchScreen? = null,
     ) : UiEvent
 
     /** Start an installed app. */

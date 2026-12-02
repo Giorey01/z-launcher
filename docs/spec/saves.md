@@ -93,7 +93,7 @@ atomico, cancella) che l'app realizza. Il core decide il livello dal percorso:
 | Livello | Quando | Cosa serve |
 | --- | --- | --- |
 | Diretto | il percorso non sta in `Android/data` né in `Android/obb` | Accesso a tutti i file (`MANAGE_EXTERNAL_STORAGE`); prima di Android 11 il permesso di archivio |
-| Ristretto | il percorso ha due segmenti consecutivi `Android/data` o `Android/obb` | **Shizuku**, facoltativo: installato, in esecuzione e con il permesso dato al launcher. Il launcher usa un suo servizio di file che gira con i diritti di Shizuku |
+| Ristretto | il percorso ha due segmenti consecutivi `Android/data` o `Android/obb` | **Shizuku**, facoltativo: installato, in esecuzione e con il permesso dato al launcher. Il launcher usa un suo servizio di file che gira con i diritti di Shizuku (lo stesso servizio mette anche le cartelle dei giochi PC in `Android/data`, `pc-games.md` §3.6) |
 | Cartella dell'utente | l'utente sceglie la cartella dell'emulatore | Il livello è quello della cartella scelta |
 
 **La base di un emulatore** si sceglie così: 1. la cartella dell'utente, se c'è; 2. la prima base

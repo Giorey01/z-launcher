@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 4,
+ "version": 7,
  "sources": [
   "ES-DE (MIT) es_systems.xml / es_find_rules.xml for Android"
  ],
@@ -185,6 +185,9 @@
    },
    {
     "emulator": "winnative"
+   },
+   {
+    "emulator": "droiddeck"
    }
   ],
   "scummvm": [
@@ -1453,7 +1456,8 @@
     }
    ],
    "platforms": [
-    "steam"
+    "steam",
+    "windows"
    ],
    "profiles": [
     {
@@ -1477,8 +1481,32 @@
      "verified": true,
      "source": "upstream",
      "note": "upstream 0.7.1: game_source defaults to Steam; the game must be in the app's own library; not yet tried on a device"
+    },
+    {
+     "id": "droiddeck-exe",
+     "label": "DroidDeck (exe)",
+     "platforms": [
+      "windows"
+     ],
+     "rom_access": "none",
+     "intent": {
+      "action": "android.intent.action.VIEW",
+      "data": "{tag_uri.exe}",
+      "extras": [],
+      "flags": [
+       "new_task"
+      ]
+     },
+     "verified": false,
+     "source": "upstream",
+     "note": "not yet tried on a device: VIEW on the exe as a file:// URI from the exe tag; DroidDeck starts the game of its library that holds that file, so the folder must be in its scanned game storage"
     }
-   ]
+   ],
+   "pc_import": {
+    "strategy": "scanned_folder",
+    "profile": "droiddeck-exe",
+    "default_storage": "Android/data/com.droiddeck.launcher/files/steam"
+   }
   },
   {
    "id": "dsmile",
@@ -2365,7 +2393,11 @@
      "verified": true,
      "source": "es-de"
     }
-   ]
+   ],
+   "pc_import": {
+    "strategy": "manual_id",
+    "profile": "gamehub-lite-local-2"
+   }
   },
   {
    "id": "gamenative",
@@ -2532,12 +2564,19 @@
         "key": "app_id",
         "type": "int",
         "value": "{tags.localgameid}"
+       },
+       {
+        "key": "container_config",
+        "type": "string",
+        "value": "{pc_container_config}",
+        "optional": true
        }
       ],
       "flags": []
      },
      "verified": true,
-     "source": "es-de"
+     "source": "es-de",
+     "note": "container_config (the executablePath of the exe, always written by the pipeline) is read from upstream, not from ES-DE, and is only sent for a game added by the PC games pipeline whose file has pc_exe_rel; not yet tried on a device"
     }
    ],
    "release": {
@@ -2546,6 +2585,10 @@
     "repo": "utkarshdalal/GameNative",
     "asset": "^gamenative-v[\\d.]+\\.apk$",
     "verified": true
+   },
+   "pc_import": {
+    "strategy": "scanned_folder_with_id",
+    "profile": "gamenative-custom-game"
    }
   },
   {
@@ -9458,6 +9501,36 @@
      },
      "verified": true,
      "source": "es-de"
+    },
+    {
+     "id": "winlator-shortcut",
+     "label": "Winlator Cmod (shortcut)",
+     "platforms": [
+      "windows"
+     ],
+     "rom_access": "none",
+     "intent": {
+      "extras": [
+       {
+        "key": "shortcut_path",
+        "type": "string",
+        "value": "{tags.pc_shortcut}"
+       },
+       {
+        "key": "container_id",
+        "type": "int",
+        "value": "{tags.pc_container}"
+       }
+      ],
+      "flags": [
+       "clear_task",
+       "clear_top"
+      ]
+     },
+     "pc_client_only": true,
+     "verified": false,
+     "source": "upstream",
+     "note": "not yet tried on a device: starts the .desktop file the launcher wrote (pc_shortcut tag) in the container of the pc_container tag; the container must exist and Winlator needs all-files access"
     }
    ],
    "release": {
@@ -9466,6 +9539,16 @@
     "repo": "coffincolors/winlator",
     "asset": "^Winlator-Cmod-.*\\.apk$",
     "verified": true
+   },
+   "pc_import": {
+    "strategy": "desktop_shortcut",
+    "profile": "winlator-shortcut",
+    "drives": [
+     {
+      "letter": "D",
+      "root": "/storage/emulated/0/Download"
+     }
+    ]
    }
   },
   {
@@ -9599,8 +9682,51 @@
      },
      "verified": true,
      "source": "es-de"
+    },
+    {
+     "id": "winnative-boot",
+     "label": "WinNative (exe in a container)",
+     "platforms": [
+      "windows"
+     ],
+     "rom_access": "none",
+     "intent": {
+      "extras": [
+       {
+        "key": "container_id",
+        "type": "int",
+        "value": "{tags.pc_container}"
+       },
+       {
+        "key": "boot_exe",
+        "type": "string",
+        "value": "{pc_winpath}"
+       }
+      ],
+      "flags": [
+       "new_task"
+      ]
+     },
+     "pc_client_only": true,
+     "verified": false,
+     "source": "upstream",
+     "note": "not yet tried on a device: starts the exe given by its Windows path (computed from the exe tag and the client's drives) in the container of the pc_container tag; the container must exist and WinNative needs all-files access"
     }
-   ]
+   ],
+   "pc_import": {
+    "strategy": "boot_exe",
+    "profile": "winnative-boot",
+    "drives": [
+     {
+      "letter": "D",
+      "root": "/storage/emulated/0/Download"
+     },
+     {
+      "letter": "F",
+      "root": "/storage/emulated/0"
+     }
+    ]
+   }
   },
   {
    "id": "x1-box",

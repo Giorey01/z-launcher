@@ -18,8 +18,9 @@ from collections import OrderedDict
 from saves_data import add_saves
 
 SCHEMA = 1
-# platforms.json carries uses_both_screens since its version 3.
-VERSION = 3
+# platforms.json carries uses_both_screens since its version 3 and `rar` (wherever `7z` and
+# `zip` are accepted) since its version 4.
+VERSION = 4
 # emulators.json carries the save locations (scripts/saves_data.py) since its version 3.
 EMULATORS_VERSION = 3
 
@@ -455,6 +456,10 @@ def finalize_platforms(platforms):
             p["extensions"] = sorted(tags)
         else:
             p["extensions"] = sorted(set(p["extensions"]) | set(tags))
+        # ES-DE lists zip and 7z as the archive containers; zl-archive reads RAR too, so a
+        # platform that takes both takes RAR (RF-05 hashes it, RF-53 reads it).
+        if {"7z", "zip"} <= set(p["extensions"]):
+            p["extensions"] = sorted(set(p["extensions"]) | {"rar"})
         p["aliases"].sort()
         if pid in USES_BOTH_SCREENS:
             p["uses_both_screens"] = True

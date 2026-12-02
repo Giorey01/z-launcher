@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Old Game
+Exec=wine D:\\\\Old Game (v1.0)\\\\bin\\\\Old.exe
+Type=Application
+StartupNotify=true
+Icon=
+StartupWMClass=Old.exe
+
+[Extra Data]
+container_id=3

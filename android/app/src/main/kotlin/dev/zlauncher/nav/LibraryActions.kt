@@ -2,8 +2,10 @@ package dev.zlauncher.nav
 
 import androidx.lifecycle.viewModelScope
 import dev.zlauncher.R
+import dev.zlauncher.core.nativecore.Core
 import dev.zlauncher.core.nativecore.CoreException
 import dev.zlauncher.core.nativecore.GameEntry
+import dev.zlauncher.core.nativecore.MediaKind
 import dev.zlauncher.core.nativecore.ScanEvent
 import dev.zlauncher.core.nativecore.ScanListener
 import dev.zlauncher.launch.toMessage
@@ -107,11 +109,23 @@ class LibraryActions(private val app: AppViewModel) {
         }
     }
 
-    /** Sets or clears a custom title override for a game. */
-    fun setTitle(gameId: Long, title: String?, onDone: (() -> Unit)? = null) {
+    /** Sets or clears a custom title override for a game (blank clears it). */
+    fun setTitle(gameId: Long, title: String?, onDone: (() -> Unit)? = null) =
+        edit(onDone) { it.setGameTitle(gameId, title) }
+
+    /** Sets or clears a custom description for a game (blank clears it). */
+    fun setDescription(gameId: Long, description: String?, onDone: (() -> Unit)? = null) =
+        edit(onDone) { it.setGameDescription(gameId, description) }
+
+    /** Picks [path] as the [kind] art of a game, or with `null` goes back to the imported and downloaded art. */
+    fun setArt(gameId: Long, kind: MediaKind, path: String?, onDone: (() -> Unit)? = null) =
+        edit(onDone) { it.setGameArt(gameId, kind, path) }
+
+    /** Runs an edit of a game on the core, then refreshes the library; a failure becomes the message line. */
+    private fun edit(onDone: (() -> Unit)?, call: (Core) -> Unit) {
         app.viewModelScope.launch {
             try {
-                app.zl.core.call { it.setGameTitle(gameId, title) }
+                app.zl.core.call(call)
                 app.refresh()
                 onDone?.invoke()
             } catch (e: CoreException) {

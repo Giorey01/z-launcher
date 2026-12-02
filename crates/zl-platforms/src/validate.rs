@@ -122,6 +122,7 @@ fn validate_emulator(emu: &crate::model::Emulator, ids: &HashSet<&str>) -> Resul
             return Err(invalid("bad_id", format!("{}/{}", emu.id, core.id)));
         }
     }
+    validate_pc_import(emu)?;
     let mut profile_ids = HashSet::new();
     for profile in &emu.profiles {
         if !plain_id(&profile.id) {
@@ -145,6 +146,58 @@ fn validate_emulator(emu: &crate::model::Emulator, ids: &HashSet<&str>) -> Resul
         if let Some(platform) = profile.platforms.iter().find(|p| no_core(p)) {
             let subject = format!("{}/{}/{platform}", emu.id, profile.id);
             return Err(invalid("no_core_for_platform", subject));
+        }
+    }
+    Ok(())
+}
+
+/// Checks the `pc_import` of an emulator: its profile exists and launches `windows`, the drives
+/// exist exactly for the strategies that use them (upper case letter `A`-`Z`, unique, absolute
+/// root without trailing slash), `{pc_winpath}` is only used by a client that has drives, and a
+/// default storage folder is a relative path of a client that has a storage folder.
+fn validate_pc_import(emu: &crate::model::Emulator) -> Result<(), DbError> {
+    let uses_winpath = emu
+        .profiles
+        .iter()
+        .flat_map(|p| templates(&p.intent))
+        .any(|t| template::variables(t).is_ok_and(|v| v.contains(&"pc_winpath")));
+    let Some(import) = &emu.pc_import else {
+        return if uses_winpath {
+            Err(invalid("pc_winpath_without_drives", &emu.id))
+        } else {
+            Ok(())
+        };
+    };
+    let bad = |code| invalid(code, &emu.id);
+    if let Some(wanted) = &import.profile {
+        let ok = emu
+            .profiles
+            .iter()
+            .any(|p| &p.id == wanted && p.platforms.iter().any(|x| x == "windows"));
+        if !ok {
+            return Err(bad("unknown_pc_profile"));
+        }
+    }
+    if import.strategy.uses_drives() != !import.drives.is_empty() {
+        return Err(bad("bad_pc_drives"));
+    }
+    let mut letters = HashSet::new();
+    for d in &import.drives {
+        let letter_ok = d.letter.len() == 1 && d.letter.chars().all(|c| c.is_ascii_uppercase());
+        let root_ok = d.root.starts_with('/') && (d.root == "/" || !d.root.ends_with('/'));
+        if !letter_ok || !root_ok || !letters.insert(d.letter.as_str()) {
+            return Err(bad("bad_pc_drives"));
+        }
+    }
+    if uses_winpath && import.drives.is_empty() {
+        return Err(bad("pc_winpath_without_drives"));
+    }
+    if let Some(rel) = &import.default_storage {
+        let relative = rel
+            .split('/')
+            .all(|s| !s.is_empty() && s != "." && s != "..");
+        if !import.strategy.uses_storage_folder() || !relative {
+            return Err(bad("bad_pc_default_storage"));
         }
     }
     Ok(())

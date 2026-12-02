@@ -68,6 +68,33 @@ Tramite l'oggetto `host` passato a `Content`, il Pod ha accesso a:
 - `host.navigate(route)`: cambio rotta all'interno del Pod.
 - `host.folders()`, `host.games(platform)`, `host.details(id)`, `host.playStats(id)`: consultazione della libreria (richiede permesso `library.read`).
 - `host.launch(game)`: lancio configurato di un gioco (richiede permesso `launch`).
+- `host.addPcGame(request)`: aggiunge un gioco Windows portable alla cartella "PC" (richiede permesso `pc_games.add`, API 5); vedi §2.1.
+
+### 2.1 Aggiungere un gioco PC (API 5)
+
+Un Pod che scarica giochi Windows portable li fa entrare nella libreria con la stessa pipeline del tasto "Aggiungi gioco".
+Nel manifest: `"api": 5` e `"permissions": ["pc_games.add"]`. Nel Pod:
+
+```kotlin
+val result = host.addPcGame(PcGameAddRequest(folder = dir.path, title = "Hades"))
+when (result) {
+    is PcGameAddResult.Added -> host.navigate(PodRoute("done", mapOf("id" to result.gameId.toString())))
+    is PcGameAddResult.Refused -> when (result.code) {
+        PcGameCodes.AMBIGUOUS_EXECUTABLE ->        // scegli tra result.candidates e richiama con exe = scelto.path
+            host.addPcGame(PcGameAddRequest(dir.path, exe = result.candidates.first().path))
+        PcGameCodes.CLIENT_MISSING, PcGameCodes.STORAGE_NOT_SET ->
+            host.toast(host.strings.get("pc_setup_needed"))   // l'utente le imposta in Impostazioni > Libreria > Giochi PC
+        PcGameCodes.SHIZUKU_NOT_INSTALLED, PcGameCodes.SHIZUKU_NOT_RUNNING, PcGameCodes.SHIZUKU_NO_PERMISSION ->
+            host.toast(host.strings.get("pc_shizuku_needed"))  // la cartella del client sta in Android/data: serve Shizuku (facoltativo)
+        PcGameCodes.PERMISSION_DENIED -> error("manca pc_games.add nel manifest")
+        else -> host.toast(host.strings.get("pc_failed", result.code))
+    }
+}
+```
+
+La chiamata sospende finché la copia è finita (può essere un gioco intero), non chiede conferma all'utente e, a gioco
+aggiunto, il launcher mostra da solo un avviso con suono. I Pod di API 1-4 funzionano come prima. L'elenco dei codici è
+in `docs/spec/pods.md` §8.
 
 ---
 
@@ -99,6 +126,7 @@ Un Pod gira con gli stessi permessi Android di Z-Launcher. Prima dell'installazi
 | `library.read` | Lettura cartelle, piattaforme, elenco giochi, dettagli e statistiche di gioco. |
 | `library.rescan` | Richiesta di riesecuzione della scansione filesystem per una console. |
 | `launch` | Avvio di emulatori o app configurate per i giochi. |
+| `pc_games.add` | Aggiunta di giochi Windows portable alla cartella "PC" (API 5). |
 
 Se un Pod tenta di invocare un'operazione dell'host senza aver dichiarato il relativo permesso in `manifest.json`, viene sollevata una `PermissionNotDeclaredException`.
 

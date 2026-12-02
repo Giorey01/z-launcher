@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.ViewModule
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -79,7 +80,7 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
             Control.Chevron,
             onActivate = { app.open(Screen.Platform(HIDDEN_FOLDER, s(R.string.folder_hidden))) }
         )
-        rows += MissingRows(app, model, context).entry()
+        rows += listOf(MissingRows(app, model, context).entry(), pcEntry())
         rows += SettingRow(
             "emus",
             Icons.Rounded.Memory,
@@ -100,6 +101,12 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
         rows += listOf(hashRow(), scanRow())
         return rows
     }
+
+    /** The row that opens the PC games page (RF-94). */
+    private fun pcEntry() = SettingRow(
+        "pc_games", Icons.Rounded.SportsEsports, s(R.string.st_pc), s(R.string.st_pc_sub), Control.Chevron,
+        onActivate = { model.push(Page.PcGames) },
+    )
 
     /** Usage access, for the play time: says whether it is given; A opens the system page where it is given. */
     private fun playTimeRow(): SettingRow {

@@ -15,6 +15,7 @@ fn kind_name(kind: TagKind) -> &'static str {
     match kind {
         TagKind::SteamAppId => "SteamAppId",
         TagKind::LocalGameId => "LocalGameId",
+        TagKind::PcExe => "PcExe",
         TagKind::ScummvmId => "ScummvmId",
         TagKind::VitaGameId => "VitaGameId",
         TagKind::MoonlightId => "MoonlightId",

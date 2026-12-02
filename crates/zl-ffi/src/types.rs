@@ -364,6 +364,8 @@ pub enum ResolvedBy {
     ExtensionRule,
     /// The only installed candidate.
     OnlyCandidate,
+    /// The client chosen for this PC game (its `pc_client` tag).
+    PcClient,
     /// The game is an Android app filed under a console; the app itself starts.
     AndroidApp,
 }
@@ -376,6 +378,7 @@ impl From<plat::ResolvedBy> for ResolvedBy {
             plat::ResolvedBy::PlatformDefault => ResolvedBy::PlatformDefault,
             plat::ResolvedBy::ExtensionRule => ResolvedBy::ExtensionRule,
             plat::ResolvedBy::OnlyCandidate => ResolvedBy::OnlyCandidate,
+            plat::ResolvedBy::PcClient => ResolvedBy::PcClient,
             plat::ResolvedBy::AndroidApp => ResolvedBy::AndroidApp,
         }
     }

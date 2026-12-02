@@ -15,16 +15,21 @@ mod achievements_api;
 mod appearance;
 mod appearance_api;
 mod backup_api;
+mod captures_api;
 mod core_object;
 mod emulators_api;
 mod error;
 mod hash_api;
+mod home_widgets_api;
 mod jingles_api;
+mod launch_screen_api;
 mod meta_api;
 mod orchestrator_api;
 mod organize_api;
 mod overlay_api;
+mod pc_games_api;
 mod pods_api;
+mod remap_api;
 mod saves_api;
 mod scan;
 mod screenscraper_api;
@@ -46,6 +51,7 @@ pub use backup_api::{
     BackupGroup, BackupInfo, BackupKind, BackupListener, BackupName, BackupPhase, BackupPlan,
     BackupRestoreReport, BackupSummary, BackupUnmapped, BackupUnmappedKind, RestorePlan,
 };
+pub use captures_api::{Capture, CaptureKind, CaptureScan};
 pub use core_object::Core;
 pub use emulators_api::{
     ApkDownloadError, EmulatorPackage, EmulatorUpdate, LatestRelease, UpdateMode, UpdateProblem,
@@ -53,19 +59,29 @@ pub use emulators_api::{
 };
 pub use error::CoreError;
 pub use hash_api::{HashEvent, HashListener, HashReport, HashRun, HashStatus, RomHash};
-pub use meta_api::{GameDetails, ImageScrapeReport, KeyCheck, ScrapeListener, ScrapeStop};
+pub use home_widgets_api::HomeWidget;
+pub use launch_screen_api::LaunchScreenChoice;
+pub use meta_api::{
+    ArtChoice, GameDetails, ImageScrapeReport, KeyCheck, ScrapeListener, ScrapeStop,
+};
 pub use orchestrator_api::{
     FillField, MetaConfig, MetaMode, MetaReport, MetaSource, MetaTrigger, SourceReport,
     SourceStatus,
 };
 pub use organize_api::{CollectionInfo, InstalledApp, SortOrder};
 pub use overlay_api::{OverlayChoice, TodayPlay, TodaySession};
+pub use pc_games_api::{
+    PcAddResult, PcClient, PcExecutable, PcFolderExam, PcGameRequest, PcPlacement,
+};
 pub use pods_api::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
+pub use remap_api::{Remap, RemapButton};
 pub use scan::{ScanEvent, ScanIssue, ScanListener, ScanSummary};
 pub use screenscraper_api::{AccountCheck, ScreenScraperState};
 pub use secrets_api::SecretStore;
 pub use sessions_api::{PendingSession, PlayStats, SessionEnd, UsageEvent, UsageKind};
-pub use steam_api::{SteamAccount, SteamImport, SteamProblem};
+pub use steam_api::{
+    SteamAccount, SteamFriend, SteamFriends, SteamImport, SteamPresence, SteamProblem,
+};
 pub use transfer_api::{
     download_file, extract_archive, http_get, http_post, TransferError, TransferListener,
 };
@@ -118,7 +134,8 @@ pub fn glyph_family(vendor: u32, product: u32, name: String) -> GlyphFamily {
     zl_core::glyph_family(vendor, product, &name).into()
 }
 
-/// How the left stick turns into focus moves: the thresholds and the repeat timing.
+/// How the sticks turn into input: the left one into focus moves (thresholds and repeat timing),
+/// the right one into scrolling (dead zone, speed and curve).
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct StickTuning {
     /// How far an axis must lean (0-1) to count as pressed.
@@ -129,9 +146,15 @@ pub struct StickTuning {
     pub repeat_delay_ms: u64,
     /// Milliseconds between the repeats after the first.
     pub repeat_rate_ms: u64,
+    /// Right stick lean (0-1) below which it does not scroll.
+    pub scroll_dead_zone: f32,
+    /// Right stick scrolling speed at full lean, in dp per second.
+    pub scroll_max_dp_per_s: f32,
+    /// Exponent of the right stick response curve.
+    pub scroll_curve: f32,
 }
 
-/// The left stick's thresholds and repeat timing, from the shared configuration.
+/// The sticks tuning (left stick moves, right stick scrolling), from the shared configuration.
 #[uniffi::export]
 pub fn stick_tuning() -> StickTuning {
     use zl_config::controller as c;
@@ -140,6 +163,9 @@ pub fn stick_tuning() -> StickTuning {
         release: c::STICK_RELEASE_THRESHOLD,
         repeat_delay_ms: c::STICK_REPEAT_DELAY_MS,
         repeat_rate_ms: c::STICK_REPEAT_RATE_MS,
+        scroll_dead_zone: c::SCROLL_DEAD_ZONE,
+        scroll_max_dp_per_s: c::SCROLL_MAX_DP_PER_S,
+        scroll_curve: c::SCROLL_CURVE,
     }
 }
 
@@ -167,12 +193,32 @@ mod tests {
         assert!(!core_version().is_empty());
     }
 
+    /// Every button of the overlay shortcut is a button the core knows, and there are two.
+    #[test]
+    fn overlay_combo_names_known_buttons() {
+        assert_eq!(overlay_api::overlay_combo().len(), 2);
+        assert_eq!(
+            zl_config::overlay::OVERLAY_COMBO.len(),
+            overlay_api::overlay_combo().len()
+        );
+    }
+
     /// The stick tuning keeps a gap between pressing and releasing, or a held stick would flicker.
     #[test]
     fn stick_tuning_has_hysteresis() {
         let t = stick_tuning();
         assert!(t.release > 0.0 && t.release < t.press && t.press <= 1.0);
         assert!(t.repeat_rate_ms > 0 && t.repeat_rate_ms < t.repeat_delay_ms);
+    }
+
+    /// The right stick has a dead zone inside the stick's range, a real speed and a curve that
+    /// keeps a light push slow.
+    #[test]
+    fn scroll_tuning_is_usable() {
+        let t = stick_tuning();
+        assert!(t.scroll_dead_zone > 0.0 && t.scroll_dead_zone < t.press);
+        assert!(t.scroll_max_dp_per_s > 0.0);
+        assert!(t.scroll_curve >= 1.0);
     }
 
     /// The exported folder name is the one defined in the configuration crate.

@@ -1,4 +1,4 @@
-# Pod: il contratto (versione 2, `api` = 4)
+# Pod: il contratto (versione 2, `api` = 5)
 
 Un **Pod** è un componente che si aggiunge al front-end del launcher: ha schermate e logica
 proprie, ma si disegna solo con i componenti del launcher e vive dentro il suo processo. Può
@@ -102,7 +102,7 @@ Campi sconosciuti si ignorano (compatibilità in avanti). I valori sono questi:
 | `id` | obbligatorio; minuscole, cifre, `.`, `-`, `_`; 1–64 caratteri | `MISSING_FIELD`, `BAD_ID` |
 | `name` | obbligatorio; 1–40 caratteri, senza controlli | `MISSING_FIELD`, `BAD_NAME` |
 | `version` | obbligatorio; `MAJOR.MINOR.PATCH`, tre numeri interi senza segno (niente prerelease) | `BAD_VERSION` |
-| `api` | obbligatorio, intero; deve stare tra `API_MIN` e `API_CURRENT` (oggi `1` e `4`) | `API_TOO_NEW`, `API_TOO_OLD` |
+| `api` | obbligatorio, intero; deve stare tra `API_MIN` e `API_CURRENT` (oggi `1` e `5`) | `API_TOO_NEW`, `API_TOO_OLD` |
 | `author.name` | obbligatorio; 1–60 caratteri | `MISSING_FIELD` |
 | `author.signer` | obbligatorio; impronta intera, 64 cifre esadecimali minuscole | `BAD_SIGNER` |
 | `entry` | obbligatorio; nome di classe Java pienamente qualificato che implementa `PodProvider` | `BAD_ENTRY` |
@@ -224,7 +224,7 @@ l'host chiama `Pod.Content(host, route)`. Il manifest elenca i tipi di slot che 
 | `status_widget` | Widget nella barra della Home (per esempio un mini player) | contenuto Compose compatto, larghezza massima |
 | `home_shortcut` | Scorciatoia nella Home | etichetta, icona, route |
 | `game_tab` | Tab nella scheda del gioco, dopo Info e Activity (api 3) | etichetta, condizione sul gioco, contenuto Compose in funzione del gioco |
-| `game_badge` | Badge con un testo breve nella scheda del gioco (api 3) | testo in funzione del gioco (può sospendere; `null` o vuoto: nessun badge) |
+| `game_badge` | Badge con un testo breve nella scheda del gioco e sulla sua tile (api 3) | testo in funzione del gioco (può sospendere; `null` o vuoto: nessun badge) |
 | `overlay` | Pannello mostrato mentre un gioco è in primo piano (api 4, `docs/spec/overlay.md`) | id, etichetta, vista compatta, vista espansa |
 
 **Regole di disegno**
@@ -239,7 +239,12 @@ l'host chiama `Pod.Content(host, route)`. Il manifest elenca i tipi di slot che 
   Il testo di un badge si taglia a `MAX_BADGE_CHARS` (12) caratteri; un'eccezione nel calcolo del
   testo conta come guasto e il badge sparisce. Mentre un tab di un Pod è aperto vale lo stesso
   controllo delle schermate del Pod: se il processo muore, il Pod conta un guasto (§10).
-- Il focus del pad entra negli elementi come in quelli del launcher, con gli stessi suoni.
+- **Tile del gioco**: la tile nella griglia mostra il primo badge della scheda. Il testo si chiede
+  una volta e si richiede solo quando il launcher torna in primo piano o la libreria cambia, non a
+  ogni scorrimento della griglia.
+- Il focus del pad entra negli elementi come in quelli del launcher, con gli stessi suoni. Un testo
+  lungo che il focus non scorre (perché non ha elementi focalizzabili) si registra con
+  `StickScrollTarget(state)` di `pod-ui`: lo stick destro lo scorre finché resta sullo schermo.
 - Un errore mentre si dichiara o si disegna uno slot conta come guasto del Pod (§10) e lo slot
   sparisce; il resto della schermata non cambia.
 
@@ -259,6 +264,7 @@ Sempre disponibili: `theme`, `play(action)`, `toast(testo, suono)`, `strings`, `
 | `notifications` | notifiche del Pod, con canale proprio |
 | `folders` | `platformRoot(id)`: la cartella della console nella libreria (percorso assoluto: quella di una cartella ROM che ne contiene i giochi, altrimenti quella col nome della piattaforma o di un alias); `pick()` (da fare): cartella scelta dall'utente e ricordata per il Pod |
 | `audio` | richiesta di focus audio; abbassare o sostituire la musica del launcher |
+| `pc_games.add` | `addPcGame(richiesta)` (api 5): aggiunge un gioco Windows portable alla cartella "PC" (vedi sotto) |
 
 - `toast(testo, suono)` (api 3): mostra `testo` come avviso del launcher (la riga in basso, che
   sparisce dopo pochi secondi) e suona il suono del tema per `suono` (predefinito `NOTIFICATION`;
@@ -275,6 +281,38 @@ Sempre disponibili: `theme`, `play(action)`, `toast(testo, suono)`, `strings`, `
   lancia `PermissionNotDeclared`), ma un Pod ostile non è fermato da questo. L'interfaccia di
   installazione lo dice in chiaro (§11).
 
+**Giochi PC** (api 5, `docs/spec/pc-games.md`). `suspend fun addPcGame(request: PcGameAddRequest): PcGameAddResult`
+fa entrare un gioco dalla stessa pipeline del tasto "Aggiungi gioco" (esame della cartella, posizione nel client,
+registrazione, file del gioco, rescan), con le impostazioni dell'utente. La richiesta ha `folder` (percorso assoluto),
+`exe`, `title` e `client` facoltativi (`client` assente: il client predefinito delle impostazioni; `title` vuoto: il
+nome ripulito della cartella). L'esito non è mai un'eccezione:
+
+| Esito | Significato |
+| --- | --- |
+| `Added(gameId)` | il gioco è in libreria; `gameId` è l'id di `GameEntry.id` |
+| `Refused(code, candidates, gameId, exe)` | niente è stato aggiunto; `candidates` (percorso, percorso relativo, 32/64 bit, macchina) solo per `ambiguous_executable`, `gameId` solo per `already_added`, `exe` (percorso assoluto) solo per `needs_client_id` |
+
+Codici, nel nome di `PcGameCodes`: `no_executable`, `ambiguous_executable` (si richiama con `exe` scelto tra i
+candidati), `not_pe`, `client_missing`, `client_unsupported`, `storage_not_set`, `storage_unreachable`, `move_failed`,
+`already_added`, `no_container`, `outside_drives`, `needs_client_id` e `bad_client_id` (come in `pc-games.md` §6; gli ultimi quattro sono costanti aggiunte dopo, senza cambiare la versione dell'API: il contenitore di una chiamata è sempre il predefinito del client), `shizuku_not_installed`, `shizuku_not_running` e `shizuku_no_permission` (anch'essi aggiunti dopo, senza cambiare la versione: la cartella giochi del client sta in `Android/data` e Shizuku, facoltativo, non è pronto; nulla è stato spostato; il launcher esegue da solo il posizionamento con Shizuku quando è pronto, `pc-games.md` §3.6, e il Pod non fa nulla di diverso; `move_failed` e `storage_unreachable` valgono anche per un posizionamento fallito) e due dell'host: `permission_denied` (manca `pc_games.add` nel manifest: qui
+**non** si lancia `PermissionNotDeclared`, perché l'esito strutturato è già il canale degli errori della chiamata) e
+`core_error` (il core ha fallito per un motivo che non è un rifiuto). Un launcher più nuovo può aggiungere codici: un
+codice sconosciuto è un fallimento. Scelte: nessuna conferma per chiamata (l'utente ha già deciso spostare o copiare e il
+client nelle impostazioni, e ha concesso il permesso all'installazione); a gioco aggiunto l'host mostra l'avviso "… aggiunto
+a PC" col suo suono e aggiorna le schermate aperte. Un Pod che riceve `client_missing`, `storage_not_set` o
+`ambiguous_executable` dice all'utente cosa fare nella sua lingua; l'host non ha (ancora) una chiamata per aprire le
+impostazioni dei giochi PC da un Pod. Cancellare la coroutine non ferma una copia già in corso.
+
+*Client con id da copiare a mano* (GameHub Lite, `pc-games.md` §3.5): `addPcGame(richiesta)` risponde `needs_client_id`
+con `exe`, il percorso che l'utente deve scegliere nel client; il Pod lo dice all'utente (nella sua lingua), l'utente
+copia l'id che il client mostra e il Pod richiama `addPcGame(richiesta, clientId)`. Un id vuoto, con spazi dentro o
+troppo lungo è `bad_client_id`. Gli altri client ignorano `clientId`. **Compatibilità dei binari dell'API 5 già
+compilata:** `clientId` **non** è un campo di `PcGameAddRequest` (aggiungerlo al costruttore primario cambierebbe
+`<init>`, `copy` e `componentN` per i Pod già compilati) ma un overload di `PodHost` (un Pod vecchio non lo chiama, e
+`PodHost` lo implementa solo il launcher); `PcGameAddResult.Refused` ha un quarto parametro `exe`, con il costruttore a tre
+parametri tenuto, e `component1..3` e i getter restano gli stessi, quindi un Pod compilato prima legge ancora l'esito. Un Pod
+che usa l'overload gira solo su un launcher che lo ha: su uno più vecchio la chiamata fallisce con `NoSuchMethodError`.
+
 **Eventi** (`PodHost.events`): `GameStarted(game, emulator, display)` (api 4 aggiunge il pacchetto
 dell'emulatore e l'id del display; un Pod di api 3 legge solo `game`), `GameEnded(game, seconds)`
 (quando il launcher registra la sessione), `LibraryChanged(platformIds)`, `ThemeChanged(theme)`.
@@ -290,7 +328,8 @@ La chiave di un overlay è `<id del Pod>:<id dell'overlay>`; un id fuori dalle r
 Pod o ripetuto si scarta, e le impostazioni dell'utente (acceso/spento, ordine) usano quella chiave.
 Al massimo `MAX_OVERLAYS` (8) overlay in tutto (`zl-config::overlay`). Nella bolla la vista espansa
 ha un'altezza fissa e il foglio scorre: va bene anche una lista pigra. Un Pod di api 3 continua a
-funzionare: gli slot nuovi sono aggiunte, nessun metodo è cambiato.
+funzionare: gli slot nuovi sono aggiunte, nessun metodo è cambiato. Lo stesso vale per l'api 5: aggiunge un
+metodo a `PodHost` e un permesso, nulla cambia per i Pod di api 1-4 (la fixture `valid-api4` lo prova).
 
 ## 9. Il contratto Kotlin
 

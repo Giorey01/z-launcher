@@ -79,6 +79,103 @@ impl Pair {
     }
 }
 
+/// Where a [`Push`] is: still collecting the bytes the header rule looks at, or hashing.
+enum Phase {
+    /// The first bytes, kept until there are enough to pick the header rule.
+    Probing(Vec<u8>),
+    /// The rule is picked and the digests run.
+    Running(Box<Pair>),
+}
+
+/// One entry hashed from bytes that are pushed to it (the RAR decoder writes, it is not read).
+/// Same result as [`hash_reader`] over the same bytes.
+pub(crate) struct Push {
+    /// Name recorded in the result, and picking the header rule.
+    entry: String,
+    /// Size the container declares.
+    size: u64,
+    /// Where the hashing is.
+    phase: Phase,
+    /// Largest content accepted.
+    max_bytes: u64,
+}
+
+impl Push {
+    /// Starts an entry of declared `size`, which may not exceed `max_bytes` once decoded.
+    pub(crate) fn new(entry: &str, size: u64, max_bytes: u64) -> Push {
+        Push {
+            entry: entry.to_string(),
+            size,
+            phase: Phase::Probing(Vec::with_capacity(PROBE_BYTES)),
+            max_bytes,
+        }
+    }
+
+    /// Picks the header rule from what was collected and starts the digests.
+    fn start(&self, probe: &[u8]) -> Pair {
+        let header = header_len(&self.entry, self.size, probe);
+        Pair {
+            full: Hasher::new(),
+            after: (header > 0).then(|| (header, Hasher::new())),
+            seen: 0,
+        }
+    }
+
+    /// Takes the next bytes of the entry; [`HashError::TooLarge`] once they pass the limit.
+    pub(crate) fn push(&mut self, chunk: &[u8]) -> Result<(), HashError> {
+        if let Phase::Probing(probe) = &mut self.phase {
+            probe.extend_from_slice(chunk);
+            if probe.len() < PROBE_BYTES {
+                return self.check_limit();
+            }
+            let probe = std::mem::take(probe);
+            let mut pair = self.start(&probe[..PROBE_BYTES]);
+            pair.feed(&probe);
+            self.phase = Phase::Running(Box::new(pair));
+        } else if let Phase::Running(pair) = &mut self.phase {
+            pair.feed(chunk);
+        }
+        self.check_limit()
+    }
+
+    /// Bytes taken so far.
+    fn seen(&self) -> u64 {
+        match &self.phase {
+            Phase::Probing(probe) => probe.len() as u64,
+            Phase::Running(pair) => pair.seen,
+        }
+    }
+
+    /// Fails when more bytes came than the limit allows.
+    fn check_limit(&self) -> Result<(), HashError> {
+        if self.seen() > self.max_bytes {
+            return Err(HashError::TooLarge);
+        }
+        Ok(())
+    }
+
+    /// Ends the entry and returns its digests.
+    pub(crate) fn finish(self) -> EntryHash {
+        let pair = match self.phase {
+            Phase::Running(pair) => *pair,
+            Phase::Probing(ref probe) => {
+                let mut pair = self.start(probe);
+                pair.feed(probe);
+                pair
+            }
+        };
+        EntryHash {
+            entry: self.entry,
+            size: pair.seen,
+            full: pair.full.finish(),
+            headerless: pair.after.map(|(header_bytes, hasher)| Headerless {
+                header_bytes,
+                digests: hasher.finish(),
+            }),
+        }
+    }
+}
+
 /// Hashes `reader` to its end. `name` picks the header rule by extension and `size` is the size
 /// the container declares (the SNES rule needs it before the end is reached). `entry` is the
 /// name recorded in the result. The stream is read up to `max_bytes`; one more byte is
@@ -91,35 +188,17 @@ pub(crate) fn hash_reader(
     stop: &dyn Fn() -> bool,
 ) -> Result<EntryHash, HashError> {
     let mut buf = vec![0u8; limits.chunk_bytes.max(PROBE_BYTES)];
-    let mut got = fill(reader, &mut buf)?;
-    let header = header_len(entry, size, &buf[..got.min(PROBE_BYTES)]);
-    let mut pair = Pair {
-        full: Hasher::new(),
-        after: (header > 0).then(|| (header, Hasher::new())),
-        seen: 0,
-    };
+    let mut push = Push::new(entry, size, max_bytes);
     loop {
         if stop() {
             return Err(HashError::Cancelled);
         }
+        let got = fill(reader, &mut buf)?;
         if got == 0 {
-            break;
+            return Ok(push.finish());
         }
-        pair.feed(&buf[..got]);
-        if pair.seen > max_bytes {
-            return Err(HashError::TooLarge);
-        }
-        got = fill(reader, &mut buf)?;
+        push.push(&buf[..got])?;
     }
-    Ok(EntryHash {
-        entry: entry.to_string(),
-        size: pair.seen,
-        full: pair.full.finish(),
-        headerless: pair.after.map(|(header_bytes, hasher)| Headerless {
-            header_bytes,
-            digests: hasher.finish(),
-        }),
-    })
 }
 
 /// Hashes a plain file.

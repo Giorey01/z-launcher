@@ -253,6 +253,45 @@ fn media_precedence_and_protection() -> TestResult {
     Ok(())
 }
 
+/// Choosing an imported file keeps it as an alternative: a later choice or a clear gives it back
+/// its source instead of dropping it, while a picked `user` file goes away.
+#[test]
+fn choosing_an_alternative_keeps_the_others() -> TestResult {
+    let db = Db::open_in_memory()?;
+    let root = db.upsert_root("/roms", true)?;
+    let id = db.upsert_game(&game(root, "gba", "A", "/roms/gba/a.gba"), 1)?;
+    let items = [
+        media(id, "/m/esde.png", MediaSource::Esde, None),
+        media(id, "/m/cocoon.png", MediaSource::Cocoon, None),
+    ];
+    db.replace_media(&[MediaSource::Cocoon, MediaSource::Esde], &items)?;
+    db.set_user_media(id, MediaKind::Icon, Some("/m/esde.png"))?;
+    let rows = db.game_media(id)?;
+    assert_eq!(rows[0].path, "/m/esde.png");
+    assert!(rows[0].protected);
+    assert_eq!(rows[0].source, MediaSource::Esde, "the source is kept");
+    db.replace_media(&[MediaSource::Cocoon, MediaSource::Esde], &items)?;
+    assert_eq!(
+        db.game_media(id)?.len(),
+        2,
+        "an import keeps the chosen row once"
+    );
+    db.set_user_media(id, MediaKind::Icon, Some("/u/mine.png"))?;
+    db.set_user_media(id, MediaKind::Icon, Some("/m/cocoon.png"))?;
+    let rows = db.game_media(id)?;
+    let paths: Vec<_> = rows.iter().map(|r| r.path.as_str()).collect();
+    assert_eq!(paths, ["/m/cocoon.png", "/m/esde.png"], "{rows:?}");
+    db.set_user_media(id, MediaKind::Icon, None)?;
+    let rows = db.game_media(id)?;
+    assert_eq!(rows.len(), 2);
+    assert!(rows.iter().all(|r| !r.protected));
+    assert_eq!(
+        rows[0].path, "/m/cocoon.png",
+        "Cocoon wins again over ES-DE"
+    );
+    Ok(())
+}
+
 /// Metadata CRUD, user overrides and protected field behavior.
 #[test]
 fn meta_crud_and_overrides() -> TestResult {
@@ -656,5 +695,50 @@ fn hltb_times_round_trip() -> TestResult {
     };
     db.set_hltb(&second)?;
     assert_eq!(db.hltb_of(id)?, Some(second));
+    Ok(())
+}
+
+/// Step 20 accepts the `rar` container and drops the rows of a `.rar` hashed as a plain file,
+/// keeping the others.
+#[test]
+fn migration_to_rar_hashes_rehashes_rar_files() -> TestResult {
+    let dir = tempfile::tempdir()?;
+    let db_path = dir.path().join("library.db");
+    {
+        let conn = rusqlite::Connection::open(&db_path)?;
+        for sql in &zl_db::migrations::MIGRATIONS[..19] {
+            conn.execute_batch(sql)?;
+        }
+        conn.execute_batch("PRAGMA user_version = 19")?;
+        conn.execute(
+            "INSERT INTO rom_roots (path, enabled, scan_subfolders) VALUES ('/roms', 1, 1)",
+            [],
+        )?;
+        conn.execute("INSERT INTO platforms (id) VALUES ('gba')", [])?;
+        conn.execute(
+            "INSERT INTO games (root_id, platform_id, title, path, kind, size, mtime, fingerprint, missing, added_at, last_seen_scan)
+             VALUES (1, 'gba', 'A', '/roms/gba/a.zip', 'rom', 1, 1, 1, 0, 1, 1)",
+            [],
+        )?;
+        for (path, container) in [("/roms/gba/a.zip", "zip"), ("/roms/gba/B.RAR", "raw")] {
+            conn.execute(
+                "INSERT INTO rom_hashes (game_id, file_path, entry, file_size, file_mtime, container, crc32)
+                 VALUES (1, ?1, '', 1, 1, ?2, 'abcd1234')",
+                rusqlite::params![path, container],
+            )?;
+        }
+    }
+    drop(Db::open(&db_path)?);
+    let conn = rusqlite::Connection::open(&db_path)?;
+    let kept: Vec<String> = conn
+        .prepare("SELECT file_path FROM rom_hashes")?
+        .query_map([], |r| r.get(0))?
+        .collect::<Result<_, _>>()?;
+    assert_eq!(kept, ["/roms/gba/a.zip"]);
+    conn.execute(
+        "INSERT INTO rom_hashes (game_id, file_path, entry, file_size, file_mtime, container)
+         VALUES (1, '/roms/gba/B.RAR', 'b.gba', 1, 1, 'rar')",
+        [],
+    )?;
     Ok(())
 }

@@ -8,9 +8,12 @@ use zl_config::platforms::RETROARCH_CORE_DIR;
 
 use crate::error::LaunchError;
 use crate::model::{
-    Emulator, ExtraTemplate, ExtraTemplateValue, IntTemplate, IntentTemplate, Package, Profile,
+    Emulator, ExtraTemplate, ExtraTemplateValue, IntTemplate, IntentTemplate, Package, PcImport,
+    Profile,
 };
-use crate::template::{self, Part, TAG_PREFIX};
+use crate::plan::{PC_EXE_REL_TAG, PC_EXE_TAG};
+use crate::saf::file_uri;
+use crate::template::{self, Part, TAG_PREFIX, TAG_URI_PREFIX};
 
 /// The ROM as URIs, each built by the caller (only Android can make them).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -152,6 +155,8 @@ struct Values<'a> {
     package: &'a Package,
     /// RetroArch core file name, when the profile uses one.
     core_file: Option<&'a str>,
+    /// The drives of the emulator's containers, when it is a PC client with drives.
+    pc_import: Option<&'a PcImport>,
 }
 
 /// Part of `path` after the last `/`.
@@ -176,6 +181,16 @@ fn dir_of(path: &str) -> &str {
     }
 }
 
+/// Key of the exe in the JSON that GameNative takes as `container_config`: a format fact of that
+/// client, the path being relative to the game folder.
+const CONTAINER_CONFIG_EXE_KEY: &str = "executablePath";
+
+/// The JSON object handed to GameNative as `container_config` to run the exe at `relative` (a
+/// path inside the game folder): quotes and backslashes of the path are escaped.
+fn container_config(relative: &str) -> String {
+    serde_json::json!({ CONTAINER_CONFIG_EXE_KEY: relative.trim() }).to_string()
+}
+
 impl Values<'_> {
     /// Value of the variable `name`.
     fn lookup(&self, name: &str) -> Result<String, LaunchError> {
@@ -188,13 +203,18 @@ impl Values<'_> {
                 .ok_or_else(missing)
         };
         let nonempty = |s: &str| (!s.is_empty()).then(|| s.to_string()).ok_or_else(missing);
-        if let Some(tag) = name.strip_prefix(TAG_PREFIX) {
-            return ctx
-                .tags
+        let tag_value = |tag: &str| {
+            ctx.tags
                 .get(tag)
                 .filter(|v| !v.trim().is_empty())
                 .cloned()
-                .ok_or_else(|| LaunchError::MissingTag(tag.to_string()));
+                .ok_or_else(|| LaunchError::MissingTag(tag.to_string()))
+        };
+        if let Some(tag) = name.strip_prefix(TAG_PREFIX) {
+            return tag_value(tag);
+        }
+        if let Some(tag) = name.strip_prefix(TAG_URI_PREFIX) {
+            return tag_value(tag).map(|path| file_uri(path.trim()));
         }
         let file = file_of(&ctx.rom_path);
         match name {
@@ -209,6 +229,8 @@ impl Values<'_> {
             "platform" => Ok(ctx.platform.clone()),
             "platform_dir" => opt(&ctx.platform_dir),
             "package" => Ok(self.package.package.clone()),
+            "pc_winpath" => self.pc_winpath(&tag_value(PC_EXE_TAG)?),
+            "pc_container_config" => Ok(container_config(&tag_value(PC_EXE_REL_TAG)?)),
             "core" => self.core_file.map(str::to_string).ok_or_else(missing),
             "core_path" => self
                 .core_file
@@ -216,6 +238,19 @@ impl Values<'_> {
                 .ok_or_else(missing),
             _ => Err(LaunchError::UnknownVariable(name.to_string())),
         }
+    }
+
+    /// The Windows path of the exe at `android_path` through the client's drives
+    /// (`{pc_winpath}`): `missing_variable` when the client has no drives,
+    /// `outside_drives` when the path is under none of them.
+    fn pc_winpath(&self, android_path: &str) -> Result<String, LaunchError> {
+        let import = self
+            .pc_import
+            .filter(|i| !i.drives.is_empty())
+            .ok_or_else(|| LaunchError::MissingVariable("pc_winpath".to_string()))?;
+        import
+            .windows_path(android_path)
+            .ok_or_else(|| LaunchError::OutsideDrives(android_path.trim().to_string()))
     }
 
     /// Absolute path of a core file inside the installed RetroArch.
@@ -239,6 +274,20 @@ impl Values<'_> {
     /// Substitutes an optional template.
     fn render_opt(&self, text: &Option<String>) -> Result<Option<String>, LaunchError> {
         text.as_deref().map(|t| self.render(t)).transpose()
+    }
+
+    /// Substitutes the extras; an optional one whose tag or variable is missing is dropped.
+    fn extras(&self, it: &IntentTemplate) -> Result<Vec<Extra>, LaunchError> {
+        let mut out = Vec::new();
+        for x in &it.extras {
+            match self.extra(x) {
+                Ok(extra) => out.push(extra),
+                Err(LaunchError::MissingVariable(_) | LaunchError::MissingTag(_)) if x.optional => {
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(out)
     }
 
     /// Substitutes one extra.
@@ -352,6 +401,7 @@ pub fn build_launch(
         ctx,
         package,
         core_file,
+        pc_import: emulator.pc_import.as_ref(),
     };
     let it = &profile.intent;
     Ok(LaunchIntent {
@@ -361,11 +411,7 @@ pub fn build_launch(
         categories: it.category.clone(),
         data: values.render_opt(&it.data)?,
         mime: it.mime.clone(),
-        extras: it
-            .extras
-            .iter()
-            .map(|x| values.extra(x))
-            .collect::<Result<_, _>>()?,
+        extras: values.extras(it)?,
         flags: it.flags.clone(),
         clip_data: it
             .clip_data

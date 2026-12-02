@@ -28,9 +28,11 @@ impl Service {
             _ => display_title(&game.title),
         };
 
-        Ok(build_game_details(
-            game, plat_id, plat_name, disp_title, meta, media,
-        ))
+        let custom = |field| overrides.iter().any(|o| o.field == field);
+        let mut details = build_game_details(game, plat_id, plat_name, disp_title, meta, media);
+        details.title_custom = custom(MetaField::Title);
+        details.description_custom = custom(MetaField::Description);
+        Ok(details)
     }
 
     /// Sets a user override for a metadata field.
@@ -66,11 +68,31 @@ impl Service {
 
     /// Sets or clears a user title override for a game.
     pub fn set_game_title(&self, game_id: i64, title: Option<&str>) -> Result<(), CoreError> {
+        self.set_game_text(game_id, MetaField::Title, title)
+    }
+
+    /// Sets or clears a user description override for a game. Line breaks inside are kept.
+    pub fn set_game_description(
+        &self,
+        game_id: i64,
+        description: Option<&str>,
+    ) -> Result<(), CoreError> {
+        self.set_game_text(game_id, MetaField::Description, description)
+    }
+
+    /// Stores `value` (trimmed) as the user's override of a text field; empty or `None` clears
+    /// it so the scraped value shows again.
+    fn set_game_text(
+        &self,
+        game_id: i64,
+        field: MetaField,
+        value: Option<&str>,
+    ) -> Result<(), CoreError> {
         let db = self.db();
         db.game(game_id)?.ok_or(CoreError::NotFound)?;
-        match title.map(str::trim).filter(|s| !s.is_empty()) {
-            Some(t) => db.set_meta_override(game_id, MetaField::Title, t)?,
-            None => db.clear_meta_override(game_id, MetaField::Title)?,
+        match value.map(str::trim).filter(|s| !s.is_empty()) {
+            Some(t) => db.set_meta_override(game_id, field, t)?,
+            None => db.clear_meta_override(game_id, field)?,
         }
         Ok(())
     }
@@ -104,6 +126,8 @@ fn build_game_details(
         logo: media.logo,
         screenshots: media.screenshots,
         video: media.video,
+        title_custom: false,
+        description_custom: false,
     }
 }
 

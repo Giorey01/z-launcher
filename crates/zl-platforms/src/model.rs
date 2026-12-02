@@ -119,6 +119,10 @@ pub enum ExtraTemplateValue {
 pub struct ExtraTemplate {
     /// Name of the extra.
     pub key: String,
+    /// The extra is left out (instead of failing the launch) when a variable of its value is
+    /// missing, like `optional` of a URI grant.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub optional: bool,
     /// Its typed value.
     #[serde(flatten)]
     pub value: ExtraTemplateValue,
@@ -192,6 +196,11 @@ pub struct Profile {
     pub uses_core: bool,
     /// The intent to build.
     pub intent: IntentTemplate,
+    /// The profile only works for a PC game whose `pc_client` tag names its emulator (it needs
+    /// the tags the PC games pipeline writes): it is never offered as a candidate for the
+    /// platform, so it does not turn a single installed client into a choice.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub pc_client_only: bool,
     /// Whether a source confirms the intent.
     pub verified: bool,
     /// Where the intent comes from (`es-de`, `es-de+device`, `upstream`, `manual`).
@@ -213,6 +222,95 @@ pub struct Core {
     pub name: String,
     /// File name of the shared library inside RetroArch's core folder.
     pub file: String,
+}
+
+/// How the launcher gets a PC game folder into a client (`pc_import`, `docs/spec/pc-games.md`).
+/// Only strategies the core implements are listed; a new one is added together with its code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PcStrategy {
+    /// The client scans a games storage folder: the game folder must be an immediate
+    /// sub-folder of it, and the client gives the game an id we cannot know.
+    ScannedFolder,
+    /// Nothing is registered: the client starts an exe given by its Windows path inside a
+    /// container the user chose. The folder must lie under one of the client's drives.
+    BootExe,
+    /// The launcher writes a `.desktop` shortcut in a public folder and the client starts that
+    /// file inside a container the user chose. The folder must lie under one of the drives.
+    DesktopShortcut,
+    /// Like `ScannedFolder`, but the client reads the game's id from a hidden file in the game
+    /// folder (`.gamenative`), so we choose it and write it.
+    ScannedFolderWithId,
+    /// Nothing can be registered from outside: the user adds the game in the client and tells us
+    /// the id the client gave it.
+    ManualId,
+}
+
+impl PcStrategy {
+    /// Stable snake_case name, as written in the data and handed to the apps.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            PcStrategy::ScannedFolder => "scanned_folder",
+            PcStrategy::BootExe => "boot_exe",
+            PcStrategy::DesktopShortcut => "desktop_shortcut",
+            PcStrategy::ScannedFolderWithId => "scanned_folder_with_id",
+            PcStrategy::ManualId => "manual_id",
+        }
+    }
+
+    /// Whether the client scans a games storage folder the game folder must sit in.
+    pub fn uses_storage_folder(self) -> bool {
+        matches!(
+            self,
+            PcStrategy::ScannedFolder | PcStrategy::ScannedFolderWithId
+        )
+    }
+
+    /// Whether the game has an id of the client, written as the `localgameid` line of the game
+    /// file.
+    pub fn has_client_id(self) -> bool {
+        matches!(self, PcStrategy::ScannedFolderWithId | PcStrategy::ManualId)
+    }
+
+    /// Whether the client runs the game in a container the user chose.
+    pub fn needs_container(self) -> bool {
+        matches!(self, PcStrategy::BootExe | PcStrategy::DesktopShortcut)
+    }
+
+    /// Whether the client sees the game through drive letters (`PcImport::drives`).
+    pub fn uses_drives(self) -> bool {
+        self.needs_container()
+    }
+}
+
+/// A drive letter of a client's Wine container and the Android folder it shows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcDrive {
+    /// Upper case letter (`D`), without the colon.
+    pub letter: String,
+    /// Absolute Android path of the folder, no trailing slash (`/storage/emulated/0/Download`).
+    pub root: String,
+}
+
+/// The `pc_import` field of an emulator: it is a client that can run PC games from an exe.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcImport {
+    /// How a game folder is registered in the client.
+    pub strategy: PcStrategy,
+    /// The profile that launches a game of this client by its `pc_client` tag; the first profile
+    /// of the emulator that launches the platform when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile: Option<String>,
+    /// The drives of the client's containers, for the strategies that use drives: the folders a
+    /// game can live in. The Windows path of an exe is computed from them at launch.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub drives: Vec<PcDrive>,
+    /// Where the client keeps its games storage by default on a volume, relative to the volume's
+    /// root (`Android/data/com.droiddeck.launcher/files/steam`), for the strategies that use a
+    /// storage folder: the app offers it for each removable volume. Inside `Android/data` the
+    /// folder can only be written through Shizuku (`docs/spec/pc-games.md` §3.6).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_storage: Option<String>,
 }
 
 /// An emulator with its packages, profiles and (for RetroArch) cores.
@@ -239,6 +337,10 @@ pub struct Emulator {
     /// Where its releases are published (RF-12); absent when no official APK is published.
     #[serde(default)]
     pub release: Option<crate::release::ReleaseSource>,
+    /// How PC games from an exe are added to it (`docs/spec/pc-games.md`); absent when the
+    /// client has no strategy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pc_import: Option<PcImport>,
 }
 
 /// An entry of a preference list: an emulator, and for RetroArch which core.

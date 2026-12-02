@@ -90,7 +90,7 @@ fn emulator_candidates(emu: &Emulator, platform: &str) -> Vec<ProfileRef> {
     let profiles = emu
         .profiles
         .iter()
-        .filter(|p| p.platforms.iter().any(|x| x == platform));
+        .filter(|p| !p.pc_client_only && p.platforms.iter().any(|x| x == platform));
     let mut out = Vec::new();
     for profile in profiles {
         if emu.kind == EmulatorKind::Retroarch && profile.uses_core {

@@ -80,6 +80,36 @@ fn test_game_details_and_overrides() -> TestResult {
     Ok(())
 }
 
+/// A user description is marked as the user's, wins over the stored one, keeps its line breaks,
+/// and a blank one clears it so the scraped text shows again.
+#[test]
+fn user_description_overrides_and_clears() -> TestResult {
+    let dir = tempfile::tempdir()?;
+    let service = setup_service_with_rom(dir.path())?;
+    let game_id = service.games(Some("gba"))?[0].id;
+    let fresh = service.game_details(game_id)?;
+    assert!(!fresh.title_custom && !fresh.description_custom);
+
+    service.set_game_description(game_id, Some("  Line one\nLine two  "))?;
+    let edited = service.game_details(game_id)?;
+    assert_eq!(edited.description.as_deref(), Some("Line one\nLine two"));
+    assert!(edited.description_custom);
+    assert!(!edited.title_custom);
+
+    service.set_game_title(game_id, Some("Mine"))?;
+    assert!(service.game_details(game_id)?.title_custom);
+
+    service.set_game_description(game_id, Some("   "))?;
+    let cleared = service.game_details(game_id)?;
+    assert_eq!(cleared.description, None);
+    assert!(!cleared.description_custom);
+    assert!(matches!(
+        service.set_game_description(9999, Some("x")),
+        Err(CoreError::NotFound)
+    ));
+    Ok(())
+}
+
 /// The defaults are every source in the default order, nothing switched off, only the empty
 /// fields, and downloads on an unmetered connection; every choice survives a save.
 #[test]
@@ -139,5 +169,40 @@ fn imports_esde_gamelists_per_platform() -> TestResult {
     assert_eq!(details.release_date.as_deref(), Some("2002-11-17"));
     assert_eq!(details.players, Some(2));
     assert_eq!(service.game_details(nds)?.description, None);
+    Ok(())
+}
+
+/// The launch screen of a game wins over its console's; clearing the game's gives the console's
+/// back, and clearing both leaves it to the setting. A console set by an alias is the same one.
+#[test]
+fn launch_screen_game_then_console() -> TestResult {
+    use zl_core::LaunchScreen;
+    let dir = tempfile::tempdir()?;
+    let service = setup_service_with_rom(dir.path())?;
+    let id = service.games(Some("gba"))?[0].id;
+    assert_eq!(service.launch_screen_choice(id)?.effective(), None);
+    service.set_platform_launch_screen("gba", Some(LaunchScreen::Grid))?;
+    assert_eq!(
+        service.launch_screen_choice(id)?.effective(),
+        Some(LaunchScreen::Grid)
+    );
+    service.set_game_launch_screen(id, Some(LaunchScreen::Hero))?;
+    let both = service.launch_screen_choice(id)?;
+    assert_eq!(
+        (both.game, both.platform),
+        (Some(LaunchScreen::Hero), Some(LaunchScreen::Grid))
+    );
+    assert_eq!(both.effective(), Some(LaunchScreen::Hero));
+    service.set_game_launch_screen(id, None)?;
+    assert_eq!(
+        service.launch_screen_choice(id)?.effective(),
+        Some(LaunchScreen::Grid)
+    );
+    service.set_platform_launch_screen("gba", None)?;
+    assert_eq!(service.launch_screen_choice(id)?.effective(), None);
+    assert!(matches!(
+        service.set_game_launch_screen(9999, Some(LaunchScreen::Grid)),
+        Err(CoreError::NotFound)
+    ));
     Ok(())
 }

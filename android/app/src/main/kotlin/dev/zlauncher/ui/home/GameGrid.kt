@@ -1,5 +1,9 @@
 package dev.zlauncher.ui.home
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +20,7 @@ import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.HeroTarget
 import dev.zlauncher.nav.Screen
+import dev.zlauncher.pcgames.isAddPcGameTile
 import dev.zlauncher.pods.LeadTileSlotItem
 import dev.zlauncher.ui.pad.FocusMemory
 
@@ -100,11 +105,12 @@ private fun RenderCell(app: AppViewModel, cell: Cell, memory: FocusMemory) {
     when (cell) {
         is Cell.Lead -> LeadTile(
             cell.item,
-            { app.open(Screen.Pod(cell.item.podId, cell.item.route)) },
+            { if (isAddPcGameTile(cell.item)) app.pcAdd.start() else app.open(Screen.Pod(cell.item.podId, cell.item.route)) },
             Modifier.then(memory.track(leadKey(cell.item))),
         )
         is Cell.Game -> GameTile(
             cell.game,
+            rememberTileBadge(app, cell.game),
             { app.organize.activate(cell.game) },
             { app.organize.menu { openGameMenu(app, cell.game) } },
             Modifier.then(memory.track(gameKey(cell.game.id))),
@@ -113,6 +119,15 @@ private fun RenderCell(app: AppViewModel, cell: Cell, memory: FocusMemory) {
         )
         is Cell.Empty -> EmptySlot()
     }
+}
+
+/** The badge of [game]'s tile from the Pods, `null` until read or when they have none. */
+@Composable
+private fun rememberTileBadge(app: AppViewModel, game: GameEntry): String? {
+    val badge by produceState<String?>(null, game.id, app.resumeTick) {
+        value = withContext(Dispatchers.Default) { app.tileBadges.of(game, app.resumeTick) }
+    }
+    return badge
 }
 
 /** An invisible spacer of the given height, for headers that sit between the dock and a grid. */

@@ -19,8 +19,10 @@ mod activity;
 mod app_folders;
 mod app_games;
 mod appearance_types;
+mod art_choice;
 mod art_files;
 mod backup;
+mod captures;
 mod collections;
 mod controllers;
 mod default_sounds;
@@ -32,8 +34,10 @@ mod fill;
 mod gametdb_meta;
 mod hashing;
 mod hltb;
+mod home_widgets;
 mod jingles;
 mod launch;
+mod launch_screens;
 mod library;
 mod libretro;
 mod media;
@@ -44,10 +48,12 @@ mod missing;
 mod music;
 mod orchestrator;
 mod overlay;
+mod pc_games;
 mod platform_root;
 mod platform_settings;
 mod pods;
 mod prefs;
+mod remap;
 mod saves;
 mod saves_ops;
 mod saves_types;
@@ -60,6 +66,7 @@ mod sessions;
 mod smart_folders;
 mod sort_order;
 mod steam_details;
+mod steam_friends;
 mod steam_library;
 mod switch_eu;
 mod switch_meta;
@@ -88,23 +95,32 @@ pub use appearance_types::{
     OverlayArt, PackRef, ResolvedTheme, ScheduleTrack, ScreenMode, SingleRowStyle, SoundEntry,
     ThemeColors, ThemeIssue, ThemeSelection, UserSettings, Wallpaper, WallpaperKind,
 };
+pub use art_choice::ArtChoice;
 pub use backup::{
     backup_file_name, backup_is_due, backups_to_delete, list_backups, BackupGroup, BackupInfo,
     BackupKind, BackupName, BackupPhase, BackupPlan, BackupProgress, BackupRestoreReport,
     BackupSummary, BackupUnmapped, BackupUnmappedKind, RestorePlan,
 };
+pub use captures::{Capture, CaptureKind, CaptureScan};
 pub use controllers::{glyph_family, GlyphFamily};
 pub use emulator_updates::ApkFailure;
 pub use error::CoreError;
 pub use hashing::{HashEvent, HashObserver, HashReport, HashRun, HashStatus, RomHash};
+pub use home_widgets::HomeWidget;
 pub use jingles::{JingleSource, JingleTarget};
+pub use launch_screens::LaunchScreenChoice;
 pub use libretro::LibretroReport;
 pub use media::{GameMedia, MediaCount, MediaImportReport, MediaItem, MediaSources};
 pub use music::music_queue;
 pub use orchestrator::{MetaReport, MetaTrigger, SourceReport, SourceStatus};
 pub use overlay::OverlayChoice;
+pub use pc_games::{
+    examine_folder, title_of_folder, FolderExam, Machine, PcAddOutcome, PcClient, PcError,
+    PcExecutable, PcGameRequest, PcPlacement, PeInfo,
+};
 pub use platform_root::PlatformRoot;
 pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
+pub use remap::{PadButton, Remap};
 pub use saves_types::{
     GameSaves, RestoreReport, SaveEmulator, SaveFileView, SaveScope, SaveVersion, ScopeOutcome,
     ScopeRef, Vault, VaultConsole,
@@ -116,6 +132,7 @@ pub use screenscraper::{AccountCheck, ScreenScraperReport, ScreenScraperState, S
 pub use search::FuzzySearch;
 pub use secrets::{MemorySecrets, SecretStore};
 pub use sessions::{PendingSession, SessionEnd};
+pub use steam_friends::SteamFriends;
 pub use steam_library::{SteamAccount, SteamImport, SteamProblem};
 pub use today::{TodayPlay, TodaySession};
 pub use types::{

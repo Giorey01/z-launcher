@@ -173,3 +173,43 @@ fn stop_leaves_the_rest_pending() -> Res {
     assert!(status.library_hashed < 5);
     Ok(())
 }
+
+/// A `.rar` in a platform folder is a game of the scan (RAR is an archive container wherever zip
+/// and 7z are), and the background run hashes every file inside it, the NES ROM also without its
+/// iNES header.
+#[test]
+fn rar_in_the_library_is_hashed_per_entry() -> Res {
+    let dir = tempfile::tempdir()?;
+    let roms = dir.path().join("roms");
+    put(&roms, "nes", "set.rar")?;
+    let svc = Service::open(&dir.path().join("data"))?;
+    svc.add_root(&roms.to_string_lossy(), None)?;
+    svc.scan(&NoProgress)?;
+    let report = svc.hash_pending(None)?;
+    assert_eq!((report.games, report.files, report.failed), (1, 1, 0));
+    assert_eq!(report.entries, 6);
+    let rows = svc.game_hashes(id_of(&svc, "set.rar")?)?;
+    assert_eq!(rows.len(), 6);
+    assert!(rows
+        .iter()
+        .all(|r| r.container == "rar" && r.error.is_none()));
+    let nes = rows
+        .iter()
+        .find(|r| r.entry == "roms/a.nes")
+        .ok_or("no nes entry")?;
+    assert_eq!(nes.header_bytes, 16);
+    let expected: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(fixtures().join("expected.json"))?)?;
+    let case = expected["cases"]
+        .as_array()
+        .and_then(|c| c.iter().find(|c| c["file"] == "set.rar"))
+        .ok_or("no case")?;
+    let item = case["entries"]
+        .as_array()
+        .and_then(|e| e.iter().find(|e| e["entry"] == "roms/a.nes"))
+        .ok_or("no entry")?;
+    assert_eq!(nes.crc32.as_deref(), item["crc32"].as_str());
+    assert_eq!(nes.hl_sha1.as_deref(), item["headerless"]["sha1"].as_str());
+    assert_eq!(svc.hash_pending(None)?.files, 0, "not read again");
+    Ok(())
+}

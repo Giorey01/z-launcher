@@ -30,3 +30,8 @@ pub const STEAM_MEDIA_FOLDER: &str = "media/steam";
 
 /// Host suffix the store's media must come from; any other URL in an answer is not downloaded.
 pub const STEAM_MEDIA_HOST_SUFFIX: &str = ".steamstatic.com";
+
+/// Base address of the public library art of Steam apps (cover, hero, logo), followed by
+/// `/<appid>/<file>`. No key is needed; the host is under [`STEAM_MEDIA_HOST_SUFFIX`].
+pub const STEAM_LIBRARY_ART_BASE: &str =
+    "https://shared.steamstatic.com/store_item_assets/steam/apps";

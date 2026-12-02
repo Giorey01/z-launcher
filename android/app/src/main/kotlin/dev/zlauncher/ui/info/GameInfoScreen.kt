@@ -1,5 +1,7 @@
 package dev.zlauncher.ui.info
 
+import dev.zlauncher.ui.menus.hasSecondDisplay
+import dev.zlauncher.ui.pad.StickScrollTarget
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -261,7 +263,9 @@ private fun InfoText(
         Text(playTimeLine(context, info.stats), color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp)
         info.hltb?.let { HltbRow(it) }
         if (badges.isNotEmpty()) BadgeRow(badges)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        val textScroll = rememberScrollState()
+        StickScrollTarget(textScroll)
+        Column(Modifier.weight(1f).verticalScroll(textScroll)) {
             Text(
                 d.description?.trim()?.ifEmpty { null } ?: stringResource(R.string.info_no_description),
                 color = Color.White.copy(alpha = 0.85f),
@@ -274,7 +278,7 @@ private fun InfoText(
     }
 }
 
-/** Play, favourite, rating and (for games run by an emulator) the emulator of this game. */
+/** Play, favourite, rating, (for games run by an emulator) the emulator of this game, its screen, and the editing of its data. */
 @Composable
 private fun Actions(
     app: AppViewModel,
@@ -307,6 +311,8 @@ private fun Actions(
         if (game.appPackage == null) {
             PadButton(stringResource(R.string.info_emulator_game), { app.chooseGameEmulator(game) }, memory.track("info:emulator"))
         }
+        if (hasSecondDisplay()) ScreenButton(app, game, memory.track("info:screen"))
+        PadButton(stringResource(R.string.info_edit), { app.open(Screen.EditGame(game)) }, memory.track("info:edit"))
     }
 }
 

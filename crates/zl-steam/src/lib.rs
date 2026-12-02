@@ -4,6 +4,8 @@
 //!   custom profile name) and checks the shape of a Web API key.
 //! - [`web`] asks the Web API for the owned games (`IPlayerService/GetOwnedGames`) and turns a
 //!   custom profile name into a SteamID64 (`ISteamUser/ResolveVanityURL`).
+//! - [`friends`] lists the user's friends (`ISteamUser/GetFriendList`) with their public
+//!   profiles (`ISteamUser/GetPlayerSummaries`): name, avatar, state, the game being played.
 //! - [`store`] reads the public `appdetails` of one app: description, dates, developers,
 //!   genres, screenshots, trailers. No key is needed.
 //!
@@ -17,10 +19,12 @@
 
 pub mod account;
 pub mod error;
+pub mod friends;
 pub mod store;
 pub mod web;
 
 pub use account::{is_web_api_key, parse_account, AccountInput};
 pub use error::SteamError;
+pub use friends::{Friend, Presence};
 pub use store::{SteamStore, StoreApp};
 pub use web::{OwnedGame, SteamWeb};

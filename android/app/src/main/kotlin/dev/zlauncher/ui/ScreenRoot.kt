@@ -48,6 +48,7 @@ import dev.zlauncher.ui.settings.SettingsAside
 import dev.zlauncher.ui.settings.SettingsMain
 import dev.zlauncher.ui.settings.ScreenScraperDialog
 import dev.zlauncher.ui.settings.BackupDialogs
+import dev.zlauncher.ui.pcgames.ContainerIdDialog
 import dev.zlauncher.ui.settings.SgdbKeyDialog
 import dev.zlauncher.ui.settings.EmulatorUpdateDialog
 import dev.zlauncher.ui.settings.SteamAccountDialog
@@ -92,11 +93,27 @@ fun ScreenRoot(app: AppViewModel, role: Role, displayId: Int) {
             }
             app.settings.updates.selected?.takeIf { role != Role.HERO }?.let { EmulatorUpdateDialog(app.settings.updates, it) }
             if (role != Role.HERO) BackupDialogs(app.settings.backup)
+            PcContainerEditor(app, role)
             if (app.settings.wantScreenScraper && role != Role.HERO) {
                 ScreenScraperDialog(app) { app.settings.wantScreenScraper = false }
             }
         }
     }
+}
+
+/** The editor of the container number of a PC client (Settings, PC games), while one is being typed. */
+@Composable
+private fun PcContainerEditor(app: AppViewModel, role: Role) {
+    val client = app.settings.pcContainerFor?.takeIf { role != Role.HERO } ?: return
+    ContainerIdDialog(
+        client.name,
+        client.container,
+        { id ->
+            app.settings.pcContainerFor = null
+            app.settings.change { it.setPcContainer(client.id, id) }
+        },
+        { app.settings.pcContainerFor = null },
+    )
 }
 
 /** The grid display: main wallpaper, the setup or the Home with its screens and menus, and the message line. */
@@ -141,6 +158,7 @@ internal fun OpenOverlay(app: AppViewModel) {
         Overlay.SortMenu -> SortMenu(app)
         Overlay.SelectionMenu -> SelectionMenu(app)
         is Overlay.FolderMenu -> FolderTileMenu(app, menu)
+        Overlay.SocialPanel -> dev.zlauncher.ui.social.SocialPanel(app)
     }
 }
 
@@ -153,12 +171,33 @@ private fun ReadyScreens(app: AppViewModel, single: Boolean) {
         is Screen.FolderName -> FolderNameScreen(app, screen)
         Screen.Drawer -> DrawerScreen(app, null)
         Screen.Picker -> EmulatorPickerScreen(app)
-        is Screen.ConsolePicker -> ConsolePickerScreen(app, screen)
-        is Screen.GameInfo -> GameInfoScreen(app, screen)
+        is Screen.ConsolePicker, is Screen.PcBrowse -> PickerScreen(app, screen)
+        is Screen.GameInfo, is Screen.EditGame, is Screen.EditGameText -> GameScreens(app, screen)
         is Screen.Pod -> PodScreen(app, screen)
         Screen.PodManagement -> dev.zlauncher.ui.pods.PodManagementScreen(app, single)
         Screen.Search -> dev.zlauncher.ui.search.SearchScreen(app)
         Screen.Settings -> if (single) SettingsMain(app) else SettingsAside(app)
+    }
+}
+
+/** The screens that pick something: the console of an app, or what a PC game or a PC client's folder is. */
+@Composable
+private fun PickerScreen(app: AppViewModel, screen: Screen) {
+    when (screen) {
+        is Screen.ConsolePicker -> ConsolePickerScreen(app, screen)
+        is Screen.PcBrowse -> dev.zlauncher.ui.pcgames.PcBrowseScreen(app, screen)
+        else -> Unit
+    }
+}
+
+/** The screens of one game: its Info tabs and the editing of its data. */
+@Composable
+private fun GameScreens(app: AppViewModel, screen: Screen) {
+    when (screen) {
+        is Screen.GameInfo -> GameInfoScreen(app, screen)
+        is Screen.EditGame -> dev.zlauncher.ui.edit.EditGameScreen(app, screen)
+        is Screen.EditGameText -> dev.zlauncher.ui.edit.EditTextScreen(app, screen)
+        else -> Unit
     }
 }
 

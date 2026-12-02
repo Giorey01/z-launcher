@@ -21,6 +21,8 @@ import dev.zlauncher.core.CoreProvider
 import dev.zlauncher.core.KeystoreSecrets
 import dev.zlauncher.ui.art.ArtResolver
 import dev.zlauncher.ui.theme.ThemeStore
+import dev.zlauncher.pcgames.PlacementEnvironment
+import dev.zlauncher.pcgames.ShizukuPlacementEnvironment
 import dev.zlauncher.pods.PodLoader
 import dev.zlauncher.pods.PodRegistry
 import dev.zlauncher.pods.builtin.BuiltinServices
@@ -47,6 +49,10 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner, Bui
 
     /** The optional Shizuku connection of the saves vault. */
     lateinit var shizuku: ShizukuClient
+        private set
+
+    /** The privileged file work that puts a PC game into a client's folder under `Android/data` (`docs/spec/pc-games.md` §3.6). */
+    lateinit var pcPlacement: PlacementEnvironment
         private set
 
     /** Launcher activities installed on the device and their icons. */
@@ -90,6 +96,7 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner, Bui
     override fun onCreate() {
         super.onCreate()
         shizuku = ShizukuClient(this)
+        pcPlacement = ShizukuPlacementEnvironment(shizuku)
         core = CoreProvider(filesDir, KeystoreSecrets(this), AppSaveFiles(SystemSaveEnvironment(Storage::hasAllFilesAccess, shizuku)))
         apps = InstalledApps(packageManager)
         recent = RecentApps(this)

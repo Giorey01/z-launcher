@@ -244,6 +244,10 @@ pub struct GameDetails {
     pub screenshots: Vec<String>,
     /// Video preview path.
     pub video: Option<String>,
+    /// The title is the user's (an override that scraping never replaces).
+    pub title_custom: bool,
+    /// The description is the user's (an override that scraping never replaces).
+    pub description_custom: bool,
 }
 
 /// Configuration of the metadata orchestrator.

@@ -113,18 +113,36 @@ impl<'a> SteamWeb<'a> {
 
     /// GETs `url` and reads the `response` of the envelope.
     fn fetch<T: DeserializeOwned>(&self, url: &str) -> Result<T, SteamError> {
+        let parsed: Envelope<T> = self.get_json(url, SteamError::KeyRefused)?;
+        Ok(parsed.response)
+    }
+
+    /// The key, for the URLs of the other calls of this crate.
+    pub(crate) fn key(&self) -> &str {
+        &self.key
+    }
+
+    /// GETs `url` and parses the body; HTTP 401 is `on_401` (a refused key for most calls, a
+    /// private list for the friends), 403 a refused key.
+    pub(crate) fn get_json<T: DeserializeOwned>(
+        &self,
+        url: &str,
+        on_401: SteamError,
+    ) -> Result<T, SteamError> {
         let resp = self
             .http
             .get(url, &[("User-Agent", HTTP_USER_AGENT)])
-            .map_err(net_error)?;
+            .map_err(|e| match e {
+                HttpError::Status(401) => on_401.clone(),
+                other => net_error(other),
+            })?;
         match resp.status {
-            401 | 403 => return Err(SteamError::KeyRefused),
+            401 => return Err(on_401),
+            403 => return Err(SteamError::KeyRefused),
             s if !(200..300).contains(&s) => return Err(SteamError::Network(format!("http {s}"))),
             _ => {}
         }
-        let parsed: Envelope<T> =
-            serde_json::from_str(&resp.body).map_err(|e| SteamError::Parse(e.to_string()))?;
-        Ok(parsed.response)
+        serde_json::from_str(&resp.body).map_err(|e| SteamError::Parse(e.to_string()))
     }
 }
 

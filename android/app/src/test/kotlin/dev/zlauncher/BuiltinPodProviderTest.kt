@@ -19,14 +19,15 @@ import org.junit.Test
 class BuiltinPodProviderTest {
 
     @Test
-    fun builtinPodProviderGivesThemeHubLogAchievementsAndSavesPods() {
+    fun builtinPodProviderGivesThemeHubLogAchievementsSavesAndCapturesPods() {
         val provider = BuiltinPodProvider()
         val pods = provider.pods()
-        assertEquals(4, pods.size)
+        assertEquals(5, pods.size)
         assertTrue(pods.any { it is ThemeHubPod })
         assertTrue(pods.any { it is LogPod })
         assertTrue(pods.any { it is AchievementsPod })
         assertTrue(pods.any { it is SavesPod })
+        assertTrue(pods.any { it is dev.zlauncher.pods.builtin.captures.CapturesPod })
     }
 
     @Test
@@ -54,11 +55,12 @@ class BuiltinPodProviderTest {
         val provider = BuiltinPodProvider()
         val entries = provider.pods().map { PodWithMetadata(it, emptySet(), emptySet(), isExternal = false) }
         val registry = PodRegistry.from(entries)
-        assertEquals(4, registry.pods.size)
+        assertEquals(5, registry.pods.size)
         assertNotNull(registry.find("builtin.themehub"))
         assertNotNull(registry.find("builtin.log"))
         assertNotNull(registry.find("builtin.achievements"))
         assertNotNull(registry.find("builtin.saves"))
+        assertNotNull(registry.find("builtin.captures"))
         assertEquals(0, registry.problems.size)
     }
 

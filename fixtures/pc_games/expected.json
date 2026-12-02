@@ -1,0 +1,141 @@
+{
+  "_doc": "Cases of the PC games pipeline (docs/spec/pc-games.md). `folder` is relative to fixtures/pc_games/folders. `examine` is the result of examining the folder: `code` is the error code (absent when exactly one exe is left, `ambiguous_executable` when several are), `title` the cleaned folder name, `executables` the candidates in order (path relative to the folder, bits, machine). Read by the Rust tests and, through the FFI, by the Kotlin ones.",
+  "examine": [
+    {
+      "folder": "single/Super_Meat_Boy",
+      "title": "Super Meat Boy",
+      "executables": [{ "relative": "Game.exe", "bits": 64, "machine": "x64" }]
+    },
+    {
+      "folder": "nested/Old Game (v1.0)",
+      "title": "Old Game",
+      "executables": [{ "relative": "bin/Old.exe", "bits": 32, "machine": "x86" }]
+    },
+    {
+      "folder": "several/Two Exes",
+      "code": "ambiguous_executable",
+      "title": "Two Exes",
+      "executables": [
+        { "relative": "Game.exe", "bits": 32, "machine": "x86" },
+        { "relative": "bin/Game64.exe", "bits": 64, "machine": "x64" }
+      ]
+    },
+    { "folder": "installers_only/Setup Only", "code": "no_executable", "title": "Setup Only", "executables": [] },
+    { "folder": "not_pe/Fake Game", "code": "not_pe", "title": "Fake Game", "executables": [] },
+    { "folder": "empty/No Exe", "code": "no_executable", "title": "No Exe", "executables": [] }
+  ],
+  "add": [
+    {
+      "name": "one exe, game folder already in the client's storage",
+      "folder": "single/Super_Meat_Boy",
+      "client": "droiddeck",
+      "storage": "in_place",
+      "game_file": "Super Meat Boy.localgameid",
+      "exe_in_tag": "{storage}/Super_Meat_Boy/Game.exe"
+    },
+    {
+      "name": "nested exe, title given",
+      "folder": "nested/Old Game (v1.0)",
+      "client": "droiddeck",
+      "title": "Old Game: Remastered",
+      "storage": "separate",
+      "game_file": "Old Game Remastered.localgameid",
+      "exe_in_tag": "{storage}/Old Game (v1.0)/bin/Old.exe"
+    }
+  ],
+  "launch": {
+    "_doc": "Plan of a game added with client droiddeck: the client's own profile, chosen by the pc_client tag, with the exe from the tag as a file:// URI (spaces and non-ASCII characters percent-encoded) as data.",
+    "packages": ["com.droiddeck.launcher"],
+    "emulator": "droiddeck",
+    "profile": "droiddeck-exe",
+    "by": "pc_client",
+    "action": "android.intent.action.VIEW"
+  },
+  "winpath": {
+    "_doc": "Windows path of an exe from its Android path through the drives of a client's pc_import (computed at launch, never stored). `windows` is null when no drive contains the path (outside_drives). Spaces and nested folders are kept; the longest drive root wins; the alias /sdcard stands for /storage/emulated/0.",
+    "cases": [
+      { "client": "winnative", "android": "/storage/emulated/0/Download/Games/My Game/bin/game.exe", "windows": "D:\\Games\\My Game\\bin\\game.exe" },
+      { "client": "winnative", "android": "/storage/emulated/0/Games/Old Game (v1.0)/bin/Old.exe", "windows": "F:\\Games\\Old Game (v1.0)\\bin\\Old.exe" },
+      { "client": "winnative", "android": "/sdcard/Download/g.exe", "windows": "D:\\g.exe" },
+      { "client": "winnative", "android": "/storage/ABCD-1234/Games/g.exe", "windows": null },
+      { "client": "winlator-cmod", "android": "/storage/emulated/0/Download/Old Game (v1.0)/bin/Old.exe", "windows": "D:\\Old Game (v1.0)\\bin\\Old.exe" },
+      { "client": "winlator-cmod", "android": "/storage/emulated/0/Games/g.exe", "windows": null },
+      { "client": "winlator-cmod", "android": "/storage/emulated/0/Download/../Games/g.exe", "windows": null }
+    ]
+  },
+  "shortcut": {
+    "_doc": "The .desktop file written for Winlator for the folder, with drive D mapped to the downloads folder of the test: `file` (in shortcuts/) is its exact content. Every backslash of the Windows path is written as four.",
+    "folder": "nested/Old Game (v1.0)",
+    "title": "Old Game",
+    "container": 3,
+    "file": "Old Game.desktop",
+    "windows": "D:\\Old Game (v1.0)\\bin\\Old.exe"
+  },
+  "placement": {
+    "_doc": "Storage folders only Shizuku can write (docs/spec/pc-games.md §3.6). `restricted`: path -> whether it is inside Android/data or Android/obb (two consecutive segments, any case; the rule of the saves). `default_storage`: the folders DroidDeck keeps its games in by default on each removable volume (a trailing slash on the volume is ignored; a client without a default gets none). `plan`: adding `folder` for DroidDeck with the storage folder `{volume}/<storage_rel>` (a place that does not exist, so the core cannot write it) answers with a plan instead of moving anything; `{target}` stands for `<storage>/<folder name>`; after the app has placed the folder, finishing the plan writes the game file with `lines`.",
+    "restricted": [
+      { "path": "/storage/ABCD-1234/Android/data/com.droiddeck.launcher/files/steam", "restricted": true },
+      { "path": "/storage/emulated/0/Android/obb/com.example.game", "restricted": true },
+      { "path": "/storage/emulated/0/android/DATA/x", "restricted": true },
+      { "path": "/storage/emulated/0/Android/data", "restricted": true },
+      { "path": "/storage/emulated/0/Android", "restricted": false },
+      { "path": "/storage/emulated/0/Android/media/com.example", "restricted": false },
+      { "path": "/storage/emulated/0/Games/Android/Games/data", "restricted": false },
+      { "path": "/storage/emulated/0/Data/Android", "restricted": false },
+      { "path": "/storage/ABCD-1234/PC Games", "restricted": false }
+    ],
+    "default_storage": {
+      "client": "droiddeck",
+      "volumes": ["/storage/ABCD-1234", "/storage/1234-ABCD/"],
+      "paths": [
+        "/storage/ABCD-1234/Android/data/com.droiddeck.launcher/files/steam",
+        "/storage/1234-ABCD/Android/data/com.droiddeck.launcher/files/steam"
+      ],
+      "without_default": "gamenative"
+    },
+    "plan": {
+      "volume": "/zl-test-volume",
+      "storage_rel": "Android/data/com.droiddeck.launcher/files/steam",
+      "folder": "single/Super_Meat_Boy",
+      "title": "Super Meat Boy",
+      "exe_relative": "Game.exe",
+      "game_file": "Super Meat Boy.localgameid",
+      "lines": ["[exe] {target}/Game.exe", "[pc_client] droiddeck"]
+    }
+  },
+  "client_ids": {
+    "_doc": "Clients that give a game an id (docs/spec/pc-games.md §3.4 and §3.5). `gamenative` (scanned_folder_with_id): the folder goes into the client's storage folder as `<storage>/<folder name>`, the id is written to `.gamenative` as {\"appId\": N} and to the game file as `localgameid`; `{id}` stands for N and `{storage}` for the storage folder. `pc_exe_rel` is always written (the client's own exe filter is narrower than ours) and the launch always carries `container_config`; `several_exes` is a folder with two exes, where the one chosen is the one named. `gamehub` (manual_id): nothing is placed; without `client_id` the add is refused with `needs_client_id` and the exe the user must pick in the client (`exe_in_folder`), with a bad one with `bad_client_id`; the id given is written trimmed.",
+    "gamenative": {
+      "client": "gamenative",
+      "package": "app.gamenative",
+      "profile": "gamenative-custom-game",
+      "single": {
+        "folder": "single/Super_Meat_Boy",
+        "game_file": "Super Meat Boy.localgameid",
+        "lines": ["[localgameid] {id}", "[exe] {storage}/Super_Meat_Boy/Game.exe", "[pc_client] gamenative", "[pc_exe_rel] Game.exe"],
+        "extras": ["game_source", "app_id", "container_config"],
+        "container_config": "{\"executablePath\":\"Game.exe\"}"
+      },
+      "several_exes": {
+        "folder": "several/Two Exes",
+        "exe": "bin/Game64.exe",
+        "game_file": "Two Exes.localgameid",
+        "lines": ["[localgameid] {id}", "[exe] {storage}/Two Exes/bin/Game64.exe", "[pc_client] gamenative", "[pc_exe_rel] bin/Game64.exe"],
+        "extras": ["game_source", "app_id", "container_config"],
+        "container_config": "{\"executablePath\":\"bin/Game64.exe\"}"
+      }
+    },
+    "gamehub": {
+      "client": "gamehub-lite",
+      "package": "emuready.gamehub.lite",
+      "profile": "gamehub-lite-local-2",
+      "folder": "single/Super_Meat_Boy",
+      "exe_in_folder": "Game.exe",
+      "game_file": "Super Meat Boy.localgameid",
+      "client_id_typed": "  7f3a-91c2\n",
+      "lines": ["[localgameid] 7f3a-91c2", "[exe] {folder}/Game.exe", "[pc_client] gamehub-lite"],
+      "extras": ["autoStartGame", "localGameId"],
+      "bad_ids": ["", "   ", "7f3a 91c2", "7f3a\t91c2", "x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890x1234567890"]
+    }
+  }
+}
