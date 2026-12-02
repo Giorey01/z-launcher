@@ -124,6 +124,8 @@ fn live_of(recorded: &Recorded) -> PerfLive {
             })
             .collect(),
         issues: recorded.issues.iter().map(|c| (*c).to_string()).collect(),
+        hitches: recorded.sample.frames.map(|w| w.hitches),
+        hitches_total: recorded.hitches_total,
     }
 }
 
@@ -153,6 +155,7 @@ fn save_of<'a>(stats: &RunStats, ended_at: i64, complete: bool, data: &'a [u8]) 
         temp_max_c: hottest,
         cpu_load_avg_pct: mean(Metric::CpuLoadPct),
         gpu_load_avg_pct: mean(Metric::GpuLoadPct),
+        hitches: f.hitches.map(i64::from),
         data,
     }
 }

@@ -59,6 +59,7 @@ fn close(data: &[u8]) -> PerfSave<'_> {
         temp_max_c: Some(46.5),
         cpu_load_avg_pct: None,
         gpu_load_avg_pct: Some(61.0),
+        hitches: Some(3),
         data,
     }
 }
@@ -90,8 +91,8 @@ fn a_database_at_step_23_gains_the_tables_and_keeps_its_data() -> TestResult {
         )?;
     }
     let db = Db::open(&path)?;
-    assert_eq!(db.schema_version()?, 24);
-    assert_eq!(zl_db::migrations::MIGRATIONS.len(), 24);
+    assert_eq!(db.schema_version()?, 25);
+    assert_eq!(zl_db::migrations::MIGRATIONS.len(), 25);
     assert_eq!(db.game_sessions(1)?.len(), 1, "the sessions survive");
     let id = start(&db, 1, 100)?;
     db.save_perf_run(id, &close(b"blob"))?;
@@ -253,5 +254,40 @@ fn the_backup_copy_has_no_series_but_keeps_the_choice_to_record() -> TestResult 
     assert!(with < without + 8_192, "{with} bytes against {without}");
     // The live database keeps its recordings.
     assert_eq!(live.game_perf_runs(a)?.len(), 3);
+    Ok(())
+}
+
+#[test]
+fn a_database_at_step_24_gains_the_hitch_column_and_old_rows_have_none() -> TestResult {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("library.db");
+    {
+        let conn = rusqlite::Connection::open(&path)?;
+        for sql in &zl_db::migrations::MIGRATIONS[..24] {
+            conn.execute_batch(sql)?;
+        }
+        conn.execute_batch("PRAGMA user_version = 24")?;
+        conn.execute(
+            "INSERT INTO rom_roots (path, enabled, scan_subfolders) VALUES ('/roms', 1, 1)",
+            [],
+        )?;
+        conn.execute("INSERT INTO platforms (id) VALUES ('gba')", [])?;
+        conn.execute(
+            "INSERT INTO games (root_id, platform_id, title, path, kind, size, mtime, fingerprint, missing, added_at, last_seen_scan)
+             VALUES (1, 'gba', 'A', '/roms/gba/a.gba', 'rom', 1, 1, 1, 0, 1, 1)",
+            [],
+        )?;
+        conn.execute(
+            "INSERT INTO perf_runs (game_id, started_at, ended_at, interval_ms, frames, fps_avg, data)
+             VALUES (1, 100, 700, 1000, 600, 59.0, x'00')",
+            [],
+        )?;
+    }
+    let db = Db::open(&path)?;
+    assert_eq!(db.schema_version()?, 25);
+    let old = db.game_perf_runs(1)?;
+    assert_eq!((old.len(), old[0].frames, old[0].hitches), (1, 600, None));
+    db.save_perf_run(old[0].id, &close(b"new"))?;
+    assert_eq!(db.perf_run(old[0].id)?.ok_or("no row")?.hitches, Some(3));
     Ok(())
 }

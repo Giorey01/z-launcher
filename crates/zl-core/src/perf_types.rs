@@ -38,6 +38,10 @@ pub struct PerfLive {
     pub values: Vec<PerfValue>,
     /// Codes of what could not be read or was unusual in this reading.
     pub issues: Vec<String>,
+    /// Hitches among the frames of this reading; absent when it had no frames.
+    pub hitches: Option<u32>,
+    /// Hitches since the run started.
+    pub hitches_total: u32,
 }
 
 /// What pushing a block of readings did.
@@ -92,6 +96,8 @@ pub struct PerfRunInfo {
     pub cpu_load_avg_pct: Option<f64>,
     /// Mean GPU load, percent.
     pub gpu_load_avg_pct: Option<f64>,
+    /// Frames that stuttered; absent for a recording without frame data.
+    pub hitches: Option<u32>,
 }
 
 impl From<PerfRunRow> for PerfRunInfo {
@@ -116,6 +122,7 @@ impl From<PerfRunRow> for PerfRunInfo {
             temp_max_c: r.temp_max_c,
             cpu_load_avg_pct: r.cpu_load_avg_pct,
             gpu_load_avg_pct: r.gpu_load_avg_pct,
+            hitches: r.hitches.and_then(|h| u32::try_from(h).ok()),
         }
     }
 }

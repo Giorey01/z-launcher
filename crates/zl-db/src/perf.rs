@@ -46,6 +46,8 @@ pub struct PerfSave<'a> {
     pub cpu_load_avg_pct: Option<f64>,
     /// Mean GPU load, percent.
     pub gpu_load_avg_pct: Option<f64>,
+    /// Frames that were hitches; absent when the series has no frames.
+    pub hitches: Option<i64>,
     /// The stored series.
     pub data: &'a [u8],
 }
@@ -89,12 +91,14 @@ pub struct PerfRunRow {
     pub cpu_load_avg_pct: Option<f64>,
     /// Mean GPU load, percent.
     pub gpu_load_avg_pct: Option<f64>,
+    /// Frames that were hitches; absent for older recordings and those without frames.
+    pub hitches: Option<i64>,
 }
 
 /// Columns of [`PerfRunRow`] in the order [`run_from_row`] reads them.
 const RUN_COLUMNS: &str = "id, game_id, session_id, started_at, ended_at, interval_ms, shizuku, \
      complete, samples, frames, fps_avg, fps_low1, fps_low01, frame_time_max_ms, power_avg_mw, \
-     temp_max_c, cpu_load_avg_pct, gpu_load_avg_pct";
+     temp_max_c, cpu_load_avg_pct, gpu_load_avg_pct, hitches";
 
 /// Maps a row selected with [`RUN_COLUMNS`].
 fn run_from_row(r: &Row<'_>) -> rusqlite::Result<PerfRunRow> {
@@ -117,6 +121,7 @@ fn run_from_row(r: &Row<'_>) -> rusqlite::Result<PerfRunRow> {
         temp_max_c: r.get(15)?,
         cpu_load_avg_pct: r.get(16)?,
         gpu_load_avg_pct: r.get(17)?,
+        hitches: r.get(18)?,
     })
 }
 
@@ -138,7 +143,7 @@ impl Db {
             "UPDATE perf_runs SET ended_at = ?2, complete = ?3, samples = ?4, frames = ?5,
                  fps_avg = ?6, fps_low1 = ?7, fps_low01 = ?8, frame_time_max_ms = ?9,
                  power_avg_mw = ?10, temp_max_c = ?11, cpu_load_avg_pct = ?12,
-                 gpu_load_avg_pct = ?13, data = ?14
+                 gpu_load_avg_pct = ?13, data = ?14, hitches = ?15
              WHERE id = ?1",
             params![
                 id,
@@ -154,7 +159,8 @@ impl Db {
                 save.temp_max_c,
                 save.cpu_load_avg_pct,
                 save.gpu_load_avg_pct,
-                save.data
+                save.data,
+                save.hitches
             ],
         )?;
         Ok(changed > 0)

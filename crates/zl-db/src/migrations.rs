@@ -558,11 +558,18 @@ CREATE TABLE perf_games (
 );
 ";
 
+/// Step 25: the number of hitches (frames that stutter, `docs/spec/perf.md` §5.1) of a recording,
+/// a summary column next to the frame rate. Empty for recordings made before it and for those
+/// without frame data: a missing count is not a zero.
+const STEP_25: &str = "
+ALTER TABLE perf_runs ADD COLUMN hitches INTEGER;
+";
+
 /// All steps in order; step `n` is `MIGRATIONS[n - 1]`.
 pub const MIGRATIONS: &[&str] = &[
     STEP_1, STEP_2, STEP_3, STEP_4, STEP_5, STEP_6, STEP_7, STEP_8, STEP_9, STEP_10, STEP_11,
     STEP_12, STEP_13, STEP_14, STEP_15, STEP_16, STEP_17, STEP_18, STEP_19, STEP_20, STEP_21,
-    STEP_22, STEP_23, STEP_24,
+    STEP_22, STEP_23, STEP_24, STEP_25,
 ];
 
 /// Reads the schema version of the open database.
