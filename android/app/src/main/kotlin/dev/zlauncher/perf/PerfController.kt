@@ -37,6 +37,14 @@ interface PerfForeground {
     fun stop()
 }
 
+/** The two clocks of the controller: [elapsedMs] for the pacing of the readings, [nowSeconds] for the wall time of a run. */
+class PerfClocks(
+    /** Milliseconds of a monotonic clock. */
+    val elapsedMs: () -> Long,
+    /** Seconds since the Unix epoch. */
+    val nowSeconds: () -> Long,
+)
+
 /** The game being played, as the controller remembers it for the length of the session. */
 private data class PerfGame(val id: Long, val emulator: String?)
 
@@ -53,8 +61,7 @@ class PerfController(
     private val foreground: PerfForeground,
     private val scope: CoroutineScope,
     private val liveWanted: suspend () -> Boolean,
-    private val clock: () -> Long,
-    private val nowSeconds: () -> Long,
+    private val clocks: PerfClocks,
 ) {
     /** Serialises the transitions. */
     private val gate = Mutex()
@@ -160,7 +167,7 @@ class PerfController(
             backend.start(
                 PerfStart(
                     gameId = target.id.takeIf { record }, intervalMs = interval.toUInt(), shizuku = source.privileged,
-                    startedAt = nowSeconds(), record = record,
+                    startedAt = clocks.nowSeconds(), record = record,
                 ),
             )
         } catch (e: CoreException) {
@@ -171,7 +178,7 @@ class PerfController(
         privilegedState.value = source.privileged
         foreground.start(record)
         val sampler = PerfSampler(
-            source = source, sink = sink(handle), plan = plan, clock = clock,
+            source = source, sink = sink(handle), plan = plan, clock = clocks.elapsedMs,
             pickLayer = { list -> target.emulator?.let { backend.pickLayer(list, it) } },
             watched = { liveState.subscriptionCount.value > 0 },
         )
@@ -201,7 +208,7 @@ class PerfController(
     private suspend fun finish(sampler: PerfSampler, handle: ULong, source: ReadingSource) {
         try {
             sampler.flush()
-            backend.stop(handle, nowSeconds())
+            backend.stop(handle, clocks.nowSeconds())
         } catch (e: CoreException) {
             // The run is lost with the error; the state below must still be cleaned up.
         } finally {

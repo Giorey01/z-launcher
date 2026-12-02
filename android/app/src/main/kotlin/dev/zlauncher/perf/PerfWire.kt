@@ -29,12 +29,19 @@ object PerfWire {
     }
 
     /** The sample a wire form carries; `null` when it is shorter than it says or its counts are not numbers. */
-    fun decode(wire: Array<String>): RawSample? {
-        val cores = wire.getOrNull(FIXED_SLOTS - 1)?.toIntOrNull()?.takeIf { it >= 0 } ?: return null
+    fun decode(wire: Array<String>): RawSample? = wire.countAt(FIXED_SLOTS - 1)?.let { cores ->
         val zoneCountAt = FIXED_SLOTS + cores
-        val zoneCount = wire.getOrNull(zoneCountAt)?.toIntOrNull()?.takeIf { it >= 0 } ?: return null
-        if (wire.size != zoneCountAt + 1 + 2 * zoneCount) return null
-        return RawSample(
+        wire.countAt(zoneCountAt)
+            ?.takeIf { zoneCount -> wire.size == zoneCountAt + 1 + 2 * zoneCount }
+            ?.let { zoneCount -> build(wire, cores, zoneCountAt, zoneCount) }
+    }
+
+    /** The count written at [index]: `null` when it is missing, not a number or negative. */
+    private fun Array<String>.countAt(index: Int): Int? = getOrNull(index)?.toIntOrNull()?.takeIf { it >= 0 }
+
+    /** The sample of a [wire] already checked to hold [cores] frequencies and [zoneCount] zones after [zoneCountAt]. */
+    private fun build(wire: Array<String>, cores: Int, zoneCountAt: Int, zoneCount: Int): RawSample =
+        RawSample(
             latency = wire[0].ifEmpty { null },
             procStat = wire[1].ifEmpty { null },
             meminfo = wire[2].ifEmpty { null },
@@ -43,5 +50,4 @@ object PerfWire {
             cpuFreqsKhz = (0 until cores).map { wire[FIXED_SLOTS + it].ifEmpty { null } },
             zones = (0 until zoneCount).map { wire[zoneCountAt + 1 + 2 * it] to wire[zoneCountAt + 2 + 2 * it] },
         )
-    }
 }

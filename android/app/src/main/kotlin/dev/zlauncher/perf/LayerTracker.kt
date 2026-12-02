@@ -25,13 +25,13 @@ class LayerTracker(private val plan: PerfSamplerPlan) {
     private var nextWait = plan.layerRetryMin.toInt()
 
     /** Whether the list of layers should be asked on this reading; counts down the wait. */
-    fun shouldAskList(): Boolean {
-        if (current != null) return false
-        if (waitLeft > 0) {
+    fun shouldAskList(): Boolean = when {
+        current != null -> false
+        waitLeft > 0 -> {
             waitLeft--
-            return false
+            false
         }
-        return true
+        else -> true
     }
 
     /** The result of asking: the [layer] chosen, or `null` when the game has none yet. */

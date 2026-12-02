@@ -103,8 +103,7 @@ class PerfControllerTest {
         foreground = foreground,
         scope = scope,
         liveWanted = { wantLive },
-        clock = { System.nanoTime() / NANOS_PER_MS },
-        nowSeconds = { 1_000L },
+        clocks = dev.zlauncher.perf.PerfClocks(elapsedMs = { System.nanoTime() / NANOS_PER_MS }, nowSeconds = { 1_000L }),
     )
 
     /** Waits up to five seconds for [condition]. */

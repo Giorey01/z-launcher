@@ -83,7 +83,10 @@ class PerfSourcesTest {
         val device = FakeDevice()
         val sample = RawSample(latency = "lat", procStat = "ps", meminfo = "remote mem", gpuBusy = "47", cpuFreqsKhz = listOf("1"))
         val reading = source(device, FakeRemote { sample }).read(0L, "SurfaceView[x]")
-        assertEquals(listOf("lat", "SurfaceView[x]", "ps", "remote mem", "47"), listOf(reading.latency, reading.layer, reading.procStat, reading.meminfo, reading.gpuBusy))
+        assertEquals(
+            listOf("lat", "SurfaceView[x]", "ps", "remote mem", "47"),
+            listOf(reading.latency, reading.layer, reading.procStat, reading.meminfo, reading.gpuBusy),
+        )
         assertEquals(0, device.filesRead)
         assertEquals(-500, reading.batteryMa)
     }

@@ -53,6 +53,5 @@ fun createPerfController(context: Context, core: CoreProvider, shizuku: ShizukuC
     foreground = ServicePerfForeground(context),
     scope = samplerScope(),
     liveWanted = { liveWanted(core) },
-    clock = SystemClock::elapsedRealtime,
-    nowSeconds = { System.currentTimeMillis() / MILLIS },
+    clocks = PerfClocks(elapsedMs = SystemClock::elapsedRealtime, nowSeconds = { System.currentTimeMillis() / MILLIS }),
 )
