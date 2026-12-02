@@ -19,10 +19,11 @@ import org.junit.Test
 class BuiltinPodProviderTest {
 
     @Test
-    fun builtinPodProviderGivesThemeHubLogAchievementsSavesAndCapturesPods() {
+    fun builtinPodProviderGivesThemeHubLogAchievementsSavesCapturesAndPerformancePods() {
         val provider = BuiltinPodProvider()
         val pods = provider.pods()
-        assertEquals(5, pods.size)
+        assertEquals(6, pods.size)
+        assertTrue(pods.any { it is dev.zlauncher.pods.builtin.perf.PerfPod })
         assertTrue(pods.any { it is ThemeHubPod })
         assertTrue(pods.any { it is LogPod })
         assertTrue(pods.any { it is AchievementsPod })
@@ -55,7 +56,8 @@ class BuiltinPodProviderTest {
         val provider = BuiltinPodProvider()
         val entries = provider.pods().map { PodWithMetadata(it, emptySet(), emptySet(), isExternal = false) }
         val registry = PodRegistry.from(entries)
-        assertEquals(5, registry.pods.size)
+        assertEquals(6, registry.pods.size)
+        assertNotNull(registry.find("builtin.perf"))
         assertNotNull(registry.find("builtin.themehub"))
         assertNotNull(registry.find("builtin.log"))
         assertNotNull(registry.find("builtin.achievements"))
@@ -87,6 +89,16 @@ class BuiltinPodProviderTest {
         val blocked = SavesAfterGame.noticeOf(listOf(outcome("UNREACHABLE")), listOf("Dolphin"))
         assertEquals(dev.zlauncher.R.string.saves_auto_unreachable, blocked?.res)
         assertEquals(listOf("Dolphin"), blocked?.args)
+    }
+
+    /** The Performance Pod declares one overlay, which the settings know by the Pod's id and its own. */
+    @Test
+    fun perfPodDeclaresTheLiveOverlay() {
+        val pod = dev.zlauncher.pods.builtin.perf.PerfPod()
+        assertEquals("builtin.perf", pod.id)
+        val overlay = pod.slots().filterIsInstance<PodSlot.Overlay>().single()
+        assertEquals("live", overlay.id)
+        assertEquals("builtin.perf:live", dev.zlauncher.pods.overlayKey(pod.id, overlay.id))
     }
 
     @Test
