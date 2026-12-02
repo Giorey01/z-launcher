@@ -506,15 +506,23 @@ fn the_live_view_hands_out_the_recent_frame_times_and_never_stores_them() -> Res
     let empty = svc.perf_recent_frames(handle)?;
     assert!(empty.times_us.is_empty() && empty.refresh_us.is_none());
     // One reading per push, as the controller does while the overlay is watched.
-    for (i, name) in ["latency_seq_1.txt", "latency_seq_2.txt", "latency_seq_3.txt"]
-        .into_iter()
-        .enumerate()
+    for (i, name) in [
+        "latency_seq_1.txt",
+        "latency_seq_2.txt",
+        "latency_seq_3.txt",
+    ]
+    .into_iter()
+    .enumerate()
     {
         let one = reading(i as u32 * 1000, name, "proc_stat_b.txt")?;
         svc.perf_push(handle, &[one])?;
     }
     let recent = svc.perf_recent_frames(handle)?;
-    assert_eq!(recent.times_us.len(), 120, "60 frames from each of two readings");
+    assert_eq!(
+        recent.times_us.len(),
+        120,
+        "60 frames from each of two readings"
+    );
     assert_eq!(recent.hitch_flags.len(), 120);
     assert_eq!(recent.refresh_us, Some(8_333));
     assert!(recent.times_us.iter().all(|&t| t > 0 && t < 1_000_000));

@@ -110,6 +110,17 @@ Ogni finestra (un campione) porta: numero di frame, somma dei tempi, tempo massi
 percentile 1% della finestra. Tutti i tempi confluiscono anche in un **istogramma** per la
 sessione intera.
 
+### 4.1 Gli ultimi frame, per il grafico dal vivo
+
+Il tracker tiene anche un **anello degli ultimi `RECENT_FRAMES` tempi di frame singoli** (300), ciascuno
+con il suo flag di scatto (§5.1), e il periodo di refresh dello schermo (prima riga di `--latency`,
+in µs). L'anello si riempie con gli stessi frame che entrano nella finestra del campione, quindi
+nessun frame compare due volte tra letture sovrapposte; si **svuota** al cambio di layer e al salto
+indietro dell'orologio (il periodo di refresh resta: è dello schermo). Vive solo in memoria: non
+entra nel blob né nel database. L'app lo legge con `perf_recent_frames(handle)`; con la vista osservata
+il controller manda blocchi da una lettura, quindi l'anello si aggiorna a ogni intervallo, e poiché
+`--latency` contiene fino a 127 frame, a 500 ms–1 s l'anello li riceve tutti.
+
 ## 5. Definizioni
 
 - **FPS medio** = 1000 / (media dei tempi dei frame in ms). Non la media degli FPS: un frame lento
@@ -126,14 +137,45 @@ sessione intera.
 - **Per finestra**: gli stessi numeri su un campione solo; **per sessione**: sull'istogramma intero,
   che ha risoluzione di 1 µs e non perde nulla rispetto al tempo misurato, quindi i numeri sono
   esatti senza tenere ogni frame.
+- **Scatto (hitch)**: vedi §5.1.
 - **Confronto** tra due sessioni A e B: per ogni statistica la differenza `B − A` e, se `A ≠ 0`, la
   differenza in percentuale di A. Dove una statistica manca in una delle due, manca la
   differenza. Quale verso sia "meglio" (più FPS sì, più watt no) lo decide l'app, non il core.
+
+### 5.1 Scatto
+
+Un frame è **a scatto** quando dura **più del doppio della mediana dei 30 frame che lo precedono**
+(`HITCH_FACTOR_PERCENT` = 200, `HITCH_MEDIAN_FRAMES` = 30) **e** almeno 25 ms (`HITCH_MIN_MS`).
+La mediana segue un cambio di ritmo (un gioco che si assesta a 30 fps non ha scatti) e la soglia
+minima impedisce che a 120 Hz pochi millisecondi in più passino per uno scatto. Finché non si
+conoscono almeno `HITCH_MIN_HISTORY` = 8 frame non si giudica nulla. Il frame giudicato entra poi
+nella finestra della mediana, che resta robusta (cinque scatti di fila non la spostano). Le pause
+oltre `MAX_FRAME_TIME_MS` non sono frame e non sono scatti. Esempio: 59 frame a 16,6 ms e uno a 50 ms
+danno 1 scatto; 200 frame a 40 ms ne danno 0.
+
+Gli scatti si contano **per campione** (campo della finestra dei frame, nel blob dalla versione 2; un
+blob versione 1 si legge con zero scatti), **per sessione** (somma dei campioni; colonna riassuntiva
+`perf_runs.hitches`, migrazione 25, assente per le registrazioni senza frame e per quelle vecchie) e
+**per punto del grafico** (`GraphPoint.hitches`, somma dei campioni raggruppati): così il grafico
+della scheda evidenzia i campioni con scatti. Il confronto include gli scatti.
 
 ## 6. Intervalli
 
 Scelte ammesse: **500, 1000, 2000, 4000 ms**, default 1000 (`zl-config`). Un valore diverso si
 porta alla scelta valida più vicina (a parità, la più lenta).
+
+### 6.1 Livelli di dettaglio
+
+Come l'overlay prestazioni di SteamOS, quattro livelli, salvati dal core (`perf_level`, 1..4,
+default 2, `set_perf_level` porta il valore nell'intervallo):
+
+1. solo FPS;
+2. FPS e grafico dei tempi dei frame;
+3. in più CPU (carico, frequenza), GPU (carico, frequenza) e temperature;
+4. tutto: in più batteria (corrente, consumo, temperatura), RAM, margine termico, 1% low e scatti.
+
+Quali righe mostra ogni livello lo decide l'app (`PerfLevels`); un valore assente non diventa mai zero:
+la riga mostra "—" con il motivo (per esempio "serve Shizuku").
 
 ## 7. Come arrivano i dati al core
 
@@ -284,7 +326,7 @@ costa un processo per lettura).
 - L'overlay dice, senza Shizuku, che FPS, carico GPU e carico CPU lo richiedono, con lo stato di
   Shizuku (non installato, non in esecuzione, senza permesso, pronto).
 
-### 12.6 Che cosa manca
+### 12.6 Che cosa manca (aggiornato in 13)
 
 Tab nella scheda del gioco con elenco, grafico e confronto (RF-92); riga nelle impostazioni per
 l'intervallo e per "sempre per questo gioco"; la vista nel secondo schermo oltre alla colonna degli

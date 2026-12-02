@@ -28,7 +28,7 @@ mirror_enum! {
 mirror_enum! {
     /// A statistic of the frames of a run.
     PerfFrameStat <=> core::PerfFrameStat {
-        FpsAvg, FpsLow1, FpsLow01, FpsMin, FpsMax, FrameTimeAvgMs, FrameTimeMaxMs
+        FpsAvg, FpsLow1, FpsLow01, FpsMin, FpsMax, FrameTimeAvgMs, FrameTimeMaxMs, Hitches
     }
 }
 mirror_record! {
@@ -104,6 +104,21 @@ mirror_record! {
         list values: PerfValue,
         /// Codes of what could not be read or was unusual (`latency_invalid`, `frames_lost`...).
         list issues: String,
+        /// Hitches among the frames of this reading; absent when it had no frames.
+        opt hitches: u32,
+        /// Hitches since the run started.
+        plain hitches_total: u32,
+    }
+}
+mirror_record! {
+    /// The individual frame times of the live view, for the stutter graph (memory only).
+    PerfRecentFrames <=> core::PerfRecentFrames {
+        /// Refresh period of the display, microseconds; absent until a reading gave it.
+        opt refresh_us: u32,
+        /// Frame times, microseconds, oldest first.
+        list times_us: u32,
+        /// For each time, whether it was a hitch.
+        list hitch_flags: bool,
     }
 }
 mirror_record! {
@@ -158,6 +173,8 @@ mirror_record! {
         opt cpu_load_avg_pct: f64,
         /// Mean GPU load, percent.
         opt gpu_load_avg_pct: f64,
+        /// Frames that stuttered; absent for a recording without frame data.
+        opt hitches: u32,
     }
 }
 mirror_record! {
@@ -167,6 +184,8 @@ mirror_record! {
         plain t_ms: u32,
         /// The values, aligned with the series' `metrics`; `None` where the point has none.
         list values: Option<f64>,
+        /// Hitches among the frames of the point.
+        plain hitches: u32,
     }
 }
 mirror_record! {
@@ -205,6 +224,8 @@ mirror_record! {
         plain lost_gaps: u32,
         /// Frames left out because they were pauses.
         plain ignored_frames: u32,
+        /// Frames that were hitches; absent when the run has no frames.
+        opt hitches: u32,
     }
 }
 mirror_record! {
@@ -318,6 +339,18 @@ pub fn perf_default_interval_ms() -> u32 {
     core::perf_default_interval_ms()
 }
 
+/// The detail levels of the overlay, 1 (frame rate only) to 4 (everything).
+#[uniffi::export]
+pub fn perf_level_choices() -> Vec<u32> {
+    core::perf_level_choices()
+}
+
+/// The level used until the user picks one.
+#[uniffi::export]
+pub fn perf_default_level() -> u32 {
+    core::perf_default_level()
+}
+
 /// The valid sampling interval nearest to `ms`.
 #[uniffi::export]
 pub fn perf_clamp_interval_ms(ms: u32) -> u32 {
@@ -345,6 +378,12 @@ impl Core {
     pub fn perf_push(&self, handle: u64, readings: Vec<PerfReading>) -> Res<PerfPush> {
         let readings: Vec<core::PerfReading> = readings.into_iter().map(Into::into).collect();
         Ok(self.service().perf_push(handle, &readings)?.into())
+    }
+
+    /// The latest individual frame times of a run in progress, for the stutter graph. Cheap:
+    /// memory only, at most 300 numbers.
+    pub fn perf_recent_frames(&self, handle: u64) -> Res<PerfRecentFrames> {
+        Ok(self.service().perf_recent_frames(handle)?.into())
     }
 
     /// The curve of the recent past of a run in progress, at most `max_points` points.
@@ -402,6 +441,16 @@ impl Core {
     /// The sampling interval the user chose, ms (the default until one is chosen).
     pub fn perf_interval_ms(&self) -> Res<u32> {
         Ok(self.service().perf_interval_ms()?)
+    }
+
+    /// The detail level of the performance overlay, 1 to 4 (the default until one is chosen).
+    pub fn perf_level(&self) -> Res<u32> {
+        Ok(self.service().perf_level()?)
+    }
+
+    /// Saves the detail level, brought into 1..=4; the saved value is returned.
+    pub fn set_perf_level(&self, level: u32) -> Res<u32> {
+        Ok(self.service().set_perf_level(level)?)
     }
 
     /// Saves the sampling interval, brought to the nearest valid choice, which is returned.
@@ -523,6 +572,40 @@ mod tests {
         assert_eq!(core.perf_always_games()?, vec![game]);
         core.perf_delete_run(info.id)?;
         assert!(core.perf_runs(game)?.is_empty());
+        Ok(())
+    }
+
+    /// The live view hands the app the recent frame times and the level is remembered.
+    #[test]
+    fn the_live_view_and_the_level_through_the_interface() -> Result<(), CoreError> {
+        let dir = tempfile::tempdir().map_err(|_| CoreError::Io)?;
+        let (core, game) = core_with_game(dir.path())?;
+        assert_eq!(core.perf_level()?, perf_default_level());
+        assert_eq!(core.set_perf_level(3)?, 3);
+        assert_eq!(core.perf_level()?, 3);
+        assert_eq!(core.set_perf_level(99)?, 4);
+        assert_eq!(perf_level_choices(), vec![1, 2, 3, 4]);
+        let handle = core.perf_start(PerfStart {
+            game_id: Some(game),
+            interval_ms: 1000,
+            shizuku: true,
+            started_at: 1,
+            record: false,
+        })?;
+        for (i, name) in ["latency_seq_1.txt", "latency_seq_2.txt"]
+            .into_iter()
+            .enumerate()
+        {
+            core.perf_push(handle, vec![reading(i as u32 * 1000, name)])?;
+        }
+        let recent = core.perf_recent_frames(handle)?;
+        assert_eq!(recent.times_us.len(), 60);
+        assert_eq!(recent.hitch_flags.len(), 60);
+        assert_eq!(recent.refresh_us, Some(8_333));
+        assert_eq!(
+            core.perf_recent_frames(handle + 1).err(),
+            Some(CoreError::NotFound)
+        );
         Ok(())
     }
 

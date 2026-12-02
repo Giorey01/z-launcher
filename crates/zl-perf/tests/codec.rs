@@ -281,7 +281,20 @@ fn a_version_1_blob_without_hitch_counts_still_reads_as_zero_hitches() -> Res {
     // lost gaps, ignored frames, one sample; the sample: step, mask with only the frame bit,
     // frames, sum, max, low 1% (no hitch count in version 1); then one histogram bin.
     let mut raw = Vec::new();
-    for v in [0u64, 0, 1, 0, 1 << 14, 10, 160_000, 20_000, 20_000, 1, 16_000, 10] {
+    for v in [
+        0u64,
+        0,
+        1,
+        0,
+        1 << 14,
+        10,
+        160_000,
+        20_000,
+        20_000,
+        1,
+        16_000,
+        10,
+    ] {
         raw.extend(leb(v));
     }
     let mut crc = flate2::Crc::new();
@@ -293,7 +306,10 @@ fn a_version_1_blob_without_hitch_counts_still_reads_as_zero_hitches() -> Res {
     zlib.write_all(&raw)?;
     let series = decode(&zlib.finish()?)?;
     let window = series.samples[0].frames.ok_or("no frames")?;
-    assert_eq!((window.frames, window.max_us, window.hitches), (10, 20_000, 0));
+    assert_eq!(
+        (window.frames, window.max_us, window.hitches),
+        (10, 20_000, 0)
+    );
     assert_eq!(series.hitches, 0);
     assert_eq!(series.histogram.total(), 10);
     Ok(())
@@ -304,7 +320,15 @@ fn the_hitches_of_the_samples_come_back_and_add_up() -> Res {
     let series = recording(30, 1000);
     assert!(series.hitches > 0);
     let back = decode(&encode(&series)?)?;
-    let from_samples: u32 = back.samples.iter().filter_map(|s| s.frames).map(|w| w.hitches).sum();
-    assert_eq!((back.hitches, from_samples), (series.hitches, series.hitches));
+    let from_samples: u32 = back
+        .samples
+        .iter()
+        .filter_map(|s| s.frames)
+        .map(|w| w.hitches)
+        .sum();
+    assert_eq!(
+        (back.hitches, from_samples),
+        (series.hitches, series.hitches)
+    );
     Ok(())
 }

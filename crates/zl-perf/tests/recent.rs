@@ -44,7 +44,10 @@ fn the_ring_keeps_only_the_newest_frames() {
 fn overlapping_readings_put_each_frame_in_the_ring_once() {
     let mut tracker = FrameTracker::new();
     tracker.ingest("game", &reading(steady(0, 100)));
-    assert!(tracker.recent().is_empty(), "the first reading is a baseline");
+    assert!(
+        tracker.recent().is_empty(),
+        "the first reading is a baseline"
+    );
     let first = tracker.ingest("game", &reading(steady(40, 160)));
     assert_eq!(first.times_us.len(), 60);
     let second = tracker.ingest("game", &reading(steady(100, 220)));
@@ -171,7 +174,10 @@ fn the_recorder_counts_hitches_per_sample_and_per_run() -> Result<(), Box<dyn st
     let stats = run_stats(recorder.series());
     assert_eq!(stats.frames.hitches, Some(1));
     let points = graph_points(&recorder.series().samples, 10);
-    assert_eq!(points.iter().map(|p| p.hitches).collect::<Vec<_>>(), [0, 1, 0]);
+    assert_eq!(
+        points.iter().map(|p| p.hitches).collect::<Vec<_>>(),
+        [0, 1, 0]
+    );
     Ok(())
 }
 
