@@ -10,6 +10,8 @@ import dev.zlauncher.core.nativecore.PerfStart
 import dev.zlauncher.core.nativecore.PerfValue
 import dev.zlauncher.core.nativecore.ScanEvent
 import dev.zlauncher.core.nativecore.ScanListener
+import dev.zlauncher.core.nativecore.perfDefaultLevel
+import dev.zlauncher.core.nativecore.perfLevelChoices
 import dev.zlauncher.core.nativecore.perfPickLayer
 import dev.zlauncher.core.nativecore.perfSamplerPlan
 import dev.zlauncher.perf.BlockSink
@@ -17,12 +19,15 @@ import dev.zlauncher.perf.PerfSampler
 import dev.zlauncher.perf.ReadingSource
 import dev.zlauncher.perf.emptyReading
 import dev.zlauncher.perf.pickLayerOrNull
+import dev.zlauncher.pods.builtin.perf.PerfLevels
+import dev.zlauncher.pods.builtin.perf.PerfLine
 import dev.zlauncher.pods.builtin.perf.PerfLiveText
-import dev.zlauncher.pods.builtin.perf.PerfRow
+import dev.zlauncher.pods.builtin.perf.PerfRunMath
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -138,12 +143,56 @@ class PerfCoreTest {
                 PerfValue(PerfMetric.POWER_MW, 8000.0),
             ),
             issues = emptyList(),
+            hitches = null,
+            hitchesTotal = 0u,
         )
-        assertEquals(listOf(PerfRow.FPS, PerfRow.POWER, PerfRow.TEMPERATURE), PerfLiveText.rows(live).map { it.first })
         assertEquals(48.4, PerfLiveText.hottestC(live)!!, 0.0)
         assertEquals("60", PerfLiveText.whole(PerfLiveText.fps(live)))
         assertEquals("--", PerfLiveText.whole(PerfLiveText.fps(null)))
-        assertTrue(PerfLiveText.rows(null).isEmpty())
+    }
+
+    /** A reading of the fixtures at [tMs], from the layer of the game. */
+    private fun frameReading(tMs: Long, frames: String): PerfReading =
+        emptyReading(tMs).copy(layer = "SurfaceView[game]@0(BLAST)#0", latency = fixture(frames), procStat = fixture("proc_stat_b.txt"))
+
+    /** The level is the core's, the live view hands out the recent frame times one reading at a time, and a recording counts its stutters. */
+    @Test
+    fun theLevelTheRecentFramesAndTheStuttersComeFromTheRealCore() {
+        val (core, game) = library()
+        assertEquals(listOf(1u, 2u, 3u, 4u), perfLevelChoices())
+        assertEquals(perfDefaultLevel(), core.perfLevel())
+        assertEquals(4u, core.setPerfLevel(4u))
+        assertEquals(4u, core.setPerfLevel(40u))
+        val handle = core.perfStart(PerfStart(gameId = null, intervalMs = 1000u, shizuku = true, startedAt = 1L, record = false))
+        listOf("latency_seq_1.txt", "latency_seq_2.txt").forEachIndexed { i, name ->
+            core.perfPush(handle, listOf(frameReading(i * MS_PER_STEP, name)))
+        }
+        val few = core.perfRecentFrames(handle)
+        assertEquals(60, few.timesUs.size)
+        assertEquals(few.timesUs.size, few.hitchFlags.size)
+        assertEquals(8_333u, few.refreshUs)
+        assertNull("sixty frames are too few for a 1% low", few.low1Us)
+        val push = core.perfPush(handle, listOf(frameReading(2 * MS_PER_STEP, "latency_seq_3.txt")))
+        val recent = core.perfRecentFrames(handle)
+        assertEquals(120, recent.timesUs.size)
+        assertNotNull(recent.low1Us)
+        val live = checkNotNull(push.last)
+        val panel = PerfLevels.panel(4, live, recent, privileged = true)
+        assertTrue(checkNotNull(panel.lines.first { it.line == PerfLine.LOW_1 }.value) in 1.0..200.0)
+        assertNotNull(panel.lines.first { it.line == PerfLine.HITCHES }.value)
+        assertNull(core.perfStop(handle, 5L))
+        val run = core.perfStart(PerfStart(gameId = game, intervalMs = 1000u, shizuku = true, startedAt = 10_000L, record = true))
+        listOf("latency_seq_1.txt", "latency_seq_2.txt", "latency_seq_3.txt").forEachIndexed { i, name ->
+            core.perfPush(run, listOf(frameReading(i * MS_PER_STEP, name)))
+        }
+        val info = checkNotNull(core.perfStop(run, 10_003L))
+        val stuttered = checkNotNull(info.hitches)
+        val series = core.perfRunSeries(info.id, 10u)
+        assertEquals(stuttered, series.points.sumOf { it.hitches })
+        assertEquals(stuttered, checkNotNull(core.perfRunStats(info.id).frames.hitches))
+        val chart = PerfRunMath.fpsChart(series)
+        assertEquals(3, chart.values.size)
+        assertTrue(chart.values.filterNotNull().all { it in 1f..chart.ceiling })
     }
 
     /** The numbers of the fixtures. */

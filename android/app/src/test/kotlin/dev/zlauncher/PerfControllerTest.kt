@@ -4,6 +4,7 @@ import dev.zlauncher.core.nativecore.PerfLive
 import dev.zlauncher.core.nativecore.PerfMetric
 import dev.zlauncher.core.nativecore.PerfPush
 import dev.zlauncher.core.nativecore.PerfReading
+import dev.zlauncher.core.nativecore.PerfRecentFrames
 import dev.zlauncher.core.nativecore.PerfRunInfo
 import dev.zlauncher.core.nativecore.PerfSamplerPlan
 import dev.zlauncher.core.nativecore.PerfStart
@@ -17,6 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,9 +40,29 @@ private class FakeBackend(private val plan: PerfSamplerPlan, var always: Boolean
     /** Times the choice "always" was asked. */
     val alwaysAsked = AtomicInteger()
 
+    /** The level the user chose, as the core would keep it. */
+    @Volatile var chosenLevel = 3
+
+    /** Times the recent frame times were asked. */
+    val recentAsked = AtomicInteger()
+
     override fun plan(): PerfSamplerPlan = plan
 
     override suspend fun intervalMs(): Long = 5L
+
+    override suspend fun level(): Int = chosenLevel
+
+    override suspend fun setLevel(level: Int): Int {
+        chosenLevel = level.coerceIn(1, 4)
+        return chosenLevel
+    }
+
+    override fun defaultLevel(): Int = 2
+
+    override suspend fun recentFrames(handle: ULong): PerfRecentFrames {
+        recentAsked.incrementAndGet()
+        return PerfRecentFrames(refreshUs = 16_667u, timesUs = listOf(16_667u, 50_000u), hitchFlags = listOf(false, true), low1Us = null)
+    }
 
     override suspend fun always(gameId: Long): Boolean {
         alwaysAsked.incrementAndGet()
@@ -54,7 +76,7 @@ private class FakeBackend(private val plan: PerfSamplerPlan, var always: Boolean
 
     override suspend fun push(handle: ULong, block: List<PerfReading>): PerfPush {
         pushes += block
-        val live = PerfLive(tMs = block.last().tMs, values = listOf(PerfValue(PerfMetric.FPS, 60.0)), issues = emptyList())
+        val live = PerfLive(tMs = block.last().tMs, values = listOf(PerfValue(PerfMetric.FPS, 60.0)), issues = emptyList(), hitches = 1u, hitchesTotal = 1u)
         return PerfPush(accepted = block.size.toUInt(), last = live, issues = emptyList(), full = fullAtFirstPush)
     }
 
@@ -182,6 +204,49 @@ class PerfControllerTest {
         perf.onGameEnded()
         await("the end") { perf.mode.value == PerfMode.IDLE && backend.stops.size == 3 }
         assertEquals(listOf(false, true, false), foreground.starts)
+    }
+
+    /** The level is the core's choice, read when a game starts, and a new choice is kept by the core. */
+    @Test
+    fun theLevelComesFromTheCoreAndIsKept() {
+        wantLive = true
+        val backend = FakeBackend(testPlan(block = 1u))
+        val perf = controller(backend, FakeForeground())
+        assertEquals("until a game starts, the default", 2, perf.level.value)
+        perf.onGameStarted(7L, "org.emu")
+        await("the level of the core") { perf.level.value == 3 }
+        perf.setLevel(4)
+        await("the new level") { perf.level.value == 4 }
+        assertEquals(4, backend.chosenLevel)
+        perf.setLevel(9)
+        await("the level brought into range") { backend.chosenLevel == 4 && perf.level.value == 4 }
+        perf.onGameEnded()
+    }
+
+    /** The recent frame times are fetched only while somebody watches the live view and the level draws a graph. */
+    @Test
+    fun theRecentFramesAreFetchedOnlyForAWatchedGraph() {
+        wantLive = true
+        val backend = FakeBackend(testPlan(block = 1u))
+        val perf = controller(backend, FakeForeground())
+        perf.onGameStarted(7L, "org.emu")
+        await("the live view") { perf.mode.value == PerfMode.LIVE }
+        await("some readings") { backend.pushes.size >= 3 }
+        assertEquals("nobody watches", 0, backend.recentAsked.get())
+        assertNull(perf.recent.value)
+        val watcher = scope.launch { perf.live.collect { } }
+        await("the frame times") { perf.recent.value != null }
+        assertEquals(listOf(false, true), perf.recent.value?.hitchFlags)
+        backend.chosenLevel = 1
+        perf.setLevel(1)
+        await("level 1") { perf.level.value == 1 }
+        val asked = backend.recentAsked.get()
+        Thread.sleep(IDLE_CHECK_MS)
+        assertTrue("level 1 has no graph and asks for nothing more", backend.recentAsked.get() <= asked + 1)
+        watcher.cancel()
+        perf.onGameEnded()
+        await("the end") { perf.mode.value == PerfMode.IDLE }
+        assertNull("what was drawn is forgotten", perf.recent.value)
     }
 
     /** A run the core says is full ends by itself: it is closed, saved, and the state goes back to idle. */

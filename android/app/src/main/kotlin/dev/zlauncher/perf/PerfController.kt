@@ -3,8 +3,10 @@ package dev.zlauncher.perf
 import dev.zlauncher.core.nativecore.CoreException
 import dev.zlauncher.core.nativecore.PerfLive
 import dev.zlauncher.core.nativecore.PerfReading
+import dev.zlauncher.core.nativecore.PerfRecentFrames
 import dev.zlauncher.core.nativecore.PerfSamplerPlan
 import dev.zlauncher.core.nativecore.PerfStart
+import dev.zlauncher.pods.builtin.perf.PerfLevels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -72,6 +74,12 @@ class PerfController(
     /** The newest reading's values. */
     private val liveState = MutableStateFlow<PerfLive?>(null)
 
+    /** The latest individual frame times, for the stutter graph; only kept while the view is watched and the level draws a graph. */
+    private val recentState = MutableStateFlow<PerfRecentFrames?>(null)
+
+    /** The detail level of the overlay; the core's choice is read when a game starts. */
+    private val levelState = MutableStateFlow(backend.defaultLevel())
+
     /** Whether the readings that run include Shizuku's. */
     private val privilegedState = MutableStateFlow(false)
 
@@ -87,6 +95,17 @@ class PerfController(
     /** The newest reading's values, `null` when nothing runs or nothing came yet. Collecting it makes the sampler hand over every reading. */
     val live: StateFlow<PerfLive?> get() = liveState
 
+    /** The latest frame times (at most the ring of the core), `null` until the first reading of a watched view with a graph. */
+    val recent: StateFlow<PerfRecentFrames?> get() = recentState
+
+    /** The detail level of the overlay, 1 to 4 (`docs/spec/perf.md` section 6.1). */
+    val level: StateFlow<Int> get() = levelState
+
+    /** Chooses the detail level; the core keeps it. */
+    fun setLevel(level: Int) {
+        scope.launch { guarded { levelState.value = backend.setLevel(level) } }
+    }
+
     /** Whether the frame and GPU data are being read (Shizuku serves them). */
     val privileged: StateFlow<Boolean> get() = privilegedState
 
@@ -98,6 +117,7 @@ class PerfController(
                 val current = PerfGame(gameId, emulator)
                 game = current
                 guarded {
+                    levelState.value = backend.level()
                     val record = backend.always(gameId)
                     if (record || liveWanted()) startLocked(current, record)
                 }
@@ -154,6 +174,7 @@ class PerfController(
     /** Back to nothing running. */
     private fun resetState() {
         liveState.value = null
+        recentState.value = null
         privilegedState.value = false
         modeState.value = PerfMode.IDLE
     }
@@ -196,6 +217,9 @@ class PerfController(
         @Suppress("SwallowedException")
         override suspend fun push(block: List<PerfReading>): Boolean = try {
             val result = backend.push(handle, block)
+            if (liveState.subscriptionCount.value > 0 && PerfLevels.showsGraph(levelState.value)) {
+                recentState.value = backend.recentFrames(handle)
+            }
             result.last?.let { liveState.value = it }
             !result.full
         } catch (e: CoreException) {
