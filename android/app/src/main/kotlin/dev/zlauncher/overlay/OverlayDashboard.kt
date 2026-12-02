@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -50,19 +51,21 @@ fun OverlayDashboard(app: AppViewModel) {
         if (surface.focused) runCatching { first.requestFocus() }
     }
     WallpaperScreen(theme.wallpaperMain) {
-        Column(Modifier.fillMaxSize().padding(GAP)) {
-            Text(
-                content.session?.game?.displayTitle.orEmpty(),
-                color = theme.textPrimary,
-                fontSize = TITLE_SP.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
-            Spacer(Modifier.height(GAP))
-            if (expanded != null) {
-                ExpandedPage(app, expanded, first)
-            } else {
-                CompactGrid(content, first, surface::expand)
+        CompositionLocalProvider(LocalOverlaySurface provides SurfaceKind.SECOND_SCREEN) {
+            Column(Modifier.fillMaxSize().padding(GAP)) {
+                Text(
+                    content.session?.game?.displayTitle.orEmpty(),
+                    color = theme.textPrimary,
+                    fontSize = TITLE_SP.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.height(GAP))
+                if (expanded != null) {
+                    ExpandedPage(app, expanded, first)
+                } else {
+                    CompactGrid(content, first, surface::expand)
+                }
             }
         }
     }
