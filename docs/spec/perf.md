@@ -208,3 +208,84 @@ Ogni lettura restituisce, con la vista, i codici di ciò che è andato storto: `
 `proc_stat_invalid`, `meminfo_invalid`, `value_invalid`. Gli errori di una chiamata (registrazione
 non trovata, blob illeggibile, tetto raggiunto) sono codici (`perf <codice>`). Il core non scrive
 frasi: l'app le traduce (`strings.xml`).
+
+## 12. La raccolta in Kotlin
+
+Il core non legge niente: la raccolta sta nell'app (`android/app/.../perf/`), con la logica in classi
+pure provate sulla JVM con fonti finte. I ritmi sono numeri di `zl-config`, consegnati dal core con
+`perf_sampler_plan()` (blocchi, zone termiche, tentativi sul layer); l'intervallo scelto dall'utente
+è salvato dal core (`perf_interval_ms`, `set_perf_interval_ms`).
+
+### 12.1 Classi
+
+- `PerfController` (uno per app): avvia e chiude le esecuzioni attorno alla sessione di gioco, tiene
+  `mode` (`IDLE`, `LIVE`, `RECORDING`), `live` (l'ultimo `PerfLive`) e `privileged`. Le transizioni
+  sono serializzate: una nuova esecuzione parte solo dopo la chiusura della precedente.
+- `PerfSampler`: un giro di lettura per intervallo; `PerfBatcher` accumula e consegna il blocco;
+  `LayerTracker` decide quando richiedere l'elenco dei layer.
+- `ReadingSource` (`SystemReadingSource`): fonde le letture del dispositivo (`AndroidReadings`:
+  batteria, margine termico, file leggibili) con quelle di Shizuku (`PrivilegedReadings`); ogni parte
+  fallisce da sola e il testo di Shizuku vince.
+- `PerfBackend` (`CorePerfBackend`): le chiamate al core, sostituibile nei test.
+- `PerfForegroundService`: servizio `specialUse` con notifica, solo per la durata di una registrazione
+  o vista dal vivo; se Android rifiuta l'avvio in primo piano il campionamento prosegue lo stesso.
+
+### 12.2 Thread e costo
+
+- Un solo thread dedicato (`zl-perf`), `THREAD_PRIORITY_BACKGROUND`; una lettura per intervallo, il
+  tempo della lettura è tolto dall'attesa.
+- Il core riceve **blocchi** (`SAMPLER_BLOCK_READINGS`, o al più dopo `SAMPLER_BLOCK_MAX_MS`). Con
+  qualcuno che osserva `live` (overlay aperto) il blocco è di una lettura, così la vista segue ogni
+  campione; il core in quel caso calcola solo in memoria, il database non si tocca.
+- L'elenco dei layer (`--list`) è la chiamata più pesante: una volta all'avvio, di nuovo solo dopo
+  `SAMPLER_LAYER_GONE_AFTER` letture di fila senza frame, e con attesa crescente (raddoppia fino a
+  `SAMPLER_LAYER_RETRY_MAX`) finché il gioco non ha ancora un layer.
+
+### 12.3 Servizio Shizuku
+
+Un servizio utente **separato** da quello dei file dei salvataggi (`IPerfService`, classe
+`PerfProbeService`, suffisso di processo `perf`), che resta vivo per la durata della registrazione e
+viene fermato alla chiusura (`unbindUserService(..., remove = true)`: nessun processo inattivo tra una
+partita e l'altra). Una sola chiamata AIDL (`sample(layer, maxZones)`) restituisce tutti i testi
+grezzi, in un array di stringhe (`PerfWire`): latenza, `/proc/stat`, meminfo, kgsl, frequenze dei
+core, zone termiche. Legge i file con `File.readText` (uid shell).
+
+**SurfaceFlinger.** Prima strada, quella preferita: il binder. `ServiceManager.getService
+("SurfaceFlinger")` per riflessione e `IBinder.dump(fd, args)` su una pipe, che è ciò che fa
+`dumpsys`, senza avviare processi a ogni lettura (`BinderDumpRoute`). Ripiego: `dumpsys SurfaceFlinger
+<args>` come comando (`ExecDumpRoute`). Una strada che fallisce una volta (risposta nulla o
+eccezione) è scartata per tutta la vita del processo; un testo vuoto è una risposta valida e non fa
+scattare il ripiego. `IPerfService.route()` dice quale ha risposto per ultima e l'app la scrive nel log
+(`ZlPerf`) alla prima lettura: **da verificare su dispositivo** (il binder dipende dal permesso DUMP
+della shell e dall'accesso all'API nascosta di `ServiceManager`; se non va, il ripiego funziona ma
+costa un processo per lettura).
+
+### 12.4 Avvio e fine
+
+- Avvio: `AppViewModel.onGameStarted` chiama `PerfController.onGameStarted(gioco, pacchetto)`. Se il
+  gioco ha "sempre" (`perf_games`) si registra; altrimenti, se gli overlay sono accesi e quello delle
+  prestazioni (`builtin.perf:live`) è tra quelli attivi, parte la sola vista dal vivo (`record=false`);
+  altrimenti non parte nulla. "Solo questa sessione": `recordThisSession()` (pulsante dell'overlay)
+  sostituisce la vista dal vivo con una registrazione dello stesso gioco; `stopRecording()` la chiude.
+- Fine: `AppViewModel.onResumed`, subito dopo la chiusura della sessione di gioco (`Recorded` o
+  `Dropped`), chiama `onGameEnded()`: le letture ancora trattenute vanno al core, `perf_stop` salva e
+  collega la registrazione alla sessione, il servizio in primo piano si ferma.
+- Un blocco con `full=true` chiude l'esecuzione da solo.
+
+### 12.5 Convenzioni di lettura
+
+- Corrente: `BATTERY_PROPERTY_CURRENT_NOW` è in µA per documentazione, ma alcuni dispositivi rispondono
+  in mA; sotto 10 000 in valore assoluto si prende per mA (`PerfMath.currentMa`). Il segno resta quello
+  del dispositivo (alcuni lo invertono: da controllare sul Thor).
+- Memoria: `/proc/meminfo` se leggibile, altrimenti un testo costruito da `ActivityManager.MemoryInfo`.
+- Margine termico: `getThermalHeadroom(0)` (API 30+), `NaN` diventa assente.
+- Senza Shizuku non si prova nemmeno a leggere `/proc/stat` e kgsl (negati); `/sys` termico e
+  `cpufreq` si provano e se negati mancano.
+- L'overlay dice, senza Shizuku, che FPS, carico GPU e carico CPU lo richiedono, con lo stato di
+  Shizuku (non installato, non in esecuzione, senza permesso, pronto).
+
+### 12.6 Che cosa manca
+
+Tab nella scheda del gioco con elenco, grafico e confronto (RF-92); riga nelle impostazioni per
+l'intervallo e per "sempre per questo gioco"; la vista nel secondo schermo oltre alla colonna degli
+overlay; la misura del costo reale sul dispositivo (§10).
