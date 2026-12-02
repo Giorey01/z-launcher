@@ -1,0 +1,3 @@
+Background for SurfaceView[org.ppsspp.ppsspp/org.ppsspp.ppsspp.PpssppActivity]@0#0
+SurfaceView[org.ppsspp.ppsspp/org.ppsspp.ppsspp.PpssppActivity]@0#0
+org.ppsspp.ppsspp/org.ppsspp.ppsspp.PpssppActivity#0

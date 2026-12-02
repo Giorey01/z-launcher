@@ -26,6 +26,10 @@ Le **cartelle delle ROM e dei salvataggi scelte dall'utente** sono percorsi dent
 (`rom_roots`, `save_folders`, impostazioni): il backup salva i percorsi, **non** i file delle ROM
 né i salvataggi vivi degli emulatori (quelli sono nel caveau, gruppo `saves`).
 
+Le **serie delle prestazioni** (`perf_runs`, `docs/spec/perf.md`) sono nel database ma **non nel
+backup**: nella copia la tabella è svuotata e il file ricompattato. La scelta "registra sempre
+questo gioco" (`perf_games`) resta.
+
 ### Il database è una copia coerente
 
 Il database non si copia come file: si usa `VACUUM INTO`, che legge un'istantanea unica anche

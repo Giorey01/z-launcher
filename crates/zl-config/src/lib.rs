@@ -34,6 +34,7 @@ pub mod net;
 pub mod organization;
 pub mod overlay;
 pub mod pc_games;
+pub mod perf;
 pub mod platforms;
 pub mod pods;
 pub mod saves;

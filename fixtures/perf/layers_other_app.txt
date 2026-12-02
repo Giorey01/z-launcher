@@ -1,0 +1,2 @@
+StatusBar#0
+com.other.game/com.other.game.Main#0

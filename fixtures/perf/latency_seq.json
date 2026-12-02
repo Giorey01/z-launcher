@@ -1,0 +1,67 @@
+{
+ "period_ns": 8333333,
+ "reads": [
+  {
+   "file": "latency_seq_1.txt",
+   "frame_times": 0,
+   "events": [
+    "baseline"
+   ]
+  },
+  {
+   "file": "latency_seq_2.txt",
+   "frame_times": 60,
+   "events": []
+  },
+  {
+   "file": "latency_seq_3.txt",
+   "frame_times": 60,
+   "events": []
+  },
+  {
+   "file": "latency_seq_4.txt",
+   "frame_times": 126,
+   "events": [
+    "frames_lost"
+   ]
+  },
+  {
+   "file": "latency_seq_5.txt",
+   "frame_times": 60,
+   "events": []
+  }
+ ],
+ "hitch_frame_us": [
+  33018,
+  33165,
+  16374,
+  16505,
+  16760,
+  16473,
+  16621,
+  16481,
+  16773,
+  16921,
+  16907,
+  16269,
+  16769,
+  16951,
+  16627,
+  16941,
+  16356,
+  16959,
+  16392,
+  16674,
+  17013,
+  17053,
+  16476,
+  16768,
+  16454,
+  16722,
+  16933,
+  16615,
+  16358,
+  17024
+ ],
+ "hitch_first_index": 300
+}

@@ -29,6 +29,7 @@ mod orchestrator_api;
 mod organize_api;
 mod overlay_api;
 mod pc_games_api;
+mod perf_api;
 mod pods_api;
 mod remap_api;
 mod saves_api;
@@ -77,6 +78,12 @@ pub use organize_api::{CollectionInfo, InstalledApp, SortOrder};
 pub use overlay_api::{OverlayChoice, TodayPlay, TodaySession};
 pub use pc_games_api::{
     PcAddResult, PcClient, PcExecutable, PcFolderExam, PcGameRequest, PcPlacement,
+};
+pub use perf_api::{
+    perf_clamp_interval_ms, perf_default_interval_ms, perf_interval_choices, perf_pick_layer,
+    PerfComparison, PerfDelta, PerfFrameDelta, PerfFrameStat, PerfFrameStats, PerfGraphPoint,
+    PerfLive, PerfMetric, PerfMetricDelta, PerfMetricStats, PerfPush, PerfReading, PerfRunInfo,
+    PerfSeries, PerfStart, PerfStats, PerfValue, PerfZone,
 };
 pub use pods_api::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
 pub use remap_api::{Remap, RemapButton};
