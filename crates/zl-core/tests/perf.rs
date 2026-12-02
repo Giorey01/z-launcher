@@ -414,6 +414,9 @@ fn helpers_for_the_app() -> Res {
         vec![500, 1000, 2000, 4000]
     );
     assert_eq!(zl_core::perf_default_interval_ms(), 1000);
+    let plan = zl_core::perf_sampler_plan();
+    assert_eq!(plan.block_readings, cfg::SAMPLER_BLOCK_READINGS);
+    assert!(plan.layer_retry_min <= plan.layer_retry_max && plan.live_block_readings >= 1);
     let layer = perf_pick_layer(&fixture("layers_list.txt")?, "com.aethersx2.android")?;
     assert!(layer.starts_with("SurfaceView[com.aethersx2.android/") && layer.contains("(BLAST)"));
     assert_eq!(

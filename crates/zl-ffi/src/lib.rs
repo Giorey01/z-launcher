@@ -81,9 +81,9 @@ pub use pc_games_api::{
 };
 pub use perf_api::{
     perf_clamp_interval_ms, perf_default_interval_ms, perf_interval_choices, perf_pick_layer,
-    PerfComparison, PerfDelta, PerfFrameDelta, PerfFrameStat, PerfFrameStats, PerfGraphPoint,
-    PerfLive, PerfMetric, PerfMetricDelta, PerfMetricStats, PerfPush, PerfReading, PerfRunInfo,
-    PerfSeries, PerfStart, PerfStats, PerfValue, PerfZone,
+    perf_sampler_plan, PerfComparison, PerfDelta, PerfFrameDelta, PerfFrameStat, PerfFrameStats,
+    PerfGraphPoint, PerfLive, PerfMetric, PerfMetricDelta, PerfMetricStats, PerfPush, PerfReading,
+    PerfRunInfo, PerfSamplerPlan, PerfSeries, PerfStart, PerfStats, PerfValue, PerfZone,
 };
 pub use pods_api::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
 pub use remap_api::{Remap, RemapButton};

@@ -280,6 +280,32 @@ mirror_record! {
     }
 }
 
+mirror_record! {
+    /// How the app paces its sampling (numbers of `zl-config`).
+    PerfSamplerPlan <=> core::PerfSamplerPlan {
+        /// Readings per block to the core while nobody watches the live view.
+        plain block_readings: u32,
+        /// Longest a block is held back, ms.
+        plain block_max_ms: u32,
+        /// Readings per block while the live view is watched.
+        plain live_block_readings: u32,
+        /// Most thermal zones read at each reading.
+        plain max_thermal_zones: u32,
+        /// Readings without frames before the layer list is asked again.
+        plain layer_gone_after: u32,
+        /// First wait, in readings, before asking the layer list again when no layer was found.
+        plain layer_retry_min: u32,
+        /// Longest wait between two asks, in readings.
+        plain layer_retry_max: u32,
+    }
+}
+
+/// The pacing of the app's sampling: block size, thermal zones to read, layer retries.
+#[uniffi::export]
+pub fn perf_sampler_plan() -> PerfSamplerPlan {
+    core::perf_sampler_plan().into()
+}
+
 /// The sampling intervals the user can choose, ms, fastest first.
 #[uniffi::export]
 pub fn perf_interval_choices() -> Vec<u32> {

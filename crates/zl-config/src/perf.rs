@@ -65,3 +65,31 @@ pub const LOW_01_PERMILLE: u32 = 1;
 
 /// Seconds a recording may start before or end after a play session and still be linked to it.
 pub const SESSION_LINK_GRACE_SECS: i64 = 120;
+
+/// Readings the app gathers before handing them to the core in one call while nobody watches the
+/// live view. Ten keeps the calls to the core to one every ten intervals; the core only computes
+/// in memory on each, but fewer, larger calls cost less than many small ones.
+pub const SAMPLER_BLOCK_READINGS: u32 = 10;
+
+/// Longest the app holds readings before handing them over, milliseconds, whatever the interval:
+/// at the slowest interval a block of ten would otherwise be forty seconds old.
+pub const SAMPLER_BLOCK_MAX_MS: u32 = 10_000;
+
+/// Readings per block while a live view is on screen: one, so the overlay follows each reading.
+pub const SAMPLER_LIVE_BLOCK_READINGS: u32 = 1;
+
+/// Thermal zones the app reads at each reading, at most. Phones list dozens; the first ones carry
+/// the CPU, GPU and skin temperatures and the rest only cost file reads.
+pub const SAMPLER_MAX_THERMAL_ZONES: u32 = 48;
+
+/// Readings in a row without frames from the chosen layer before the app asks SurfaceFlinger for
+/// the list of layers again: the game recreated its surface.
+pub const SAMPLER_LAYER_GONE_AFTER: u32 = 3;
+
+/// Readings to wait before the first new try when no layer of the game is found yet (the game
+/// has not drawn its first frame), and the longest wait the doubling reaches. The layer list is the
+/// heaviest call of the sampler, so it is asked rarely while the game loads.
+pub const SAMPLER_LAYER_RETRY_MIN: u32 = 2;
+
+/// Longest wait between two asks for the layer list, in readings.
+pub const SAMPLER_LAYER_RETRY_MAX: u32 = 16;

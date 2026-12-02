@@ -160,3 +160,23 @@ pub(crate) fn series_view(series: &Series, interval_ms: u32, max_points: usize) 
         points: zl_perf::graph_points(&series.samples, max_points),
     }
 }
+
+/// How the app paces its sampling: the numbers of `zl-config`, handed over so the Kotlin side
+/// has no tunables of its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PerfSamplerPlan {
+    /// Readings per block to the core while nobody watches the live view.
+    pub block_readings: u32,
+    /// Longest a block is held back, milliseconds.
+    pub block_max_ms: u32,
+    /// Readings per block while the live view is watched.
+    pub live_block_readings: u32,
+    /// Most thermal zones read at each reading.
+    pub max_thermal_zones: u32,
+    /// Readings without frames before the layer list is asked again.
+    pub layer_gone_after: u32,
+    /// First wait, in readings, before asking the layer list again when no layer was found.
+    pub layer_retry_min: u32,
+    /// Longest wait between two asks, in readings.
+    pub layer_retry_max: u32,
+}

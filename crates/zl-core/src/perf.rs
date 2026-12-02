@@ -20,8 +20,8 @@ use zl_perf::{
 
 use crate::error::CoreError;
 use crate::perf_types::{
-    series_view, PerfComparison, PerfFrameDelta, PerfLive, PerfPush, PerfRunInfo, PerfSeries,
-    PerfStart, PerfValue,
+    series_view, PerfComparison, PerfFrameDelta, PerfLive, PerfPush, PerfRunInfo, PerfSamplerPlan,
+    PerfSeries, PerfStart, PerfValue,
 };
 use crate::Service;
 
@@ -86,6 +86,19 @@ pub fn perf_interval_choices() -> Vec<u32> {
 /// The interval used until the user picks one, milliseconds.
 pub fn perf_default_interval_ms() -> u32 {
     cfg::SAMPLE_INTERVAL_DEFAULT_MS
+}
+
+/// The pacing of the app's sampling, from `zl-config`.
+pub fn perf_sampler_plan() -> PerfSamplerPlan {
+    PerfSamplerPlan {
+        block_readings: cfg::SAMPLER_BLOCK_READINGS,
+        block_max_ms: cfg::SAMPLER_BLOCK_MAX_MS,
+        live_block_readings: cfg::SAMPLER_LIVE_BLOCK_READINGS,
+        max_thermal_zones: cfg::SAMPLER_MAX_THERMAL_ZONES,
+        layer_gone_after: cfg::SAMPLER_LAYER_GONE_AFTER,
+        layer_retry_min: cfg::SAMPLER_LAYER_RETRY_MIN,
+        layer_retry_max: cfg::SAMPLER_LAYER_RETRY_MAX,
+    }
 }
 
 /// The valid interval nearest to `ms`.
