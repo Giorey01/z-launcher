@@ -9,6 +9,14 @@ use zl_pods::{HealthMonitor, PodRegistry, TrustStore};
 type Res = Result<(), Box<dyn Error>>;
 
 #[test]
+fn a_crash_of_a_pod_that_is_not_installed_is_not_an_error() -> Res {
+    let db = Db::open_in_memory()?;
+    let health = HealthMonitor::new(&db);
+    assert!(!health.record_crash("builtin.log", Some("error"))?);
+    Ok(())
+}
+
+#[test]
 fn test_health_monitor_threshold() -> Res {
     let db = Db::open_in_memory()?;
     let health = HealthMonitor::new(&db);

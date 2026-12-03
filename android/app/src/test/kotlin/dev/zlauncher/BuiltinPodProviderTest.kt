@@ -38,6 +38,14 @@ class BuiltinPodProviderTest {
         assertTrue(found.containsAll(BuiltinPodProvider().pods().map { it.id }))
     }
 
+    /** Without them the Log Pod throws on its first read of the library and takes the launcher down. */
+    @Test
+    fun builtinPodsHoldThePermissionsTheirServicesAsk() {
+        val registry = PodRegistry.load(javaClass.classLoader!!)
+        val log = registry.findEntry("builtin.log")!!
+        assertTrue(log.permissions.containsAll(listOf("library.read", "launch")))
+    }
+
     @Test
     fun themeHubPodDeclaresStartMenuAndSettingsSlots() {
         val themeHub = ThemeHubPod()

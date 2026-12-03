@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.zlauncher.core.nativecore.GameEntry
+import dev.zlauncher.core.nativecore.knownPodPermissions
 import java.util.ServiceLoader
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -219,7 +220,9 @@ class PodRegistry(
                     .onFailure { problems += PodProblem.PROVIDER_FAILED to provider.javaClass.name }
                     .getOrDefault(emptyList())
             }
-            val builtinEntries = builtinPods.map { PodWithMetadata(it, emptySet(), emptySet(), isExternal = false) }
+            // A built-in Pod is part of the launcher and has no manifest: it holds every permission of the contract.
+            val granted = knownPodPermissions().toSet()
+            val builtinEntries = builtinPods.map { PodWithMetadata(it, emptySet(), granted, isExternal = false) }
             return from(builtinEntries + externalPods, problems, onCrash, slotsOf)
         }
 

@@ -291,3 +291,10 @@ impl Service {
         Ok(parsed.into())
     }
 }
+/// The names of every permission of the Pod contract (`docs/spec/pods.md` §8).
+pub fn pod_permissions() -> Vec<String> {
+    zl_pods::manifest::KNOWN_PERMISSIONS
+        .iter()
+        .map(|p| (*p).to_string())
+        .collect()
+}

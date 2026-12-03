@@ -266,3 +266,9 @@ impl Core {
         Ok(self.service().set_external_pods_enabled(enabled)?)
     }
 }
+
+/// Every permission of the Pod contract: what a built-in Pod, compiled into the launcher and without a manifest, holds.
+#[uniffi::export]
+pub fn known_pod_permissions() -> Vec<String> {
+    zl_core::pod_permissions()
+}

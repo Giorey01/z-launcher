@@ -20,7 +20,11 @@ impl<'a> HealthMonitor<'a> {
     /// Records a crash event for a Pod and checks whether it crossed the crash threshold.
     ///
     /// Returns `true` if the Pod was automatically disabled due to exceeding [`zl_config::pods::MAX_CRASHES`].
+    /// A Pod that is not installed (a built-in one) has no health record: nothing is stored.
     pub fn record_crash(&self, pod_id: &str, reason: Option<&str>) -> Result<bool, PodError> {
+        if self.db.get_pod(pod_id)?.is_none() {
+            return Ok(false);
+        }
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap_or_default()

@@ -131,7 +131,7 @@ pub use perf_types::{
     PerfSamplerPlan, PerfSeries, PerfStart, PerfValue,
 };
 pub use platform_root::PlatformRoot;
-pub use pods::{IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
+pub use pods::{pod_permissions, IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
 pub use remap::{PadButton, Remap};
 pub use saves_types::{
     GameSaves, RestoreReport, SaveEmulator, SaveFileView, SaveScope, SaveVersion, ScopeOutcome,
