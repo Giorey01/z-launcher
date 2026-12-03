@@ -31,6 +31,13 @@ class BuiltinPodProviderTest {
         assertTrue(pods.any { it is dev.zlauncher.pods.builtin.captures.CapturesPod })
     }
 
+    /** The default build registers the built-in Pods: without the services file in `main` the app has none. */
+    @Test
+    fun theDefaultBuildFindsTheBuiltinPodsThroughServiceLoader() {
+        val found = PodRegistry.load(javaClass.classLoader!!).pods.map { it.id }
+        assertTrue(found.containsAll(BuiltinPodProvider().pods().map { it.id }))
+    }
+
     @Test
     fun themeHubPodDeclaresStartMenuAndSettingsSlots() {
         val themeHub = ThemeHubPod()

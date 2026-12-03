@@ -73,7 +73,7 @@ class PodRegistryTest {
     @Test
     fun providersAreFoundAndCheckedThroughServiceLoader() {
         val registry = PodRegistry.load(javaClass.classLoader!!)
-        assertEquals(listOf("stats", "vault"), registry.pods.map { it.id })
+        assertEquals(listOf("stats", "vault"), registry.pods.map { it.id }.filterNot { it.startsWith("builtin.") })
         assertEquals(
             listOf(
                 PodProblem.PROVIDER_FAILED to BrokenPods::class.java.name,
