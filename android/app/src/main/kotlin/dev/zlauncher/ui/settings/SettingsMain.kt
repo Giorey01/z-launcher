@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.settings
 
+import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,16 +25,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.zlauncher.R
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.ui.common.BackPill
@@ -42,6 +47,7 @@ import dev.zlauncher.ui.pad.FocusCursor
 import dev.zlauncher.ui.theme.LocalBackdrop
 import dev.zlauncher.ui.theme.LocalZTheme
 import dev.zlauncher.ui.theme.ZPanel
+import dev.zlauncher.ui.theme.ZTheme
 import kotlin.math.roundToInt
 
 /** Width of the category rail. */
@@ -124,15 +130,7 @@ fun SettingsMain(app: AppViewModel) {
     val theme = LocalZTheme.current
     val model = app.settings
     val context = LocalContext.current
-    val run = model.artDownload
-    val up = model.updates
-    val backup = model.backup
-    val rows = remember(
-        theme.revision, model.data, model.page, model.category, model.result, model.busy, model.metaReport,
-        up.items, up.checking, up.autoCheck, run?.revision, run?.done, backup.revision, backup.progress,
-    ) {
-        SettingsRows(app, model, theme, context).build()
-    }
+    val rows = rememberRows(app, theme, context)
     PickerEffects(model)
     BackupPickerEffect(model.backup)
     CompositionLocalProvider(LocalBackdrop provides null) {
@@ -149,6 +147,24 @@ fun SettingsMain(app: AppViewModel) {
             SettingsList(model, rows, Modifier.padding(start = 16.dp + RAIL_WIDTH + 26.dp, top = LIST_TOP, end = 30.dp).fillMaxHeight().fillMaxWidth())
         }
     }
+}
+
+/**
+ * The rows of the current page. They are rebuilt when any state they read changes, so a page never shows an old value
+ * because its state was left out of a list of keys. The keys cover what is not Compose state: the theme revision, and
+ * a resume, after which a system permission may have changed.
+ */
+@Composable
+private fun rememberRows(app: AppViewModel, theme: ZTheme, context: Context): List<SettingRow> {
+    var resumes by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        resumes++
+        onPauseOrDispose {}
+    }
+    val rows by remember(app, theme, context, theme.revision, resumes) {
+        derivedStateOf { SettingsRows(app, app.settings, theme, context).build() }
+    }
+    return rows
 }
 
 /** Opens the system pickers when the model asks for them and hands the result back. */
