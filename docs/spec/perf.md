@@ -359,10 +359,12 @@ core (300 numeri) **solo** se qualcuno osserva la vista dal vivo **e** il livell
   livello 1); espanso = il livello scelto, piccolo (numero grande di FPS, grafico alto 72 dp, righe
   da 14 sp), più il pulsante del livello, l'interruttore "registra questo gioco ogni volta" e il
   pulsante per registrare o fermare la sessione. Si ridisegna una volta per intervallo.
-- **Secondo schermo** (dashboard): la scheda compatta mostra già il livello scelto alla dimensione
-  della scheda; la pagina espansa (un tocco, A) lo mostra a tutta superficie: FPS in grande, grafico
-  alto 200 dp con didascalia, righe su due colonne. L'host passa la superficie alle viste con
-  `LocalOverlaySurface` (non cambia il contratto dei Pod).
+- **Secondo schermo** (dashboard): scheda compatta e pagina espansa (un tocco, A) mostrano il
+  livello scelto in forma fitta, che sta nello schermo anche al livello 4 con tutti i valori:
+  grafico (44 dp) accanto agli FPS, righe da 13 sp su due colonne, un valore non leggibile è il solo
+  trattino con una legenda. La pagina espansa mette i pulsanti in fila. Senza Shizuku il grafico non
+  si disegna. L'host passa la superficie alle viste con `LocalOverlaySurface` (non cambia il
+  contratto dei Pod).
 
 ### 13.3 Impostazioni e scheda del gioco
 

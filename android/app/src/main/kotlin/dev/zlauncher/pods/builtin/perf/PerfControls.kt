@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.zlauncher.R
@@ -26,30 +27,45 @@ import dev.zlauncher.perf.PerfController
 import dev.zlauncher.perf.PerfMode
 import dev.zlauncher.pods.builtin.builtinServices
 import dev.zlauncher.ui.pad.PadButton
+import dev.zlauncher.ui.pad.PadTile
 import dev.zlauncher.ui.theme.LocalZTheme
 import kotlinx.coroutines.launch
 
-/** What the panel says about Shizuku when frames, GPU or CPU load are missing: why, and what state it is in. */
+/**
+ * What the panel says about Shizuku when frames, GPU or CPU load are missing: why, and what state it is in. [brief] keeps
+ * the state alone, for the second display.
+ */
 @Composable
-internal fun ShizukuHint(state: ShizukuState) {
+internal fun ShizukuHint(state: ShizukuState, brief: Boolean) {
     val theme = LocalZTheme.current
-    Text(stringResource(R.string.pod_perf_needs_shizuku), color = theme.textSecondary, fontSize = 13.sp)
+    if (!brief) Text(stringResource(R.string.pod_perf_needs_shizuku), color = theme.textSecondary, fontSize = 13.sp)
     val detail = when (state) {
         ShizukuState.NOT_INSTALLED -> R.string.pod_perf_shizuku_not_installed
         ShizukuState.NOT_RUNNING -> R.string.pod_perf_shizuku_not_running
         ShizukuState.NO_PERMISSION -> R.string.pod_perf_shizuku_no_permission
         ShizukuState.READY -> R.string.pod_perf_shizuku_ready
     }
-    Text(stringResource(detail), color = theme.textSecondary, fontSize = 13.sp)
+    Text(stringResource(detail), color = theme.textSecondary, fontSize = 13.sp, lineHeight = 16.sp)
+}
+
+/** A button of the overlay's panel: shorter than [PadButton], so the three of them fit the second display. */
+@Composable
+private fun ActionButton(label: String, onClick: () -> Unit) {
+    PadTile(onClick) {
+        Text(
+            label, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), color = LocalZTheme.current.textPrimary,
+            fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
+        )
+    }
 }
 
 /** "Record this session" while nothing is recorded, "Stop recording" while it is. */
 @Composable
 internal fun RecordButton(perf: PerfController, mode: PerfMode) {
     if (mode == PerfMode.RECORDING) {
-        PadButton(stringResource(R.string.pod_perf_stop), onClick = { perf.stopRecording() })
+        ActionButton(stringResource(R.string.pod_perf_stop), onClick = { perf.stopRecording() })
     } else {
-        PadButton(stringResource(R.string.pod_perf_record), onClick = { perf.recordThisSession() })
+        ActionButton(stringResource(R.string.pod_perf_record), onClick = { perf.recordThisSession() })
     }
 }
 
@@ -58,7 +74,7 @@ internal fun RecordButton(perf: PerfController, mode: PerfMode) {
 internal fun LevelButton(perf: PerfController, level: Int) {
     val choices = remember { perfLevelChoices().map { it.toInt() } }
     val label = stringResource(R.string.pod_perf_level_button, level, choices.size, stringResource(PerfLevels.nameOf(level)))
-    PadButton(label, onClick = { perf.setLevel(PerfLevels.next(level, choices)) })
+    ActionButton(label, onClick = { perf.setLevel(PerfLevels.next(level, choices)) })
 }
 
 /** "Recording this game every time: on/off"; a press flips it. The choice is the core's (`perf_games`). */
@@ -70,7 +86,7 @@ internal fun AlwaysToggle(gameId: Long) {
     val always by produceState<Boolean?>(null, gameId, tick) { value = runCatching { core.call { it.perfGameAlways(gameId) } }.getOrNull() }
     val on = always ?: return
     val label = stringResource(if (on) R.string.pod_perf_always_on else R.string.pod_perf_always_off)
-    PadButton(label, onClick = { scope.launch { runCatching { core.call { it.setPerfGameAlways(gameId, !on) } }; tick++ } })
+    ActionButton(label, onClick = { scope.launch { runCatching { core.call { it.setPerfGameAlways(gameId, !on) } }; tick++ } })
 }
 
 /** A row of choices, the chosen one marked; [onPick] gets the index of the one pressed. */

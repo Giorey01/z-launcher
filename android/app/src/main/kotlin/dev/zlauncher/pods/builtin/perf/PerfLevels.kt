@@ -82,6 +82,8 @@ data class PerfPanelModel(
     val lines: List<PerfLineValue>,
     /** Whether the panel should say that some values need Shizuku. */
     val needsShizukuHint: Boolean,
+    /** Whether to draw the graph of the frame times: the level asks for it and Shizuku is serving the frames. */
+    val graph: Boolean,
 )
 
 /**
@@ -159,6 +161,6 @@ object PerfLevels {
             PerfLineValue(line, value, gap)
         }
         val lines = all.filter { it.line == PerfLine.FPS || it.gap != PerfGap.NEEDS_SHIZUKU }
-        return PerfPanelModel(lines, all.any { it.gap == PerfGap.NEEDS_SHIZUKU })
+        return PerfPanelModel(lines, all.any { it.gap == PerfGap.NEEDS_SHIZUKU }, privileged && showsGraph(level))
     }
 }

@@ -2,6 +2,8 @@ package dev.zlauncher.pods.builtin.perf
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -31,8 +33,8 @@ const val PERF_OVERLAY_ID = "live"
 /**
  * The overlay of the Performance Pod (API 4, `docs/spec/overlay.md` section 7). Over a game, on the bubble and its sheet, the
  * compact view is one line (frame rate and temperature, level 1) and the expanded one the level the user chose, with the graph of
- * the frame times. On the second display the compact card and the full page both show the chosen level, the page at the size of
- * the screen. It reads what [dev.zlauncher.perf.PerfController] holds; it reads nothing itself.
+ * the frame times. On the second display the compact card and the full page both show the chosen level, laid out to fit that
+ * screen without scrolling. It reads what [dev.zlauncher.perf.PerfController] holds; it reads nothing itself.
  */
 fun perfOverlay(): PodSlot.Overlay = PodSlot.Overlay(
     id = PERF_OVERLAY_ID,
@@ -46,7 +48,7 @@ fun perfOverlay(): PodSlot.Overlay = PodSlot.Overlay(
 private fun PerfCompact() {
     val perf = LocalContext.current.builtinServices().perf
     if (LocalOverlaySurface.current == SurfaceKind.SECOND_SCREEN) {
-        PerfLevelPanel(perf, large = false)
+        PerfLevelPanel(perf, dense = true)
         return
     }
     val live by perf.live.collectAsState()
@@ -55,9 +57,10 @@ private fun PerfCompact() {
 }
 
 /**
- * The expanded view: what is running, the chosen level (large on the second display), the hint about Shizuku when something
+ * The expanded view: what is running, the chosen level (dense on the second display), the hint about Shizuku when something
  * needs it, the level button, the switch "record this game every time" and the button to record or stop. It scrolls.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PerfPanel(session: OverlaySession) {
     val services = LocalContext.current.builtinServices()
@@ -65,15 +68,17 @@ private fun PerfPanel(session: OverlaySession) {
     val mode by perf.mode.collectAsState()
     val level by perf.level.collectAsState()
     val privileged by perf.privileged.collectAsState()
-    val large = LocalOverlaySurface.current == SurfaceKind.SECOND_SCREEN
+    val dense = LocalOverlaySurface.current == SurfaceKind.SECOND_SCREEN
     val theme = LocalZTheme.current
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(modeText(mode)), color = theme.textSecondary, fontSize = 13.sp)
-        PerfLevelPanel(perf, large)
-        if (!privileged) ShizukuHint(remember { services.shizukuState() })
-        LevelButton(perf, level)
-        AlwaysToggle(session.game.id)
-        RecordButton(perf, mode)
+        PerfLevelPanel(perf, dense)
+        if (!privileged) ShizukuHint(remember { services.shizukuState() }, brief = dense)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LevelButton(perf, level)
+            AlwaysToggle(session.game.id)
+            RecordButton(perf, mode)
+        }
     }
 }
 

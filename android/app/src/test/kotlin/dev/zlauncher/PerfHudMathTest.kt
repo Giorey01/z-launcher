@@ -113,6 +113,9 @@ class PerfHudMathTest {
         assertEquals(PerfGap.NOT_READABLE, served.lines.first { it.line == PerfLine.FPS }.gap)
         assertTrue(served.lines.any { it.line == PerfLine.CPU_LOAD && it.gap == PerfGap.NOT_READABLE })
         assertFalse(served.needsShizukuHint)
+        assertFalse("no Shizuku, no frames: an empty graph would only take room", panel.graph)
+        assertTrue(served.graph)
+        assertFalse("level 1 has no graph", PerfLevels.panel(1, reading, null, privileged = true).graph)
     }
 
     /** The stutter count and the 1% low come from the reading and the recent frames, and only when those have them. */
