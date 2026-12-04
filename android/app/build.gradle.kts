@@ -62,6 +62,8 @@ android {
         // R8 drops the unused code (most of the Material icon set); see proguard-rules.pro for what must stay.
         isMinifyEnabled = true
         isShrinkResources = true
+        // `-PzlDebuggable` makes the signed release debuggable (run-as reads its data) without changing its signature.
+        isDebuggable = project.hasProperty("zlDebuggable")
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
     compileOptions {
