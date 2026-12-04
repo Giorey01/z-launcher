@@ -5,6 +5,14 @@
 /// and a Switch save is a few levels deep; this stops a loop of links or a stray huge tree.
 pub const MAX_WALK_DEPTH: usize = 12;
 
+/// Levels of folders searched, from the shared storage and from each ROM folder, for the folder
+/// of an emulator the user moved. User folders sit near the top (`Games/<console>/<emulator>` is
+/// three levels down).
+pub const DISCOVERY_DEPTH: usize = 4;
+
+/// Folders one such search reads at most, so a storage with a huge tree cannot stall it.
+pub const DISCOVERY_MAX_FOLDERS: usize = 4000;
+
 /// Files one scope may hold. A scope over this is not versioned (`TOO_LARGE`): it is not a save
 /// folder any more.
 pub const MAX_SCOPE_FILES: usize = 5000;
@@ -27,6 +35,10 @@ pub const KEEP_BEFORE_RESTORE: usize = 5;
 /// Manual and imported snapshots kept per scope, not counting the pinned ones: the user made them
 /// on purpose, so the limit is high and only stops a runaway.
 pub const KEEP_MANUAL: usize = 50;
+
+/// Versions the Saves Pod lists for a game before the user asks for all of them: the latest
+/// ones are what one goes back to; the others are kept (see the limits above).
+pub const SHOWN_VERSIONS: u32 = 3;
 
 /// Longest label a snapshot takes, in characters.
 pub const MAX_LABEL_CHARS: usize = 60;

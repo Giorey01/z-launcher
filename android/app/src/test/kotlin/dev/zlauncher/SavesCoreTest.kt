@@ -116,6 +116,6 @@ class SavesCoreTest {
         assertEquals("SHIZUKU_NOT_RUNNING", error.code)
         device.shizuku = ShizukuState.NO_PERMISSION
         assertEquals("SHIZUKU_NO_PERMISSION", core.saveEmulators(packages).single().reach)
-        assertTrue(core.savesVault(packages).consoles.isEmpty())
+        assertTrue(core.saveLibrary(packages).games.isEmpty())
     }
 }

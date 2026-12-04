@@ -6,11 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.zlauncher.R
 import dev.zlauncher.core.nativecore.CoreException
+import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.GameSaves
 import dev.zlauncher.core.nativecore.SaveEmulator
+import dev.zlauncher.core.nativecore.SaveLibrary
 import dev.zlauncher.core.nativecore.SaveScope
 import dev.zlauncher.core.nativecore.ScopeRef
-import dev.zlauncher.core.nativecore.Vault
 import dev.zlauncher.pods.builtin.builtinServices
 import java.io.File
 import java.io.InputStream
@@ -21,12 +22,6 @@ import kotlinx.coroutines.withContext
 
 /** The dialog open over the saves screens; at most one. */
 sealed interface SavesDialog {
-    /** The versions of a scope. */
-    data class Versions(
-        /** The scope. */
-        val scope: ScopeRef,
-    ) : SavesDialog
-
     /** What can be done with one version. */
     data class Version(
         /** The scope of the version. */
@@ -35,12 +30,10 @@ sealed interface SavesDialog {
         val id: Long,
     ) : SavesDialog
 
-    /** Asking whether to restore a version. */
-    data class ConfirmRestore(
-        /** The scope of the version. */
+    /** A save the emulator holds and the vault has no copy of: whether to copy it. */
+    data class Current(
+        /** Its place. */
         val scope: ScopeRef,
-        /** Id of the version. */
-        val id: Long,
     ) : SavesDialog
 
     /** Asking whether to delete a version. */
@@ -56,6 +49,29 @@ sealed interface SavesDialog {
         /** The emulator. */
         val emulator: SaveEmulator,
     ) : SavesDialog
+
+    /** The settings of the vault and the state of the emulators. */
+    data object Settings : SavesDialog
+
+    /** Which of the places of the game to export or import into. */
+    data class PickScope(
+        /** `true` to import, `false` to export. */
+        val importing: Boolean,
+    ) : SavesDialog
+
+    /** What kind of file to import into a scope. */
+    data class ImportKind(
+        /** The scope. */
+        val scope: ScopeRef,
+    ) : SavesDialog
+
+    /** Asking whether to put an imported version into the emulator now. */
+    data class Apply(
+        /** The scope of the version. */
+        val scope: ScopeRef,
+        /** Id of the version. */
+        val id: Long,
+    ) : SavesDialog
 }
 
 /**
@@ -66,7 +82,8 @@ sealed interface SavesDialog {
 class SavesState(
     context: Context,
     private val scope: CoroutineScope,
-    private val gameId: Long?,
+    /** The game whose sheet shows the saves; `null` for the Pod's own screen, which lists the games. */
+    private val sheetGame: Long?,
     private val notify: (String) -> Unit,
 ) {
     /** The application context. */
@@ -75,12 +92,33 @@ class SavesState(
     /** The services of the launcher for built-in Pods. */
     private val services = appContext.builtinServices()
 
-    /** The saves of the game, for the tab; `null` until read. */
+    /** The game whose saves are open, `null` while the grid is shown. */
+    var selected by mutableStateOf(sheetGame)
+        private set
+
+    /** The entry of the game opened from the grid. */
+    var shown by mutableStateOf<GameEntry?>(null)
+        private set
+
+    /** The saves of the open game; `null` until read. */
     var game by mutableStateOf<GameSaves?>(null)
         private set
 
-    /** The vault, for the Vault screen; `null` until read. */
-    var vault by mutableStateOf<Vault?>(null)
+    /** The games that have saves, for the grid; `null` until read. */
+    var library by mutableStateOf<SaveLibrary?>(null)
+        private set
+
+    /** What the user searches in the grid. */
+    var query by mutableStateOf("")
+
+    /** Whether the on-screen keyboard is open. */
+    var keyboard by mutableStateOf(false)
+
+    /** Whether every version of the open game is listed, not only the latest ones. */
+    var allVersions by mutableStateOf(false)
+
+    /** The ids of the games the query matches, best first; `null` without a query. */
+    var matches by mutableStateOf<List<Long>?>(null)
         private set
 
     /** Whether a snapshot is taken at the end of a game. */
@@ -102,41 +140,77 @@ class SavesState(
         scope.launch { load() }
     }
 
-    /** Reads the saves of the game (or the vault, with no game) and the setting. */
+    /** Reads the saves of the open game (or the grid, with none open) and the setting. */
     suspend fun load() {
         guarded {
             val packages = packages()
             auto = services.core.call { it.savesAutoSnapshot() }
-            if (gameId != null) game = services.core.call { it.gameSaves(gameId, packages) } else vault = services.core.call { it.savesVault(packages) }
+            val id = selected
+            if (id != null) game = services.core.call { it.gameSaves(id, packages) } else library = services.core.call { it.saveLibrary(packages) }
         }
     }
 
-    /** The name of the emulator whose scope holds the version [id]. */
-    private fun nameOfVersion(id: Long): String {
-        val all = game?.scopes.orEmpty() + vault?.consoles.orEmpty().flatMap { it.scopes }
-        return all.firstOrNull { s -> s.versions.any { it.id == id } }?.emulatorName.orEmpty()
+    /** Opens the saves of [entry]. */
+    fun open(entry: GameEntry) {
+        shown = entry
+        game = null
+        allVersions = false
+        selected = entry.id
+        reload()
     }
+
+    /** Back: closes the dialog, then the keyboard, then the open game; `false` when there is nothing to close. */
+    fun back(): Boolean = when {
+        dialog != null -> true.also { dialog = null }
+        keyboard -> true.also { keyboard = false }
+        selected != null && sheetGame == null -> true.also { selected = null; reload() }
+        else -> false
+    }
+
+    /** Searches the titles of the library for [query]. */
+    suspend fun search() {
+        val text = query.trim()
+        matches = if (text.isEmpty()) null else services.core.call { it.searchGames(text, Int.MAX_VALUE.toUInt()) }.map { it.id }
+    }
+
+    /** The name of the emulator whose scope holds the version [id]. */
+    private fun nameOfVersion(id: Long): String =
+        game?.scopes.orEmpty().firstOrNull { s -> s.versions.any { it.id == id } }?.emulatorName.orEmpty()
 
     /** The scope named by [ref] in what was read. */
-    fun find(ref: ScopeRef): SaveScope? {
-        val all = game?.scopes.orEmpty() + vault?.consoles.orEmpty().flatMap { it.scopes }
-        return all.firstOrNull { it.scope == ref }
+    fun find(ref: ScopeRef): SaveScope? = game?.scopes.orEmpty().firstOrNull { it.scope == ref }
+
+    /** Takes a snapshot of every place of the game that can be read and holds files, or only of [only]. */
+    fun saveNow(only: ScopeRef? = null) = act {
+        val packages = packages()
+        val readable = game?.scopes.orEmpty().filter { readable(it) && (only == null || it.scope == only) }
+        val created = readable.count { s -> services.core.call { it.snapshotScope(s.scope, packages, null) }.status == "CREATED" }
+        notify(
+            when {
+                readable.isEmpty() -> appContext.getString(R.string.saves_done_empty)
+                created == 0 -> appContext.getString(R.string.saves_done_unchanged)
+                else -> appContext.getString(R.string.saves_saved_now, created)
+            },
+        )
     }
 
-    /** Takes a snapshot of [ref]. */
-    fun snapshot(ref: ScopeRef) = act(find(ref)?.emulatorName.orEmpty()) {
-        val packages = packages()
-        val out = services.core.call { it.snapshotScope(ref, packages, null) }
-        notify(
-            appContext.getString(
-                when (out.status) {
-                    "CREATED" -> R.string.saves_done_created
-                    "EMPTY" -> R.string.saves_done_empty
-                    "TOO_LARGE" -> R.string.saves_done_toolarge
-                    else -> R.string.saves_done_unchanged
-                },
-            ),
-        )
+    /** Exports what [ref] holds now as a ZIP; what cannot be read exports its latest version. */
+    fun exportCurrent(ref: ScopeRef) = act(find(ref)?.emulatorName.orEmpty()) {
+        val scope = find(ref) ?: return@act
+        val taken = if (readable(scope)) packages().let { p -> services.core.call { it.snapshotScope(ref, p, null) }.snapshotId } else null
+        val id = taken ?: scope.versions.firstOrNull()?.id
+        if (id == null) {
+            notify(appContext.getString(R.string.saves_nothing_export))
+        } else {
+            val path = services.core.call { it.exportSnapshotZip(id) }
+            notify(appContext.getString(R.string.saves_done_exported, path))
+        }
+    }
+
+    /** Exports what the shared folder [location] of [emulator] holds now as a ZIP; nothing goes into the vault. */
+    fun exportFolder(emulator: String, location: String) = act {
+        val path = packages().let { p -> services.core.call { it.exportSharedNow(emulator, location, p) } }
+        notify(if (path == null) appContext.getString(R.string.saves_nothing_export) else appContext.getString(R.string.saves_done_exported, path))
     }
 
     /** Restores the version [id]. */
@@ -155,27 +229,21 @@ class SavesState(
         notify(appContext.getString(R.string.saves_done_deleted))
     }
 
-    /** Exports the version [id] as a ZIP. */
-    fun exportZip(id: Long) = act {
-        val path = services.core.call { it.exportSnapshotZip(id) }
-        notify(appContext.getString(R.string.saves_done_exported, path))
-    }
-
-    /** Exports the files of the version [id]. */
-    fun exportRaw(id: Long) = act {
-        val path = services.core.call { it.exportSnapshotRaw(id) }
+    /** Exports the version [id]: as a ZIP when [zip], else its files. */
+    fun exportVersion(id: Long, zip: Boolean) = act {
+        val path = services.core.call { if (zip) it.exportSnapshotZip(id) else it.exportSnapshotRaw(id) }
         notify(appContext.getString(R.string.saves_done_exported, path))
     }
 
     /** Imports a ZIP read from [input] as a version of [ref] (`null`: the scope the ZIP names). */
     fun importZip(input: InputStream, ref: ScopeRef?) = act {
         val file = copyToCache(input, "saves-import.zip")
-        try {
+        val id = try {
             services.core.call { it.importSavesZip(file.path, ref) }
         } finally {
             file.delete()
         }
-        notify(appContext.getString(R.string.saves_done_imported))
+        imported(ref, id)
     }
 
     /** Imports the file read from [input], named [name], as a version of [ref]. */
@@ -183,12 +251,20 @@ class SavesState(
         val dir = File(appContext.cacheDir, "saves-import-raw").apply { deleteRecursively(); mkdirs() }
         val file = File(dir, name.substringAfterLast('/'))
         input.use { src -> file.outputStream().use { src.copyTo(it) } }
-        try {
+        // A copy of what is there first: it says under which name the imported file goes, and it is kept.
+        find(ref)?.takeIf(::readable)?.let { packages().let { p -> services.core.call { it.snapshotScope(ref, p, null) } } }
+        val id = try {
             services.core.call { it.importSavesRaw(file.path, ref) }
         } finally {
             dir.deleteRecursively()
         }
+        imported(ref, id)
+    }
+
+    /** Tells the user of the new version [id] and, when [ref] can be written, asks whether to use it now. */
+    private fun imported(ref: ScopeRef?, id: Long) {
         notify(appContext.getString(R.string.saves_done_imported))
+        if (ref != null && find(ref)?.unreachable == null) dialog = SavesDialog.Apply(ref, id)
     }
 
     /** Sets (or with `null` removes) the folder chosen for [emulator]. */
@@ -221,15 +297,15 @@ class SavesState(
         try {
             block()
         } catch (e: CoreException.Saves) {
-            notify(errorText(e.code, who))
+            notify(errorText(appContext, e.code, who))
         } catch (e: CoreException) {
             notify(appContext.getString(R.string.saves_err_generic, e.javaClass.simpleName))
         }
     }
+}
 
-    /** The text of an error code of the vault. */
-    private fun errorText(code: String, who: String): String {
-        if (code in UNREACHABLE_CODES) return appContext.getString(reachRes(code), who)
-        return errorRes(code)?.let(appContext::getString) ?: appContext.getString(R.string.saves_err_generic, code)
-    }
+/** The text of an error code of the vault about the emulator [who]. */
+private fun errorText(context: Context, code: String, who: String): String {
+    if (code in UNREACHABLE_CODES) return context.getString(reachRes(code), who)
+    return errorRes(code)?.let(context::getString) ?: context.getString(R.string.saves_err_generic, code)
 }

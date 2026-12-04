@@ -41,7 +41,8 @@ aggiornamento senza nuovo APK: vince la copia con `version` più alta). Il forma
 }
 ```
 
-- `bases`: cartelle candidate in ordine; **vince la prima che esiste**. Una cartella scelta
+- `bases`: cartelle candidate in ordine; **vince la prima che esiste e contiene la cartella di almeno una
+  posizione** (la cartella dati di un'app può esistere mentre l'utente tiene i salvataggi altrove). Una cartella scelta
   dall'utente per quell'emulatore (§4) prende il posto di tutte.
 - `inherit`: l'id di un altro emulatore di cui questo (un fork) usa i dati; non si scrive altro.
   Le variabili `{package}` e `{app_data}` sono comunque quelle del pacchetto installato del fork.
@@ -51,7 +52,9 @@ aggiornamento senza nuovo APK: vince la copia con `version` più alta). Il forma
   vuoto = tutto ciò che sta sotto), `exclude`, `platforms` (le console i cui giochi la usano;
   vuoto = tutte quelle dell'emulatore).
 
-**Variabili.** Nelle basi: `{storage}` (la radice dell'archivio condiviso, di solito
+**Variabili.** `{title_high}` e `{title_low}` sono le due metà di 8 cifre di un `{title_id}` di 16 (il
+3DS divide così le cartelle); per il 3DS l'id si legge dall'intestazione dell'immagine (`NCSD` o `NCCH`),
+che un'immagine compressa o un CIA non danno. Nelle basi: `{storage}` (la radice dell'archivio condiviso, di solito
 `/storage/emulated/0`), `{app_data}` (`{storage}/Android/data/<pacchetto>`), `{package}`. In `dir`,
 `include`, `exclude`: `{stem}` (nome del file del gioco senza l'ultima estensione), `{title_id}`
 (l'id con cui l'emulatore conosce il gioco: l'id Switch tra parentesi quadre nel nome, l'id del disco
@@ -81,6 +84,11 @@ con dati propri (`bad_save_inherit`); almeno una posizione (`no_save_locations`)
    Una posizione `per_game` senza file è semplicemente vuota (il gioco non ha ancora salvato).
 5. Un ambito sopra `MAX_SCOPE_BYTES` non si versiona da solo a fine sessione (`TOO_LARGE`): lo
    si può fare a mano.
+6. Una posizione `shared` sulla stessa `dir` di una `per_game` dove il gioco ha già i suoi file
+   non è di quel gioco: non compare nel suo dettaglio, non si copia a fine partita né con "Salva
+   ora", e le sue versioni non contano nella sua scheda. È il caso della cartella con i salvataggi
+   di tutti i giochi Switch di Eden: resta solo per i giochi di cui non si conosce l'id, e intera
+   si esporta dalle impostazioni (§8).
 
 Il nome `{stem}` è quello del file principale del gioco; per una playlist `.m3u` è quello della
 playlist, come fa RetroArch. Un gioco in uno zip usa il nome dello zip.
@@ -101,6 +109,22 @@ candidata che il suo livello permette di leggere **ed esiste**; 3. nessuna. Se n
 almeno una era fuori portata per il livello, l'esito è quello del livello mancante (§5); se tutte
 erano raggiungibili ma assenti, `FOLDER_NOT_FOUND` (l'emulatore è installato ma non ha ancora
 salvato, o la cartella è altrove: l'app propone di sceglierla).
+
+**Ricerca della cartella.** Molti emulatori lasciano scegliere la cartella all'utente, quindi nessun
+elenco di percorsi basta. Se nessuna base candidata vale (e nessuna è fuori portata), si cerca, nella
+memoria condivisa e nelle cartelle ROM della libreria, fino a `DISCOVERY_DEPTH` livelli e
+`DISCOVERY_MAX_FOLDERS` cartelle lette, la prima disposta come dicono le posizioni: una `dir` a più
+livelli (per il 3DS `sdmc/Nintendo 3DS`) basta da sola, nomi brevi (`states`, `memcards`) solo tutti
+insieme; chi ha una posizione alla base non si cerca. `Android` e le cartelle nascoste si saltano, e
+una cartella già presa da un emulatore con un'altra disposizione non si assegna. Due voci dei dati che
+sono lo stesso emulatore (stessa cartella, stesse posizioni) si elencano una volta. Resta la scelta a
+mano per ciò che sta più in profondità o altrove.
+
+L'esito della ricerca si **ricorda** finché il core vive, perché rifarla a ogni apertura della
+griglia o di un gioco costa centinaia di cartelle lette. Una cartella trovata si ricontrolla (è ancora
+disposta così?) prima di usarla e, se non lo è più, si cerca di nuovo; una ricerca a vuoto vale
+finché il launcher non torna in primo piano (l'utente può aver aperto l'emulatore, che crea la sua
+cartella). Scegliere o togliere una cartella e aggiungere una cartella ROM dimenticano tutto.
 
 La cartella scelta dall'utente resta in `save_folders` (un percorso per emulatore); si toglie
 dalla stessa schermata.
@@ -178,6 +202,10 @@ sicurezza a fine ripristino.
   sotto `files/`. `zlsaves.json`: `format: "zl-saves"`, `version: 1`, `emulator`, `location`,
   `kind`, `platform`, `title` (facoltativo), `created`, `files: [{path, size, sha256}]`.
 - **Esporta grezzo**: i file con la loro struttura di cartelle in una cartella, senza manifesto.
+- **Esporta una cartella condivisa intera**: dalle impostazioni del Pod, per ogni emulatore
+  raggiungibile e ogni sua posizione `shared`, uno ZIP come sopra
+  (`<emulatore>-<posizione>-<data>.zip`) di ciò che la cartella contiene ora. Non crea versioni
+  nel vault; se è vuota non scrive nulla.
 - **Importa ZIP**: legge `zlsaves.json`, controlla i percorsi (`UNSAFE_PATH`: assoluti, `..`, `\`,
   voci doppie, voci fuori da `files/`), i limiti (`MAX_IMPORT_FILES`, `MAX_IMPORT_BYTES`,
   `IMPORT_TOO_LARGE`) e che ogni SHA-256 dichiarato torni (`HASH_MISMATCH`). Crea uno snapshot con
@@ -185,7 +213,9 @@ sicurezza a fine ripristino.
   sovrascrive nulla**: per usarlo si ripristina, con le regole del §7. Uno ZIP senza manifesto è
   `NOT_A_SAVES_ZIP`.
 - **Importa grezzo**: un file o una cartella scelti dall'utente diventano uno snapshot `import`
-  dell'ambito, con i percorsi relativi alla cartella (o il solo nome del file).
+  dell'ambito, con i percorsi relativi alla cartella (o il solo nome del file). Un file solo per un ambito
+  per gioco prende il posto del file dell'ultima versione con lo stesso nome, o dell'unico con la stessa
+  estensione; se non ce n'è, `NO_MATCHING_FILE` (un ripristino cancellerebbe il salvataggio vero).
 - Le cartelle di esportazione stanno in `Download/ZLauncher/saves/` dell'archivio condiviso.
 
 ## 9. Negozio e database
@@ -199,17 +229,40 @@ usati si eliminano dopo ogni cancellazione.
 
 ## 10. Interfaccia (RF-33, RF-60)
 
-- **Tab "Salvataggi"** nella scheda del gioco: le posizioni del gioco con i file trovati, l'ultimo
-  snapshot, "Crea snapshot", l'elenco delle versioni (fissa, ripristina, esporta, elimina) e gli
-  avvisi di raggiungibilità. Tutti i dialoghi sono quelli del Pod (`PodDialog` e `PadButton`),
-  navigabili col pad.
-- **Vault** (voce nel menu Start): per console, gli ambiti con snapshot; un riquadro in alto con gli
-  emulatori non raggiungibili e il motivo; da qui si sceglie la cartella di un emulatore, si
-  concede il permesso di Shizuku, si importa uno ZIP.
+Pensata per il secondo schermo di un dispositivo a doppio schermo (circa 540 × 470 dp).
+
+- **Schermata del Pod** (voce nel menu Start): una griglia con una card per **gioco che ha
+  salvataggi**, ordinata per attività più recente, con ricerca (quella tollerante ai refusi, con la
+  tastiera da pad). Un gioco compare se ha file suoi (`per_game`) o versioni, oppure se è stato
+  giocato e i suoi salvataggi possono stare solo in un contenitore condiviso della sua console o
+  dietro un emulatore non raggiungibile. La ricerca dei file legge ogni cartella una volta sola.
+  Un riquadro dice quanti emulatori richiedono accesso; dalle impostazioni (⚙) si accende lo
+  snapshot automatico, si importa uno ZIP e si vede cosa serve a ogni emulatore.
+- **Dettaglio del gioco** (A sulla card; **Y su un gioco → "Gestisci salvataggi"**; è anche il **tab
+  "Salvataggi"** della scheda del gioco):
+  le ultime `SHOWN_VERSIONS` (3) versioni di tutte le sue posizioni in una sola lista, "Tutte" per
+  le altre (se ne conservano di più, §6), **Salva ora**, **Importa** ed **Esporta**. La versione
+  **attiva** di una posizione è quella i cui file sono quelli che l'emulatore contiene ora (stesso
+  percorso, dimensione e data di modifica, con lo scarto di due secondi di FAT; il ripristino rimette
+  le date, quindi la versione ripristinata è attiva) e la lista la segna. Se una posizione contiene un
+  salvataggio che nessuna versione è (mai copiato, o cambiato dall'ultima copia), in cima c'è una riga
+  "Ora nell'emulatore" con data e dimensione, così un gioco che ha salvato non sembra mai vuoto.
+  Nessuna riga agisce con una sola pressione (né col dito): A sulla riga del salvataggio nuovo chiede se
+  farne una copia; A su una versione apre una finestra che dice se è quella attiva e, se non lo è e
+  l'emulatore è raggiungibile, propone di renderla attiva (il ripristino del §7, con i suoi avvisi);
+  sotto, fissa, esporta, elimina. Il pad entra nella lista dall'intestazione e dai pulsanti sulla riga
+  lasciata per ultima, altrimenti la prima; all'apertura il focus è sulla prima riga.
+- **Esporta** dal dettaglio prende lo stato attuale (con uno snapshot) come ZIP; di una posizione
+  non raggiungibile esporta l'ultima versione. **Importa** crea una versione e, se la posizione è
+  raggiungibile, chiede se applicarla subito (§7).
+- **Contenitori condivisi** (memory card): si versionano interi; la lista li segna come condivisi e
+  il ripristino avvisa che riporta indietro anche gli altri giochi.
+- **Senza Shizuku** funzionano tutte le posizioni fuori da `Android/data`, le cartelle scelte
+  dall'utente, le versioni già prese (esportabili) e l'importazione come versione.
 - Un **badge** non è dichiarato: il Pod non ha un testo breve utile.
 
 ## 11. Codici degli errori
 
 `UNREACHABLE` (con il codice di §5), `NO_SUCH_SNAPSHOT`, `NO_SUCH_LOCATION`, `NO_GAME_KEY`,
 `BLOB_MISSING`, `BLOB_CORRUPT`, `SAFETY_FAILED`, `WRITE_FAILED`, `VERIFY_FAILED`, `READ_FAILED`,
-`UNSAFE_PATH`, `NOT_A_SAVES_ZIP`, `IMPORT_TOO_LARGE`, `HASH_MISMATCH`, `TOO_LARGE`, `IO`.
+`UNSAFE_PATH`, `NO_MATCHING_FILE`, `NOT_A_SAVES_ZIP`, `IMPORT_TOO_LARGE`, `HASH_MISMATCH`, `TOO_LARGE`, `IO`.

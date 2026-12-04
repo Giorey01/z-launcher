@@ -1,5 +1,7 @@
 //! The views of the saves vault the apps show (RF-33, RF-60): plain records with stable codes.
 
+use crate::types::GameEntry;
+
 /// A version of a scope.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SaveVersion {
@@ -62,6 +64,8 @@ pub struct SaveScope {
     pub bytes: u64,
     /// Its versions, newest first.
     pub versions: Vec<SaveVersion>,
+    /// The version whose files are those the emulator holds now (`saves_active`), if any.
+    pub active: Option<i64>,
     /// Why the scope could not be read (a code), when it could not.
     pub problem: Option<String>,
     /// The scope's emulator cannot be reached: the reach code.
@@ -85,6 +89,17 @@ pub struct SaveEmulator {
     pub verified: bool,
     /// The database's note.
     pub note: Option<String>,
+    /// Its shared folders, which can be exported whole.
+    pub shared: Vec<SaveFolder>,
+}
+
+/// A shared folder of an emulator.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SaveFolder {
+    /// Location id.
+    pub id: String,
+    /// Label of the location (English).
+    pub label: String,
 }
 
 /// The saves of one game.
@@ -96,22 +111,31 @@ pub struct GameSaves {
     pub scopes: Vec<SaveScope>,
 }
 
-/// The scopes of one console in the vault.
+/// A game that has saves, as the grid of the Saves Pod shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct VaultConsole {
-    /// Platform id.
-    pub platform: String,
-    /// Its scopes.
-    pub scopes: Vec<SaveScope>,
+pub struct SaveCard {
+    /// The game.
+    pub game: GameEntry,
+    /// Versions of the saves of the game and of the shared containers of its console.
+    pub versions: u32,
+    /// The latest moment known (a version, a file of its own or a session), Unix seconds; 0 when
+    /// none is known.
+    pub last_at: i64,
+    /// It has save files of its own that can be read.
+    pub own: bool,
+    /// Its saves are, or may be, in a container shared with other games.
+    pub shared: bool,
+    /// The reach code of an emulator of its console that cannot be reached.
+    pub blocked: Option<String>,
 }
 
-/// The vault: every console with versions or shared scopes, and the state of the emulators.
+/// The games that have saves and the state of the emulators.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Vault {
+pub struct SaveLibrary {
     /// The emulators installed that have save data.
     pub emulators: Vec<SaveEmulator>,
-    /// The consoles.
-    pub consoles: Vec<VaultConsole>,
+    /// The games, the latest activity first.
+    pub games: Vec<SaveCard>,
 }
 
 /// The result of a snapshot for one scope.

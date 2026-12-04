@@ -58,6 +58,9 @@ mod pods;
 mod prefs;
 mod remap;
 mod saves;
+mod saves_active;
+mod saves_folder;
+mod saves_games;
 mod saves_ops;
 mod saves_types;
 mod scrape;
@@ -134,8 +137,8 @@ pub use platform_root::PlatformRoot;
 pub use pods::{pod_permissions, IndexEntryView, IndexStoreView, InstalledPodView, PodPreview};
 pub use remap::{PadButton, Remap};
 pub use saves_types::{
-    GameSaves, RestoreReport, SaveEmulator, SaveFileView, SaveScope, SaveVersion, ScopeOutcome,
-    ScopeRef, Vault, VaultConsole,
+    GameSaves, RestoreReport, SaveCard, SaveEmulator, SaveFileView, SaveFolder, SaveLibrary,
+    SaveScope, SaveVersion, ScopeOutcome, ScopeRef,
 };
 pub use scrape::{
     ImageScrapeReport, KeyCheck, ScrapeProgress, ScrapeStop, ScrapeTarget, SourceState,

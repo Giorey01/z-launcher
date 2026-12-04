@@ -27,7 +27,7 @@ mod rules;
 mod scan;
 mod sheets;
 mod title_ids;
-pub use title_ids::switch_base_title_id;
+pub use title_ids::{n3ds_title_id, switch_base_title_id, N3DS_HEADER_BYTES};
 mod walk;
 
 pub use events::{IssueCode, NoProgress, ScanEvent, ScanIssue, ScanProgress, ScanSummary};

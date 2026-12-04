@@ -39,6 +39,9 @@ pub struct Pattern {
     segs: Vec<Seg>,
 }
 
+/// Hex digits in each half of a 16-digit title id.
+const ID_HALF: usize = 8;
+
 /// The value of a game variable; `None` when the game has none.
 fn value<'a>(name: &str, key: Option<&'a GameKey>) -> Option<&'a str> {
     let key = key?;
@@ -46,6 +49,11 @@ fn value<'a>(name: &str, key: Option<&'a GameKey>) -> Option<&'a str> {
         "stem" => Some(key.stem.as_str()).filter(|s| !s.is_empty()),
         "title_id" => key.title_id.as_deref().filter(|s| !s.is_empty()),
         "platform" => Some(key.platform.as_str()).filter(|s| !s.is_empty()),
+        // The two halves of a 16-digit title id, as the 3DS file system splits its folders.
+        "title_high" => value("title_id", Some(key)).and_then(|id| id.get(..ID_HALF)),
+        "title_low" => value("title_id", Some(key))
+            .filter(|id| id.len() == 2 * ID_HALF)
+            .and_then(|id| id.get(ID_HALF..)),
         _ => None,
     }
 }

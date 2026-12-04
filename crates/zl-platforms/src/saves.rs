@@ -16,7 +16,7 @@ pub const BASE_VARIABLES: &[&str] = &["storage", "app_data", "package"];
 
 /// Variables a directory or a pattern may use: the file name of the game without extension, the
 /// id the game is known by in the emulator's files, and the platform.
-pub const GAME_VARIABLES: &[&str] = &["stem", "title_id", "platform"];
+pub const GAME_VARIABLES: &[&str] = &["stem", "title_id", "title_high", "title_low", "platform"];
 
 /// What a location holds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

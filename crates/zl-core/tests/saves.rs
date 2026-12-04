@@ -390,28 +390,42 @@ fn an_emulator_in_android_data_is_not_reachable_without_shizuku() -> Res {
     Ok(())
 }
 
+/// A session of one minute of `game`, long ago.
+fn played(d: &Device, game: i64) -> Res {
+    d.svc.add_manual_session(game, 1_000_000, 60)?;
+    Ok(())
+}
+
 #[test]
-fn the_vault_lists_scopes_by_console_and_keeps_versions_of_what_is_out_of_reach() -> Res {
+fn the_library_lists_the_games_with_saves_of_their_own() -> Res {
     let d = Device::new()?;
-    let pk = vec!["org.dolphinemu.dolphinemu".to_string()];
-    d.put(
-        "Android/data/org.dolphinemu.dolphinemu/files/GC/USA/Card A.raw",
-        "card",
-    )?;
-    let scope = ScopeRef {
-        emulator: "dolphin".into(),
-        location: "gc".into(),
-        game_id: None,
-    };
-    d.svc.snapshot_scope(&scope, &pk, None)?;
-    let vault = d.svc.vault(&pk)?;
-    let gc = vault
-        .consoles
+    let pk = Device::packages();
+    assert!(d.svc.save_library(&pk)?.games.is_empty());
+    d.put("RetroArch/saves/Zelda.srm", "zelda")?;
+    let cards = d.svc.save_library(&pk)?.games;
+    assert_eq!(cards.len(), 1, "Tetris has no save");
+    assert_eq!(cards[0].game.id, d.zelda);
+    assert!(cards[0].own && !cards[0].shared);
+    assert_eq!(cards[0].versions, 0);
+    d.svc.snapshot_scope(&d.zelda_saves(), &pk, None)?;
+    fs::remove_file(d.storage.join("RetroArch/saves/Zelda.srm"))?;
+    let cards = d.svc.save_library(&pk)?.games;
+    assert_eq!(cards[0].versions, 1, "the versions keep the card");
+    assert!(!cards[0].own);
+    Ok(())
+}
+
+#[test]
+fn a_played_game_behind_a_closed_folder_gets_a_card_that_says_so() -> Res {
+    let d = Device::new()?;
+    d.put("Games/gc/Mario.iso", "rom")?;
+    d.svc.scan(&NoProgress)?;
+    let mario = d.svc.games(None)?;
+    let mario = mario
         .iter()
-        .find(|c| c.platform == "gc")
-        .ok_or("no gc console")?;
-    assert_eq!(gc.scopes[0].files.len(), 1);
-    assert_eq!(gc.scopes[0].versions.len(), 1);
+        .find(|g| g.title == "Mario")
+        .ok_or("no game")?
+        .id;
     let closed = AccessState {
         storage_root: d.storage.to_string_lossy().into_owned(),
         all_files: true,
@@ -420,18 +434,37 @@ fn the_vault_lists_scopes_by_console_and_keeps_versions_of_what_is_out_of_reach(
     };
     d.svc
         .set_save_access(Arc::new(LocalFs::new("/x").with_state(closed)));
-    let vault = d.svc.vault(&pk)?;
-    let gc = vault
-        .consoles
+    let pk = vec!["org.dolphinemu.dolphinemu".to_string()];
+    assert!(d.svc.save_library(&pk)?.games.is_empty(), "never played");
+    played(&d, mario)?;
+    let cards = d.svc.save_library(&pk)?.games;
+    assert_eq!(cards.len(), 1);
+    assert_eq!(cards[0].blocked.as_deref(), Some("SHIZUKU_NOT_INSTALLED"));
+    Ok(())
+}
+
+#[test]
+fn a_shared_memory_card_gives_a_card_to_the_played_games_of_its_console() -> Res {
+    let d = Device::new()?;
+    d.put("Games/gc/Mario.iso", "rom")?;
+    d.put("Games/gc/Pikmin.iso", "rom")?;
+    d.svc.scan(&NoProgress)?;
+    d.put(
+        "Android/data/org.dolphinemu.dolphinemu/files/GC/USA/Card A.raw",
+        "card",
+    )?;
+    let games = d.svc.games(None)?;
+    let mario = games
         .iter()
-        .find(|c| c.platform == "gc")
-        .ok_or("gc vanished")?;
-    assert_eq!(gc.scopes[0].versions.len(), 1, "the versions stay");
-    assert_eq!(
-        gc.scopes[0].unreachable.as_deref(),
-        Some("SHIZUKU_NOT_INSTALLED")
-    );
-    assert_eq!(vault.emulators[0].reach, "SHIZUKU_NOT_INSTALLED");
+        .find(|g| g.title == "Mario")
+        .ok_or("no game")?
+        .id;
+    played(&d, mario)?;
+    let pk = vec!["org.dolphinemu.dolphinemu".to_string()];
+    let cards = d.svc.save_library(&pk)?.games;
+    assert_eq!(cards.len(), 1, "Pikmin was never played");
+    assert!(cards[0].shared && !cards[0].own);
+    assert_eq!(cards[0].blocked, None);
     Ok(())
 }
 
@@ -497,11 +530,8 @@ fn a_hostile_zip_is_refused_and_leaves_no_snapshot() -> Res {
             code: "NOT_A_SAVES_ZIP".into()
         })
     );
-    let scope = d.svc.vault(&Device::packages())?;
-    assert!(scope
-        .consoles
-        .iter()
-        .all(|c| c.scopes.iter().all(|s| s.versions.is_empty())));
+    let saves = d.svc.game_saves(d.zelda, &Device::packages())?;
+    assert!(saves.scopes.iter().all(|s| s.versions.is_empty()));
     Ok(())
 }
 
@@ -576,5 +606,194 @@ fn the_shared_fixture_layout_gives_each_game_exactly_its_files() -> Res {
             assert_eq!(found, strings(expected), "{rom} / {location}");
         }
     }
+    Ok(())
+}
+
+/// A 3DS image with `id` as the media id of its cartridge header.
+fn n3ds_image(id: u64) -> Vec<u8> {
+    let mut out = vec![0u8; 0x200];
+    out[0x100..0x104].copy_from_slice(b"NCSD");
+    out[0x108..0x110].copy_from_slice(&id.to_le_bytes());
+    out
+}
+
+#[test]
+fn a_3ds_game_gets_the_save_of_its_title_and_the_app_folder_alone_is_not_the_emulator() -> Res {
+    let d = Device::new()?;
+    fs::create_dir_all(d.storage.join("Games/n3ds"))?;
+    fs::write(
+        d.storage.join("Games/n3ds/Moon.cci"),
+        n3ds_image(0x0004_0000_001B_5100),
+    )?;
+    d.svc.scan(&NoProgress)?;
+    let games = d.svc.games(None)?;
+    let moon = games
+        .iter()
+        .find(|g| g.title == "Moon")
+        .ok_or("no game")?
+        .id;
+    let pk = vec!["io.github.lime3ds.android".to_string()];
+    d.put(
+        "Android/data/io.github.lime3ds.android/files/gpu/x",
+        "driver",
+    )?;
+    played(&d, moon)?;
+    let cards = d.svc.save_library(&pk)?.games;
+    assert_eq!(cards[0].blocked.as_deref(), Some("FOLDER_NOT_FOUND"));
+    let title = "Games/n3ds/Azahar/sdmc/Nintendo 3DS/0/0/title/00040000";
+    d.put(&format!("{title}/001b5100/data/00000001/main"), "moon")?;
+    d.put(&format!("{title}/00055d00/data/00000001/main"), "other")?;
+    d.put("Games/n3ds/Azahar/states/00040000001B5100.01.cst", "state")?;
+    // The search that found nothing holds until the launcher comes back from the emulator.
+    assert_eq!(d.svc.save_emulators(&pk)?[0].reach, "FOLDER_NOT_FOUND");
+    d.svc.saves_files_changed();
+    let emulators = d.svc.save_emulators(&pk)?;
+    assert_eq!(emulators.len(), 1, "one package, listed once");
+    assert_eq!(emulators[0].reach, "READY", "found without choosing it");
+    let saves = d.svc.game_saves(moon, &pk)?;
+    let files: Vec<&str> = saves
+        .scopes
+        .iter()
+        .flat_map(|s| s.files.iter().map(|f| f.path.as_str()))
+        .collect();
+    assert_eq!(files.len(), 2, "{files:?}");
+    assert!(files
+        .iter()
+        .any(|f| f.ends_with("001b5100/data/00000001/main")));
+    assert!(d.svc.save_library(&pk)?.games[0].own);
+    Ok(())
+}
+
+#[test]
+fn a_folder_found_by_the_search_is_remembered_and_searched_again_when_it_moves() -> Res {
+    let d = Device::new()?;
+    let pk = vec!["io.github.lime3ds.android".to_string()];
+    d.put("Games/n3ds/Azahar/sdmc/Nintendo 3DS/x", "x")?;
+    let base = |d: &Device| -> Result<Option<String>, Box<dyn Error>> {
+        Ok(d.svc.save_emulators(&pk)?[0].base.clone())
+    };
+    let first = d.storage.join("Games/n3ds/Azahar");
+    assert_eq!(base(&d)?, Some(first.to_string_lossy().into_owned()));
+    let moved = d.storage.join("Emu/Azahar");
+    fs::create_dir_all(d.storage.join("Emu"))?;
+    fs::rename(&first, &moved)?;
+    assert_eq!(base(&d)?, Some(moved.to_string_lossy().into_owned()));
+    fs::remove_dir_all(&moved)?;
+    assert_eq!(base(&d)?, None);
+    Ok(())
+}
+
+#[test]
+fn the_active_version_is_the_one_the_emulator_holds_now() -> Res {
+    let d = Device::new()?;
+    let pk = Device::packages();
+    let active = |d: &Device| -> Result<Option<i64>, Box<dyn Error>> {
+        let saves = d.svc.game_saves(d.zelda, &pk)?;
+        let scope = saves.scopes.iter().find(|s| s.scope == d.zelda_saves());
+        Ok(scope.ok_or("no scope")?.active)
+    };
+    d.put("RetroArch/saves/Zelda.srm", "first")?;
+    assert_eq!(active(&d)?, None, "no copy yet");
+    let first = d
+        .svc
+        .snapshot_scope(&d.zelda_saves(), &pk, None)?
+        .snapshot_id;
+    assert_eq!(active(&d)?, first);
+    d.put("RetroArch/saves/Zelda.srm", "the game saved again")?;
+    assert_eq!(active(&d)?, None, "the save changed since the copy");
+    d.svc.restore_snapshot(first.ok_or("no snapshot")?, &pk)?;
+    assert_eq!(active(&d)?, first, "the version restored is the active one");
+    Ok(())
+}
+
+#[test]
+fn a_whole_save_folder_is_not_a_game_that_has_its_own_save_but_can_be_exported() -> Res {
+    let d = Device::new()?;
+    fs::create_dir_all(d.storage.join("Games/switch"))?;
+    fs::write(
+        d.storage
+            .join("Games/switch/Kart [0100152000022000][v0].nsp"),
+        "rom",
+    )?;
+    fs::write(d.storage.join("Games/switch/Mystery.nsp"), "rom")?;
+    d.svc.scan(&NoProgress)?;
+    let games = d.svc.games(None)?;
+    let id = |t: &str| games.iter().find(|g| g.title.starts_with(t)).map(|g| g.id);
+    let (kart, mystery) = (
+        id("Kart").ok_or("no kart")?,
+        id("Mystery").ok_or("no game")?,
+    );
+    let pk = vec!["dev.eden.eden_emulator".to_string()];
+    let saves = "Eden/nand/user/save/0000000000000000/00";
+    d.put(&format!("{saves}/0100152000022000/save.dat"), "kart")?;
+    d.put(&format!("{saves}/01006F8002326000/save.dat"), "other")?;
+    let eden = d.storage.join("Eden").to_string_lossy().into_owned();
+    d.svc.set_save_folder("eden", Some(&eden))?;
+    let places = |game: i64| -> Result<Vec<String>, Box<dyn Error>> {
+        let got = d.svc.game_saves(game, &pk)?.scopes;
+        Ok(got
+            .into_iter()
+            .filter(|s| !s.files.is_empty())
+            .map(|s| s.scope.location)
+            .collect())
+    };
+    assert_eq!(
+        places(kart)?,
+        ["save"],
+        "its own save, not the whole folder"
+    );
+    assert_eq!(
+        places(mystery)?,
+        ["all-saves"],
+        "no id: only the whole folder has it"
+    );
+    let card = |game: i64| -> Result<bool, Box<dyn Error>> {
+        let cards = d.svc.save_library(&pk)?.games;
+        Ok(cards
+            .iter()
+            .find(|c| c.game.id == game)
+            .ok_or("no card")?
+            .shared)
+    };
+    played(&d, mystery)?;
+    assert!(!card(kart)?);
+    assert!(card(mystery)?);
+    let shared = &d.svc.save_emulators(&pk)?[0].shared;
+    assert_eq!(
+        shared.iter().map(|f| f.id.as_str()).collect::<Vec<_>>(),
+        ["all-saves"]
+    );
+    let zip = d
+        .svc
+        .export_shared_now("eden", "all-saves", &pk)?
+        .ok_or("nothing exported")?;
+    assert!(fs::metadata(&zip)?.len() > 0);
+    let after = d.svc.game_saves(mystery, &pk)?.scopes;
+    assert!(
+        after.iter().all(|s| s.versions.is_empty()),
+        "exporting leaves no version"
+    );
+    Ok(())
+}
+
+#[test]
+fn a_loose_file_imported_for_a_game_takes_the_place_of_the_save_it_stands_for() -> Res {
+    let d = Device::new()?;
+    let pk = Device::packages();
+    d.put("RetroArch/saves/Zelda.srm", "now")?;
+    d.svc.snapshot_scope(&d.zelda_saves(), &pk, None)?;
+    let loose = d._dir.path().join("old backup.srm");
+    fs::write(&loose, "old")?;
+    let id = d.svc.import_saves_raw(&loose, &d.zelda_saves())?;
+    d.svc.restore_snapshot(id, &pk)?;
+    assert_eq!(d.get("RetroArch/saves/Zelda.srm")?, "old");
+    let wrong = d._dir.path().join("notes.txt");
+    fs::write(&wrong, "x")?;
+    assert_eq!(
+        d.svc.import_saves_raw(&wrong, &d.zelda_saves()),
+        Err(CoreError::Saves {
+            code: "NO_MATCHING_FILE".into()
+        })
+    );
     Ok(())
 }

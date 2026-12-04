@@ -22,6 +22,7 @@ internal fun reachRes(code: String): Int = when (code) {
 /** The message of each error code of the vault that has a specific one. */
 private val ERROR_RES = mapOf(
     "BLOB_CORRUPT" to R.string.saves_err_BLOB_CORRUPT,
+    "NO_MATCHING_FILE" to R.string.saves_err_NO_MATCHING_FILE,
     "BLOB_MISSING" to R.string.saves_err_BLOB_MISSING,
     "SAFETY_FAILED" to R.string.saves_err_SAFETY_FAILED,
     "WRITE_FAILED" to R.string.saves_err_WRITE_FAILED,
@@ -77,3 +78,6 @@ fun savesMessage(code: String): dev.zlauncher.nav.UiMessage = when {
     errorRes(code) != null -> dev.zlauncher.nav.UiMessage(checkNotNull(errorRes(code)))
     else -> dev.zlauncher.nav.UiMessage(R.string.saves_err_generic, listOf(code))
 }
+
+/** The kind of a place the core says is not of one game only. */
+internal const val SHARED = "shared"

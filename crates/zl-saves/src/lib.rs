@@ -15,10 +15,14 @@
 
 mod access;
 mod blobs;
+mod cached;
+mod discover;
 mod error;
+mod found_bases;
 mod gather;
 mod locate;
 mod pattern;
+mod presence;
 mod restore;
 pub mod retention;
 mod snapshot;
@@ -27,11 +31,13 @@ mod transfer;
 pub use access::{AccessError, AccessState, Entry, FileAccess, LocalFs, Reach, ShizukuState, Tier};
 pub use blobs::{is_sha256, sha256_of, BlobStore, Ingested};
 pub use error::SaveError;
+pub use found_bases::FoundBases;
 pub use gather::{
     emulator_reports, game_scopes, shared_scopes, EmulatorReport, Env, Gathered, Unit,
 };
 pub use locate::{applies_to, location_root, pick_base, BaseEnv, BaseOutcome, Found};
 pub use pattern::{GameKey, Pattern};
+pub use presence::{presence, GamePresence, Presence};
 pub use restore::{restore, verify_blobs, Restore};
 pub use snapshot::{capture, digest_of, Capture, FileRecord, Reason};
 pub use transfer::{

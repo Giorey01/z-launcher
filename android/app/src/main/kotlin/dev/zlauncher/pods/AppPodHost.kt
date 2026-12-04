@@ -268,6 +268,7 @@ class AppPodHost(
             requirePerm("work")
             val app = checkNotNull(app) { "no app: work needs the launcher's process" }
             return PodWorkRunner.forPod(app.zl, podId) { error ->
+                android.util.Log.w("PodHealth", "Crash of Pod $podId: task failed", error)
                 CoroutineScope(Dispatchers.IO).launch { runCatching { app.zl.core.call { it.recordPodCrash(podId, "Task failed: $error") } } }
             }
         }

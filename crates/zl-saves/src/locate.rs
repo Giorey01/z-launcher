@@ -79,12 +79,22 @@ pub fn pick_base(access: &dyn FileAccess, data: &SaveData, env: &BaseEnv<'_>) ->
         };
         let tier = Tier::of(&base);
         match state.reach(tier) {
-            Reach::Ready if exists(access, &base) => return BaseOutcome::Found { base, tier },
+            Reach::Ready if holds(access, &base, data) => return BaseOutcome::Found { base, tier },
             Reach::Ready => {}
             reason => blocked = blocked.or(Some(reason)),
         }
     }
     BaseOutcome::Unusable(blocked.unwrap_or(Reach::FolderNotFound))
+}
+
+/// Whether the candidate `base` is the emulator's folder: it exists and holds the folder of one
+/// of the locations. An app's data folder may exist while the user keeps the saves elsewhere.
+/// A location at the base itself, or whose folder depends on the game, cannot tell.
+fn holds(access: &dyn FileAccess, base: &str, data: &SaveData) -> bool {
+    exists(access, base)
+        && data.locations.iter().any(|l| {
+            l.dir.is_empty() || l.dir.contains('{') || exists(access, &format!("{base}/{}", l.dir))
+        })
 }
 
 /// Whether `path` is a folder that can be read.

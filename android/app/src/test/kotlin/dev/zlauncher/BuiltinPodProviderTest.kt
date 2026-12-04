@@ -89,6 +89,7 @@ class BuiltinPodProviderTest {
         val slots = pod.slotsLabeled("Saves")
         assertTrue(slots.any { it is PodSlot.StartMenu && it.route == PodRoute("main") })
         assertTrue(slots.any { it is PodSlot.GameTab })
+        assertTrue("Y on a game must offer its saves", slots.any { it is PodSlot.GameActions })
         val registry = PodRegistry.from(listOf(PodWithMetadata(pod, emptySet(), emptySet(), isExternal = false)), slotsOf = { pod.slotsLabeled("Saves") })
         assertEquals(1, registry.validSlots(registry.entries.single()).filterIsInstance<PodSlot.GameTab>().size)
     }

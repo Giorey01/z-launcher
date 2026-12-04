@@ -102,8 +102,9 @@ SAVES = {
         "verified": False,
         "note": "The user folder is chosen by the user in some builds: set it if it is not the default.",
         "locations": [
-            shared("savedata", "3DS saves", "sdmc", ["Nintendo 3DS/**/data/**"], ["n3ds"]),
-            shared("states", "Save states", "states", ["*.cst"], ["n3ds"]),
+            per_game("title-save", "Game save", "sdmc/Nintendo 3DS",
+                     ["*/*/title/{title_high}/{title_low}/data/**"], ["n3ds"]),
+            per_game("title-states", "Save states", "states", ["{title_id}.*.cst"], ["n3ds"]),
         ],
     },
     "duckstation": {
@@ -154,7 +155,7 @@ if __name__ == "__main__":
     with open(path, encoding="utf-8") as f:
         doc = json.load(f)
     add_saves(doc["emulators"])
-    doc["version"] = max(doc["version"], 3)
+    doc["version"] = max(doc["version"], 8)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=1, ensure_ascii=False)
         f.write("\n")

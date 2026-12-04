@@ -39,6 +39,27 @@ fun ButtonChip(key: PadKey, modifier: Modifier = Modifier, size: Dp = 22.dp) {
     }
 }
 
+/**
+ * The first form, with the button's name ("B", "LB"), which Pods built before 28/11/2026 call: kept so they still
+ * draw (`docs/spec/pods.md` §9). A name of a [PadKey] gets its glyph; any other is written as text.
+ */
+@Deprecated("Name the button with a PadKey", ReplaceWith("ButtonChip(PadKey.valueOf(label), modifier, size)"))
+@Composable
+fun ButtonChip(label: String, modifier: Modifier = Modifier, size: Dp = 22.dp) {
+    val key = PadKey.entries.firstOrNull { it.name == label }
+    if (key != null) {
+        ButtonChip(key, modifier, size)
+        return
+    }
+    val theme = LocalZTheme.current
+    Box(modifier.size(size).background(theme.textPrimary.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
+        Text(label, color = theme.textPrimary.copy(alpha = 0.6f), fontSize = (size.value * LABEL_SCALE).sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Size of the name in a [ButtonChip], as a fraction of the chip. */
+private const val LABEL_SCALE = 0.42f
+
 /** A faint pill (translucent, no border): the container of header hints. */
 @Composable
 fun FaintPill(modifier: Modifier = Modifier, content: @Composable () -> Unit) {

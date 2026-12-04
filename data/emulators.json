@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "version": 7,
+ "version": 8,
  "sources": [
   "ES-DE (MIT) es_systems.xml / es_find_rules.xml for Android"
  ],
@@ -3076,24 +3076,24 @@
     "note": "The user folder is chosen by the user in some builds: set it if it is not the default.",
     "locations": [
      {
-      "id": "savedata",
-      "kind": "shared",
-      "label": "3DS saves",
-      "dir": "sdmc",
+      "id": "title-save",
+      "kind": "per_game",
+      "label": "Game save",
+      "dir": "sdmc/Nintendo 3DS",
       "include": [
-       "Nintendo 3DS/**/data/**"
+       "*/*/title/{title_high}/{title_low}/data/**"
       ],
       "platforms": [
        "n3ds"
       ]
      },
      {
-      "id": "states",
-      "kind": "shared",
+      "id": "title-states",
+      "kind": "per_game",
       "label": "Save states",
       "dir": "states",
       "include": [
-       "*.cst"
+       "{title_id}.*.cst"
       ],
       "platforms": [
        "n3ds"

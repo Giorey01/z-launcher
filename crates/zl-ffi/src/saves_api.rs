@@ -11,6 +11,7 @@ use zl_saves as saves;
 
 use crate::core_object::Core;
 use crate::error::CoreError;
+use crate::types::GameEntry;
 
 /// Result of a core call.
 type Res<T> = Result<T, CoreError>;
@@ -280,6 +281,8 @@ mirror_record! {
         plain bytes: u64,
         /// Its versions, newest first.
         list versions: SaveVersion,
+        /// The version that is what the emulator holds now.
+        opt active: i64,
         /// Why it could not be read (a code).
         opt problem: String,
         /// The reach code, when the emulator cannot be reached.
@@ -304,6 +307,18 @@ mirror_record! {
         plain verified: bool,
         /// The database's note.
         opt note: String,
+        /// Its shared folders, which can be exported whole.
+        list shared: SaveFolder,
+    }
+}
+
+mirror_record! {
+    /// A shared folder of an emulator.
+    SaveFolder <=> core::SaveFolder {
+        /// Location id.
+        plain id: String,
+        /// Label of the location (English).
+        plain label: String,
     }
 }
 
@@ -317,23 +332,53 @@ mirror_record! {
     }
 }
 
-mirror_record! {
-    /// The scopes of one console.
-    VaultConsole <=> core::VaultConsole {
-        /// Platform id.
-        plain platform: String,
-        /// Its scopes.
-        list scopes: SaveScope,
+/// A game that has saves. It only comes from the core, so it converts one way (like [`GameEntry`]).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SaveCard {
+    /// The game.
+    pub game: GameEntry,
+    /// Versions of its saves.
+    pub versions: u32,
+    /// The latest moment known, Unix seconds; 0 when none.
+    pub last_at: i64,
+    /// It has save files of its own.
+    pub own: bool,
+    /// Its saves are, or may be, shared with other games.
+    pub shared: bool,
+    /// The reach code of an emulator of its console that cannot be reached.
+    pub blocked: Option<String>,
+}
+
+impl From<core::SaveCard> for SaveCard {
+    /// Field by field.
+    fn from(c: core::SaveCard) -> Self {
+        SaveCard {
+            game: c.game.into(),
+            versions: c.versions,
+            last_at: c.last_at,
+            own: c.own,
+            shared: c.shared,
+            blocked: c.blocked,
+        }
     }
 }
 
-mirror_record! {
-    /// The vault.
-    Vault <=> core::Vault {
-        /// The emulators installed that have save data.
-        list emulators: SaveEmulator,
-        /// The consoles.
-        list consoles: VaultConsole,
+/// The games that have saves and the state of the emulators.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct SaveLibrary {
+    /// The emulators installed that have save data.
+    pub emulators: Vec<SaveEmulator>,
+    /// The games, the latest activity first.
+    pub games: Vec<SaveCard>,
+}
+
+impl From<core::SaveLibrary> for SaveLibrary {
+    /// Field by field.
+    fn from(l: core::SaveLibrary) -> Self {
+        SaveLibrary {
+            emulators: l.emulators.into_iter().map(Into::into).collect(),
+            games: l.games.into_iter().map(Into::into).collect(),
+        }
     }
 }
 
@@ -379,9 +424,9 @@ impl Core {
         Ok(self.service().game_saves(game_id, &packages)?.into())
     }
 
-    /// The vault: scopes by console.
-    pub fn saves_vault(&self, packages: Vec<String>) -> Res<Vault> {
-        Ok(self.service().vault(&packages)?.into())
+    /// The games that have saves, the latest activity first.
+    pub fn save_library(&self, packages: Vec<String>) -> Res<SaveLibrary> {
+        Ok(self.service().save_library(&packages)?.into())
     }
 
     /// A snapshot of a scope, asked by the user.
@@ -470,6 +515,23 @@ impl Core {
     /// Turns the snapshot at the end of a game on or off.
     pub fn set_saves_auto_snapshot(&self, on: bool) -> Res<()> {
         Ok(self.service().set_saves_auto_snapshot(on)?)
+    }
+
+    /// Writes what the shared `location` of `emulator` holds now as a ZIP in the export folder; `None` when it is empty.
+    pub fn export_shared_now(
+        &self,
+        emulator: String,
+        location: String,
+        packages: Vec<String>,
+    ) -> Res<Option<String>> {
+        Ok(self
+            .service()
+            .export_shared_now(&emulator, &location, &packages)?)
+    }
+
+    /// The files may have changed outside the launcher: the emulators' folders not found are searched again.
+    pub fn saves_files_changed(&self) {
+        self.service().saves_files_changed();
     }
 }
 
@@ -595,4 +657,10 @@ mod tests {
         assert!(memory.stat("/a".into())?.is_none());
         Ok(())
     }
+}
+
+/// Versions of a game the Saves Pod lists before the user asks for all of them.
+#[uniffi::export]
+pub fn saves_shown_versions() -> u32 {
+    zl_config::saves::SHOWN_VERSIONS
 }

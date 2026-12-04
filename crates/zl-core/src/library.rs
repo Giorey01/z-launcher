@@ -33,6 +33,8 @@ impl Service {
         }
         let db = self.db();
         let id = db.upsert_root_with_saf(path, true, saf_tree)?;
+        // A new ROM folder is a new place to find an emulator's folder in.
+        self.saves.found.forget();
         db.root(id)?.map(root_info).ok_or(CoreError::NotFound)
     }
 

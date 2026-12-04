@@ -122,7 +122,8 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner, Bui
             activePodFile.delete()
             if (crashedScreenPodId.isNotEmpty()) {
                 CoroutineScope(Dispatchers.IO).launch {
-                    core.call { it.recordPodCrash(crashedScreenPodId, "Process died while Pod screen was open") }
+                    android.util.Log.w(POD_HEALTH_TAG, "Crash of Pod $crashedScreenPodId: process died while it was on screen")
+                core.call { it.recordPodCrash(crashedScreenPodId, "Process died while Pod screen was open") }
                 }
             }
         }
@@ -134,6 +135,7 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner, Bui
     fun reloadPods() {
         val loader = PodLoader(this, File(filesDir, "pods"))
         val onCrash: (String, String) -> Unit = { id, reason ->
+            android.util.Log.w(POD_HEALTH_TAG, "Crash of Pod $id: $reason")
             CoroutineScope(Dispatchers.IO).launch {
                 core.call { it.recordPodCrash(id, reason) }
             }
@@ -162,3 +164,6 @@ class ZLauncherApp : Application(), ImageLoaderFactory, ViewModelStoreOwner, Bui
         .components { add(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) ImageDecoderDecoder.Factory() else GifDecoder.Factory()) }
         .build()
 }
+
+/** Log tag of the crashes held against the Pods (§10): their reasons are stored, and only the log shows them. */
+private const val POD_HEALTH_TAG = "PodHealth"

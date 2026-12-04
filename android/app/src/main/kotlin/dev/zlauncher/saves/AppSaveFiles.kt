@@ -63,7 +63,12 @@ class AppSaveFiles(private val env: SaveEnvironment, private val direct: DirectF
     /** Runs [local] on the real files or [remote] on the Shizuku service, whichever the path needs, mapping failures. */
     @Suppress("SwallowedException")
     private fun <T> run(path: String, local: (DirectFiles) -> T, remote: (IFileService) -> T): T = try {
-        if (SavePaths.needsShizuku(path, state())) remote(env.shizukuFiles() ?: throw SaveFileException.Unreachable()) else local(direct)
+        // The state asks Shizuku over IPC: only a path in Android/data needs it, and the search reads hundreds of others.
+        if (SavePaths.isRestricted(path) && SavePaths.needsShizuku(path, state())) {
+            remote(env.shizukuFiles() ?: throw SaveFileException.Unreachable())
+        } else {
+            local(direct)
+        }
     } catch (e: FileFailure) {
         throw errorOf(e.code)
     } catch (e: IllegalStateException) {

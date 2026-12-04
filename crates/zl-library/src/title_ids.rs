@@ -30,6 +30,34 @@ pub fn switch_base_title_id(name: &str) -> Option<String> {
     title_id(name).map(|id| format!("{:016X}", base_of(id)))
 }
 
+/// Bytes of a 3DS image needed to read its title id.
+pub const N3DS_HEADER_BYTES: usize = 0x120;
+
+/// Where a 3DS image names what it is.
+const N3DS_MAGIC_AT: usize = 0x100;
+
+/// Where a cartridge image (NCSD) keeps its media id, the title id of its game.
+const NCSD_ID_AT: usize = 0x108;
+
+/// Where a bare partition (NCCH) keeps its program id.
+const NCCH_ID_AT: usize = 0x118;
+
+/// The upper 16 bits of every 3DS title id.
+const N3DS_ID_FAMILY: u64 = 0x0004;
+
+/// The 16 upper-case hex digits of the title id of a 3DS image, read from its first
+/// [`N3DS_HEADER_BYTES`] bytes: a cartridge image or a bare partition, whose headers are never
+/// encrypted. `None` for anything else (a compressed image, a CIA).
+pub fn n3ds_title_id(header: &[u8]) -> Option<String> {
+    let at = match header.get(N3DS_MAGIC_AT..N3DS_MAGIC_AT + 4)? {
+        b"NCSD" => NCSD_ID_AT,
+        b"NCCH" => NCCH_ID_AT,
+        _ => return None,
+    };
+    let id = u64::from_le_bytes(header.get(at..at + 8)?.try_into().ok()?);
+    (id >> 48 == N3DS_ID_FAMILY).then(|| format!("{id:016X}"))
+}
+
 /// The base game's id of `id`.
 fn base_of(id: u64) -> u64 {
     id & !ADDON_BITS
@@ -84,6 +112,25 @@ pub(crate) fn merge_addons(files: &[FileEntry], units: Vec<Unit>) -> Vec<Unit> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A header with `magic` at its place and `id` at `at`.
+    fn header(magic: &[u8; 4], at: usize, id: u64) -> Vec<u8> {
+        let mut out = vec![0u8; N3DS_HEADER_BYTES];
+        out[N3DS_MAGIC_AT..N3DS_MAGIC_AT + 4].copy_from_slice(magic);
+        out[at..at + 8].copy_from_slice(&id.to_le_bytes());
+        out
+    }
+
+    #[test]
+    fn a_3ds_image_names_its_title() {
+        let id = 0x0004_0000_001B_5100;
+        let expected = Some("00040000001B5100".to_string());
+        assert_eq!(n3ds_title_id(&header(b"NCSD", NCSD_ID_AT, id)), expected);
+        assert_eq!(n3ds_title_id(&header(b"NCCH", NCCH_ID_AT, id)), expected);
+        assert_eq!(n3ds_title_id(&header(b"ZIP!", NCSD_ID_AT, id)), None);
+        assert_eq!(n3ds_title_id(&header(b"NCSD", NCSD_ID_AT, 7)), None);
+        assert_eq!(n3ds_title_id(b"short"), None);
+    }
 
     #[test]
     fn the_title_id_is_the_bracketed_sixteen_hex_digits() {

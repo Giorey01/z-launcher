@@ -181,6 +181,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         resumeTick++
         viewModelScope.launch {
             try {
+                // Outside the launcher an emulator may have made its saves folder: look for it again.
+                zl.core.call { it.savesFilesChanged() }
                 val end = zl.sessions.end()
                 // The session is closed: the recording of the game, if any, is saved and linked to it.
                 if (end is SessionEnd.Recorded || end is SessionEnd.Dropped) zl.perf.onGameEnded()

@@ -10,8 +10,8 @@ use zl_db::{Game, NewSnapshot, SnapshotFile, SnapshotRow};
 use zl_platforms::SaveKind;
 use zl_saves::{
     capture, digest_of, export_raw, export_zip, game_scopes, import_raw, import_zip, restore,
-    retention, shared_scopes, Env, FileRecord, Imported, Manifest, Reach, Reason, Restore,
-    SaveError, Unit,
+    retention, shared_scopes, FileRecord, Imported, Manifest, Reach, Reason, Restore, SaveError,
+    Unit,
 };
 
 use crate::error::CoreError;
@@ -35,7 +35,7 @@ enum Taken {
 impl Service {
     /// Finds the unit a scope names, with its game: the scope's emulator must be installed and
     /// reachable ([`SaveError::Unreachable`] with the reason otherwise).
-    fn resolve_unit(
+    pub(crate) fn resolve_unit(
         &self,
         scope: &ScopeRef,
         packages: &[String],
@@ -44,11 +44,8 @@ impl Service {
             Some(id) => Some(self.db().game(id)?.ok_or(CoreError::NotFound)?),
             None => None,
         };
-        let (installed, folders) = self.save_env(packages)?;
-        let env = Env {
-            installed: &installed,
-            user_folders: &folders,
-        };
+        let setup = self.save_env(packages)?;
+        let env = setup.env(&self.saves.found);
         let access = self.save_access();
         let got = match &game {
             Some(g) => game_scopes(&self.platforms, access.as_ref(), &env, &self.game_key(g)),
@@ -143,7 +140,7 @@ impl Service {
     }
 
     /// Deletes the blobs no snapshot refers to.
-    fn collect_blobs(&self) -> Result<(), CoreError> {
+    pub(crate) fn collect_blobs(&self) -> Result<(), CoreError> {
         let keep = self.db().referenced_blobs()?;
         self.blobs()?.retain(&keep)?;
         Ok(())
@@ -174,11 +171,8 @@ impl Service {
         }
         let _busy = self.saves_busy();
         let game = self.db().game(game_id)?.ok_or(CoreError::NotFound)?;
-        let (installed, folders) = self.save_env(packages)?;
-        let env = Env {
-            installed: &installed,
-            user_folders: &folders,
-        };
+        let setup = self.save_env(packages)?;
+        let env = setup.env(&self.saves.found);
         let got = game_scopes(
             &self.platforms,
             self.save_access().as_ref(),
@@ -359,11 +353,20 @@ impl Service {
     pub fn export_snapshot_zip(&self, id: i64) -> Result<String, CoreError> {
         let _busy = self.saves_busy();
         let (row, files) = self.snapshot_with_files(id)?;
-        let blobs = self.blobs()?;
         let name = export_name(&row, self.snapshot_title(&row)?.as_deref());
         let manifest = self.manifest_of(&row, &files);
-        let scratch = blobs.scratch().join(format!("export-{id}.zip"));
-        export_zip(&blobs, &manifest, &scratch)?;
+        self.write_export_zip(&manifest, &name)
+    }
+
+    /// Writes `manifest` with its files (in the store) as `<name>.zip` in the export folder.
+    pub(crate) fn write_export_zip(
+        &self,
+        manifest: &Manifest,
+        name: &str,
+    ) -> Result<String, CoreError> {
+        let blobs = self.blobs()?;
+        let scratch = blobs.scratch().join(format!("export-{name}.zip"));
+        export_zip(&blobs, manifest, &scratch)?;
         let access = self.save_access();
         let dest = format!(
             "{}/{}/{name}.zip",
@@ -453,8 +456,49 @@ impl Service {
     /// Reads a file or folder of the app's own storage into a snapshot of `scope`.
     pub fn import_saves_raw(&self, path: &Path, scope: &ScopeRef) -> Result<i64, CoreError> {
         let _busy = self.saves_busy();
-        let imported = import_raw(&*self.blobs()?, path)?;
+        let mut imported = import_raw(&*self.blobs()?, path)?;
+        if let Err(e) = self.place_single(scope, &mut imported) {
+            self.collect_blobs()?;
+            return Err(e);
+        }
         self.store_import(scope, &imported)
+    }
+
+    /// Gives a single imported file of a per-game scope the place of the file it stands for in
+    /// the latest version: the one with its name, else the only one with its extension. Under
+    /// any other name a restore would delete the real save and write a file nobody reads.
+    fn place_single(&self, scope: &ScopeRef, imported: &mut Imported) -> Result<(), CoreError> {
+        let [file] = imported.files.as_mut_slice() else {
+            return Ok(());
+        };
+        if scope.game_id.is_none() {
+            return Ok(());
+        }
+        let db = self.db();
+        let rows = db.scope_snapshots(&scope.emulator, &scope.location, scope.game_id)?;
+        let Some(last) = rows.first() else {
+            return match self.is_nested(scope) {
+                true => Err(no_matching_file()),
+                false => Ok(()),
+            };
+        };
+        let known: Vec<String> = db
+            .snapshot_files(last.id)?
+            .into_iter()
+            .map(|f| f.path)
+            .collect();
+        file.path = stand_in(&known, &file.path).ok_or_else(no_matching_file)?;
+        Ok(())
+    }
+
+    /// Whether the files of a location sit in folders under it, so a bare name is not a place.
+    fn is_nested(&self, scope: &ScopeRef) -> bool {
+        self.platforms.save_data(&scope.emulator).is_some_and(|d| {
+            d.locations
+                .iter()
+                .filter(|l| l.id == scope.location)
+                .any(|l| l.include.iter().any(|p| p.contains('/')))
+        })
     }
 
     /// Stores an import as a snapshot with the reason `import` and applies the retention.
@@ -504,6 +548,29 @@ impl Service {
             .cloned()
             .unwrap_or_default())
     }
+}
+
+/// The failure of a file that stands for none of the scope's.
+fn no_matching_file() -> CoreError {
+    CoreError::Saves {
+        code: "NO_MATCHING_FILE".into(),
+    }
+}
+
+/// The path of `known` that a file called `name` stands for: the one of the same name, else the
+/// only one of the same extension.
+fn stand_in(known: &[String], name: &str) -> Option<String> {
+    let file_name = |p: &str| p.rsplit('/').next().unwrap_or(p).to_ascii_lowercase();
+    let extension = |p: &str| file_name(p).rsplit_once('.').map(|(_, e)| e.to_string());
+    if let Some(same) = known.iter().find(|p| file_name(p) == file_name(name)) {
+        return Some(same.clone());
+    }
+    let wanted = extension(name)?;
+    let mut alike = known
+        .iter()
+        .filter(|p| extension(p).as_ref() == Some(&wanted));
+    let only = alike.next()?;
+    alike.next().is_none().then(|| only.clone())
 }
 
 /// A name for the export of a snapshot, safe as a file name.

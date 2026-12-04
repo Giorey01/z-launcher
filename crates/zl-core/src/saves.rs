@@ -1,22 +1,23 @@
 //! The saves vault as the apps use it (RF-33, RF-57..60, RF-81): which emulators have saves and
-//! whether they can be reached, the scopes of a game and of the vault, and the settings of the
-//! vault. Snapshots, restore and transfers are in `saves_ops`. The rules are in
+//! whether they can be reached, the scopes of a game and the settings of the vault. The games
+//! that have saves are in `saves_games`; snapshots, restore and transfers in `saves_ops`. The rules are in
 //! `docs/spec/saves.md`.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
+use std::io::Read;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use zl_config::saves as cfg;
 use zl_db::{Game, SnapshotRow};
 use zl_platforms::{InstalledEmulator, SaveKind};
 use zl_saves::{
-    applies_to, emulator_reports, game_scopes, shared_scopes, BlobStore, EmulatorReport, Env,
-    FileAccess, GameKey, Gathered, LocalFs, Reach, SaveError, Unit,
+    applies_to, emulator_reports, game_scopes, BlobStore, EmulatorReport, Env, FileAccess,
+    FoundBases, GameKey, Gathered, LocalFs, Reach, SaveError, Unit,
 };
 
 use crate::error::CoreError;
 use crate::saves_types::{
-    GameSaves, SaveEmulator, SaveFileView, SaveScope, SaveVersion, ScopeRef, Vault, VaultConsole,
+    GameSaves, SaveEmulator, SaveFileView, SaveFolder, SaveScope, SaveVersion, ScopeRef,
 };
 use crate::Service;
 
@@ -29,6 +30,8 @@ pub(crate) struct Runtime {
     blobs: Mutex<Option<Arc<BlobStore>>>,
     /// Held by every operation that reads or writes emulator files and the store.
     pub(crate) busy: Mutex<()>,
+    /// What the searches for the emulators' folders found.
+    pub(crate) found: FoundBases,
 }
 
 impl Default for Runtime {
@@ -38,6 +41,7 @@ impl Default for Runtime {
             access: Mutex::new(Arc::new(LocalFs::new(cfg::DEFAULT_STORAGE_ROOT))),
             blobs: Mutex::new(None),
             busy: Mutex::new(()),
+            found: FoundBases::default(),
         }
     }
 }
@@ -50,6 +54,28 @@ impl From<SaveError> for CoreError {
                 SaveError::Unreachable(reach) => reach.code().to_string(),
                 other => other.code().to_string(),
             },
+        }
+    }
+}
+
+/// The owned parts of an [`Env`].
+pub(crate) struct SaveSetup {
+    /// The installed emulators.
+    installed: Vec<InstalledEmulator>,
+    /// The folder the user chose for each emulator.
+    folders: HashMap<String, String>,
+    /// The enabled ROM folders.
+    roots: Vec<String>,
+}
+
+impl SaveSetup {
+    /// The environment of a search.
+    pub(crate) fn env<'a>(&'a self, found: &'a FoundBases) -> Env<'a> {
+        Env {
+            installed: &self.installed,
+            user_folders: &self.folders,
+            roots: &self.roots,
+            found: Some(found),
         }
     }
 }
@@ -96,13 +122,17 @@ impl Service {
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// The installed emulators among `packages` and the folders the user chose.
-    pub(crate) fn save_env(
-        &self,
-        packages: &[String],
-    ) -> Result<(Vec<InstalledEmulator>, HashMap<String, String>), CoreError> {
+    /// What a search for saves starts from: the installed emulators among `packages`, the
+    /// folders the user chose and the ROM folders.
+    pub(crate) fn save_env(&self, packages: &[String]) -> Result<SaveSetup, CoreError> {
         let installed = self.platforms.detect_installed(packages).installed;
-        Ok((installed, self.db().save_folders()?))
+        let db = self.db();
+        let roots = db.list_roots()?.into_iter().filter(|r| r.enabled);
+        Ok(SaveSetup {
+            installed,
+            folders: db.save_folders()?,
+            roots: roots.map(|r| r.path).collect(),
+        })
     }
 
     /// The values a game gives to the variables of a location.
@@ -118,33 +148,29 @@ impl Service {
                 .and_then(|n| n.to_str())
                 .unwrap_or_default()
                 .to_string(),
-            title_id: (game.platform_id == "switch")
-                .then(|| zl_library::switch_base_title_id(name))
-                .flatten(),
+            title_id: match game.platform_id.as_str() {
+                "switch" => zl_library::switch_base_title_id(name),
+                "n3ds" => n3ds_title_of(path),
+                _ => None,
+            },
             platform: game.platform_id.clone(),
         }
     }
 
     /// The installed emulators that have save data, with whether their folders can be read.
     pub fn save_emulators(&self, packages: &[String]) -> Result<Vec<SaveEmulator>, CoreError> {
-        let (installed, folders) = self.save_env(packages)?;
-        let env = Env {
-            installed: &installed,
-            user_folders: &folders,
-        };
+        let setup = self.save_env(packages)?;
+        let env = setup.env(&self.saves.found);
         let reports = emulator_reports(&self.platforms, self.save_access().as_ref(), &env);
-        Ok(reports.into_iter().map(emulator_view).collect())
+        Ok(reports.into_iter().map(|r| self.emulator_view(r)).collect())
     }
 
     /// The scopes that concern a game: its locations and the shared ones of its console, with
     /// what they hold now and their versions.
     pub fn game_saves(&self, game_id: i64, packages: &[String]) -> Result<GameSaves, CoreError> {
         let game = self.db().game(game_id)?.ok_or(CoreError::NotFound)?;
-        let (installed, folders) = self.save_env(packages)?;
-        let env = Env {
-            installed: &installed,
-            user_folders: &folders,
-        };
+        let setup = self.save_env(packages)?;
+        let env = setup.env(&self.saves.found);
         let got = game_scopes(
             &self.platforms,
             self.save_access().as_ref(),
@@ -154,7 +180,11 @@ impl Service {
         let mut scopes = self.scope_views(&got, Some(&game))?;
         scopes.extend(self.blocked_views(&got.reports, &game)?);
         Ok(GameSaves {
-            emulators: got.reports.into_iter().map(emulator_view).collect(),
+            emulators: got
+                .reports
+                .into_iter()
+                .map(|r| self.emulator_view(r))
+                .collect(),
             scopes,
         })
     }
@@ -267,6 +297,7 @@ impl Service {
                 .collect(),
             bytes: unit.files.iter().map(|f| f.size).sum(),
             versions: rows.iter().map(version_view).collect(),
+            active: self.active_version(&unit.files, &rows)?,
             problem: None,
             unreachable,
         })
@@ -297,6 +328,7 @@ impl Service {
             files: Vec::new(),
             bytes: 0,
             versions: rows.iter().map(version_view).collect(),
+            active: None,
             problem,
             unreachable,
             scope,
@@ -309,77 +341,18 @@ impl Service {
             .emulator(id)
             .map_or_else(|| id.to_string(), |e| e.name.clone())
     }
-
-    /// The vault: every shared scope that can be read, and every scope that has versions, by
-    /// console. An emulator out of reach shows its scopes with the reach code.
-    pub fn vault(&self, packages: &[String]) -> Result<Vault, CoreError> {
-        let (installed, folders) = self.save_env(packages)?;
-        let env = Env {
-            installed: &installed,
-            user_folders: &folders,
-        };
-        let got = shared_scopes(&self.platforms, self.save_access().as_ref(), &env);
-        let blocked: HashMap<&str, &EmulatorReport> = got
-            .reports
-            .iter()
-            .filter(|r| r.reach != Reach::Ready)
-            .map(|r| (r.id.as_str(), r))
-            .collect();
-        let mut scopes: BTreeMap<ScopeKey, SaveScope> = BTreeMap::new();
-        for rows in self.snapshot_groups()?.values() {
-            let scope = self.versioned_view(rows, &blocked)?;
-            scopes.insert(key_of(&scope.scope), scope);
-        }
-        for view in self.scope_views(&got, None)? {
-            scopes.insert(key_of(&view.scope), view);
-        }
-        Ok(Vault {
-            emulators: got.reports.into_iter().map(emulator_view).collect(),
-            consoles: group_by_console(scopes.into_values().collect()),
-        })
-    }
-
-    /// Every snapshot of the database grouped by scope, each group newest first.
-    fn snapshot_groups(&self) -> Result<BTreeMap<ScopeKey, Vec<SnapshotRow>>, CoreError> {
-        let mut groups: BTreeMap<ScopeKey, Vec<SnapshotRow>> = BTreeMap::new();
-        for row in self.db().all_snapshots()? {
-            let key = (
-                row.emulator_id.clone(),
-                row.location_id.clone(),
-                row.game_id,
-            );
-            groups.entry(key).or_default().push(row);
-        }
-        Ok(groups)
-    }
-
-    /// The view of a scope known only by its versions.
-    fn versioned_view(
-        &self,
-        rows: &[SnapshotRow],
-        blocked: &HashMap<&str, &EmulatorReport>,
-    ) -> Result<SaveScope, CoreError> {
-        let first = &rows[0];
-        let game = match first.game_id {
-            Some(id) => self.db().game(id)?,
-            None => None,
-        };
-        let scope = ScopeRef {
-            emulator: first.emulator_id.clone(),
-            location: first.location_id.clone(),
-            game_id: first.game_id,
-        };
-        let unreachable = blocked
-            .get(first.emulator_id.as_str())
-            .map(|r| r.reach.code().to_string());
-        self.empty_view(scope, game.as_ref(), None, unreachable)
-    }
 }
 
 impl Service {
     /// Whether a snapshot is taken when a game ends (on unless the user turned it off).
     pub fn saves_auto_snapshot(&self) -> Result<bool, CoreError> {
         Ok(self.db().setting(cfg::SETTING_AUTO_SNAPSHOT)?.as_deref() != Some("0"))
+    }
+
+    /// Tells the vault the files may have changed outside the launcher (it comes back to the
+    /// foreground): the emulators whose folder was searched for in vain are searched again.
+    pub fn saves_files_changed(&self) {
+        self.saves.found.forget_misses();
     }
 
     /// Turns the snapshot at the end of a game on or off.
@@ -397,20 +370,19 @@ impl Service {
         let path = path
             .map(|p| p.trim().trim_end_matches('/'))
             .filter(|p| p.starts_with('/'));
-        Ok(self.db().set_save_folder(emulator, path)?)
+        self.db().set_save_folder(emulator, path)?;
+        self.saves.found.forget();
+        Ok(())
     }
 }
 
-/// The key a scope is stored under in a map: emulator, location, game.
-type ScopeKey = (String, String, Option<i64>);
-
-/// The key of a scope.
-fn key_of(scope: &ScopeRef) -> ScopeKey {
-    (
-        scope.emulator.clone(),
-        scope.location.clone(),
-        scope.game_id,
-    )
+/// The title id in the header of the 3DS image at `path`, when it can be read.
+fn n3ds_title_of(path: &std::path::Path) -> Option<String> {
+    let mut header = [0u8; zl_library::N3DS_HEADER_BYTES];
+    std::fs::File::open(path)
+        .and_then(|mut f| f.read_exact(&mut header))
+        .ok()?;
+    zl_library::n3ds_title_id(&header)
 }
 
 /// The spelling of a kind in the views.
@@ -434,38 +406,29 @@ fn version_view(row: &SnapshotRow) -> SaveVersion {
     }
 }
 
-/// The view of an emulator's report.
-fn emulator_view(report: EmulatorReport) -> SaveEmulator {
-    SaveEmulator {
-        id: report.id,
-        name: report.name,
-        reach: report.reach.code().to_string(),
-        base: report.base,
-        user_folder: report.user_folder,
-        verified: report.verified,
-        note: report.note,
-    }
-}
-
-/// Groups scopes by console, consoles in order of their ids, scopes by emulator and label.
-fn group_by_console(mut scopes: Vec<SaveScope>) -> Vec<VaultConsole> {
-    scopes.sort_by(|a, b| {
-        (&a.platform, &a.emulator_name, &a.label, &a.game_title).cmp(&(
-            &b.platform,
-            &b.emulator_name,
-            &b.label,
-            &b.game_title,
-        ))
-    });
-    let mut out: Vec<VaultConsole> = Vec::new();
-    for scope in scopes {
-        match out.last_mut() {
-            Some(last) if last.platform == scope.platform => last.scopes.push(scope),
-            _ => out.push(VaultConsole {
-                platform: scope.platform.clone(),
-                scopes: vec![scope],
-            }),
+impl Service {
+    /// The view of an emulator's report, with its shared folders (to export whole).
+    pub(crate) fn emulator_view(&self, report: EmulatorReport) -> SaveEmulator {
+        let shared = self
+            .platforms
+            .save_data(&report.id)
+            .map(|d| d.locations.iter().filter(|l| l.kind == SaveKind::Shared))
+            .into_iter()
+            .flatten()
+            .map(|l| SaveFolder {
+                id: l.id.clone(),
+                label: l.label.clone(),
+            })
+            .collect();
+        SaveEmulator {
+            id: report.id,
+            name: report.name,
+            reach: report.reach.code().to_string(),
+            base: report.base,
+            user_folder: report.user_folder,
+            verified: report.verified,
+            note: report.note,
+            shared,
         }
     }
-    out
 }

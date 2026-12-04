@@ -1,6 +1,8 @@
 package dev.zlauncher.pods.builtin.saves
 
+import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,24 +47,103 @@ private class Pickers(
 fun SavesDialogs(state: SavesState) {
     val pickers = rememberPickers(state)
     when (val d = state.dialog) {
-        is SavesDialog.Versions -> state.find(d.scope)?.let { VersionsDialog(state, it, pickers) }
         is SavesDialog.Version -> VersionDialog(state, d)
-        is SavesDialog.ConfirmRestore -> ConfirmDialog(
-            title = stringResource(R.string.saves_restore_title),
-            body = stringResource(R.string.saves_restore_body),
-            confirm = stringResource(R.string.saves_restore),
+        is SavesDialog.Current -> ConfirmDialog(
+            title = state.find(d.scope)?.let { scopeName(it) }.orEmpty(),
+            body = stringResource(R.string.saves_current_body),
+            confirm = stringResource(R.string.saves_copy_now),
+            onConfirm = { state.saveNow(d.scope); state.dialog = null },
+            onCancel = { state.dialog = null },
+        )
+        is SavesDialog.Apply -> ConfirmDialog(
+            title = stringResource(R.string.saves_apply_title),
+            body = restoreBody(state.find(d.scope), R.string.saves_apply_body),
+            confirm = stringResource(R.string.saves_apply_now),
             onConfirm = { state.restore(d.id); state.dialog = null },
-            onCancel = { state.dialog = SavesDialog.Version(d.scope, d.id) },
+            onCancel = { state.dialog = null },
         )
         is SavesDialog.ConfirmDelete -> ConfirmDialog(
             title = stringResource(R.string.saves_delete_title),
             body = stringResource(R.string.saves_delete_body),
             confirm = stringResource(R.string.saves_delete),
-            onConfirm = { state.delete(d.id); state.dialog = SavesDialog.Versions(d.scope) },
+            onConfirm = { state.delete(d.id); state.dialog = null },
             onCancel = { state.dialog = SavesDialog.Version(d.scope, d.id) },
         )
+        is SavesDialog.PickScope -> PickScopeDialog(state, d.importing)
+        is SavesDialog.ImportKind -> ImportKindDialog(state, d.scope, pickers)
         is SavesDialog.Unreachable -> UnreachableDialog(state, d.emulator, pickers)
+        SavesDialog.Settings -> SettingsDialog(state, pickers)
         null -> Unit
+    }
+}
+
+/** The text that asks before the emulator's files are replaced; a shared place says it takes the other games back too. */
+@Composable
+private fun restoreBody(scope: SaveScope?, body: Int): String {
+    val text = stringResource(body)
+    return if (scope?.kind == SHARED) text + "\n\n" + stringResource(R.string.saves_shared_warning) else text
+}
+
+/** The places of the game, to choose the one to export or import into. */
+@Composable
+private fun PickScopeDialog(state: SavesState, importing: Boolean) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    val close = { state.dialog = null }
+    PodDialog(stringResource(if (importing) R.string.saves_import_where else R.string.saves_export_what), close) {
+        val wide = Modifier.fillMaxWidth()
+        visibleScopes(state.game?.scopes.orEmpty()).forEachIndexed { i, s ->
+            PadButton(scopeName(s), { pickScope(state, s, importing) }, if (i == 0) wide.focusRequester(first) else wide)
+        }
+        PadButton(stringResource(R.string.saves_close), close, wide)
+    }
+}
+
+/** Goes on with [scope]: to the kind of file to import, or to the export. */
+internal fun pickScope(state: SavesState, scope: SaveScope, importing: Boolean) {
+    if (importing) {
+        state.dialog = SavesDialog.ImportKind(scope.scope)
+    } else {
+        state.dialog = null
+        state.exportCurrent(scope.scope)
+    }
+}
+
+/** A ZIP made by the vault, or a plain save file. */
+@Composable
+private fun ImportKindDialog(state: SavesState, ref: ScopeRef, pickers: Pickers) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    val close = { state.dialog = null }
+    PodDialog(state.find(ref)?.let { scopeName(it) }.orEmpty(), close) {
+        val wide = Modifier.fillMaxWidth()
+        PadButton(stringResource(R.string.saves_import_zip), { close(); pickers.zip(ref) }, wide.focusRequester(first))
+        PadButton(stringResource(R.string.saves_import_file), { close(); pickers.file(ref) }, wide)
+        PadButton(stringResource(R.string.saves_close), close, wide)
+    }
+}
+
+/** The automatic snapshot, the import of a ZIP, the emulators with what each needs and the export of their whole shared folders. */
+@Composable
+private fun SettingsDialog(state: SavesState, pickers: Pickers) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    val close = { state.dialog = null }
+    PodDialog(stringResource(R.string.saves_settings), close, maxWidth = 520.dp) {
+        val wide = Modifier.fillMaxWidth()
+        PadButton(stringResource(if (state.auto) R.string.saves_auto_on else R.string.saves_auto_off), { state.toggleAuto() }, wide.focusRequester(first))
+        PadButton(stringResource(R.string.saves_import_vault), { close(); pickers.zip(null) }, wide)
+        state.library?.emulators.orEmpty().forEach { e ->
+            val status = if (e.reach in UNREACHABLE_CODES) R.string.saves_unreachable_title else R.string.saves_reachable
+            PadButton(e.name + " · " + stringResource(status), { state.dialog = SavesDialog.Unreachable(e) }, wide)
+        }
+        // The whole folders (Eden's saves of every Switch game): each game is versioned on its own, the folder only exported.
+        state.library?.emulators.orEmpty().filter { it.reach !in UNREACHABLE_CODES }.forEach { e ->
+            e.shared.forEach { f ->
+                PadButton(stringResource(R.string.saves_export_folder, e.name, f.label), { state.exportFolder(e.id, f.id) }, wide)
+            }
+        }
+        PadButton(stringResource(R.string.saves_close), close, wide)
     }
 }
 
@@ -81,13 +162,20 @@ private fun rememberPickers(state: SavesState): Pickers {
     val file = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val ref = target
         val input = uri?.let { context.contentResolver.openInputStream(it) }
-        if (uri != null && input != null && ref != null) state.importFile(input, uri.lastPathSegment ?: "import", ref)
+        if (uri != null && input != null && ref != null) state.importFile(input, displayName(context, uri), ref)
     }
     return Pickers(
         folder = { emulator = it; tree.launch(null as Uri?) },
         zip = { target = it; zip.launch(arrayOf("application/zip", "application/octet-stream")) },
         file = { target = it; file.launch(arrayOf("*/*")) },
     )
+}
+
+/** The name the document provider gives [uri]: a restore writes the file under it. */
+private fun displayName(context: Context, uri: Uri): String {
+    val columns = arrayOf(OpenableColumns.DISPLAY_NAME)
+    val name = context.contentResolver.query(uri, columns, null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+    return name ?: uri.lastPathSegment ?: "import"
 }
 
 /** A question with a confirm button; the confirm one takes the focus. */
@@ -99,44 +187,36 @@ private fun ConfirmDialog(title: String, body: String, confirm: String, onConfir
     }
 }
 
-/** The versions of a scope, newest first, and the ways to add one. */
-@Composable
-private fun VersionsDialog(state: SavesState, scope: SaveScope, pickers: Pickers) {
-    val theme = LocalZTheme.current
-    val first = remember { FocusRequester() }
-    LaunchedEffect(scope.versions.size) { runCatching { first.requestFocus() } }
-    PodDialog(scope.emulatorName + " · " + scope.label, { state.dialog = null }, maxWidth = 560.dp) {
-        val wide = Modifier.fillMaxWidth()
-        if (scope.versions.isEmpty()) Text(stringResource(R.string.saves_no_versions), color = theme.textSecondary, fontSize = 15.sp)
-        scope.versions.forEachIndexed { i, v ->
-            val reason = stringResource(reasonRes(v.reason))
-            val pin = if (v.pinned) " · " + stringResource(R.string.saves_pinned) else ""
-            val text = formatMoment(v.createdAt) + " · " + reason + pin + (v.label?.let { " · $it" } ?: "") + " · " + formatSize(v.size.toLong())
-            PadButton(text, { state.dialog = SavesDialog.Version(scope.scope, v.id) }, if (i == 0) wide.focusRequester(first) else wide)
-        }
-        PadButton(stringResource(R.string.saves_import_zip), { pickers.zip(scope.scope) }, wide)
-        PadButton(stringResource(R.string.saves_import_file), { pickers.file(scope.scope) }, wide)
-        PadButton(stringResource(R.string.saves_close), { state.dialog = null }, wide)
-    }
-}
-
-/** What can be done with one version. */
+/**
+ * What can be done with one version. First it says whether it is the active save (what the emulator holds now) and,
+ * when it is not and the emulator can be reached, offers to make it the active one; then pin, export and delete.
+ */
 @Composable
 private fun VersionDialog(state: SavesState, d: SavesDialog.Version) {
-    val version = state.find(d.scope)?.versions?.firstOrNull { it.id == d.id }
-    val back = { state.dialog = SavesDialog.Versions(d.scope) }
+    val scope = state.find(d.scope)
+    val version = scope?.versions?.firstOrNull { it.id == d.id }
+    val back = { state.dialog = null }
     if (version == null) {
         back()
         return
     }
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    val active = scope.active == d.id
+    val canUse = !active && scope.unreachable == null
     PodDialog(formatMoment(version.createdAt) + " · " + stringResource(reasonRes(version.reason)), back, maxWidth = 480.dp) {
+        val body = when {
+            active -> stringResource(R.string.saves_is_active)
+            canUse -> restoreBody(scope, R.string.saves_make_active_body)
+            else -> null
+        }
+        body?.let { Text(it, color = LocalZTheme.current.textSecondary, fontSize = 14.sp) }
         val wide = Modifier.fillMaxWidth()
-        PadButton(stringResource(R.string.saves_restore), { state.dialog = SavesDialog.ConfirmRestore(d.scope, d.id) }, wide.focusRequester(first))
-        PadButton(stringResource(if (version.pinned) R.string.saves_unpin else R.string.saves_pin), { state.pin(d.id, !version.pinned) }, wide)
-        PadButton(stringResource(R.string.saves_export_zip), { state.exportZip(d.id) }, wide)
-        PadButton(stringResource(R.string.saves_export_raw), { state.exportRaw(d.id) }, wide)
+        if (canUse) PadButton(stringResource(R.string.saves_make_active), { state.restore(d.id); back() }, wide.focusRequester(first))
+        val pinFocus = if (canUse) wide else wide.focusRequester(first)
+        PadButton(stringResource(if (version.pinned) R.string.saves_unpin else R.string.saves_pin), { state.pin(d.id, !version.pinned) }, pinFocus)
+        PadButton(stringResource(R.string.saves_export_zip), { state.exportVersion(d.id, zip = true) }, wide)
+        PadButton(stringResource(R.string.saves_export_raw), { state.exportVersion(d.id, zip = false) }, wide)
         PadButton(stringResource(R.string.saves_delete), { state.dialog = SavesDialog.ConfirmDelete(d.scope, d.id) }, wide)
         PadButton(stringResource(R.string.saves_close), back, wide)
     }
