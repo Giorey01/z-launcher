@@ -23,7 +23,15 @@ android {
     }
 }
 
-kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        // The bodies of the interface methods are JVM default methods: a Pod built before a method was added
+        // (Pod.slots(Context)) gets its body instead of failing with AbstractMethodError. DefaultImpls stays for the
+        // Pods built when the API had none.
+        freeCompilerArgs.add("-Xjvm-default=all-compatibility")
+    }
+}
 
 dependencies {
     api(project(":core:native"))

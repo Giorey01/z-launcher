@@ -336,6 +336,12 @@ metodo a `PodHost` e un permesso, nulla cambia per i Pod di api 1-4 (la fixture 
 Pacchetto `dev.zlauncher.pods` (modulo `pod-api`). Forma di riferimento; i dettagli si fissano
 nella fase 5 senza cambiare le regole di questo documento.
 
+Un Pod compilato contro una versione precedente dell'API deve continuare a caricarsi. Per questo
+`pod-api` si compila con `-Xjvm-default=all-compatibility`: ogni metodo d'interfaccia con un corpo
+in Kotlin è un metodo di default della JVM. Così un metodo aggiunto dopo (come `slots(Context)`) ha
+un corpo anche per il Pod che non lo conosce, invece di dare `AbstractMethodError`. Un metodo nuovo
+si aggiunge sempre con un corpo; il test `PodApiBinaryTest` lo controlla.
+
 ```kotlin
 interface Pod {
     val id: String                                   // come nel manifest
