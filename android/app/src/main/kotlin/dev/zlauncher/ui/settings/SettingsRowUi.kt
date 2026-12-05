@@ -90,7 +90,13 @@ fun SettingRowItem(row: SettingRow, dropdownIndex: Int) {
                 SideControl(row.control)
             }
         }
-        if (dropdownIndex >= 0) (row.control as? Control.Dropdown)?.let { OptionList(it, dropdownIndex) }
+        if (dropdownIndex >= 0) {
+            (row.control as? Control.Dropdown)?.let { dropdown ->
+                Box(Modifier.fillMaxWidth().padding(end = 12.dp, bottom = 10.dp), contentAlignment = Alignment.TopEnd) {
+                    DropdownCard(dropdown, dropdownIndex)
+                }
+            }
+        }
         Box(Modifier.fillMaxWidth().size(1.5.dp).background(theme.innerDark))
     }
 }
@@ -164,34 +170,6 @@ private fun DropdownPill(text: String) {
             overflow = TextOverflow.Ellipsis
         )
         Icon(Icons.Rounded.ArrowDropDown, null, Modifier.size(24.dp), tint = theme.textPrimary.copy(alpha = 0.6f))
-    }
-}
-
-/** The open dropdown: its options one under the other, the highlighted one marked. */
-@Composable
-private fun OptionList(dropdown: Control.Dropdown, highlighted: Int) {
-    val theme = LocalZTheme.current
-    Column(Modifier.fillMaxWidth().padding(start = 61.dp, end = 12.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        dropdown.options.forEachIndexed { index, option ->
-            val on = index == highlighted
-            val bg = if (on) theme.accentStart.copy(alpha = 0.28f) else Color.Transparent
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .background(bg, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    option,
-                    Modifier.weight(1f),
-                    color = theme.textPrimary.copy(alpha = if (on) 1f else 0.7f),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
-                if (index == dropdown.selected) Icon(Icons.Rounded.Check, null, Modifier.size(18.dp), tint = theme.accentStart)
-            }
-        }
     }
 }
 

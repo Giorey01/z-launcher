@@ -1,13 +1,11 @@
 package dev.zlauncher.ui.settings
 
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material3.Text
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -40,7 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.zlauncher.R
 import dev.zlauncher.nav.AppViewModel
@@ -205,6 +207,7 @@ private fun SettingsList(model: SettingsModel, rows: List<SettingRow>, modifier:
         val offset = -(state.layoutInfo.viewportSize.height / 3)
         state.animateScrollToItem(model.row.coerceIn(0, (rows.size - 1).coerceAtLeast(0)), offset)
     }
+    OpenDropdownInView(state, model)
     Box(modifier) {
         ZPanel(Modifier.fillMaxSize(), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp), elevation = 6.dp) {
             LazyColumn(Modifier.fillMaxSize(), state) {
@@ -224,7 +227,23 @@ private fun SettingsList(model: SettingsModel, rows: List<SettingRow>, modifier:
                 )
             }
         }
-        if (!model.inRail) RowCursor(state, model.row, headed = rows.getOrNull(model.row)?.section != null)
+        if (!model.inRail && model.dropdown < 0) RowCursor(state, model.row, headed = rows.getOrNull(model.row)?.section != null)
+    }
+}
+
+/**
+ * Keeps an open dropdown on screen: when the card under the row runs past the bottom of the list, the list scrolls up by
+ * as much as it needs, never so far that the row itself leaves the top. Also when the highlight moves the card's window.
+ */
+@Composable
+private fun OpenDropdownInView(state: androidx.compose.foundation.lazy.LazyListState, model: SettingsModel) {
+    val open = model.dropdown >= 0
+    LaunchedEffect(open, model.row, model.dropdown) {
+        if (!open) return@LaunchedEffect
+        withFrameNanos { }
+        val info = state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == model.row } ?: return@LaunchedEffect
+        val overflow = info.offset + info.size - state.layoutInfo.viewportEndOffset
+        if (overflow > 0) state.animateScrollBy(overflow.coerceAtMost(info.offset.coerceAtLeast(0)).toFloat())
     }
 }
 
