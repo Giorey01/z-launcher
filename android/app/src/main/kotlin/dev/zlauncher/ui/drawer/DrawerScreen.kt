@@ -1,5 +1,13 @@
 package dev.zlauncher.ui.drawer
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -315,10 +323,24 @@ private fun RecentDivider() {
 }
 
 /** One app: the icon with the cursor around it and the label below. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AppCell(entry: AppEntry, onLaunch: () -> Unit, onPin: () -> Unit, modifier: Modifier, onFocused: () -> Unit) {
     val theme = LocalZTheme.current
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    val cell = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val below = with(LocalDensity.current) { GRID_BOTTOM.toPx() }
+    // The cursor brings only the icon into view: the whole cell (its name too) and a margin under it are asked instead.
+    val focused = {
+        onFocused()
+        scope.launch { cell.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + below)) }
+        Unit
+    }
+    Column(
+        Modifier.fillMaxWidth().bringIntoViewRequester(cell).onSizeChanged { size = it }.padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         PadTile(
             onLaunch,
             modifier.size(ICON_SIZE),
@@ -326,7 +348,7 @@ private fun AppCell(entry: AppEntry, onLaunch: () -> Unit, onPin: () -> Unit, mo
             shape = RoundedCornerShape(22),
             surface = TileSurface.NONE,
             cursorOutset = 4.dp,
-            onFocused = onFocused
+            onFocused = focused
         ) {
             AppIcon(entry.packageName, ICON_SIZE, Modifier.clip(RoundedCornerShape(22)))
         }
