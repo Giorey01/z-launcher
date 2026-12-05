@@ -1,5 +1,6 @@
 package dev.zlauncher.pods
 
+import dev.zlauncher.core.nativecore.FolderArt
 import dev.zlauncher.core.nativecore.GameDetails
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.PlatformEntry
@@ -165,6 +166,12 @@ interface PodHost {
      * belongs; `null` when the library has none. Requires permission `folders`.
      */
     suspend fun platformRoot(platformId: String): String?
+
+    /**
+     * The art of a platform's folder as the Home draws it (icon, hero and logo: absolute paths
+     * from the user's art, packs and theme), each `null` where there is none. Always available (api 6).
+     */
+    suspend fun platformArt(platformId: String): FolderArt
 
     /** Long tasks kept running by the launcher with a notification. Requires permission `work`. */
     val work: PodWork

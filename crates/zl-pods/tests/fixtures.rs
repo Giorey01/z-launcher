@@ -320,7 +320,7 @@ fn test_game_sheet_slots_and_api_version() -> Res {
     let manifest = parse_manifest(&bytes).map_err(|e| format!("{e:?}"))?;
     assert_eq!(manifest.slots, ["game_tab", "game_badge"]);
     assert_eq!(manifest.api, 3);
-    assert_eq!(zl_config::pods::API_CURRENT, 5);
+    assert_eq!(zl_config::pods::API_CURRENT, 6);
     let too_new = fs::read(dir.join("manifests").join("api-too-new.json"))?;
     assert!(parse_manifest(&too_new).is_err());
     Ok(())
@@ -357,5 +357,21 @@ fn test_pc_games_permission_and_older_apis() -> Res {
     }
     let too_new = fs::read(dir.join("manifests").join("api-too-new.json"))?;
     assert!(parse_manifest(&too_new).is_err());
+    Ok(())
+}
+
+/// A Pod of API 6 (`platformArt`, no new permission) is valid, and one of API 5 still loads.
+#[test]
+fn test_api6_and_api5_still_loads() -> Res {
+    let dir = fixtures_dir()?;
+    let bytes = fs::read(dir.join("manifests").join("valid-api6.json"))?;
+    let manifest = parse_manifest(&bytes).map_err(|e| format!("{e:?}"))?;
+    assert_eq!(manifest.api, 6);
+    assert!(manifest.permissions.is_empty());
+    let older = parse_manifest(&fs::read(
+        dir.join("manifests").join("valid-pc-games.json"),
+    )?)
+    .map_err(|e| format!("{e:?}"))?;
+    assert_eq!(older.api, 5);
     Ok(())
 }

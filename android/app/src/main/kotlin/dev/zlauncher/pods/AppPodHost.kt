@@ -5,6 +5,7 @@ import dev.zlauncher.R
 import dev.zlauncher.core.KeystoreSecrets
 import dev.zlauncher.core.NewArt
 import dev.zlauncher.core.RomHashing
+import dev.zlauncher.core.nativecore.FolderArt
 import dev.zlauncher.core.nativecore.GameDetails
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.PlatformEntry
@@ -277,6 +278,9 @@ class AppPodHost(
         requirePerm("folders")
         return app?.zl?.core?.call { it.platformFolder(platformId) }?.path
     }
+
+    override suspend fun platformArt(platformId: String): FolderArt =
+        app?.zl?.art?.platform(platformId) ?: FolderArt(null, null, null)
 
     override suspend fun addPcGame(request: PcGameAddRequest): PcGameAddResult = addPcGame(request, null)
 

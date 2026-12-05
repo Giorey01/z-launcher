@@ -1,4 +1,4 @@
-# Pod: il contratto (versione 2, `api` = 5)
+# Pod: il contratto (versione 2, `api` = 6)
 
 Un **Pod** è un componente che si aggiunge al front-end del launcher: ha schermate e logica
 proprie, ma si disegna solo con i componenti del launcher e vive dentro il suo processo. Può
@@ -102,7 +102,7 @@ Campi sconosciuti si ignorano (compatibilità in avanti). I valori sono questi:
 | `id` | obbligatorio; minuscole, cifre, `.`, `-`, `_`; 1–64 caratteri | `MISSING_FIELD`, `BAD_ID` |
 | `name` | obbligatorio; 1–40 caratteri, senza controlli | `MISSING_FIELD`, `BAD_NAME` |
 | `version` | obbligatorio; `MAJOR.MINOR.PATCH`, tre numeri interi senza segno (niente prerelease) | `BAD_VERSION` |
-| `api` | obbligatorio, intero; deve stare tra `API_MIN` e `API_CURRENT` (oggi `1` e `5`) | `API_TOO_NEW`, `API_TOO_OLD` |
+| `api` | obbligatorio, intero; deve stare tra `API_MIN` e `API_CURRENT` (oggi `1` e `6`) | `API_TOO_NEW`, `API_TOO_OLD` |
 | `author.name` | obbligatorio; 1–60 caratteri | `MISSING_FIELD` |
 | `author.signer` | obbligatorio; impronta intera, 64 cifre esadecimali minuscole | `BAD_SIGNER` |
 | `entry` | obbligatorio; nome di classe Java pienamente qualificato che implementa `PodProvider` | `BAD_ENTRY` |
@@ -251,7 +251,7 @@ l'host chiama `Pod.Content(host, route)`. Il manifest elenca i tipi di slot che 
 ## 8. Permessi e servizi (`PodHost`)
 
 Sempre disponibili: `theme`, `play(action)`, `toast(testo, suono)`, `strings`, `storage`,
-`close()`, `navigate(route)`, `events`. Gli altri richiedono il permesso nel manifest.
+`close()`, `navigate(route)`, `events`, `platformArt(id)` (api 6). Gli altri richiedono il permesso nel manifest.
 
 | Permesso | Servizio |
 | --- | --- |
@@ -272,6 +272,10 @@ Sempre disponibili: `theme`, `play(action)`, `toast(testo, suono)`, `strings`, `
   rientro da un gioco, per esempio in risposta a `GameEnded`. Il testo si taglia a
   `MAX_TOAST_CHARS` (120); un avviso nuovo sostituisce quello a schermo. È il launcher a tradurre
   e a decidere il suono: il Pod passa solo il testo già nella lingua dell'utente (`strings`).
+- `platformArt(id)` (api 6): l'arte della cartella di una piattaforma come la disegna la Home
+  (`icon`, `hero`, `logo`: percorsi assoluti scelti tra l'arte dell'utente, i pacchetti e il tema;
+  `null` dove manca; l'icona può essere una GIF animata). Serve a un Pod per mostrare le console
+  con lo stile del tema scelto.
 - `storage`: una cartella di file privata e una di cache, più preferenze chiave-valore. Niente
   altro è raggiungibile da un altro Pod.
 - `strings`: i testi di `i18n/<lingua>.json` secondo la lingua dell'app, con ripiego su `en` e poi
@@ -330,6 +334,7 @@ Al massimo `MAX_OVERLAYS` (8) overlay in tutto (`zl-config::overlay`). Nella bol
 ha un'altezza fissa e il foglio scorre: va bene anche una lista pigra. Un Pod di api 3 continua a
 funzionare: gli slot nuovi sono aggiunte, nessun metodo è cambiato. Lo stesso vale per l'api 5: aggiunge un
 metodo a `PodHost` e un permesso, nulla cambia per i Pod di api 1-4 (la fixture `valid-api4` lo prova).
+L'api 6 aggiunge solo `platformArt(id)`, senza permessi nuovi; i Pod di api 1-5 si caricano come prima.
 
 ## 9. Il contratto Kotlin
 
