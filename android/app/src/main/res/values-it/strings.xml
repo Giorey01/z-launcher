@@ -474,9 +474,6 @@
     <string name="pod_incompatible_api">Versione API non compatibile</string>
 
     <!-- Built-in Pods (§7, RF-42, RF-50) -->
-    <string name="theme_hub_title">Theme Hub</string>
-    <string name="theme_hub_sub">Esplora e scarica temi per Z-Launcher</string>
-    <string name="theme_hub_apply">Applica tema</string>
     <string name="pod_log_title">Log</string>
     <string name="pod_log_total_time">Tempo totale di gioco</string>
     <string name="pod_log_played_games">Giochi avviati</string>

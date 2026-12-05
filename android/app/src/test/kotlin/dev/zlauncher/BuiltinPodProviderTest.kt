@@ -7,7 +7,6 @@ import dev.zlauncher.pods.PodWithMetadata
 import dev.zlauncher.pods.builtin.AchievementsPod
 import dev.zlauncher.pods.builtin.BuiltinPodProvider
 import dev.zlauncher.pods.builtin.LogPod
-import dev.zlauncher.pods.builtin.ThemeHubPod
 import dev.zlauncher.pods.builtin.saves.SavesAfterGame
 import dev.zlauncher.pods.builtin.saves.SavesPod
 import org.junit.Assert.assertEquals
@@ -19,16 +18,16 @@ import org.junit.Test
 class BuiltinPodProviderTest {
 
     @Test
-    fun builtinPodProviderGivesThemeHubLogAchievementsSavesCapturesAndPerformancePods() {
+    fun builtinPodProviderGivesLogAchievementsSavesCapturesAndPerformancePods() {
         val provider = BuiltinPodProvider()
         val pods = provider.pods()
-        assertEquals(6, pods.size)
+        assertEquals(5, pods.size)
         assertTrue(pods.any { it is dev.zlauncher.pods.builtin.perf.PerfPod })
-        assertTrue(pods.any { it is ThemeHubPod })
         assertTrue(pods.any { it is LogPod })
         assertTrue(pods.any { it is AchievementsPod })
         assertTrue(pods.any { it is SavesPod })
         assertTrue(pods.any { it is dev.zlauncher.pods.builtin.captures.CapturesPod })
+        assertTrue(pods.none { it.id == "builtin.themehub" })
     }
 
     /** The default build registers the built-in Pods: without the services file in `main` the app has none. */
@@ -47,16 +46,6 @@ class BuiltinPodProviderTest {
     }
 
     @Test
-    fun themeHubPodDeclaresStartMenuAndSettingsSlots() {
-        val themeHub = ThemeHubPod()
-        assertEquals("builtin.themehub", themeHub.id)
-        val slots = themeHub.slots()
-        assertEquals(2, slots.size)
-        assertTrue(slots.any { it is PodSlot.StartMenu && it.route == PodRoute("main") })
-        assertTrue(slots.any { it is PodSlot.SettingsSection && it.route == PodRoute("main") })
-    }
-
-    @Test
     fun logPodDeclaresStartMenuAndOverlaySlots() {
         val logPod = LogPod()
         assertEquals("builtin.log", logPod.id)
@@ -71,9 +60,8 @@ class BuiltinPodProviderTest {
         val provider = BuiltinPodProvider()
         val entries = provider.pods().map { PodWithMetadata(it, emptySet(), emptySet(), isExternal = false) }
         val registry = PodRegistry.from(entries)
-        assertEquals(6, registry.pods.size)
+        assertEquals(5, registry.pods.size)
         assertNotNull(registry.find("builtin.perf"))
-        assertNotNull(registry.find("builtin.themehub"))
         assertNotNull(registry.find("builtin.log"))
         assertNotNull(registry.find("builtin.achievements"))
         assertNotNull(registry.find("builtin.saves"))
