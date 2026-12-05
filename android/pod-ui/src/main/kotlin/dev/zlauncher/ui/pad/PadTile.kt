@@ -18,6 +18,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -55,6 +57,8 @@ enum class TileSurface {
 
 /**
  * A focusable element. A (or D-pad centre, Enter, a tap) runs [onClick]; Y runs [onSecondary] when given.
+ * A touch moves the focus here as soon as the finger is down, as the D-pad would, so the cursor is always
+ * on the last element used, by pad or by touch.
  * The focused tile scales to the theme's `hover_scale`, wears the [FocusCursor] ([cursorOutset] past its
  * bounds) and makes the navigation sound; [onFocused] runs when it gets the focus. [modifier] carries the
  * size and the focus tracking. [showCursor] false leaves the drawing of the cursor to a parent that is not clipped.
@@ -78,6 +82,7 @@ fun PadTile(
     val secondary by rememberUpdatedState(onSecondary)
     val focusedCallback by rememberUpdatedState(onFocused)
     val scale by animateFloatAsState(if (focused) theme.settings.hoverScale else 1f, label = "hover")
+    val self = remember { FocusRequester() }
     Box(
         modifier
             .onFocusChanged {
@@ -96,8 +101,9 @@ fun PadTile(
                     else -> false
                 }
             }
+            .focusRequester(self)
             .focusable()
-            .pointerInput(Unit) { detectTapGestures { click() } },
+            .pointerInput(Unit) { detectTapGestures(onPress = { runCatching { self.requestFocus() } }) { click() } },
         // A tile with a set size passes it down as the minimum, so the card fills it; a button without one
         // (a PadButton) takes the size of its label instead of collapsing to nothing.
         propagateMinConstraints = true,

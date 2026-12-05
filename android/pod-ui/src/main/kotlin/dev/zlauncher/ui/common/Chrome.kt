@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.common
 
+import dev.zlauncher.ui.pad.focusOnTouch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -74,7 +75,7 @@ fun FaintPill(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 /** The "B ←" pill at the left of a header: tells that B goes back. */
 @Composable
 fun BackPill(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
-    val clickModifier = if (onClick != null) modifier.clickable { onClick() } else modifier
+    val clickModifier = if (onClick != null) modifier.focusOnTouch().clickable { onClick() } else modifier
     FaintPill(clickModifier) {
         ButtonChip(PadKey.B)
         Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, Modifier.size(20.dp), tint = LocalZTheme.current.textPrimary.copy(alpha = 0.55f))

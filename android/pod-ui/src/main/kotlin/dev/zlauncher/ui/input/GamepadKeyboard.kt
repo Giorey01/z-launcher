@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.input
 
+import dev.zlauncher.ui.pad.focusOnTouch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -234,6 +235,7 @@ private fun KeyTile(spec: KeySpec, caps: Boolean, modifier: Modifier, onAction: 
                     true
                 } else false
             }
+            .focusOnTouch()
             .clickable { onAction(spec.action) },
         contentAlignment = Alignment.Center
     ) {

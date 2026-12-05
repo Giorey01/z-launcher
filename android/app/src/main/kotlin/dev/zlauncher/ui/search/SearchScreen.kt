@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.search
 
+import dev.zlauncher.ui.pad.focusOnTouch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -174,7 +175,7 @@ private fun SearchQueryBar(
     modifier: Modifier = Modifier,
 ) {
     val theme = LocalZTheme.current
-    val barMod = modifier.height(52.dp).clip(QUERY_BOX_SHAPE).clickable { onToggleKeyboard() }
+    val barMod = modifier.height(52.dp).clip(QUERY_BOX_SHAPE).focusOnTouch().clickable { onToggleKeyboard() }
     ZPanel(barMod, QUERY_BOX_SHAPE, elevation = 2.dp) {
         Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Search, contentDescription = null, tint = theme.accentStart, modifier = Modifier.size(24.dp))

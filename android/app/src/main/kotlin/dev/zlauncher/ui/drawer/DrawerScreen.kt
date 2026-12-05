@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.drawer
 
+import dev.zlauncher.ui.pad.focusOnTouch
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -385,6 +386,7 @@ private fun SearchPill(modifier: Modifier = Modifier, onClick: () -> Unit = {}) 
             .height(30.dp)
             .clip(CircleShape)
             .background(theme.accentStart)
+            .focusOnTouch()
             .clickable { onClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
