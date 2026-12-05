@@ -6,7 +6,7 @@ mod common;
 use std::sync::Mutex;
 
 use common::{basic_rules, quiet_scan, root, write, TestResult};
-use zl_db::{Db, GameQuery};
+use zl_db::{Db, GameQuery, NewSession, SessionSource};
 use zl_library::{scan, IssueCode, RootSpec, ScanEvent};
 
 /// Unchanged files are skipped, a changed file is rewritten, and counts add up.
@@ -219,6 +219,48 @@ fn switch_addons_join_their_game() -> TestResult {
     assert!(titles.iter().any(|t| t.starts_with("Hollow Knight")));
     assert!(titles.iter().any(|t| t.starts_with("Boomerang Fu")));
     assert!(titles.iter().any(|t| t.starts_with("Only Update")));
+    Ok(())
+}
+
+/// An update that was a game of its own becomes part of its base game when the base appears: its
+/// row goes (it is not flagged missing) and its play sessions move to the base game.
+#[test]
+fn absorbed_game_is_merged_not_missing() -> TestResult {
+    let dir = tempfile::tempdir()?;
+    let update = "switch/HK/Hollow Knight [0100633007D48800][v589824].nsp";
+    write(dir.path(), update, "u")?;
+    let db = Db::open_in_memory()?;
+    let mut rules = basic_rules();
+    rules.insert("switch", &["nsp"]);
+    quiet_scan(&db, &[root(dir.path())], &rules)?;
+    let old = db
+        .list_games_by_platform("switch")?
+        .first()
+        .map(|g| g.id)
+        .ok_or("update")?;
+    db.add_session(&NewSession {
+        game_id: old,
+        started_at: 100,
+        ended_at: 200,
+        seconds: 100,
+        source: SessionSource::Usage,
+    })?;
+    write(
+        dir.path(),
+        "switch/HK/Hollow Knight [0100633007D48000][v0].nsp",
+        "b",
+    )?;
+    let summary = quiet_scan(&db, &[root(dir.path())], &rules)?;
+    assert_eq!(summary.missing, 0);
+    assert_eq!(db.counts()?.games, 1, "the update's row is gone");
+    assert_eq!(db.counts()?.missing, 0);
+    let base = db
+        .list_games_by_platform("switch")?
+        .first()
+        .map(|g| g.id)
+        .ok_or("base")?;
+    assert_ne!(base, old);
+    assert_eq!(db.game_sessions(base)?.len(), 1, "the session moved");
     Ok(())
 }
 

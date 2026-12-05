@@ -122,6 +122,28 @@ impl Db {
         })
     }
 
+    /// Merges games whose file now belongs to another game (a Switch update that joined its base,
+    /// a disc a playlist took): each `(absorbed, into)` pair moves the play sessions, the save
+    /// versions and the captures of `absorbed` to `into`, then deletes `absorbed`. Its other rows
+    /// (flags, tags, media) described a duplicate and go with it.
+    pub fn absorb_games(&self, pairs: &[(i64, i64)]) -> Result<(), DbError> {
+        for table in ["game_sessions", "save_snapshots", "captures"] {
+            let mut stmt = self.conn.prepare_cached(&format!(
+                "UPDATE {table} SET game_id = ?2 WHERE game_id = ?1"
+            ))?;
+            for (absorbed, into) in pairs {
+                stmt.execute(params![absorbed, into])?;
+            }
+        }
+        let mut stmt = self
+            .conn
+            .prepare_cached("DELETE FROM games WHERE id = ?1")?;
+        for (absorbed, _) in pairs {
+            stmt.execute(params![absorbed])?;
+        }
+        Ok(())
+    }
+
     /// Loads, keyed by primary path, what a rescan of one root needs to compare.
     pub fn existing_games(&self, root_id: i64) -> Result<Vec<(String, ExistingGame)>, DbError> {
         let mut stmt = self.conn.prepare(

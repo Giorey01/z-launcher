@@ -9,7 +9,9 @@
 //!    sheets (which hide their tracks), `(Disc N)` siblings and bare-disc folders.
 //! 3. The result is compared with the database by fingerprint ([`scan`]): unchanged games are
 //!    only touched, changed ones are rewritten, games no longer found are flagged missing (never
-//!    deleted) and come back when they reappear.
+//!    deleted) and come back when they reappear. A game whose file now belongs to another game
+//!    (a Switch update that found its base, a disc taken by a playlist) is not missing: it is
+//!    merged into that game, which takes its play sessions, save versions and captures.
 //!
 //! The scanner never depends on the platform database: the caller passes the rules in.
 #![warn(

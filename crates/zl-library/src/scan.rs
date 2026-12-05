@@ -143,6 +143,50 @@ fn decide(game: &NewGame, stored: Option<&ExistingGame>) -> Action {
     }
 }
 
+/// Writes one found game as [`decide`] says and counts it; returns its row id. An unchanged game
+/// is only added to `touched`, for one batch update.
+fn write_game(
+    d: &Db,
+    game: &NewGame,
+    stored: Option<&ExistingGame>,
+    scan_id: i64,
+    counts: &mut ScanSummary,
+    touched: &mut Vec<i64>,
+) -> Result<i64, LibraryError> {
+    Ok(match (decide(game, stored), stored) {
+        (Action::Touch, Some(s)) => {
+            touched.push(s.id);
+            counts.unchanged += 1;
+            s.id
+        }
+        (Action::Insert, _) => {
+            counts.added += 1;
+            d.upsert_game(game, scan_id)?
+        }
+        _ => {
+            counts.updated += 1;
+            d.upsert_game(game, scan_id)?
+        }
+    })
+}
+
+/// The stored games, other than `game` itself, whose primary file is now one of `game`'s member
+/// files: they were games of their own (a Switch update before its base was there, a disc before
+/// its playlist) and are merged into `game` (row `id`) instead of being flagged missing.
+fn absorbed_by(
+    game: &NewGame,
+    id: i64,
+    existing: &HashMap<String, ExistingGame>,
+) -> Vec<(i64, i64)> {
+    game.files
+        .iter()
+        .filter(|f| f.path != game.path)
+        .filter_map(|f| existing.get(&f.path))
+        .filter(|s| s.id != id)
+        .map(|s| (s.id, id))
+        .collect()
+}
+
 /// Results of reconciling one platform.
 #[derive(Default)]
 struct Reconciled {
@@ -162,32 +206,19 @@ impl Run<'_> {
         let mut out = Reconciled::default();
         db.transaction(|d| {
             let mut touched = Vec::new();
+            let mut absorbed = Vec::new();
             for game in games {
                 let stored = existing.get(&game.path);
                 if stored.is_some_and(|s| s.missing) {
                     counts.restored += 1;
                 }
-                match decide(game, stored) {
-                    Action::Insert => {
-                        d.upsert_game(game, scan_id)?;
-                        counts.added += 1;
-                    }
-                    Action::Rewrite => {
-                        out.seen.insert(d.upsert_game(game, scan_id)?);
-                        counts.updated += 1;
-                    }
-                    Action::Touch => {
-                        let id = stored.map_or(0, |s| s.id);
-                        touched.push(id);
-                        out.seen.insert(id);
-                        counts.unchanged += 1;
-                    }
-                }
-                if let Some(s) = stored {
-                    out.seen.insert(s.id);
-                }
+                let id = write_game(d, game, stored, scan_id, &mut counts, &mut touched)?;
+                out.seen.insert(id);
+                absorbed.extend(absorbed_by(game, id, existing));
             }
+            out.seen.extend(absorbed.iter().map(|(old, _)| *old));
             d.touch_games(&touched, scan_id)?;
+            d.absorb_games(&absorbed)?;
             Ok::<(), LibraryError>(())
         })?;
         self.summary.added += counts.added;
