@@ -27,6 +27,7 @@ Ogni piattaforma:
 | `aliases` | altri nomi accettati ovunque ci sia un id (id ES-DE come `sfc`, `megadrive`, `pcengine`) |
 | `multi_disc` | i giochi sono più dischi legati da un `.m3u` |
 | `uses_both_screens` | facoltativo, `false` se manca: i giochi usano entrambi gli schermi di una console a doppio schermo (DS, 3DS, GamePad di Wii U); la dashboard degli overlay non si mostra e si ripiega sulla bolla (`docs/spec/overlay.md` §4) |
+| `released` | facoltativo: anno in cui la piattaforma è uscita (nel primo mercato); lo schermo in alto lo mostra sotto il nome della cartella. Manca per motori, runtime e raccolte |
 | `tag_files` | `{ext, key}`: estensione del file tag e chiave che porta (`steamappid`, `localgameid`, `scummvm_id`, `vita_game_id`, `moonlight_id`, `titleId`) |
 
 Gli id si confrontano **senza distinguere le maiuscole** (sul dispositivo si vedono cartelle `Ps2`,

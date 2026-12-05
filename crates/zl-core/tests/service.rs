@@ -456,3 +456,15 @@ fn missing_games_are_listed_and_removed() -> Res {
     assert_eq!(f.svc.games(None)?.len(), live - 1);
     Ok(())
 }
+
+/// The year a platform came out, by its id or any alias; engines and stores have none.
+#[test]
+fn platform_release_year_by_id_or_alias() -> Res {
+    let dir = tempfile::tempdir()?;
+    let svc = Service::open(&dir.path().join("data"))?;
+    assert_eq!(svc.platform_released("wiiu"), Some(2012));
+    assert_eq!(svc.platform_released("megadrive"), Some(1988));
+    assert_eq!(svc.platform_released("steam"), None);
+    assert_eq!(svc.platform_released("not-a-platform"), None);
+    Ok(())
+}

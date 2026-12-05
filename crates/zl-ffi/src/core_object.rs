@@ -70,6 +70,11 @@ impl Core {
         Ok(self.svc.scan_folder(&folder, &Bridge(listener))?.into())
     }
 
+    /// Year a platform first came out, when the platform data knows it.
+    pub fn platform_released(&self, id: String) -> Option<u16> {
+        self.service().platform_released(&id)
+    }
+
     /// The platforms of Home folder `folder`: the members of a group folder (PC: Windows and
     /// Steam), or the canonical id of a platform folder.
     pub fn folder_platforms(&self, folder: String) -> Vec<String> {

@@ -20,6 +20,10 @@ pub struct Platform {
     pub id: String,
     /// Display name, in English; the apps may translate it.
     pub name: String,
+    /// Year the platform first came out (in its first market), shown under its name on the
+    /// top screen; absent for engines, runtimes and collections that have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub released: Option<u16>,
     /// Extensions of the game files, lowercase, without the dot; multi-part ones like `p8.png`.
     pub extensions: Vec<String>,
     /// Other names this platform goes by (ES-DE ids such as `sfc`), accepted wherever an id is.

@@ -119,3 +119,39 @@ Shizuku (https://github.com/RikkaApps/Shizuku-API) - Apache License 2.0
   installed and started the Shizuku app and allowed the launcher to use it. The dependency is
   optional at run time: without Shizuku those emulators are reported as not reachable and
   everything else works. Used in android/app/src/main/kotlin/dev/zlauncher/saves.
+
+Console pictures (android/app/src/main/assets/consoles/)
+---------------------------------------------------------
+Photographs from Wikimedia Commons, most by Evan-Amos, each released into the public domain
+or under CC0 by its author; cut out, trimmed and resized for the launcher. Sources:
+  atari2600.webp: https://commons.wikimedia.org/wiki/File:Atari-2600-Wood-4Sw-Set.png (Public domain)
+  atarilynx.webp: https://commons.wikimedia.org/wiki/File:Atari-Lynx-I-Handheld.png (Public domain)
+  gamegear.webp: https://commons.wikimedia.org/wiki/File:Game-Gear-Handheld.jpg (Public domain)
+  gb.webp: https://commons.wikimedia.org/wiki/File:Game-Boy-FL.png (Public domain)
+  gba.webp: https://commons.wikimedia.org/wiki/File:Nintendo-Game-Boy-Advance-Purple-FL.png (Public domain)
+  gbc.webp: https://commons.wikimedia.org/wiki/File:Nintendo-Game-Boy-Color-FL.png (Public domain)
+  gc.webp: https://commons.wikimedia.org/wiki/File:GameCube-Console-Set.png (Public domain)
+  genesis.webp: https://commons.wikimedia.org/wiki/File:Sega-Genesis-Mod1-Set.png (Public domain)
+  mastersystem.webp: https://commons.wikimedia.org/wiki/File:Sega-Master-System-Set.png (Public domain)
+  n3ds.webp: https://commons.wikimedia.org/wiki/File:Nintendo-3DS-AquaOpen.png (Public domain)
+  n64.webp: https://commons.wikimedia.org/wiki/File:N64-Console-Set.png (Public domain)
+  nds.webp: https://commons.wikimedia.org/wiki/File:Nintendo-DS-Lite-Black-Open.png (Public domain)
+  nes.webp: https://commons.wikimedia.org/wiki/File:NES-Console-Set.png (Public domain)
+  ngpc.webp: https://commons.wikimedia.org/wiki/File:Neo-Geo-Pocket-Color-Blue-Left.png (CC0)
+  ps2.webp: https://commons.wikimedia.org/wiki/File:PS2-Fat-Console-Set.png (Public domain)
+  ps3.webp: https://commons.wikimedia.org/wiki/File:Sony-PlayStation-3-2001A-wController-L.jpg (Public domain)
+  psp.webp: https://commons.wikimedia.org/wiki/File:Sony-PSP-1000-Body.png (Public domain)
+  psvita.webp: https://commons.wikimedia.org/wiki/File:PlayStation-Vita-1101-FL.png (Public domain)
+  psx.webp: https://commons.wikimedia.org/wiki/File:PSX-Console-wController.png (Public domain)
+  saturn.webp: https://commons.wikimedia.org/wiki/File:Sega-Saturn-Console-Set-Mk1.png (Public domain)
+  sega32x.webp: https://commons.wikimedia.org/wiki/File:Sega-Genesis-Model2-32X.png (Public domain)
+  segacd.webp: https://commons.wikimedia.org/wiki/File:Sega-CD-Model2-Set.png (Public domain)
+  snes.webp: https://commons.wikimedia.org/wiki/File:SNES-Mod1-Console-Set.jpg (Public domain)
+  switch.webp: https://commons.wikimedia.org/wiki/File:Nintendo-Switch-Console-Docked-wJoyConRB.jpg (Public domain)
+  tg16.webp: https://commons.wikimedia.org/wiki/File:TurboGrafx16-Console-Set.png (Public domain)
+  virtualboy.webp: https://commons.wikimedia.org/wiki/File:Virtual-Boy-Set.png (Public domain)
+  wii.webp: https://commons.wikimedia.org/wiki/File:Wii-Console.png (Public domain)
+  wiiu.webp: https://commons.wikimedia.org/wiki/File:Nintendo-Wii-U-Console-FL.jpg (Public domain)
+  wonderswancolor.webp: https://commons.wikimedia.org/wiki/File:WonderSwan-Color-Blue-Left.png (CC0)
+  xbox.webp: https://commons.wikimedia.org/wiki/File:Xbox-Console-Set.png (Public domain)
+  xbox360.webp: https://commons.wikimedia.org/wiki/File:Xbox-360-Pro-wController.png (Public domain)

@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,10 +27,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.zlauncher.R
 import dev.zlauncher.ZLauncherApp
 import dev.zlauncher.core.nativecore.FolderArt
 import dev.zlauncher.core.nativecore.GameEntry
@@ -74,11 +78,17 @@ private fun rememberFolderArt(id: String): FolderArt? {
     return produceState<FolderArt?>(null, id, revision) { value = art.platform(id) }.value
 }
 
-/** A platform: picture in the middle and an info box with its logo and name under it. */
+/**
+ * A platform: picture in the middle and an info box with its logo, name and year under it. The picture is the
+ * launcher's photo of the console when it has one (Cocoon's folder preview), else the theme's hero picture; it moves
+ * as the logo animation setting says.
+ */
 @Composable
 private fun PlatformHero(id: String, name: String) {
     val theme = LocalZTheme.current
     val art = rememberFolderArt(id)
+    val preview = rememberConsolePreview(id)
+    val released = rememberReleased(id)
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val areaWidth = maxWidth
         val areaHeight = maxHeight
@@ -89,18 +99,20 @@ private fun PlatformHero(id: String, name: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            art?.hero?.let { ArtImage(it, Modifier.fillMaxWidth().height(areaHeight * 0.34f).logoMotion(), ContentScale.Fit) }
-            InfoBox(name, art?.logo, Modifier.width(areaWidth * INFO_WIDTH * 1.35f))
+            val picture = Modifier.fillMaxWidth().height(areaHeight * 0.34f).logoMotion()
+            if (preview != null) ConsolePicture(preview, picture) else art?.hero?.let { ArtImage(it, picture, ContentScale.Fit) }
+            InfoBox(name, released, art?.logo, Modifier.width(areaWidth * INFO_WIDTH * 1.35f))
         }
     }
 }
 
-/** The info card of a platform: its logo at left if present, name at right. */
+/** The info card of a platform: its logo at left if present, at right its name and, when known, the year it came out. */
 @Composable
-private fun InfoBox(name: String, logo: String?, modifier: Modifier = Modifier) {
+private fun InfoBox(name: String, released: Int?, logo: String?, modifier: Modifier = Modifier) {
     Row(
         modifier
-            .height(46.dp)
+            .heightIn(min = 46.dp)
+            .height(IntrinsicSize.Min)
             .clip(RoundedCornerShape(8.dp))
             .background(Color.White.copy(alpha = 0.95f))
             .padding(4.dp),
@@ -109,14 +121,12 @@ private fun InfoBox(name: String, logo: String?, modifier: Modifier = Modifier) 
         if (logo != null) {
             ArtImage(logo, Modifier.fillMaxHeight().width(56.dp).padding(horizontal = 4.dp), ContentScale.Fit)
         }
-        Text(
-            name,
-            color = Color.Black,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = 8.dp),
-        )
+        Column(Modifier.padding(horizontal = 8.dp)) {
+            Text(name, color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            if (released != null) {
+                Text(stringResource(R.string.hero_released, released), color = Color.Black, fontSize = 11.sp, maxLines = 1)
+            }
+        }
     }
 }
 

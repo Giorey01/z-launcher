@@ -1318,4 +1318,5 @@
     <string name="cap_export_failed">The copy could not be saved.</string>
     <string name="cap_move">Move to a game</string>
     <string name="cap_move_title">Which game is it from?</string>
+    <string name="hero_released">Released: %1$d</string>
 </resources>

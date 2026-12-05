@@ -168,6 +168,11 @@ impl Service {
             .map_or_else(|| id.to_string(), |p| p.id.clone())
     }
 
+    /// Year `id` (any of its aliases) first came out, when the platform data knows it.
+    pub fn platform_released(&self, id: &str) -> Option<u16> {
+        self.platforms.platform(id).and_then(|p| p.released)
+    }
+
     /// The folders of the Home: the Smart Folders that have games (Favourites, Recent, Most
     /// played, New, Never played) first, then the manual folders, then one folder per platform with its count, sorted by name, then Hidden
     /// when some game is hidden. A Smart Folder the user switched off is left out (`home_folders`). Folders that are aliases of the same platform are merged, and
