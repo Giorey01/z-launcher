@@ -43,6 +43,7 @@ import dev.zlauncher.ui.menus.sortLabel
 import dev.zlauncher.launch.toMessage
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.HeroTarget
+import dev.zlauncher.nav.Overlay
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.ui.common.BackPill
 import dev.zlauncher.ui.common.ButtonChip
@@ -91,6 +92,8 @@ fun PlatformScreen(
             dockOnTop,
             // As in the Home: the geometric search lost the focus between the dock and the lazy grid.
             toGrid = { gridEntry(memory, gridKeys, gridState) },
+            // Y on a docked app: its menu (unpin, file under a console, app info, uninstall), as in the drawer.
+            onMenu = { app.overlay = Overlay.AppMenu(it.packageName, it.label, pinned = true) },
         )
     }
     val defaultKey = leads.firstOrNull()?.let { "lead:${it.podId}:${it.label}" } ?: list.firstOrNull()?.let { gameKey(it.id) }

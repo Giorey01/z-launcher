@@ -69,6 +69,7 @@ fun Dock(
     onFocused: () -> Unit,
     onTop: Boolean = true,
     toGrid: (() -> FocusRequester)? = null,
+    onMenu: ((AppEntry) -> Unit)? = null,
 ) {
     val theme = LocalZTheme.current
     val shape = dockShape()
@@ -98,6 +99,7 @@ fun Dock(
             PadTile(
                 { onApp(app) },
                 exit.size(DOCK_ICON).then(memory.track("dock:${app.packageName}")),
+                onSecondary = onMenu?.let { { it(app) } },
                 shape = shape,
                 surface = TileSurface.NONE,
                 cursorOutset = 3.dp,

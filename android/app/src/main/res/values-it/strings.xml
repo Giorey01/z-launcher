@@ -616,6 +616,8 @@
     <string name="menu_select_all">Seleziona tutti</string>
     <string name="menu_selection_cancel">Annulla selezione</string>
     <string name="menu_reorder">Riordina</string>
+    <string name="menu_open">Apri</string>
+    <string name="menu_hide_from_home">Nascondi dalla Home</string>
     <string name="menu_folder_rename">Rinomina cartella</string>
     <string name="menu_folder_delete">Elimina cartella</string>
     <string name="menu_folder_delete_confirm">Elimina \"%1$s\" (i giochi restano)</string>

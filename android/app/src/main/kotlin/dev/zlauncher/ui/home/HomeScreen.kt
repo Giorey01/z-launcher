@@ -27,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.zlauncher.R
-import dev.zlauncher.core.nativecore.FolderKind
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.LibraryMode
 import dev.zlauncher.nav.AppViewModel
@@ -85,6 +84,8 @@ fun HomeScreen(app: AppViewModel, vm: HomeViewModel = viewModel()) {
             // From the dock into the grid: the folder left last if it is on screen, else the first one
             // shown. Left to the geometric search, the focus got lost on the way.
             toGrid = { gridEntry(memory, gridKeys, gridState) },
+            // Y on a docked app: its menu (unpin, file under a console, app info, uninstall), as in the drawer.
+            onMenu = { app.overlay = Overlay.AppMenu(it.packageName, it.label, pinned = true) },
         )
     }
     Column(Modifier.fillMaxSize()) {
@@ -176,11 +177,8 @@ private fun PlatformGrid(
             },
             modifier.then(memory.track(platformKey(platform.id))),
             onFocused = { app.hero = HeroTarget.Platform(platform.id, platform.name) },
-            onMenu = if (platform.kind == FolderKind.COLLECTION) {
-                { app.overlay = Overlay.FolderMenu(platform) }
-            } else {
-                null
-            },
+            // Y on any folder (Cocoon-like): open it, and what fits its kind (rename, delete, hide from the Home).
+            onMenu = { app.overlay = Overlay.FolderMenu(platform) },
         )
     }
     if (spec.rows == 1) {

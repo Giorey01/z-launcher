@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
@@ -33,12 +34,16 @@ import androidx.compose.ui.unit.dp
 import dev.zlauncher.R
 import dev.zlauncher.core.nativecore.CollectionInfo
 import dev.zlauncher.core.nativecore.CoreException
+import dev.zlauncher.core.nativecore.FolderKind
+import dev.zlauncher.core.nativecore.PlatformEntry
+import dev.zlauncher.core.nativecore.SoundAction
 import dev.zlauncher.core.nativecore.SortOrder
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.Overlay
 import dev.zlauncher.nav.HideAction
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.hideActionIn
+import dev.zlauncher.nav.hideHomeFolder
 
 /** Share of the screen width of a menu panel. */
 private const val PANEL_WIDTH = 0.49f
@@ -198,12 +203,30 @@ fun FolderTileMenu(app: AppViewModel, menu: Overlay.FolderMenu) {
             },
         )
     } else {
+        val open = MenuEntry(Icons.Rounded.FolderOpen, stringResource(R.string.menu_open)) {
+            app.overlay = null
+            app.play(SoundAction.FOLDER_OPEN)
+            app.open(Screen.Platform(folder.id, folder.name))
+        }
+        listOf(open) + kindEntries(app, folder) { confirming = true }
+    }
+    SideMenu(entries, confirming)
+}
+
+/** The entries of the folder menu after Open, by the folder's kind; [onDelete] asks to confirm a deletion. */
+@Composable
+private fun kindEntries(app: AppViewModel, folder: PlatformEntry, onDelete: () -> Unit): List<MenuEntry> = when (folder.kind) {
+    FolderKind.COLLECTION -> {
+        val id = dev.zlauncher.nav.manualFolderId(folder.id)
         listOf(
             MenuEntry(Icons.Rounded.Edit, stringResource(R.string.menu_folder_rename)) {
                 id?.let { app.open(Screen.FolderName(it, folder.name)) }
             },
-            MenuEntry(Icons.Rounded.Delete, stringResource(R.string.menu_folder_delete), submenu = true) { confirming = true },
+            MenuEntry(Icons.Rounded.Delete, stringResource(R.string.menu_folder_delete), submenu = true, onSelect = onDelete),
         )
     }
-    SideMenu(entries, confirming)
+    FolderKind.PLATFORM -> emptyList()
+    else -> listOf(
+        MenuEntry(Icons.Rounded.VisibilityOff, stringResource(R.string.menu_hide_from_home)) { app.hideHomeFolder(folder.kind) },
+    )
 }

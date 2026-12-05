@@ -616,6 +616,8 @@
     <string name="menu_select_all">Select all</string>
     <string name="menu_selection_cancel">Cancel selection</string>
     <string name="menu_reorder">Reorder</string>
+    <string name="menu_open">Open</string>
+    <string name="menu_hide_from_home">Hide from the Home</string>
     <string name="menu_folder_rename">Rename folder</string>
     <string name="menu_folder_delete">Delete folder</string>
     <string name="menu_folder_delete_confirm">Delete \"%1$s\" (the games stay)</string>
