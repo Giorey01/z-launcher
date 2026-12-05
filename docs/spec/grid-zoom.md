@@ -26,9 +26,8 @@ comportamento (zoom con pinch o con una scorciatoia del controller, un layout pe
   `PINCH_STEP_FACTOR` di variazione della distanza: dita che si allargano vanno più vicino,
   dita che si avvicinano vanno più lontano. Con una variazione piccola il livello non cambia.
   Il gesto non tocca tocco, pressione lunga e scorrimento a un dito.
-- **R2** va più vicino di un livello, **L2** più lontano, solo sulla Home e con niente di aperto.
-  L1 e R1 aprono i pannelli, la levetta destra scorre, X, Y, Start e Select hanno già il loro
-  compito: L2 e R2 sono i tasti liberi.
+- Niente tasti: L2 e R2 saltano di una pagina nella griglia, come in Cocoon (RF-36), quindi lo
+  zoom si cambia con il pinch o dalle Impostazioni.
 - **Impostazioni**: la voce "Zoom della griglia" (la stessa che prima dava le righe).
 - Suoni `grid_zoom_in` (verso un livello più vicino) e `grid_zoom_out`.
 - Il focus resta sullo stesso elemento: dopo il cambio di colonne la Home lo riporta in vista.

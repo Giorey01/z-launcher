@@ -192,7 +192,7 @@ private fun PlatformGrid(
     val entries = remember(platforms, widgets) { entriesOf(widgets.widgets, platforms, widgets.order) }
     val keys = remember(entries) { entries.map { it.key } }
     val pager = rememberGridPager(state, memory, keys, columns)
-    PagingFrame(pager) {
+    PagingFrame(pager, jumper = rememberGridJumper(state, memory, keys, columns)) {
         LazyVerticalGrid(
             GridCells.Fixed(columns),
             Modifier.fillMaxSize().padding(end = pager.endGap(0.dp)),

@@ -1,6 +1,5 @@
 package dev.zlauncher.ui.home
 
-import android.view.KeyEvent
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
@@ -32,9 +31,6 @@ import kotlinx.coroutines.launch
 /** Values the focus restorer's tick advances by per resume, so a zoom level can be added to it without a clash. */
 private const val TICK_SPAN = 16
 
-/** Levels a zoom button press moves. */
-private const val BUTTON_STEP = 1
-
 /** [this] as the byte the core takes for a level (what is out of a byte is held to its ends; the core clamps to the levels). */
 private fun Int.asLevel(): UByte = coerceIn(0, UByte.MAX_VALUE.toInt()).toUByte()
 
@@ -58,12 +54,6 @@ private const val STEP_LIMIT = 100
 /** The scale the grid is drawn at while the fingers are down: [scale] held to the range of [range]. */
 fun previewScale(scale: Float, range: GridZoomRange): Float = scale.coerceIn(range.previewMin, range.previewMax)
 
-/** Levels the zoom button of [keyCode] moves (R2 closer, L2 farther); `null` for any other key. */
-fun zoomDelta(keyCode: Int): Int? = when (keyCode) {
-    KeyEvent.KEYCODE_BUTTON_R2 -> -BUTTON_STEP
-    KeyEvent.KEYCODE_BUTTON_L2 -> BUTTON_STEP
-    else -> null
-}
 
 /** [arranged] when it holds exactly the [keys] (the core's answer for them), else [keys] as they are. */
 fun usableOrder(arranged: List<String>, keys: List<String>): List<String> =
@@ -97,8 +87,6 @@ fun AppViewModel.zoomGridTo(level: Int, onSettled: () -> Unit = {}) {
     }
 }
 
-/** Moves the zoom [delta] levels from where it is (negative is closer); the zoom buttons of the pad call this. */
-fun AppViewModel.zoomGridBy(delta: Int) = zoomGridTo(steppedLevel(gridZoomLevelNow, delta))
 
 /**
  * Follows a two-finger pinch: [onChange] gets the ratio of the fingers' spread now to when the second finger came

@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import dev.zlauncher.ui.glyphs.PadKey
 import dev.zlauncher.R
 import dev.zlauncher.nav.AppViewModel
 import dev.zlauncher.nav.Screen
@@ -43,7 +42,7 @@ fun StartMenu(app: AppViewModel) {
         MenuPanel(
             pods + listOf(
                 MenuEntry(Icons.Rounded.Apps, stringResource(R.string.menu_apps)) { app.open(Screen.Drawer) },
-                MenuEntry(Icons.Rounded.Search, stringResource(R.string.menu_search), badge = PadKey.X) {
+                MenuEntry(Icons.Rounded.Search, stringResource(R.string.menu_search)) {
                     app.open(Screen.Search)
                 },
                 MenuEntry(Icons.Rounded.CreateNewFolder, stringResource(R.string.menu_new_folder)) {

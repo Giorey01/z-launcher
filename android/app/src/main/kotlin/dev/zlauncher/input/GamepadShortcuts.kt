@@ -7,40 +7,35 @@ import dev.zlauncher.nav.Boot
 import dev.zlauncher.nav.Overlay
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.isAppFolder
-import dev.zlauncher.ui.home.zoomDelta
-import dev.zlauncher.ui.home.zoomGridBy
 
 /**
- * The launcher's gamepad shortcuts, for the buttons the focus system does not use: B back, Start the settings
- * (RF-36), Select the Start menu, X search or sort, LB and RB step platforms, tabs of a sheet or of the Pod screen;
- * on the Home and in the drawer RB opens the quick panel and LB the social panel; on the Home R2 zooms the grid
- * closer and L2 farther (RF-23).
+ * The launcher's gamepad shortcuts, for the buttons the focus system does not use (RF-36): B back, Start the Start
+ * menu (its Settings entry opens the settings), X on the Home swaps the two screens, elsewhere X searches the drawer
+ * or sorts a folder; LB and RB step platforms, tabs of a sheet or of the Pod screen, and on the Home and in the drawer
+ * RB opens the quick panel and LB the social panel. Select does nothing here: it is kept for the in-game overlay
+ * shortcut (Select + R3). L2 and R2 are left to the grids, which jump a page with them.
  */
 class GamepadShortcuts(private val app: AppViewModel) {
     /** Handles the launcher shortcut of [keyCode]; `false` when it is not one. */
     fun handle(keyCode: Int): Boolean = when (keyCode) {
         KeyEvent.KEYCODE_BUTTON_B -> true.also { goBack() }
-        KeyEvent.KEYCODE_BUTTON_START -> openSettings()
-        KeyEvent.KEYCODE_BUTTON_SELECT -> if (app.boot == Boot.Ready) true.also { toggleStartMenu() } else false
+        KeyEvent.KEYCODE_BUTTON_START -> if (app.boot == Boot.Ready) true.also { toggleStartMenu() } else false
         KeyEvent.KEYCODE_BUTTON_L1 -> handleBumper(-1)
         KeyEvent.KEYCODE_BUTTON_R1 -> handleBumper(1)
         KeyEvent.KEYCODE_BUTTON_X -> handleX()
-        else -> zoomDelta(keyCode)?.let { handleZoom(it) } ?: false
+        else -> false
     }
 
-    /** R2 and L2 zoom the Home grid, with nothing open or grabbed; `false` elsewhere, so the key goes on. */
-    private fun handleZoom(delta: Int): Boolean {
-        val onHome = app.boot == Boot.Ready && app.top == null && app.overlay == null &&
-            !app.drawerSearching && app.organize.grabbed == null
-        if (onHome) app.zoomGridBy(delta)
-        return onHome
-    }
+    /** Whether the Home is on screen with nothing open over it and nothing grabbed. */
+    private fun bareHome(): Boolean =
+        app.boot == Boot.Ready && app.top == null && app.overlay == null && !app.drawerSearching && app.organize.grabbed == null
 
-    /** X toggles search when inside the app drawer. */
+    /** X swaps the screens on the Home, toggles search in the app drawer and opens the sort menu in a folder. */
     private fun handleX(): Boolean {
         val top = app.top
         return when {
             app.overlay == Overlay.StatusPanel -> false
+            bareHome() -> app.swapScreens()
             top is Screen.Drawer || top?.isAppFolder() == true -> {
                 app.drawerSearching = !app.drawerSearching
                 app.play(SoundAction.OPEN_EDIT)
@@ -118,15 +113,7 @@ class GamepadShortcuts(private val app: AppViewModel) {
         if (app.back()) app.play(SoundAction.BACK)
     }
 
-    /** Start opens the settings from wherever the launcher is, once it is ready (RF-36); not while an item is grabbed. */
-    private fun openSettings(): Boolean {
-        if (app.boot != Boot.Ready || app.organize.grabbed != null || app.top == Screen.Settings) return false
-        app.play(SoundAction.OPEN_EDIT)
-        app.open(Screen.Settings)
-        return true
-    }
-
-    /** Select opens the Start menu on the Home and closes it when it is open. */
+    /** Start opens the Start menu on the Home and closes it when it is open. */
     private fun toggleStartMenu() {
         if (app.top != null || app.overlay == Overlay.StatusPanel || app.overlay == Overlay.SocialPanel) return
         app.overlay = if (app.overlay == Overlay.StartMenu) null else Overlay.StartMenu.also { app.play(SoundAction.OPEN_EDIT) }

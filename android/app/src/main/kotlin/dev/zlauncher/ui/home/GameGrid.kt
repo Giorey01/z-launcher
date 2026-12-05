@@ -70,7 +70,7 @@ fun GameGrid(
     }
     val keys = remember(leads, games) { leads.map { leadKey(it) } + games.map { gameKey(it.id) } }
     val pager = rememberGridPager(state, memory, keys, columns)
-    PagingFrame(pager) {
+    PagingFrame(pager, jumper = rememberGridJumper(state, memory, keys, columns)) {
         LazyVerticalGrid(
             GridCells.Fixed(columns),
             Modifier.fillMaxSize().padding(start = 5.dp, end = pager.endGap(5.dp)),

@@ -101,6 +101,17 @@ fun pageStep(index: Int, items: Int, columns: Int, rows: Int, down: Boolean): In
 }
 
 /**
+ * The cell L2 ([forward] false) or R2 ([forward] true) jumps to from [index]: one page of [columns] × [rows] cells
+ * away in the same column, held to the first and last cell. `null` when there is nowhere to go.
+ */
+fun jumpTarget(index: Int, items: Int, columns: Int, rows: Int, forward: Boolean): Int? {
+    val step = columns * rows
+    if (index < 0 || items <= 0 || step <= 0) return null
+    val target = (if (forward) index + step else index - step).coerceIn(0, items - 1)
+    return target.takeIf { it != index }
+}
+
+/**
  * Paging state of a grid: [keys] are the focusable cells in grid order (they come first in the grid), the
  * rows per page are what fits the viewport, and the focus decides the page.
  */
@@ -188,6 +199,25 @@ class GridPager(
         if (target == from) scrollToPage(from) else goToPage(target)
     }
 
+    /**
+     * L2 and R2 jump one page back or forward from the focused cell (Cocoon-like): a paged grid ([paged]) turns its
+     * page, a free grid scrolls to the cell. `true` when the key was one of them and there was somewhere to go.
+     */
+    fun jump(key: Key, paged: Boolean, scope: CoroutineScope): Boolean {
+        val shoulder = key == Key.ButtonR2 || key == Key.ButtonL2
+        val target = if (shoulder) jumpTarget(focusedIndex(), keys.size, columns, rows, key == Key.ButtonR2) else null
+        target ?: return false
+        scope.launch {
+            if (paged) {
+                goTo(target)
+            } else {
+                launch { memory.requesterOf(keys[target]).requestSoon() }
+                grid.animateScrollToItem(target)
+            }
+        }
+        return true
+    }
+
     /** Handles a D-pad press that would leave the page: `true` when it turned the page. */
     fun turn(key: Key, scope: CoroutineScope): Boolean {
         val down = key == Key.DirectionDown
@@ -203,7 +233,7 @@ class GridPager(
 @Composable
 fun rememberGridPager(grid: LazyGridState, memory: FocusMemory, keys: List<String>, columns: Int): GridPager? {
     val on = LocalZTheme.current.settings.discretePaging
-    val pager = remember(grid, memory, keys, columns) { GridPager(grid, memory, keys, columns) }
+    val pager = rememberGridJumper(grid, memory, keys, columns)
     val focused = pager.focusedIndex()
     val rows = pager.rows
     LaunchedEffect(on, focused, rows) {
@@ -233,13 +263,27 @@ private val PagerBringIntoView = object : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
 }
 
-/** Wraps a grid: turns the page on D-pad presses past its edge and draws the page arrows over its right side. */
+/** The paging state of [grid] whatever the setting: L2 and R2 jump with it even when the grid scrolls freely. */
+@Composable
+fun rememberGridJumper(grid: LazyGridState, memory: FocusMemory, keys: List<String>, columns: Int): GridPager =
+    remember(grid, memory, keys, columns) { GridPager(grid, memory, keys, columns) }
+
+/**
+ * Wraps a grid: turns the page on D-pad presses past its edge, jumps a page with L2 and R2 ([jumper], also on a free
+ * grid) and draws the page arrows over its right side.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun PagingFrame(pager: GridPager?, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+fun PagingFrame(
+    pager: GridPager?,
+    modifier: Modifier = Modifier,
+    jumper: GridPager? = pager,
+    content: @Composable BoxScope.() -> Unit,
+) {
     val scope = rememberCoroutineScope()
-    val keyed = if (pager == null) modifier else modifier.onPreviewKeyEvent {
-        it.type == KeyEventType.KeyDown && pager.turn(it.key, scope)
+    val keyed = modifier.onPreviewKeyEvent {
+        it.type == KeyEventType.KeyDown &&
+            (jumper?.jump(it.key, pager != null, scope) == true || pager?.turn(it.key, scope) == true)
     }
     Box(keyed.then(if (pager == null) Modifier else Modifier.swipePages(pager, scope)).fillMaxSize()) {
         if (pager == null) content() else CompositionLocalProvider(LocalBringIntoViewSpec provides PagerBringIntoView, content = { content() })

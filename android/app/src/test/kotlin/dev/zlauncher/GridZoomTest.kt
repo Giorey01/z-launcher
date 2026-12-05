@@ -1,6 +1,5 @@
 package dev.zlauncher
 
-import android.view.KeyEvent
 import dev.zlauncher.core.nativecore.Core
 import dev.zlauncher.core.nativecore.gridZoomRange
 import dev.zlauncher.ui.home.dualGridSpec
@@ -8,7 +7,6 @@ import dev.zlauncher.ui.home.pinchLevel
 import dev.zlauncher.ui.home.previewScale
 import dev.zlauncher.ui.home.steppedLevel
 import dev.zlauncher.ui.home.usableOrder
-import dev.zlauncher.ui.home.zoomDelta
 import dev.zlauncher.ui.home.zoomRestoreTick
 import java.io.File
 import java.nio.file.Files
@@ -16,7 +14,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -71,15 +68,12 @@ class GridZoomTest {
         assertEquals(dualGridSpec(5), dualGridSpec(99))
     }
 
-    /** Button steps stop at the ends; R2 goes closer, L2 farther, other keys are not zoom keys. */
+    /** Steps stop at the ends of the range. */
     @Test
     fun buttonsStepTheLevel() {
         assertEquals(4, steppedLevel(3, 1))
         assertEquals(1, steppedLevel(1, -1))
         assertEquals(5, steppedLevel(5, 1))
-        assertEquals(-1, zoomDelta(KeyEvent.KEYCODE_BUTTON_R2))
-        assertEquals(1, zoomDelta(KeyEvent.KEYCODE_BUTTON_L2))
-        assertNull(zoomDelta(KeyEvent.KEYCODE_BUTTON_L1))
     }
 
     /** The preview of a pinch stays inside the range; an order that does not fit the items is not used; the tick moves with the level. */

@@ -1,6 +1,7 @@
 package dev.zlauncher
 
 import dev.zlauncher.ui.home.fillerCount
+import dev.zlauncher.ui.home.jumpTarget
 import dev.zlauncher.ui.home.pageCount
 import dev.zlauncher.ui.home.pageOf
 import dev.zlauncher.ui.home.pageScrollDistance
@@ -66,5 +67,21 @@ class GridPagingTest {
         // Back from page 1 to page 0.
         assertEquals(-600f, pageScrollDistance(15, 0, 0, 5, 200), 0f)
         assertEquals(0f, pageScrollDistance(15, 0, 17, 5, 200), 0f)
+    }
+
+    /** L2 and R2 jump a whole page in the same column, stop at the first and last cell, and go nowhere from the ends. */
+    @Test
+    fun shouldersJumpAPageInTheSameColumn() {
+        // 5 columns, 3 rows a page: R2 from cell 7 lands on cell 22, L2 brings it back.
+        assertEquals(22, jumpTarget(7, 40, 5, 3, forward = true))
+        assertEquals(7, jumpTarget(22, 40, 5, 3, forward = false))
+        // Past the last cell: the last cell; before the first: the first.
+        assertEquals(39, jumpTarget(30, 40, 5, 3, forward = true))
+        assertEquals(0, jumpTarget(4, 40, 5, 3, forward = false))
+        assertNull(jumpTarget(39, 40, 5, 3, forward = true))
+        assertNull(jumpTarget(0, 40, 5, 3, forward = false))
+        // Nothing focused, or no layout yet.
+        assertNull(jumpTarget(-1, 40, 5, 3, forward = true))
+        assertNull(jumpTarget(3, 40, 5, 0, forward = true))
     }
 }
