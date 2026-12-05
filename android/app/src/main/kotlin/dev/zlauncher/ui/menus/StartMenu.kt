@@ -59,6 +59,7 @@ fun StartMenu(app: AppViewModel) {
             Unit,
             RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
             Modifier.fillMaxWidth(PANEL_WIDTH).align(Alignment.TopStart),
+            enterFrom = -1f,
         )
     }
 }

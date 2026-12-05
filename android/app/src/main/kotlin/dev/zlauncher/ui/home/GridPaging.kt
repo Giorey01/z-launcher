@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.home
 
+import dev.zlauncher.ui.pad.motionMs
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -124,6 +125,8 @@ class GridPager(
     val keys: List<String>,
     /** Columns of the grid. */
     val columns: Int,
+    /** Duration of a page turn at the user's animation speed; `0` turns at once. */
+    private val turnMs: Int = PAGE_TURN_MS,
 ) {
     /** Rows that fit a page; `0` until the first layout. */
     val rows: Int by derivedStateOf {
@@ -156,13 +159,13 @@ class GridPager(
         }
     }
 
-    /** Animates the grid so the first row of [page] is at the top, in [PAGE_TURN_MS], then snaps the last pixels. */
+    /** Animates the grid so the first row of [page] is at the top, in [turnMs], then snaps the last pixels. */
     suspend fun scrollToPage(page: Int) {
         val start = pageStart(page, columns, maxOf(1, rows))
         val stride = rowStride()
         if (stride > 0) {
             val distance = pageScrollDistance(grid.firstVisibleItemIndex, grid.firstVisibleItemScrollOffset, start, columns, stride)
-            grid.animateScrollBy(distance, tween(PAGE_TURN_MS, easing = FastOutSlowInEasing))
+            grid.animateScrollBy(distance, tween(turnMs, easing = FastOutSlowInEasing))
         }
         if (grid.firstVisibleItemIndex != start || grid.firstVisibleItemScrollOffset != 0) grid.scrollToItem(start)
     }
@@ -265,8 +268,10 @@ private val PagerBringIntoView = object : BringIntoViewSpec {
 
 /** The paging state of [grid] whatever the setting: L2 and R2 jump with it even when the grid scrolls freely. */
 @Composable
-fun rememberGridJumper(grid: LazyGridState, memory: FocusMemory, keys: List<String>, columns: Int): GridPager =
-    remember(grid, memory, keys, columns) { GridPager(grid, memory, keys, columns) }
+fun rememberGridJumper(grid: LazyGridState, memory: FocusMemory, keys: List<String>, columns: Int): GridPager {
+    val turnMs = motionMs(PAGE_TURN_MS)
+    return remember(grid, memory, keys, columns, turnMs) { GridPager(grid, memory, keys, columns, turnMs) }
+}
 
 /**
  * Wraps a grid: turns the page on D-pad presses past its edge, jumps a page with L2 and R2 ([jumper], also on a free

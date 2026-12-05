@@ -1,5 +1,11 @@
 package dev.zlauncher.ui.menus
 
+import dev.zlauncher.ui.pad.motionMs
+import dev.zlauncher.ui.pad.MENU_IN_MS
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -64,6 +70,9 @@ data class MenuEntry(
     val onSelect: () -> Unit,
 )
 
+/** How far a menu slides while it appears. */
+private val MENU_SLIDE = 40.dp
+
 /** Thickness of the separator between rows. */
 private val SEPARATOR = 1.5.dp
 
@@ -88,7 +97,8 @@ fun fittedRowHeight(count: Int, wanted: Dp, available: Dp): Dp {
  * cursor brackets around the focused row. The cursor is drawn outside the panel's clip so it may overhang the
  * edge, as it does in the reference. The first row takes the focus when the menu appears or when [resetKey]
  * changes (a submenu replaced the entries). [rowHeight] is the height a row would like: the panel stays inside the
- * system bars, shrinks the rows to fit and, when even the smallest rows do not, scrolls with the focus.
+ * system bars, shrinks the rows to fit and, when even the smallest rows do not, scrolls with the focus. It appears
+ * by sliding in from the side of [enterFrom] (-1 the left edge, 1 the right) while it fades in.
  */
 @Composable
 fun MenuPanel(
@@ -97,15 +107,23 @@ fun MenuPanel(
     resetKey: Any,
     shape: Shape,
     modifier: Modifier = Modifier,
-    elevation: Dp = 12.dp
+    elevation: Dp = 12.dp,
+    enterFrom: Float = 1f,
 ) {
     val first = remember { FocusRequester() }
+    val shown = remember { Animatable(0f) }
+    val inMs = motionMs(MENU_IN_MS)
+    LaunchedEffect(Unit) { shown.animateTo(1f, tween(inMs, easing = FastOutSlowInEasing)) }
     var focused by remember { mutableIntStateOf(0) }
     LaunchedEffect(resetKey) {
         focused = 0
         first.requestSoon()
     }
-    BoxWithConstraints(modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = EDGE_GAP)) {
+    val slide = with(LocalDensity.current) { MENU_SLIDE.toPx() }
+    BoxWithConstraints(
+        modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = EDGE_GAP)
+            .graphicsLayer { alpha = shown.value; translationX = (1f - shown.value) * slide * enterFrom },
+    ) {
         val row = fittedRowHeight(entries.size, rowHeight, maxHeight)
         val scroll = rememberScrollState()
         ZPanel(Modifier.fillMaxWidth(), shape, elevation) {

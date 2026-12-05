@@ -34,6 +34,10 @@ import androidx.compose.ui.unit.dp
 import dev.zlauncher.core.nativecore.SoundAction
 import dev.zlauncher.ui.theme.LocalZTheme
 
+
+/** How far outside its final place the cursor starts when an element takes the focus. */
+private val CURSOR_APPROACH = 6.dp
+
 /** The keys that confirm: gamepad A, the D-pad centre and Enter (RF-35). */
 private val CONFIRM_KEYS = setOf(Key.ButtonA, Key.DirectionCenter, Key.Enter, Key.NumPadEnter)
 
@@ -81,7 +85,8 @@ fun PadTile(
     val click by rememberUpdatedState(onClick)
     val secondary by rememberUpdatedState(onSecondary)
     val focusedCallback by rememberUpdatedState(onFocused)
-    val scale by animateFloatAsState(if (focused) theme.settings.hoverScale else 1f, label = "hover")
+    // Grows and settles without overshoot, at the user's animation speed (a spring would bounce past the size).
+    val scale by animateFloatAsState(if (focused) theme.settings.hoverScale else 1f, motion(FOCUS_MS), label = "hover")
     val self = remember { FocusRequester() }
     Box(
         modifier
@@ -111,8 +116,18 @@ fun PadTile(
         Box(Modifier.graphicsLayer { scaleX = scale; scaleY = scale }.then(cardLook(surface, shape))) {
             content(focused)
         }
-        if (focused && showCursor) FocusCursor(Modifier.matchParentSize(), cursorOutset)
+        if (showCursor) TileCursor(focused, cursorOutset)
     }
+}
+
+/**
+ * The cursor of a tile while it is [focused]: it closes in from a little outside its place ([outset] past the
+ * tile) and fades in, so the focus is seen to move instead of blinking.
+ */
+@Composable
+private fun BoxScope.TileCursor(focused: Boolean, outset: Dp) {
+    val appear by animateFloatAsState(if (focused) 1f else 0f, motion(FOCUS_MS), label = "cursor")
+    if (focused) FocusCursor(Modifier.matchParentSize().graphicsLayer { alpha = appear }, outset + CURSOR_APPROACH * (1f - appear))
 }
 
 /** The card background of a tile with a surface (gradient and a faint border), or nothing. */

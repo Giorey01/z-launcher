@@ -1,5 +1,9 @@
 package dev.zlauncher.ui
 
+import dev.zlauncher.ui.pad.motion
+import dev.zlauncher.ui.pad.BLUR_IN_MS
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.animateDpAsState
 import androidx.activity.compose.BackHandler
 import android.os.Build
 import androidx.compose.foundation.background
@@ -136,16 +140,21 @@ fun GridRoot(app: AppViewModel) {
     }
 }
 
+/** How much the screen behind a menu blurs. */
+private val MENU_BLUR = 10.dp
+
 /** The setup or the Home with its screens; [single] is true when this display also shows the settings list. */
 @Composable
 fun GridContent(app: AppViewModel, single: Boolean) {
     val menuOpen = app.overlay != null
     // The quick panel of the dual-screen mode is on the other display: this one is not blurred behind it.
     val blurred = menuOpen && (single || app.overlay != Overlay.StatusPanel)
+    // The screen behind a menu blurs in a moment instead of in one frame.
+    val blur by animateDpAsState(if (blurred) MENU_BLUR else 0.dp, motion(BLUR_IN_MS), label = "menuBlur")
     Box(
         Modifier.fillMaxSize()
             .focusProperties { canFocus = !menuOpen }
-            .then(if (blurred && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(10.dp) else Modifier),
+            .then(if (blur > 0.dp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(blur) else Modifier),
     ) {
         when (app.boot) {
             Boot.Loading -> Unit

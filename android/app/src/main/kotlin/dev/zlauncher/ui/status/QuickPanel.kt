@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.status
 
+import dev.zlauncher.ui.pad.motionMs
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -151,7 +152,8 @@ fun QuickPanel(app: AppViewModel, top: Dp, end: Dp) {
     DisposableEffect(Unit) { onDispose { app.quickPanel.controls = null } }
     val maxHeight = LocalConfiguration.current.screenHeightDp.dp * PANEL_MAX_HEIGHT
     val open = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { open.animateTo(1f, tween(OPEN_MS, easing = FastOutSlowInEasing)) }
+    val openMs = motionMs(OPEN_MS)
+    LaunchedEffect(Unit) { open.animateTo(1f, tween(openMs, easing = FastOutSlowInEasing)) }
     Box(
         Modifier.fillMaxSize().drawBehind { drawRect(Color.Black.copy(alpha = SCRIM_ALPHA * open.value)) }
             .pointerInput(Unit) { detectTapGestures { app.overlay = null } },
