@@ -140,26 +140,22 @@ class PodRegistry(
     }
 
     /** Resolves up to [MAX_LEAD_TILES] (3) platform grid lead tiles for [platformId] (§7). */
-    fun platformGridLeadSlots(platformId: String): List<LeadTileSlotItem> {
-        val out = mutableListOf<LeadTileSlotItem>()
-        for (entry in entries) {
-            out.addAll(matchingLeadSlots(entry, platformId))
-            if (out.size >= MAX_LEAD_TILES) {
-                return out.take(MAX_LEAD_TILES)
-            }
-        }
-        return out
-    }
+    fun platformGridLeadSlots(platformId: String): List<LeadTileSlotItem> = folderGridLeadSlots(listOf(platformId))
 
-    private fun matchingLeadSlots(entry: PodWithMetadata, platformId: String): List<LeadTileSlotItem> {
-        val slots = validSlots(entry).filterIsInstance<PodSlot.PlatformGridLead>()
-        return slots.filter { slot ->
-            val platforms = slot.platforms
-            platforms == null || platformId in platforms
-        }.map {
-            LeadTileSlotItem(entry.pod.id, it.label, it.icon, it.routeForPlatform(platformId))
+    /**
+     * The lead tiles of a Home folder made of [platformIds] (one platform, or the members of a group folder such as PC):
+     * each slot of a Pod gives one tile, for the first member it accepts, so a group folder shows the tiles of its
+     * platforms without doubles; at most [MAX_LEAD_TILES] (3) (§7).
+     */
+    fun folderGridLeadSlots(platformIds: List<String>): List<LeadTileSlotItem> =
+        entries.flatMap { matchingLeadSlots(it, platformIds) }.take(MAX_LEAD_TILES)
+
+    private fun matchingLeadSlots(entry: PodWithMetadata, platformIds: List<String>): List<LeadTileSlotItem> =
+        validSlots(entry).filterIsInstance<PodSlot.PlatformGridLead>().mapNotNull { slot ->
+            val accepted = slot.platforms
+            val platform = platformIds.firstOrNull { accepted == null || it in accepted } ?: return@mapNotNull null
+            LeadTileSlotItem(entry.pod.id, slot.label, slot.icon, slot.routeForPlatform(platform))
         }
-    }
 
     /** The actions the Pods add to the menu of [game] (§7): those whose condition holds; a condition that fails is left out. */
     fun gameActionSlots(game: GameEntry): List<LeadTileSlotItem> = entries.flatMap { entry ->

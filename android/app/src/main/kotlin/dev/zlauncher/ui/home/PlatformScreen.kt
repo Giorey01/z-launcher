@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -79,7 +80,9 @@ fun PlatformScreen(
     SideEffect { app.organize.shown = list }
     DisposableEffect(screen.id) { onDispose { app.organize.reset() } }
     val gridState = rememberLazyGridState()
-    val leads = hostLeadTiles(screen.id, stringResource(R.string.pc_add_game)) + app.zl.pods.platformGridLeadSlots(screen.id)
+    // The platforms of the folder (both of a group folder such as PC), so the Pods' tiles of each one show.
+    val members by produceState(listOf(screen.id), screen.id) { value = app.zl.core.call { it.folderPlatforms(screen.id) } }
+    val leads = hostLeadTiles(screen.id, stringResource(R.string.pc_add_game)) + app.zl.pods.folderGridLeadSlots(members)
     val gridKeys = leads.map { "lead:${it.podId}:${it.label}" } + list.map { gameKey(it.id) }
     val dockOnTop = LocalZTheme.current.settings.dockOnTop
     val dock: @Composable () -> Unit = {

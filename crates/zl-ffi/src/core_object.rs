@@ -70,6 +70,12 @@ impl Core {
         Ok(self.svc.scan_folder(&folder, &Bridge(listener))?.into())
     }
 
+    /// The platforms of Home folder `folder`: the members of a group folder (PC: Windows and
+    /// Steam), or the canonical id of a platform folder.
+    pub fn folder_platforms(&self, folder: String) -> Vec<String> {
+        self.svc.folder_platforms(&folder)
+    }
+
     /// Platforms with games, with their counts.
     pub fn platforms(&self) -> Res<Vec<PlatformEntry>> {
         Ok(self.svc.platforms()?.into_iter().map(Into::into).collect())

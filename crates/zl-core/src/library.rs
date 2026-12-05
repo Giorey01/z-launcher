@@ -119,11 +119,7 @@ impl Service {
     /// The names a platform folder of Home folder `folder` may have on disk, lower case: the id
     /// and the aliases of each of its platforms (one, or the members of a group folder).
     fn folder_dir_names(&self, folder: &str) -> HashSet<String> {
-        let wanted = folder.to_lowercase();
-        let members: Vec<String> = match self.platforms.folder(&wanted) {
-            Some(group) => group.platforms.clone(),
-            None => vec![self.canonical_id(&wanted)],
-        };
+        let members = self.folder_platforms(folder);
         let mut names: HashSet<String> = members.iter().map(|m| m.to_lowercase()).collect();
         for id in &members {
             if let Some(p) = self.platforms.platform(id) {
@@ -132,6 +128,16 @@ impl Service {
             }
         }
         names
+    }
+
+    /// The platforms of Home folder `folder` (any case): the members of a group folder, or the
+    /// canonical id of a platform folder (the id itself when unknown).
+    pub fn folder_platforms(&self, folder: &str) -> Vec<String> {
+        let wanted = folder.to_lowercase();
+        match self.platforms.folder(&wanted) {
+            Some(group) => group.platforms.clone(),
+            None => vec![self.canonical_id(&wanted)],
+        }
     }
 
     /// English name of a platform id or alias; the id itself when unknown.

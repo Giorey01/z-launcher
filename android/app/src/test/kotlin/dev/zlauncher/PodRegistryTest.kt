@@ -162,6 +162,24 @@ class PodRegistryTest {
         assertEquals("Action 2", psxLeads.first().label)
     }
 
+    /** A group folder gets each Pod tile once, for the first member platform the tile accepts (the PC folder, §7). */
+    @Test
+    fun groupFolderLeadTilesFollowItsMembers() {
+        val slots = listOf(
+            PodSlot.PlatformGridLead(
+                platforms = setOf("windows"), label = "Store", icon = Icons.Rounded.Star,
+                routeForPlatform = { PodRoute("c", mapOf("p" to it)) },
+            ),
+            PodSlot.PlatformGridLead(platforms = null, label = "Everywhere", icon = Icons.Rounded.Star),
+            PodSlot.PlatformGridLead(platforms = setOf("snes"), label = "Other", icon = Icons.Rounded.Star),
+        )
+        val registry = PodRegistry.from(listOf(PodWithMetadata(FakePod("p1", slots), emptySet(), emptySet())))
+        val leads = registry.folderGridLeadSlots(listOf("steam", "windows"))
+        assertEquals(listOf("Store", "Everywhere"), leads.map { it.label })
+        assertEquals("windows", leads.first().route.args["p"])
+        assertEquals(emptyList<String>(), registry.platformGridLeadSlots("pcgames").filter { it.label == "Store" }.map { it.label })
+    }
+
     /** Game actions follow their condition (a failing one is left out); settings sections keep their Pod (§7). */
     @Test
     fun gameActionsAndSettingsSections() {

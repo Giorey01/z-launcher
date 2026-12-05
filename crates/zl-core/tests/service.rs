@@ -302,6 +302,12 @@ fn pc_folder_groups_steam_and_windows_games() -> Res {
         1,
         "a member id asks for itself"
     );
+    assert_eq!(svc.folder_platforms("PCGames"), ["windows", "steam"]);
+    assert_eq!(
+        svc.folder_platforms("PSP"),
+        ["psp"],
+        "a platform folder is itself"
+    );
     let hades = pc[1].id;
     let Plan::Launch {
         intent, profile, ..
