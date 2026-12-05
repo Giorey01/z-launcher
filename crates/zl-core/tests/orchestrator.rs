@@ -341,7 +341,7 @@ fn art_modes_and_protected_files() -> Res {
     Ok(())
 }
 
-/// The automatic triggers keep to their source and to empty fields, whatever the mode.
+/// The automatic triggers keep to their sources and to empty fields, whatever the mode.
 #[test]
 fn automatic_triggers_are_narrow() -> Res {
     let dir = tempfile::tempdir()?;
@@ -362,10 +362,25 @@ fn automatic_triggers_are_narrow() -> Res {
     assert_eq!(again.sources[0].filled, 0);
     assert_eq!(svc.game_details(quest)?.developer.as_deref(), Some("y"));
 
+    // After a scan: art, the store details of Steam games and the HowLongToBeat times.
     let scanned = svc.run_metadata(&MetaTrigger::AfterScan(0), true, &http, &Go::default())?;
-    assert_eq!(scanned.sources.len(), 1);
-    assert_eq!(scanned.sources[0].source, ScraperSource::SteamGridDb);
-    assert_eq!(scanned.sources[0].status, SourceStatus::MissingKey);
+    let mut ran: Vec<ScraperSource> = scanned.sources.iter().map(|s| s.source).collect();
+    ran.sort_by_key(|s| s.as_str());
+    assert_eq!(
+        ran,
+        [
+            ScraperSource::Hltb,
+            ScraperSource::SteamGridDb,
+            ScraperSource::SteamStore
+        ]
+    );
+    let grid = scanned
+        .sources
+        .iter()
+        .find(|s| s.source == ScraperSource::SteamGridDb)
+        .ok_or("steamgriddb")?;
+    assert_eq!(grid.status, SourceStatus::MissingKey);
+    assert_eq!(svc.game_details(quest)?.developer.as_deref(), Some("y"));
     Ok(())
 }
 

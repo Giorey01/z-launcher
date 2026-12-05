@@ -5,6 +5,7 @@ import android.os.Environment
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudDownload
 import dev.zlauncher.R
+import dev.zlauncher.core.NewArt
 import dev.zlauncher.core.nativecore.ClientImport
 import dev.zlauncher.core.nativecore.ClientImportProblem
 import dev.zlauncher.core.nativecore.PcClient
@@ -41,7 +42,11 @@ class ClientLibraryRow(private val app: AppViewModel, private val model: Setting
         if (model.busy) return
         val volumes = listOf(Environment.getExternalStorageDirectory().absolutePath) + Storage.removableVolumes(context)
         model.work(rowId) {
-            app.zl.core.call { it.importClientGames(clientId, volumes, QuietImportScan) }.toMessage()
+            val since = NewArt.now()
+            val report = app.zl.core.call { it.importClientGames(clientId, volumes, QuietImportScan) }
+            // The new games get their art, store details and times in the background, as after a scan.
+            NewArt.afterScan(app.zl, since, report.added) { app.resumeTick++ }
+            report.toMessage()
         }
     }
 }

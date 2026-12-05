@@ -9,10 +9,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The art of the games a scan added: the core's metadata run for that trigger downloads their missing cover, hero and
- * logo in the background (when the user set a SteamGridDB key and the connection allows it), slowly as the service
- * asks. Only the games of that scan are looked up (the core keeps when each game was added), so a game the service
- * does not know is not asked again at every scan. Without a key nothing happens.
+ * The metadata of the games a scan or an import added: the core's run for that trigger fills, in the background and only
+ * where a field is empty, their cover, hero and logo from SteamGridDB (with the user's key), the description, dates and
+ * art of the Steam ones from the public store, and their HowLongToBeat times, each source at its own pace and only when
+ * the connection allows it. Only the games added since the given time are looked up (the core keeps when each game was
+ * added), and a game a source does not know is remembered, so it is not asked again at every scan.
  */
 object NewArt {
     /** Now, in the Unix seconds the core keeps the time a game was added in: take it before the scan. */

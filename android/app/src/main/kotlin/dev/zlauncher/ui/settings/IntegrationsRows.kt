@@ -7,6 +7,7 @@ import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.SportsEsports
 import dev.zlauncher.R
+import dev.zlauncher.core.NewArt
 import dev.zlauncher.core.nativecore.ScanEvent
 import dev.zlauncher.core.nativecore.ScanListener
 import dev.zlauncher.nav.AppViewModel
@@ -93,7 +94,9 @@ class IntegrationsRows(
             model.busy -> Unit
             !steam.hasKey || steam.account == null -> model.wantSteamAccount = true
             else -> model.work(ROW_IMPORT) {
+                val since = NewArt.now()
                 val report = app.zl.core.call { it.importSteamLibrary(QuietImportScan) }
+                NewArt.afterScan(app.zl, since, report.added) { app.resumeTick++ }
                 report.problem?.let(::steamProblemMessage)
                     ?: UiMessage(R.string.msg_steam_imported, listOf(report.added.toString(), report.present.toString()))
             }

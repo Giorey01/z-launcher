@@ -2,8 +2,9 @@
 //! user's priority order over a target and fills each field from the first source that has it.
 //!
 //! The triggers of the app (a scan that added games, the hashing that finished, the user's "Run
-//! now") all come here as a [`MetaTrigger`]. The automatic triggers keep to what they always did
-//! (art after a scan, the checksum catalogue after hashing) and only ever fill empty fields; the
+//! now") all come here as a [`MetaTrigger`]. The automatic triggers (after a scan: art, Steam
+//! store details and HowLongToBeat times of the new games; after hashing: the checksum catalogue)
+//! only ever fill empty fields; the
 //! user's run follows the saved mode and fields. What may be written is decided by
 //! `zl_meta::decide` (see `crate::fill`), the order and the connection rule by
 //! `zl_meta::plan_sources`; the user's own edits are never overwritten, in any mode. The
@@ -32,7 +33,8 @@ use crate::Service;
 pub enum MetaTrigger {
     /// The user's "Run now" on a target: every enabled source, the saved mode and fields.
     Manual(ScrapeTarget),
-    /// A scan added games at or after this Unix time: the art of those games, empty kinds only.
+    /// A scan added games at or after this Unix time: their art, the store details of the Steam
+    /// ones and their HowLongToBeat times, empty fields only.
     AfterScan(i64),
     /// The hashing finished: the checksum catalogue for the library, empty fields only.
     AfterHashing,
@@ -188,7 +190,13 @@ fn request_of(trigger: &MetaTrigger, config: &ScraperConfig) -> Request {
         MetaTrigger::AfterScan(since) => Request {
             target: ScrapeTarget::AddedSince(*since),
             policy: FillPolicy::missing_only(),
-            only: Some(vec![ScraperSource::SteamGridDb]),
+            // Art from SteamGridDB; for Steam games the store's description, dates and art (no key
+            // needed); HowLongToBeat's times, paced and remembered per game.
+            only: Some(vec![
+                ScraperSource::SteamGridDb,
+                ScraperSource::SteamStore,
+                ScraperSource::Hltb,
+            ]),
         },
         MetaTrigger::AfterHashing => Request {
             target: ScrapeTarget::All,
