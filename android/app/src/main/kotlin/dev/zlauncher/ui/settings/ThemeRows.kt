@@ -86,10 +86,14 @@ class ThemeRows(private val app: AppViewModel, private val model: SettingsModel,
         return packRow(row, packs, chosen) { id -> model.change(refreshHome = true) { it.setSmartFolderPack(part, id) } }
     }
 
-    /** The row of one part: "Follow the theme" and the [packs]; Y lists the problems of the chosen pack. */
+    /**
+     * The row of one part: first the theme's own pack, named like Cocoon names it ("Pixel UI (theme)", or "Follow the
+     * theme" when the theme brings none), then the [packs]; Y lists the problems of the chosen pack.
+     */
     private fun packRow(row: PartRow, packs: List<InstalledPack>, chosen: String?, set: (String?) -> Unit): SettingRow {
         val ids = listOf<String?>(null) + packs.map { it.id }
-        val names = listOf(s(R.string.st_pack_follow)) + packs.map { it.name }
+        val fromTheme = packs.firstOrNull { it.inUse && !it.explicit }?.let { s(R.string.st_pack_from_theme, it.name) }
+        val names = listOf(fromTheme ?: s(R.string.st_pack_follow)) + packs.map { it.name }
         val picked = packs.firstOrNull { it.id == chosen }
         val sub = s(row.sub) + (picked?.let { p -> detailsOf(p.id, p.author, p.version)?.let { "\n$it" } } ?: "")
         return SettingRow(

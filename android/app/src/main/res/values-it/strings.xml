@@ -183,6 +183,7 @@
     <string name="st_pack_folders">Cartelle smart</string>
     <string name="st_pack_sounds">Suoni</string>
     <string name="st_pack_follow">Segui il tema</string>
+    <string name="st_pack_from_theme">%1$s (tema)</string>
     <string name="st_theme_section_theme">Tema</string>
     <string name="st_theme_section_parts">Parti dell\'aspetto</string>
     <string name="st_theme_section_import">Altri temi</string>

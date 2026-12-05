@@ -183,6 +183,7 @@
     <string name="st_pack_folders">Smart folders</string>
     <string name="st_pack_sounds">Sounds</string>
     <string name="st_pack_follow">Follow the theme</string>
+    <string name="st_pack_from_theme">%1$s (theme)</string>
     <string name="st_theme_section_theme">Theme</string>
     <string name="st_theme_section_parts">Parts of the look</string>
     <string name="st_theme_section_import">More themes</string>
