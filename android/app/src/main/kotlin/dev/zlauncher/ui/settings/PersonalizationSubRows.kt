@@ -1,5 +1,11 @@
 package dev.zlauncher.ui.settings
 
+import kotlin.math.roundToInt
+import dev.zlauncher.core.nativecore.LogoAnimation
+import dev.zlauncher.core.nativecore.HeroTransition
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.VerticalAlignTop
+import androidx.compose.material.icons.rounded.Apps
 import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -69,6 +75,12 @@ private const val MAX_IDLE_SECONDS = 120f
 
 /** Step of the idle delay slider, in seconds. */
 private const val IDLE_STEP_SECONDS = 1f
+
+/** Fewest apps the dock can hold (the core keeps the same range, `DOCK_APPS_RANGE`). */
+private const val DOCK_APPS_MIN = 3f
+
+/** Most apps the dock can hold. */
+private const val DOCK_APPS_MAX = 8f
 
 private data class SliderSpec(
     val value: Float,
@@ -242,8 +254,24 @@ class PersonalizationSubRows(
                 SubMeta("folder_logo", Icons.Rounded.PhotoSizeSelectLarge, R.string.st_hero_folder_logo_size),
                 SliderSpec(st.heroFolderLogoScale, LOGO_SCALE_MIN, LOGO_SCALE_MAX),
             ) { v -> model.change { it.setHeroFolderLogoScale(v) } },
-        )
+        ) + heroMotion(st)
     }
+
+    /** How the top screen changes from one element to the next, and how its logo moves while it stays. */
+    private fun heroMotion(st: UserSettings): List<SettingRow> = listOf(
+        choiceRow(
+            SubMeta("hero_transition", Icons.Rounded.Animation, R.string.st_hero_transition, R.string.st_hero_transition_sub),
+            HeroTransition.entries,
+            listOf(R.string.st_transition_fade, R.string.st_transition_slide, R.string.st_transition_zoom, R.string.st_transition_none),
+            st.heroTransition,
+        ) { v -> model.change { it.setHeroTransition(v) } },
+        choiceRow(
+            SubMeta("logo_animation", Icons.Rounded.AutoAwesome, R.string.st_logo_animation, R.string.st_logo_animation_sub),
+            LogoAnimation.entries,
+            listOf(R.string.st_logo_still, R.string.st_logo_float, R.string.st_logo_breathe, R.string.st_logo_sway),
+            st.logoAnimation,
+        ) { v -> model.change { it.setLogoAnimation(v) } },
+    )
 
     /** Dock style rows: icon shape, dock on top, hide dock background. */
     fun dockStyle(st: UserSettings): List<SettingRow> {
@@ -264,6 +292,14 @@ class PersonalizationSubRows(
                 SubMeta("dock_bg", Icons.Rounded.CropFree, R.string.st_dock_hide_bg, R.string.st_dock_hide_bg_sub),
                 st.hideDockBackground,
             ) { v -> model.change { it.setHideDockBackground(v) } },
+            sliderRow(
+                SubMeta("dock_apps", Icons.Rounded.Apps, R.string.st_dock_apps, R.string.st_dock_apps_sub),
+                SliderSpec(st.dockApps.toFloat(), DOCK_APPS_MIN, DOCK_APPS_MAX, 1f, st.dockApps.toString()),
+            ) { v -> model.change(refreshHome = true) { it.setDockApps(v.roundToInt().toUByte()) } },
+            toggleRow(
+                SubMeta("dock_hide", Icons.Rounded.VerticalAlignTop, R.string.st_dock_auto_hide, R.string.st_dock_auto_hide_sub),
+                st.dockAutoHide,
+            ) { v -> model.change { it.setDockAutoHide(v) } },
         )
     }
 

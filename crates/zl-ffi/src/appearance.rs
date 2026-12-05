@@ -86,6 +86,14 @@ mirror_enum! {
     LaunchScreen <=> core::LaunchScreen { Hero, Grid }
 }
 mirror_enum! {
+    /// How the top screen changes from one element to the next.
+    HeroTransition <=> core::HeroTransition { Fade, Slide, Zoom, None }
+}
+mirror_enum! {
+    /// Motion of the logo on the top screen.
+    LogoAnimation <=> core::LogoAnimation { None, Float, Breathe, Sway }
+}
+mirror_enum! {
     /// Animation speed of the launcher UI.
     AnimationSpeed <=> core::AnimationSpeed { Normal, Fast, Off }
 }
@@ -259,6 +267,14 @@ mirror_record! {
         plain now_playing_idle_seconds: u16,
         /// Which display a game starts on in the dual-screen mode.
         plain launch_screen: LaunchScreen,
+        /// Apps in the dock besides the "All apps" button.
+        plain dock_apps: u8,
+        /// The dock hides until the focus goes to it.
+        plain dock_auto_hide: bool,
+        /// How the top screen changes from one element to the next.
+        plain hero_transition: HeroTransition,
+        /// Motion of the logo on the top screen.
+        plain logo_animation: LogoAnimation,
         /// Selected app icon pack id (`None` for Default).
         opt app_icon_pack: String,
     }

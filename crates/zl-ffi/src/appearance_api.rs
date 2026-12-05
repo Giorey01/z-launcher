@@ -2,10 +2,10 @@
 
 use crate::appearance::{
     AnimationSpeed, AssetCategory, ButtonGlyphs, CocoonDataDir, CursorStyle, DockIconShape,
-    ExternalDisplayDocking, FolderArt, HeroDisplayStyle, HeroGradientStyle, IconStyle,
-    ImportReport, InstalledPack, InstalledTheme, LaunchScreen, MediaImportReport, MusicMode,
-    OverlayArt, PlatformEmulatorSetting, ResolvedTheme, ScreenMode, SingleRowStyle,
-    SurfaceMaterial, ThemeIssue,
+    ExternalDisplayDocking, FolderArt, HeroDisplayStyle, HeroGradientStyle, HeroTransition,
+    IconStyle, ImportReport, InstalledPack, InstalledTheme, LaunchScreen, LogoAnimation,
+    MediaImportReport, MusicMode, OverlayArt, PlatformEmulatorSetting, ResolvedTheme, ScreenMode,
+    SingleRowStyle, SurfaceMaterial, ThemeIssue,
 };
 use crate::core_object::Core;
 use crate::error::CoreError;
@@ -193,6 +193,34 @@ impl Core {
     pub fn set_hero_show_hltb(&self, on: bool) -> Res<()> {
         self.service()
             .update_user_settings(|s| s.hero_show_hltb = on)?;
+        Ok(())
+    }
+
+    /// Number of apps in the dock besides the "All apps" button; kept inside `DOCK_APPS_RANGE`.
+    pub fn set_dock_apps(&self, count: u8) -> Res<()> {
+        self.service()
+            .update_user_settings(|s| s.dock_apps = count)?;
+        Ok(())
+    }
+
+    /// Hides the dock until the focus goes to it, or keeps it shown.
+    pub fn set_dock_auto_hide(&self, on: bool) -> Res<()> {
+        self.service()
+            .update_user_settings(|s| s.dock_auto_hide = on)?;
+        Ok(())
+    }
+
+    /// How the top screen changes from one element to the next.
+    pub fn set_hero_transition(&self, transition: HeroTransition) -> Res<()> {
+        self.service()
+            .update_user_settings(|s| s.hero_transition = transition.into())?;
+        Ok(())
+    }
+
+    /// Motion of the logo on the top screen.
+    pub fn set_logo_animation(&self, animation: LogoAnimation) -> Res<()> {
+        self.service()
+            .update_user_settings(|s| s.logo_animation = animation.into())?;
         Ok(())
     }
 
@@ -498,6 +526,25 @@ mod tests {
         assert!(theme.settings.dock_on_top);
         assert!(!theme.settings.discrete_paging);
         assert_eq!(theme.settings.animation_speed, AnimationSpeed::Fast);
+        Ok(())
+    }
+
+    /// Tests that the dock size (kept in its range), the dock auto-hide, the hero transition and
+    /// the logo animation are stored and read back.
+    #[test]
+    fn core_set_dock_size_and_hero_motion() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = tempfile::tempdir()?;
+        let core = Core::new(dir.path().to_string_lossy().into_owned())?;
+        assert_eq!(core.active_theme()?.settings.dock_apps, 5);
+        core.set_dock_apps(42)?;
+        core.set_dock_auto_hide(true)?;
+        core.set_hero_transition(HeroTransition::Zoom)?;
+        core.set_logo_animation(LogoAnimation::Sway)?;
+        let s = core.active_theme()?.settings;
+        assert_eq!(s.dock_apps, 8, "clamped to the largest dock");
+        assert!(s.dock_auto_hide);
+        assert_eq!(s.hero_transition, HeroTransition::Zoom);
+        assert_eq!(s.logo_animation, LogoAnimation::Sway);
         Ok(())
     }
 

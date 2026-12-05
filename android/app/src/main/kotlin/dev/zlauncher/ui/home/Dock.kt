@@ -95,7 +95,7 @@ fun Dock(
                 Icon(Icons.Rounded.Apps, null, Modifier.size(DOCK_ICON), tint = theme.accentStart)
             }
         }
-        apps.forEach { app ->
+        apps.take(LocalZTheme.current.settings.dockApps.toInt()).forEach { app ->
             PadTile(
                 { onApp(app) },
                 exit.size(DOCK_ICON).then(memory.track("dock:${app.packageName}")),

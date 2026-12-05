@@ -34,8 +34,8 @@ data class HomeUi(
     val error: CoreException? = null,
 )
 
-/** Default number of apps to populate in the dock when empty. */
-private const val DEFAULT_DOCK_SIZE = 5
+/** Apps offered to an empty dock (recent first): as many as the largest dock, which shows what its size allows. */
+private const val DEFAULT_DOCK_SIZE = 8
 
 /** The string that names a Smart Folder of [kind]; `null` for a platform, which comes with its name. */
 fun folderNameRes(kind: FolderKind): Int? = when (kind) {

@@ -97,8 +97,7 @@ fun PlatformScreen(
         )
     }
     val defaultKey = leads.firstOrNull()?.let { "lead:${it.podId}:${it.label}" } ?: list.firstOrNull()?.let { gameKey(it.id) }
-    Column(Modifier.fillMaxSize()) {
-        if (dockOnTop) dock()
+    DockFrame(memory, dockOnTop, keepShown = defaultKey == null, dock) {
         FolderHeader(
             screen.name,
             app.organize,
@@ -106,7 +105,6 @@ fun PlatformScreen(
             Modifier.padding(top = if (dockOnTop) 6.dp else 20.dp, bottom = 6.dp),
         )
         Box(Modifier.weight(1f)) { GameGrid(app, list, gridState, memory, leads) }
-        if (!dockOnTop) dock()
     }
     FocusRestorer(memory, app.resumeTick, games != null && app.overlay == null, defaultKey) { focused ->
         val leadIdx = leads.indexOfFirst { "lead:${it.podId}:${it.label}" == focused }

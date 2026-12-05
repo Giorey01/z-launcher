@@ -88,10 +88,8 @@ fun HomeScreen(app: AppViewModel, vm: HomeViewModel = viewModel()) {
             onMenu = { app.overlay = Overlay.AppMenu(it.packageName, it.label, pinned = true) },
         )
     }
-    Column(Modifier.fillMaxSize()) {
-        if (dockOnTop) dock()
+    DockFrame(memory, dockOnTop, keepShown = firstKey == null, dock) {
         HomeContent(ui, app, firstKey, gridState, memory, WidgetCells(shownWidgets, widgetData, arranged), Modifier.weight(1f))
-        if (!dockOnTop) dock()
     }
     val target = firstKey ?: DOCK_ALL_APPS_KEY
     // A change of the zoom level puts the focus back on the element it was on, which may have scrolled out of view.

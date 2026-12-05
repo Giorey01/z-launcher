@@ -29,7 +29,11 @@ fn folder_scan_reads_aliases_and_leaves_other_consoles() -> Res {
     let summary = svc.scan_folder("snes", &NoProgress)?;
     assert_eq!((summary.added, summary.missing), (1, 0));
     assert_eq!(svc.games(Some("snes"))?.len(), 2);
-    let gba: Vec<String> = svc.games(Some("gba"))?.into_iter().map(|g| g.title).collect();
+    let gba: Vec<String> = svc
+        .games(Some("gba"))?
+        .into_iter()
+        .map(|g| g.title)
+        .collect();
     assert_eq!(gba, vec!["Kept".to_string()]);
     Ok(())
 }

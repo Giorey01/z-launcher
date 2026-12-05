@@ -124,6 +124,22 @@
         <item quantity="one">%d game</item>
         <item quantity="other">%d games</item>
     </plurals>
+    <string name="st_dock_apps">Apps in the dock</string>
+    <string name="st_dock_apps_sub">How many apps the dock holds besides All apps</string>
+    <string name="st_dock_auto_hide">Hide the dock</string>
+    <string name="st_dock_auto_hide_sub">The dock appears only when you go up to it</string>
+    <string name="st_hero_transition">Top screen transition</string>
+    <string name="st_hero_transition_sub">How the top screen changes when the focus moves</string>
+    <string name="st_transition_fade">Fade</string>
+    <string name="st_transition_slide">Slide</string>
+    <string name="st_transition_zoom">Zoom</string>
+    <string name="st_transition_none">None</string>
+    <string name="st_logo_animation">Logo animation</string>
+    <string name="st_logo_animation_sub">How the logo on the top screen moves while it stays</string>
+    <string name="st_logo_still">None</string>
+    <string name="st_logo_float">Float</string>
+    <string name="st_logo_breathe">Breathe</string>
+    <string name="st_logo_sway">Sway</string>
     <string name="st_title">Settings</string>
     <string name="st_cat_personalization">Personalization</string>
     <string name="st_cat_personalization_sub">Make the launcher yours</string>

@@ -66,11 +66,7 @@ impl Core {
 
     /// Scans only the platform folders of Home folder `folder` (a platform or a group folder such
     /// as PC), leaving the rest of the library as it is; events go to `listener`.
-    pub fn scan_folder(
-        &self,
-        folder: String,
-        listener: Arc<dyn ScanListener>,
-    ) -> Res<ScanSummary> {
+    pub fn scan_folder(&self, folder: String, listener: Arc<dyn ScanListener>) -> Res<ScanSummary> {
         Ok(self.svc.scan_folder(&folder, &Bridge(listener))?.into())
     }
 

@@ -1,7 +1,5 @@
 //! Small choices of the Home kept in the database: library mode, onboarding, dock.
 
-use zl_config::app::DOCK_SLOTS;
-
 use crate::error::CoreError;
 use crate::types::LibraryMode;
 use crate::Service;
@@ -57,9 +55,9 @@ impl Service {
             .collect())
     }
 
-    /// Pins a package to the dock, or unpins it when it is already there. The first dock slot is
-    /// the "All apps" button, so the dock holds `DOCK_SLOTS - 1` shortcuts; a full dock is
-    /// [`CoreError::DockFull`]. Returns the new list.
+    /// Pins a package to the dock, or unpins it when it is already there. The dock holds as many
+    /// apps as the user's `dock_apps` setting (besides the "All apps" button); pinning to a full
+    /// dock is [`CoreError::DockFull`]. Returns the new list.
     pub fn toggle_dock(&self, package: &str) -> Result<Vec<String>, CoreError> {
         if package.is_empty() || package.contains(',') {
             return Err(CoreError::InvalidInput);
@@ -67,7 +65,7 @@ impl Service {
         let mut list = self.dock()?;
         if let Some(at) = list.iter().position(|p| p == package) {
             list.remove(at);
-        } else if list.len() + 1 >= DOCK_SLOTS {
+        } else if list.len() >= usize::from(self.user_settings()?.dock_apps) {
             return Err(CoreError::DockFull);
         } else {
             list.push(package.to_string());

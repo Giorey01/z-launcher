@@ -98,9 +98,10 @@ pub use achievements::{AchievementsProblem, AchievementsView, NewUnlock, RaAccou
 pub use activity::GameActivity;
 pub use appearance_types::{
     argb, AnimationSpeed, ButtonGlyphs, CocoonDataDir, ExternalDisplayDocking, FolderArt,
-    FolderSlot, ImportReport, InstalledPack, InstalledTheme, LaunchScreen, LayerChoice, MusicSetup,
-    OverlayArt, PackRef, ResolvedTheme, ScheduleTrack, ScreenMode, SingleRowStyle, SoundEntry,
-    ThemeColors, ThemeIssue, ThemeSelection, UserSettings, Wallpaper, WallpaperKind,
+    FolderSlot, HeroTransition, ImportReport, InstalledPack, InstalledTheme, LaunchScreen,
+    LayerChoice, LogoAnimation, MusicSetup, OverlayArt, PackRef, ResolvedTheme, ScheduleTrack,
+    ScreenMode, SingleRowStyle, SoundEntry, ThemeColors, ThemeIssue, ThemeSelection, UserSettings,
+    Wallpaper, WallpaperKind,
 };
 pub use art_choice::ArtChoice;
 pub use backup::{

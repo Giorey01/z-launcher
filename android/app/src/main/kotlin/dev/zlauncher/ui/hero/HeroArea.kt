@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.hero
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,11 +54,14 @@ private const val INFO_WIDTH = 0.206f
  */
 @Composable
 fun HeroArea(target: HeroTarget, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize()) {
-        when (target) {
-            HeroTarget.None -> Unit
-            is HeroTarget.Platform -> PlatformHero(target.id, target.name)
-            is HeroTarget.Game -> GameHero(target.game)
+    // The old element gives way to the new one as the hero transition setting says; a refresh of the same one does not.
+    AnimatedContent(target, modifier.fillMaxSize(), heroTransform(), contentKey = { it.changeKey() }, label = "hero") { shown ->
+        Box(Modifier.fillMaxSize()) {
+            when (shown) {
+                HeroTarget.None -> Unit
+                is HeroTarget.Platform -> PlatformHero(shown.id, shown.name)
+                is HeroTarget.Game -> GameHero(shown.game)
+            }
         }
     }
 }
@@ -85,7 +89,7 @@ private fun PlatformHero(id: String, name: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            art?.hero?.let { ArtImage(it, Modifier.fillMaxWidth().height(areaHeight * 0.34f), ContentScale.Fit) }
+            art?.hero?.let { ArtImage(it, Modifier.fillMaxWidth().height(areaHeight * 0.34f).logoMotion(), ContentScale.Fit) }
             InfoBox(name, art?.logo, Modifier.width(areaWidth * INFO_WIDTH * 1.35f))
         }
     }
@@ -149,7 +153,7 @@ private fun GameHero(game: GameEntry) {
             if (logo != null) {
                 ArtImage(
                     logo,
-                    Modifier.width(areaWidth * GAME_LOGO_WIDTH * theme.settings.heroLogoScale).fillMaxHeight(LOGO_HEIGHT),
+                    Modifier.width(areaWidth * GAME_LOGO_WIDTH * theme.settings.heroLogoScale).fillMaxHeight(LOGO_HEIGHT).logoMotion(),
                     ContentScale.Fit,
                 )
             } else {

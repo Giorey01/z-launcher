@@ -6,8 +6,8 @@ use zl_db::Db;
 use zl_theme::StringEnum;
 
 use crate::appearance_types::{
-    AnimationSpeed, ButtonGlyphs, ExternalDisplayDocking, LaunchScreen, ScreenMode, SingleRowStyle,
-    UserSettings,
+    AnimationSpeed, ButtonGlyphs, ExternalDisplayDocking, HeroTransition, LaunchScreen,
+    LogoAnimation, ScreenMode, SingleRowStyle, UserSettings,
 };
 use crate::error::CoreError;
 use crate::Service;
@@ -53,6 +53,9 @@ impl UserSettings {
         self.now_playing_saturation = clamp(self.now_playing_saturation, cfg::NOW_PLAYING_RANGE);
         let idle = cfg::NOW_PLAYING_IDLE_RANGE;
         self.now_playing_idle_seconds = self.now_playing_idle_seconds.clamp(idle.0, idle.1);
+        self.dock_apps = self
+            .dock_apps
+            .clamp(cfg::DOCK_APPS_RANGE.0, cfg::DOCK_APPS_RANGE.1);
         self
     }
 }
@@ -178,6 +181,10 @@ fn system_pairs(s: &UserSettings) -> Vec<(&'static str, String)> {
             s.now_playing_idle_seconds.to_string(),
         ),
         ("launch_screen", s.launch_screen.as_str().into()),
+        ("dock_apps", s.dock_apps.to_string()),
+        ("dock_auto_hide", flag(s.dock_auto_hide)),
+        ("hero_transition", s.hero_transition.as_str().into()),
+        ("logo_animation", s.logo_animation.as_str().into()),
         ("app_icon_pack", s.app_icon_pack.clone().unwrap_or_default()),
     ]
 }
@@ -280,6 +287,21 @@ fn read_play(r: &Reader<'_>, base: UserSettings) -> Result<UserSettings, CoreErr
             "launch_screen",
             base.launch_screen,
             LaunchScreen::parse_text,
+        )?,
+        dock_apps: r
+            .text("dock_apps")?
+            .and_then(|t| t.parse().ok())
+            .unwrap_or(base.dock_apps),
+        dock_auto_hide: r.flag("dock_auto_hide", base.dock_auto_hide)?,
+        hero_transition: r.text_choice(
+            "hero_transition",
+            base.hero_transition,
+            HeroTransition::parse_text,
+        )?,
+        logo_animation: r.text_choice(
+            "logo_animation",
+            base.logo_animation,
+            LogoAnimation::parse_text,
         )?,
         ..base
     })

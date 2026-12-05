@@ -124,6 +124,22 @@
         <item quantity="one">%d gioco</item>
         <item quantity="other">%d giochi</item>
     </plurals>
+    <string name="st_dock_apps">App nel dock</string>
+    <string name="st_dock_apps_sub">Quante app tiene il dock oltre a Tutte le app</string>
+    <string name="st_dock_auto_hide">Nascondi il dock</string>
+    <string name="st_dock_auto_hide_sub">Il dock compare solo quando ci sali con il cursore</string>
+    <string name="st_hero_transition">Transizione dello schermo superiore</string>
+    <string name="st_hero_transition_sub">Come cambia lo schermo superiore quando il cursore si sposta</string>
+    <string name="st_transition_fade">Dissolvenza</string>
+    <string name="st_transition_slide">Scorrimento</string>
+    <string name="st_transition_zoom">Zoom</string>
+    <string name="st_transition_none">Nessuna</string>
+    <string name="st_logo_animation">Animazione del logo</string>
+    <string name="st_logo_animation_sub">Come si muove il logo sullo schermo superiore mentre resta lì</string>
+    <string name="st_logo_still">Nessuna</string>
+    <string name="st_logo_float">Fluttua</string>
+    <string name="st_logo_breathe">Respira</string>
+    <string name="st_logo_sway">Oscilla</string>
     <string name="st_title">Impostazioni</string>
     <string name="st_cat_personalization">Personalizzazione</string>
     <string name="st_cat_personalization_sub">Rendi il launcher tuo</string>

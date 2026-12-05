@@ -209,7 +209,8 @@ fn detection_is_limited_to_the_library() -> Res {
     Ok(())
 }
 
-/// Library mode, onboarding and the dock persist across a reopen; the dock has a limit.
+/// Library mode, onboarding and the dock persist across a reopen; the dock holds as many apps as
+/// the user's dock size, five unless changed.
 #[test]
 fn preferences_persist() -> Res {
     let f = fixture(None)?;
@@ -217,10 +218,21 @@ fn preferences_persist() -> Res {
     assert!(!f.svc.onboarding_done()?);
     f.svc.set_library_mode(LibraryMode::Simple)?;
     f.svc.set_onboarding_done(true)?;
-    for p in ["a.one", "b.two", "c.three", "d.four"] {
+    for p in ["a.one", "b.two", "c.three", "d.four", "e.five"] {
         f.svc.toggle_dock(p)?;
     }
-    assert_eq!(f.svc.toggle_dock("e.five"), Err(CoreError::DockFull));
+    assert_eq!(f.svc.toggle_dock("f.six"), Err(CoreError::DockFull));
+    assert_eq!(
+        f.svc.toggle_dock("e.five")?,
+        ["a.one", "b.two", "c.three", "d.four"]
+    );
+    f.svc.update_user_settings(|s| s.dock_apps = 3)?;
+    assert_eq!(
+        f.svc.toggle_dock("e.five"),
+        Err(CoreError::DockFull),
+        "a smaller dock is full"
+    );
+    f.svc.update_user_settings(|s| s.dock_apps = 5)?;
     assert_eq!(f.svc.toggle_dock("b.two")?, ["a.one", "c.three", "d.four"]);
     let data = f._dir.path().join("data");
     let again = Service::open(&data)?;

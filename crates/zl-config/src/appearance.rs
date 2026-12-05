@@ -115,6 +115,17 @@ pub const DOCK_ICON_SHAPE: &str = "CIRCLE";
 pub const HIDE_DOCK_BACKGROUND: bool = false;
 /// Default for the dock at the top of the screen (the layout the launcher is modelled on).
 pub const DOCK_ON_TOP: bool = true;
+/// Default number of apps in the dock, besides the "All apps" button.
+pub const DOCK_APPS: u8 = 5;
+/// Range of `dock_apps`: below three the dock is hardly worth it, above eight it no longer fits
+/// the width of the small screen of a dual-screen handheld.
+pub const DOCK_APPS_RANGE: (u8, u8) = (3, 8);
+/// Default for hiding the dock until the focus goes up to it.
+pub const DOCK_AUTO_HIDE: bool = false;
+/// Default way the top screen changes from one game or folder to the next.
+pub const HERO_TRANSITION: &str = "FADE";
+/// Default motion of the logo on the top screen while it stays there.
+pub const LOGO_ANIMATION: &str = "NONE";
 /// Default for always showing the corner hints (controller button glyphs).
 pub const CORNER_HINTS: bool = false;
 /// Default for showing the HowLongToBeat times over the game art on the top screen.

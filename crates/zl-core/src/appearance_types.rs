@@ -139,6 +139,34 @@ text_enum! {
 }
 
 text_enum! {
+    /// How the top screen changes from the focused element to the next.
+    HeroTransition {
+        /// The new one fades in over the old.
+        Fade => "FADE",
+        /// The new one slides in from the side the focus moved to.
+        Slide => "SLIDE",
+        /// The new one grows from a little smaller while it fades in.
+        Zoom => "ZOOM",
+        /// It changes at once.
+        None => "NONE",
+    }
+}
+
+text_enum! {
+    /// A slow motion of the logo on the top screen while it stays there.
+    LogoAnimation {
+        /// The logo stays still.
+        None => "NONE",
+        /// It rises and sinks a little.
+        Float => "FLOAT",
+        /// It grows and shrinks a little.
+        Breathe => "BREATHE",
+        /// It leans left and right a little.
+        Sway => "SWAY",
+    }
+}
+
+text_enum! {
     /// Animation speed of the launcher UI.
     AnimationSpeed {
         /// Normal animation speed.
@@ -249,6 +277,14 @@ pub struct UserSettings {
     pub discrete_paging: bool,
     /// Animation speed of the UI.
     pub animation_speed: AnimationSpeed,
+    /// Apps in the dock besides the "All apps" button (`DOCK_APPS_RANGE`).
+    pub dock_apps: u8,
+    /// The dock hides until the focus goes up (or down) to it.
+    pub dock_auto_hide: bool,
+    /// How the top screen changes from one element to the next.
+    pub hero_transition: HeroTransition,
+    /// Motion of the logo on the top screen.
+    pub logo_animation: LogoAnimation,
     /// Face-button glyphs of the hints.
     pub button_glyphs: ButtonGlyphs,
     /// Dimming factor of the now playing screen, 0-1.
@@ -322,6 +358,12 @@ impl UserSettings {
             AnimationSpeed::parse_text(defaults::ANIMATION_SPEED).unwrap_or(AnimationSpeed::Normal);
         self.button_glyphs =
             ButtonGlyphs::parse_text(defaults::BUTTON_GLYPHS).unwrap_or(ButtonGlyphs::Automatic);
+        self.dock_apps = defaults::DOCK_APPS;
+        self.dock_auto_hide = defaults::DOCK_AUTO_HIDE;
+        self.hero_transition =
+            HeroTransition::parse_text(defaults::HERO_TRANSITION).unwrap_or(HeroTransition::Fade);
+        self.logo_animation =
+            LogoAnimation::parse_text(defaults::LOGO_ANIMATION).unwrap_or(LogoAnimation::None);
         self.now_playing_dimming = defaults::NOW_PLAYING_DIMMING;
         self.secondary_brightness = defaults::SECONDARY_BRIGHTNESS;
         self.now_playing_saturation = defaults::NOW_PLAYING_SATURATION;
@@ -343,55 +385,63 @@ impl UserSettings {
 
     /// An empty settings struct with dummy zeros.
     fn empty() -> Self {
-        UserSettings {
-            icon_roundness: 0.0,
-            icon_scale: 0.0,
-            hover_scale: 0.0,
-            hero_display_style: HeroDisplayStyle::Vignette,
-            hero_logo_scale: 0.0,
-            hero_folder_logo_scale: 0.0,
-            hero_gradient_style: HeroGradientStyle::None,
-            hero_vignette_size: 0.0,
-            icon_style: IconStyle::Colored,
-            surface_material: SurfaceMaterial::Solid,
-            glass_blur: 0.0,
-            glass_refraction: 0.0,
-            glass_highlight: 0.0,
-            glass_rim_strength: 0.0,
-            glass_tint: 0.0,
-            glass_on_tiles: false,
-            cursor_style: CursorStyle::Animated,
-            highlight_thickness: 0.0,
-            dock_icon_shape: DockIconShape::Circle,
-            hide_dock_background: false,
-            dock_on_top: false,
-            corner_hints: false,
-            hero_show_hltb: false,
-            fullscreen_folders: false,
-            accent_override: None,
-            screen_mode: ScreenMode::Dual,
-            reverse_display_roles: false,
-            external_display_docking: ExternalDisplayDocking::Automatic,
-            hero_split: 0.0,
-            grid_zoom_level: 1,
-            single_row_style: SingleRowStyle::Standard,
-            sfx_enabled: false,
-            sfx_volume: 0.0,
-            music_mode: MusicMode::Disabled,
-            music_volume: 0.0,
-            jingle_volume: 0.0,
-            show_battery_percentage: true,
-            discrete_paging: true,
-            animation_speed: AnimationSpeed::Normal,
-            button_glyphs: ButtonGlyphs::Automatic,
-            now_playing_dimming: 0.0,
-            secondary_brightness: 0.0,
-            now_playing_saturation: 0.0,
-            now_playing_idle_seconds: 0,
-            launch_screen: LaunchScreen::Hero,
-            app_icon_pack: None,
-        }
+        Self::EMPTY
     }
+
+    /// The dummy zeros [`Self::empty`] starts from, before the defaults are filled in. A constant
+    /// rather than a function body: it names every field, more than a function may hold.
+    const EMPTY: UserSettings = UserSettings {
+        icon_roundness: 0.0,
+        icon_scale: 0.0,
+        hover_scale: 0.0,
+        hero_display_style: HeroDisplayStyle::Vignette,
+        hero_logo_scale: 0.0,
+        hero_folder_logo_scale: 0.0,
+        hero_gradient_style: HeroGradientStyle::None,
+        hero_vignette_size: 0.0,
+        icon_style: IconStyle::Colored,
+        surface_material: SurfaceMaterial::Solid,
+        glass_blur: 0.0,
+        glass_refraction: 0.0,
+        glass_highlight: 0.0,
+        glass_rim_strength: 0.0,
+        glass_tint: 0.0,
+        glass_on_tiles: false,
+        cursor_style: CursorStyle::Animated,
+        highlight_thickness: 0.0,
+        dock_icon_shape: DockIconShape::Circle,
+        hide_dock_background: false,
+        dock_on_top: false,
+        corner_hints: false,
+        hero_show_hltb: false,
+        fullscreen_folders: false,
+        accent_override: None,
+        screen_mode: ScreenMode::Dual,
+        reverse_display_roles: false,
+        external_display_docking: ExternalDisplayDocking::Automatic,
+        hero_split: 0.0,
+        grid_zoom_level: 1,
+        single_row_style: SingleRowStyle::Standard,
+        sfx_enabled: false,
+        sfx_volume: 0.0,
+        music_mode: MusicMode::Disabled,
+        music_volume: 0.0,
+        jingle_volume: 0.0,
+        show_battery_percentage: true,
+        discrete_paging: true,
+        animation_speed: AnimationSpeed::Normal,
+        dock_apps: 0,
+        dock_auto_hide: false,
+        hero_transition: HeroTransition::Fade,
+        logo_animation: LogoAnimation::None,
+        button_glyphs: ButtonGlyphs::Automatic,
+        now_playing_dimming: 0.0,
+        secondary_brightness: 0.0,
+        now_playing_saturation: 0.0,
+        now_playing_idle_seconds: 0,
+        launch_screen: LaunchScreen::Hero,
+        app_icon_pack: None,
+    };
 }
 
 impl Default for UserSettings {

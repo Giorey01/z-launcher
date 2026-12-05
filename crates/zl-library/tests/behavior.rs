@@ -53,7 +53,11 @@ fn platform_scan_touches_only_its_platforms() -> TestResult {
     )?;
     assert_eq!((part.added, part.missing), (1, 0));
     assert_eq!(db.list_games_by_platform("gba")?.len(), 2);
-    assert_eq!(db.list_games_by_platform("psx")?.len(), 1, "psx not scanned");
+    assert_eq!(
+        db.list_games_by_platform("psx")?.len(),
+        1,
+        "psx not scanned"
+    );
     let full = quiet_scan(&db, &[root(dir.path())], &basic_rules())?;
     assert_eq!((full.added, full.missing), (1, 1));
     Ok(())
