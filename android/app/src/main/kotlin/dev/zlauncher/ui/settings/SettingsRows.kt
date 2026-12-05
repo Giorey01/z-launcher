@@ -118,6 +118,7 @@ class SettingsRows(
     /** The rows of a system page (overlay, emulator updates, backup), or null when the current page is not one. */
     private fun systemRows(): List<SettingRow>? = when (model.page) {
         Page.Overlay -> OverlayRows(app, context).build()
+        Page.Perf -> PerfRows(model, context).build()
         Page.Remap -> RemapRows(app, context).build()
         Page.HomeWidgets -> WidgetRows(app, context).build(app.homeWidgets)
         Page.EmulatorUpdates -> EmulatorUpdateRows(model, context).page()
@@ -375,6 +376,10 @@ class SettingsRows(
             SettingRow("rows", Icons.Rounded.ViewStream, s(R.string.st_rows), s(R.string.st_rows_sub), rowsSlider),
             choice(rowStyleMeta, SingleRowStyle.entries, rowStyleLabels, st.singleRowStyle) { c, v -> c.setSingleRowStyle(v) },
             overlayRow(),
+            SettingRow(
+                "perf", Icons.Rounded.Speed, s(R.string.pod_perf_settings_title), s(R.string.st_perf_sub),
+                Control.Chevron, onActivate = { model.push(Page.Perf) },
+            ),
             SettingRow(
                 "pods", Icons.Rounded.Extension, s(R.string.pod_screen_title), s(R.string.pod_screen_sub),
                 Control.Chevron, onActivate = { app.open(Screen.PodManagement) },

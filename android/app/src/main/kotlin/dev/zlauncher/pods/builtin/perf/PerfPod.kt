@@ -3,12 +3,9 @@ package dev.zlauncher.pods.builtin.perf
 import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.zlauncher.R
 import dev.zlauncher.pods.Pod
-import dev.zlauncher.pods.PodHost
-import dev.zlauncher.pods.PodRoute
 import dev.zlauncher.pods.PodSlot
 
 /**
@@ -27,7 +24,6 @@ class PerfPod : Pod {
     override fun slots(): List<PodSlot> = listOf(perfOverlay())
 
     override fun slots(context: Context): List<PodSlot> = slots() + listOf(
-        PodSlot.SettingsSection(context.getString(R.string.pod_perf_settings_title), PodRoute(ROUTE_SETTINGS)),
         PodSlot.GameTab(
             label = context.getString(R.string.pod_perf_tab),
             condition = { true },
@@ -35,17 +31,10 @@ class PerfPod : Pod {
         ),
     )
 
-    @Composable
-    override fun Content(host: PodHost, route: PodRoute) {
-        PerfSettingsScreen(host)
-    }
-
     /** What the Pod is called in the registry, and its routes. */
     companion object {
         /** The id of the Pod. */
         const val POD_ID = "builtin.perf"
 
-        /** Route of the settings screen (interval and detail level). */
-        const val ROUTE_SETTINGS = "settings"
     }
 }

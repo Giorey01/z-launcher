@@ -142,6 +142,9 @@ sealed interface Page {
     /** The overlays shown during a game: the switches, their order and the permission. */
     data object Overlay : Page
 
+    /** The Performance Pod: how often a game is measured and how much its overlay shows (RF-91, RF-93). */
+    data object Perf : Page
+
     /** The button remapping of the controller used last (RF-38). */
     data object Remap : Page
 
@@ -186,6 +189,10 @@ data class SettingsData(
     val missingGames: List<GameEntry> = emptyList(),
     /** How many validator problems each installed theme or pack has, by id; those without are left out. */
     val themeIssueCounts: Map<String, Int> = emptyMap(),
+    /** Milliseconds between two measures of the Performance Pod. */
+    val perfIntervalMs: Int = 0,
+    /** The detail level of the performance overlay. */
+    val perfLevel: Int = 0,
 )
 
 /**
@@ -401,6 +408,8 @@ class SettingsModel(private val app: AppViewModel) {
                         unmatched = (open as? Page.Unmatched)?.let { core.unmatchedGames(it.source) }.orEmpty(),
                         missingGames = core.missingGames(),
                         themeIssueCounts = issueCounts(core),
+                        perfIntervalMs = core.perfIntervalMs().toInt(),
+                        perfLevel = core.perfLevel().toInt(),
                     )
                 }
             } catch (e: CoreException) {

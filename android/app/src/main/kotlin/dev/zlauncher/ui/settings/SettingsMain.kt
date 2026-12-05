@@ -97,6 +97,7 @@ private fun pageTitle(model: SettingsModel): String =
 @Composable
 private fun systemPageTitle(page: Page): String? = when (page) {
     Page.Overlay -> stringResource(R.string.st_overlay)
+    Page.Perf -> stringResource(R.string.pod_perf_settings_title)
     Page.Remap -> stringResource(R.string.st_remap)
     Page.HomeWidgets -> stringResource(R.string.st_home_widgets)
     Page.EmulatorUpdates -> stringResource(R.string.st_emu_updates)

@@ -569,6 +569,7 @@
     <string name="pod_perf_gap_unreadable">not readable here</string>
     <string name="pod_perf_always_on">Recording this game every time: on</string>
     <string name="pod_perf_always_off">Recording this game every time: off</string>
+    <string name="st_perf_sub">How often games are measured and how much the overlay shows</string>
     <string name="pod_perf_settings_title">Performance</string>
     <string name="pod_perf_settings_help">How often the game is measured and how much the overlay shows. The same choices are in the overlay.</string>
     <string name="pod_perf_settings_interval">Measuring interval</string>
