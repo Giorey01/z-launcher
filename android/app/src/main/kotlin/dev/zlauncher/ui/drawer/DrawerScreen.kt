@@ -79,6 +79,9 @@ private const val COLUMNS = 5
 /** Width of the app grid: five columns of the reference pitch. */
 private val GRID_WIDTH = 430.dp
 
+/** Room under the last row, so its names and the focus frame stay off the screen's edge. */
+private val GRID_BOTTOM = 40.dp
+
 /** Size of the icon of an app tile. */
 private val ICON_SIZE = 79.dp
 
@@ -268,7 +271,12 @@ private fun DrawerGrid(
     pinned: Set<String>,
     onLetter: (Char?) -> Unit,
 ) {
-    LazyVerticalGrid(GridCells.Fixed(COLUMNS), Modifier.padding(start = 28.dp).width(GRID_WIDTH).fillMaxHeight(), gridState) {
+    LazyVerticalGrid(
+        GridCells.Fixed(COLUMNS),
+        Modifier.padding(start = 28.dp).width(GRID_WIDTH).fillMaxHeight(),
+        gridState,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = GRID_BOTTOM),
+    ) {
         items(recent, key = { key(it, true) }) { entry ->
             AppCell(
                 entry,

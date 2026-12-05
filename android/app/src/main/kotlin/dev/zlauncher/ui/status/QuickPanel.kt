@@ -4,7 +4,13 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,7 +57,19 @@ import dev.zlauncher.ui.theme.LocalZTheme
 import dev.zlauncher.ui.theme.ZPanel
 
 /** Share of the screen width the quick panel takes. */
-private const val PANEL_WIDTH = 0.4f
+private const val PANEL_WIDTH = 0.48f
+
+/** Milliseconds the panel takes to unfold from the pill. */
+private const val OPEN_MS = 220
+
+/** Height of the panel, as a share of its own, when it starts to unfold. */
+private const val OPEN_FROM_HEIGHT = 0.25f
+
+/** Width of the panel, as a share of its own, when it starts to unfold. */
+private const val OPEN_FROM_WIDTH = 0.8f
+
+/** Darkness of the layer behind the open panel. */
+private const val SCRIM_ALPHA = 0.3f
 
 /** Share of the screen height the quick panel may take before its list scrolls. */
 private const val PANEL_MAX_HEIGHT = 0.85f
@@ -132,9 +150,15 @@ fun QuickPanel(app: AppViewModel, top: Dp, end: Dp) {
     SideEffect { app.quickPanel.controls = PanelControls(toggles, sliders, entries, app::play) }
     DisposableEffect(Unit) { onDispose { app.quickPanel.controls = null } }
     val maxHeight = LocalConfiguration.current.screenHeightDp.dp * PANEL_MAX_HEIGHT
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)).pointerInput(Unit) { detectTapGestures { app.overlay = null } }) {
+    val open = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { open.animateTo(1f, tween(OPEN_MS, easing = FastOutSlowInEasing)) }
+    Box(
+        Modifier.fillMaxSize().drawBehind { drawRect(Color.Black.copy(alpha = SCRIM_ALPHA * open.value)) }
+            .pointerInput(Unit) { detectTapGestures { app.overlay = null } },
+    ) {
         ZPanel(
             Modifier.align(Alignment.TopEnd).padding(top = top, end = end).fillMaxWidth(PANEL_WIDTH).heightIn(max = maxHeight)
+                .unfolding { open.value }
                 .pointerInput(Unit) { detectTapGestures { } },
             RoundedCornerShape(24.dp),
         ) {
@@ -150,6 +174,18 @@ fun QuickPanel(app: AppViewModel, top: Dp, end: Dp) {
             }
         }
     }
+}
+
+/**
+ * The panel unfolding from the pill in the top right corner: it grows from a strip of the pill's
+ * height to its full size and fades in, as [progress] goes from 0 to 1.
+ */
+private fun Modifier.unfolding(progress: () -> Float) = graphicsLayer {
+    val p = progress()
+    transformOrigin = TransformOrigin(1f, 0f)
+    scaleX = OPEN_FROM_WIDTH + (1f - OPEN_FROM_WIDTH) * p
+    scaleY = OPEN_FROM_HEIGHT + (1f - OPEN_FROM_HEIGHT) * p
+    alpha = p
 }
 
 /** The top row of round toggles and, under it, what the focused one is. */
