@@ -48,6 +48,10 @@ mirror_enum! {
     /// One of the images of a smart folder, each of which can come from its own pack.
     SmartFolderPart <=> zl_core::SmartFolderPart { Icon, Logo, Hero }
 }
+mirror_enum! {
+    /// The display a wallpaper of the user's is for: Android's primary one or the other.
+    WallpaperDisplay <=> zl_core::WallpaperDisplay { Main, External }
+}
 mirror_record! {
     /// The pack chosen for one image of the smart folders.
     PartChoice <=> zl_core::PartChoice {
@@ -484,6 +488,8 @@ mirror_record! {
         list packs_skipped: PackRef,
         /// Problems of what was read; a copy failure has location `copy_failed`.
         list issues: ThemeIssue,
+        /// Wallpapers of the user's taken from a Cocoon data folder.
+        plain wallpapers_added: u32,
     }
 }
 mirror_record! {

@@ -297,9 +297,11 @@
     <string name="st_glass_on_tiles_sub">Apply glass effect to grid tiles</string>
     <string name="st_wallpapers">Wallpapers</string>
     <string name="st_wallpapers_sub">Change the background images</string>
-    <string name="st_wallpaper_main">Main screen wallpaper</string>
-    <string name="st_wallpaper_external">External screen wallpaper</string>
+    <string name="st_wallpaper_main">Home screen wallpaper</string>
+    <string name="st_wallpaper_external">Hero screen wallpaper</string>
     <string name="st_wallpaper_default">Default theme wallpaper</string>
+    <string name="st_wallpaper_from_theme">From the theme</string>
+    <string name="st_wallpaper_own">My own picture…</string>
     <string name="st_grid">Grid</string>
     <string name="st_grid_sub">Show the home grid as discrete swipeable pages</string>
     <string name="st_discrete_paging">Discrete paging</string>

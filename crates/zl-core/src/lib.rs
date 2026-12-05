@@ -88,6 +88,7 @@ mod today;
 mod types;
 mod unmatched;
 mod user_settings;
+mod user_wallpaper;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -163,6 +164,7 @@ pub use types::{
     RootInfo, ScraperConfig, SortOrder,
 };
 pub use unmatched::UnmatchedGame;
+pub use user_wallpaper::WallpaperDisplay;
 pub use zl_backup::{Observe as BackupObserve, Observer as BackupObserver};
 pub use zl_emulators::{
     ApkError, EmulatorUpdate, InstalledPackage, LatestRelease, Mode as UpdateMode,

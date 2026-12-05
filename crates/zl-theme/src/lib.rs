@@ -29,6 +29,7 @@ mod sounds;
 pub mod synth;
 mod validate;
 mod wallpaper;
+pub use wallpaper::WALLPAPER_EXTENSIONS;
 mod zip_import;
 
 pub use asset_pack::{

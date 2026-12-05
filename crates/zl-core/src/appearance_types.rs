@@ -676,6 +676,8 @@ pub struct ImportReport {
     pub packs_skipped: Vec<PackRef>,
     /// Problems of the themes and packs read, plus copy failures (`copy_failed`).
     pub issues: Vec<ThemeIssue>,
+    /// Wallpapers of the user's taken from a Cocoon data folder (0 for a ZIP).
+    pub wallpapers_added: u32,
 }
 
 /// A Cocoon data folder found on the device.

@@ -246,6 +246,9 @@ class SettingsModel(private val app: AppViewModel) {
     /** Set to ask the screen to open the ZIP picker. */
     var wantZip by mutableStateOf(false)
 
+    /** The screen whose wallpaper the picker is asked to choose, `null` when none is asked. */
+    var wantWallpaper by mutableStateOf<dev.zlauncher.core.nativecore.WallpaperDisplay?>(null)
+
     /** Set to ask the screen to open the ROM folder picker. */
     var wantFolder by mutableStateOf(false)
 
@@ -463,6 +466,32 @@ class SettingsModel(private val app: AppViewModel) {
             file.delete()
             importMessage(report)
         }
+    }
+
+    /**
+     * Gives [display] the picture at [uri] as the user's own wallpaper (copied to the cache under its own extension,
+     * which the core checks), or with `null` goes back to the theme's.
+     */
+    fun setWallpaper(display: dev.zlauncher.core.nativecore.WallpaperDisplay, uri: android.net.Uri?) {
+        work("wall") {
+            val file = uri?.let { copyPicked(it) }
+            try {
+                app.zl.core.call { it.setUserWallpaper(display, file?.absolutePath) }
+            } finally {
+                file?.delete()
+            }
+            null
+        }
+    }
+
+    /** Copies a picked file to the cache keeping its extension; the core reads paths, not content URIs. */
+    private fun copyPicked(uri: android.net.Uri): java.io.File {
+        val resolver = app.zl.contentResolver
+        val name = resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { c -> if (c.moveToFirst()) c.getString(0) else null } ?: uri.lastPathSegment.orEmpty()
+        val file = java.io.File(app.zl.cacheDir, "wallpaper-pick." + name.substringAfterLast('.', ""))
+        resolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
+        return file
     }
 
     /** What an import says: the counts, and how many problems the validator found (listed on the themes page). */

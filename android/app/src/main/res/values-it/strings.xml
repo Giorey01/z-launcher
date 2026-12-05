@@ -297,9 +297,11 @@
     <string name="st_glass_on_tiles_sub">Applica l\'effetto vetro alle tessere della griglia</string>
     <string name="st_wallpapers">Sfondi</string>
     <string name="st_wallpapers_sub">Cambia le immagini di sfondo</string>
-    <string name="st_wallpaper_main">Sfondo schermo principale</string>
-    <string name="st_wallpaper_external">Sfondo schermo esterno</string>
+    <string name="st_wallpaper_main">Sfondo dello schermo Home</string>
+    <string name="st_wallpaper_external">Sfondo dello schermo dell\'hero</string>
     <string name="st_wallpaper_default">Sfondo predefinito del tema</string>
+    <string name="st_wallpaper_from_theme">Del tema</string>
+    <string name="st_wallpaper_own">Immagine mia…</string>
     <string name="st_grid">Griglia</string>
     <string name="st_grid_sub">Mostra la griglia come pagine discrete sfogliabili</string>
     <string name="st_discrete_paging">Paginazione a scatti</string>

@@ -40,6 +40,8 @@ import dev.zlauncher.core.nativecore.HeroGradientStyle
 import dev.zlauncher.core.nativecore.MusicMode
 import dev.zlauncher.core.nativecore.SingleRowStyle
 import dev.zlauncher.core.nativecore.UserSettings
+import dev.zlauncher.core.nativecore.Wallpaper
+import dev.zlauncher.core.nativecore.WallpaperDisplay
 import dev.zlauncher.ui.theme.ZTheme
 
 private const val PERCENT = 100
@@ -88,6 +90,21 @@ private data class SliderSpec(
     val max: Float,
     val step: Float = STEP_05,
     val label: String? = null,
+)
+
+/** Folder of the user's own wallpapers inside the data folder (`<data>/user/wallpapers/`), told apart from the theme's. */
+private const val USER_WALLPAPER_DIR = "/user/wallpapers/"
+
+/** What tells the two wallpaper rows apart: row id, icon, title and the screen. */
+private data class WallRow(
+    /** Row id. */
+    val id: String,
+    /** Icon at the left. */
+    val icon: ImageVector,
+    /** Title string. */
+    val title: Int,
+    /** The screen the wallpaper is for. */
+    val display: WallpaperDisplay,
 )
 
 /**
@@ -170,19 +187,22 @@ class PersonalizationSubRows(
         ) { v -> model.change { it.setGlassOnTiles(v) } },
     )
 
-    /** Wallpaper settings rows: main and external display wallpaper info. */
-    fun wallpapers(): List<SettingRow> {
-        val mainName = theme.wallpaperMain?.path?.substringAfterLast('/') ?: s(R.string.st_wallpaper_default)
-        val extName = theme.wallpaperExternal?.path?.substringAfterLast('/') ?: s(R.string.st_wallpaper_default)
-        return listOf(
-            SettingRow(
-                "wall_main", Icons.Rounded.Wallpaper, s(R.string.st_wallpaper_main),
-                mainName, Control.Value(mainName),
-            ),
-            SettingRow(
-                "wall_ext", Icons.Rounded.Image, s(R.string.st_wallpaper_external),
-                extName, Control.Value(extName),
-            ),
+    /** Wallpaper rows: for each screen, the theme's wallpaper or a picture of the user's (which "own" picks). */
+    fun wallpapers(): List<SettingRow> = listOf(
+        wallpaperRow(WallRow("wall_main", Icons.Rounded.Wallpaper, R.string.st_wallpaper_main, WallpaperDisplay.MAIN), theme.wallpaperMain),
+        wallpaperRow(WallRow("wall_ext", Icons.Rounded.Image, R.string.st_wallpaper_external, WallpaperDisplay.EXTERNAL), theme.wallpaperExternal),
+    )
+
+    /** One screen's wallpaper: a dropdown between the theme's and the user's own picture; the subtitle names the file. */
+    private fun wallpaperRow(row: WallRow, shown: Wallpaper?): SettingRow {
+        val own = shown?.path?.contains(USER_WALLPAPER_DIR) == true
+        val name = shown?.path?.substringAfterLast('/') ?: s(R.string.st_wallpaper_default)
+        val options = listOf(s(R.string.st_wallpaper_from_theme), s(R.string.st_wallpaper_own))
+        return SettingRow(
+            row.id, row.icon, s(row.title), name,
+            Control.Dropdown(options, if (own) 1 else 0) { index ->
+                if (index == 0) model.setWallpaper(row.display, null) else model.wantWallpaper = row.display
+            },
         )
     }
 

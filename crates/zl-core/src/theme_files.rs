@@ -16,6 +16,7 @@ use zl_theme::{
 
 use crate::appearance_types::{MusicSetup, ScheduleTrack};
 use crate::theme_parts::{part_key, part_slots, SmartFolderPart};
+use crate::user_wallpaper::{user_wallpaper, WallpaperDisplay};
 use crate::Service;
 
 /// Setting key of the selected theme (absent or empty: the built-in one).
@@ -402,8 +403,11 @@ impl Service {
                 .and_then(|m| m.theme_mode)
                 .unwrap_or(ThemeMode::Dark),
             scheme: manifest.and_then(|m| m.color_scheme.clone()),
-            wallpaper_main: pkg.as_ref().and_then(|p| p.wallpaper_main.clone()),
-            wallpaper_external: pkg.as_ref().and_then(|p| p.wallpaper_external.clone()),
+            // The user's own wallpaper of a display wins over the theme's.
+            wallpaper_main: user_wallpaper(&self.data_dir, WallpaperDisplay::Main)
+                .or_else(|| pkg.as_ref().and_then(|p| p.wallpaper_main.clone())),
+            wallpaper_external: user_wallpaper(&self.data_dir, WallpaperDisplay::External)
+                .or_else(|| pkg.as_ref().and_then(|p| p.wallpaper_external.clone())),
             layers,
             music,
             declared_music_mode,

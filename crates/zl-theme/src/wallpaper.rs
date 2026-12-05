@@ -5,8 +5,7 @@ use std::path::{Path, PathBuf};
 use crate::fsutil::{list_dir, Entry};
 
 /// Extensions a wallpaper may have (the ones seen in themes, plus jpg as tolerance).
-pub(crate) const WALLPAPER_EXTENSIONS: &[&str] =
-    &["png", "webp", "gif", "mp4", "webm", "jpg", "jpeg"];
+pub const WALLPAPER_EXTENSIONS: &[&str] = &["png", "webp", "gif", "mp4", "webm", "jpg", "jpeg"];
 
 /// Names tried for the main wallpaper when `wallpaper_main` is absent.
 pub(crate) const MAIN_FALLBACKS: &[&str] = &["main", "bottom"];

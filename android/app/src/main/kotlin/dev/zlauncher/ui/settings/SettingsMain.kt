@@ -185,6 +185,14 @@ private fun PickerEffects(model: SettingsModel) {
             model.addTree(uri.toString())
         }
     }
+    val wallpaper = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val display = model.wantWallpaper
+        model.wantWallpaper = null
+        if (uri != null && display != null) model.setWallpaper(display, uri)
+    }
+    LaunchedEffect(model.wantWallpaper) {
+        if (model.wantWallpaper != null) wallpaper.launch(arrayOf("image/*", "video/mp4", "video/webm"))
+    }
     LaunchedEffect(model.wantZip) {
         if (model.wantZip) {
             model.wantZip = false

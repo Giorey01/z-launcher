@@ -248,14 +248,16 @@ impl Service {
     }
 
     /// Copies the themes and asset packs of a Cocoon data folder into the app's, skipping those
-    /// already installed with the same id and version. Media is not copied: it is read in place
-    /// by the media import.
+    /// already installed with the same id and version, and takes the wallpapers the user set in
+    /// Cocoon (`wallpapers/`) as their own. Media is not copied: it is read in place by the media
+    /// import.
     pub fn import_from_cocoon(&self, cocoon_dir: &str) -> Result<ImportReport, CoreError> {
         let src = Path::new(cocoon_dir);
         if !src.is_dir() {
             return Err(CoreError::NotFound);
         }
-        let report = import_data_dir(&self.data_dir, src);
+        let mut report = import_data_dir(&self.data_dir, src);
+        report.wallpapers_added = self.import_cocoon_wallpapers(src);
         self.invalidate_theme();
         Ok(report)
     }

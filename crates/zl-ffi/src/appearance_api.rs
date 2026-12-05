@@ -5,7 +5,7 @@ use crate::appearance::{
     ExternalDisplayDocking, FolderArt, HeroDisplayStyle, HeroGradientStyle, HeroTransition,
     IconStyle, ImportReport, InstalledPack, InstalledTheme, LaunchScreen, LogoAnimation,
     MediaImportReport, MusicMode, OverlayArt, PartChoice, PlatformEmulatorSetting, ResolvedTheme,
-    ScreenMode, SingleRowStyle, SmartFolderPart, SurfaceMaterial, ThemeIssue,
+    ScreenMode, SingleRowStyle, SmartFolderPart, SurfaceMaterial, ThemeIssue, WallpaperDisplay,
 };
 use crate::core_object::Core;
 use crate::error::CoreError;
@@ -99,6 +99,19 @@ impl Core {
         Ok(self
             .service()
             .set_smart_folder_pack(part.into(), pack_id.as_deref())?)
+    }
+
+    /// Sets the user's wallpaper of a display to a copy of the file at `path`, or with `None`
+    /// goes back to the theme's. `InvalidInput` for a file that is not a wallpaper.
+    pub fn set_user_wallpaper(&self, display: WallpaperDisplay, path: Option<String>) -> Res<()> {
+        Ok(self
+            .service()
+            .set_user_wallpaper(display.into(), path.as_deref())?)
+    }
+
+    /// Whether the user set a wallpaper of their own for a display.
+    pub fn has_user_wallpaper(&self, display: WallpaperDisplay) -> bool {
+        self.service().has_user_wallpaper(display.into())
     }
 
     /// The active theme with everything to draw: mode, colours, settings, wallpapers, sounds and

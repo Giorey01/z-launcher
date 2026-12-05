@@ -99,6 +99,13 @@ nome di file dentro `wallpapers/`, con o senza estensione. Formati visti: `png`,
 `top` per l'esterno, con qualsiasi estensione supportata. Un file citato e assente è un errore
 del validatore.
 
+Sfondi dell'utente: oltre a quelli del tema, Cocoon tiene nella sua cartella dati
+`wallpapers/main.<ext>` ed `external.<ext>`, scelti dall'utente, che vincono su quelli del tema
+(visto sul dispositivo: con il tema che ha `main.gif`, lo schermo della Home mostra `main.png`
+della cartella dati). Il principale va sullo schermo della griglia Home (sotto con due schermi, l'unico
+con uno solo), l'esterno sullo schermo dell'hero. L'importazione da Cocoon li copia come sfondi
+dell'utente; ogni schermo si può anche scegliere o rimettere a quello del tema.
+
 ### 3.5 `settings`
 
 Applicate una volta, quando l'utente sceglie di applicare le impostazioni del tema.
