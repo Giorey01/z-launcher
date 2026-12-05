@@ -318,12 +318,10 @@
     <string name="st_hero_settings_sub">Hero background, logo, and overlay settings</string>
     <string name="st_hero_bg_style">Hero background style</string>
     <string name="st_hero_style_vignette">Vignette</string>
-    <string name="st_hero_style_banner">Banner</string>
-    <string name="st_hero_style_wallpaper">Wallpaper</string>
+    <string name="st_hero_style_fullscreen">Fullscreen</string>
     <string name="st_hero_style_none">None</string>
     <string name="st_hero_gradient">Gradient overlay</string>
     <string name="st_hero_grad_black">Black Gradient</string>
-    <string name="st_hero_grad_accent">Accent Gradient</string>
     <string name="st_hero_grad_none">None</string>
     <string name="st_hero_vignette_size">Vignette Size</string>
     <string name="st_hero_logo_size">Game logo size</string>
@@ -332,7 +330,8 @@
     <string name="st_dock_style_sub">Customize dock appearance</string>
     <string name="st_dock_shape">Dock icon shape</string>
     <string name="st_dock_shape_circle">Circle</string>
-    <string name="st_dock_shape_rounded">Rounded</string>
+    <string name="st_dock_shape_squircle">Squircle</string>
+    <string name="st_dock_shape_rounded">Rounded square</string>
     <string name="st_dock_shape_square">Square</string>
     <string name="st_dock_hide_bg">Hide dock background</string>
     <string name="st_dock_hide_bg_sub">Remove the panel behind dock icons</string>

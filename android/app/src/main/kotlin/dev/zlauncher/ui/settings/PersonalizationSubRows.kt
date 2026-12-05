@@ -145,16 +145,19 @@ class PersonalizationSubRows(
         control = Control.Switch(checked) { onToggle(it) },
     )
 
+    /**
+     * A dropdown row over [options], each value with the string of its name: kept in pairs so that a value can never
+     * show the name of another, nor an option point past the values.
+     */
     private fun <T> choiceRow(
         meta: SubMeta,
-        values: List<T>,
-        labels: List<Int>,
+        options: List<Pair<T, Int>>,
         current: T,
         onSelect: (T) -> Unit,
     ): SettingRow {
-        val selectedIdx = values.indexOf(current).coerceAtLeast(0)
-        val dropdown = Control.Dropdown(labels.map { s(it) }, selectedIdx) { i ->
-            onSelect(values[i])
+        val selectedIdx = options.indexOfFirst { it.first == current }.coerceAtLeast(0)
+        val dropdown = Control.Dropdown(options.map { s(it.second) }, selectedIdx) { i ->
+            onSelect(options[i].first)
         }
         return SettingRow(meta.id, meta.icon, s(meta.titleRes), meta.subRes?.let { s(it) }, dropdown)
     }
@@ -218,8 +221,11 @@ class PersonalizationSubRows(
         ) { v -> model.change { it.setGridZoomLevel(v.toInt().toUByte()) } },
         choiceRow(
             SubMeta("rowstyle", Icons.Rounded.ViewAgenda, R.string.st_row_style, R.string.st_row_style_sub),
-            SingleRowStyle.entries,
-            listOf(R.string.st_row_standard, R.string.st_row_carousel, R.string.st_row_coverflow),
+            listOf(
+                SingleRowStyle.STANDARD to R.string.st_row_standard,
+                SingleRowStyle.CAROUSEL to R.string.st_row_carousel,
+                SingleRowStyle.COVER_FLOW to R.string.st_row_coverflow,
+            ),
             st.singleRowStyle,
         ) { v -> model.change { it.setSingleRowStyle(v) } },
     )
@@ -242,21 +248,23 @@ class PersonalizationSubRows(
 
     /** Hero settings rows: display style, gradient overlay, vignette size, logo scales. */
     fun heroSettings(st: UserSettings): List<SettingRow> {
-        val styles = HeroDisplayStyle.entries
-        val styleLabels = listOf(
-            R.string.st_hero_style_vignette, R.string.st_hero_style_banner,
-            R.string.st_hero_style_wallpaper, R.string.st_hero_style_none,
+        val styles = listOf(
+            HeroDisplayStyle.VIGNETTE to R.string.st_hero_style_vignette,
+            HeroDisplayStyle.FULLSCREEN to R.string.st_hero_style_fullscreen,
+            HeroDisplayStyle.NONE to R.string.st_hero_style_none,
         )
-        val grads = HeroGradientStyle.entries
-        val gradLabels = listOf(R.string.st_hero_grad_none, R.string.st_hero_grad_black, R.string.st_hero_grad_accent)
+        val grads = listOf(
+            HeroGradientStyle.NONE to R.string.st_hero_grad_none,
+            HeroGradientStyle.BLACK_GRADIENT to R.string.st_hero_grad_black,
+        )
         return listOf(
             choiceRow(
                 SubMeta("hero_style", Icons.Rounded.Image, R.string.st_hero_bg_style),
-                styles, styleLabels, st.heroDisplayStyle,
+                styles, st.heroDisplayStyle,
             ) { v -> model.change { it.setHeroDisplayStyle(v) } },
             choiceRow(
                 SubMeta("hero_grad", Icons.Rounded.Gradient, R.string.st_hero_gradient),
-                grads, gradLabels, st.heroGradientStyle,
+                grads, st.heroGradientStyle,
             ) { v -> model.change { it.setHeroGradientStyle(v) } },
             sliderRow(
                 SubMeta("vignette", Icons.Rounded.AspectRatio, R.string.st_hero_vignette_size),
@@ -281,28 +289,38 @@ class PersonalizationSubRows(
     private fun heroMotion(st: UserSettings): List<SettingRow> = listOf(
         choiceRow(
             SubMeta("hero_transition", Icons.Rounded.Animation, R.string.st_hero_transition, R.string.st_hero_transition_sub),
-            HeroTransition.entries,
-            listOf(R.string.st_transition_fade, R.string.st_transition_slide, R.string.st_transition_zoom, R.string.st_transition_none),
+            listOf(
+                HeroTransition.FADE to R.string.st_transition_fade,
+                HeroTransition.SLIDE to R.string.st_transition_slide,
+                HeroTransition.ZOOM to R.string.st_transition_zoom,
+                HeroTransition.NONE to R.string.st_transition_none,
+            ),
             st.heroTransition,
         ) { v -> model.change { it.setHeroTransition(v) } },
         choiceRow(
             SubMeta("logo_animation", Icons.Rounded.AutoAwesome, R.string.st_logo_animation, R.string.st_logo_animation_sub),
-            LogoAnimation.entries,
-            listOf(R.string.st_logo_still, R.string.st_logo_float, R.string.st_logo_breathe, R.string.st_logo_sway),
+            listOf(
+                LogoAnimation.NONE to R.string.st_logo_still,
+                LogoAnimation.FLOAT to R.string.st_logo_float,
+                LogoAnimation.BREATHE to R.string.st_logo_breathe,
+                LogoAnimation.SWAY to R.string.st_logo_sway,
+            ),
             st.logoAnimation,
         ) { v -> model.change { it.setLogoAnimation(v) } },
     )
 
     /** Dock style rows: icon shape, dock on top, hide dock background. */
     fun dockStyle(st: UserSettings): List<SettingRow> {
-        val shapes = DockIconShape.entries
-        val shapeLabels = listOf(
-            R.string.st_dock_shape_circle, R.string.st_dock_shape_rounded, R.string.st_dock_shape_square,
+        val shapes = listOf(
+            DockIconShape.CIRCLE to R.string.st_dock_shape_circle,
+            DockIconShape.SQUIRCLE to R.string.st_dock_shape_squircle,
+            DockIconShape.ROUNDED_SQUARE to R.string.st_dock_shape_rounded,
+            DockIconShape.SQUARE to R.string.st_dock_shape_square,
         )
         return listOf(
             choiceRow(
                 SubMeta("dock_shape", Icons.Rounded.CropFree, R.string.st_dock_shape),
-                shapes, shapeLabels, st.dockIconShape,
+                shapes, st.dockIconShape,
             ) { v -> model.change { it.setDockIconShape(v) } },
             toggleRow(
                 SubMeta("dock_top", Icons.Rounded.Dock, R.string.st_dock_top, R.string.st_dock_top_sub),
@@ -343,12 +361,15 @@ class PersonalizationSubRows(
 
     /** Jingles and music settings rows: music mode, music volume, jingle volume. */
     fun jinglesSettings(st: UserSettings): List<SettingRow> {
-        val modes = MusicMode.entries
-        val modeLabels = listOf(R.string.st_music_disabled, R.string.st_music_playlist, R.string.st_music_time_based)
+        val modes = listOf(
+            MusicMode.DISABLED to R.string.st_music_disabled,
+            MusicMode.PLAYLIST to R.string.st_music_playlist,
+            MusicMode.TIME to R.string.st_music_time_based,
+        )
         return listOf(
             choiceRow(
                 SubMeta("music_mode", Icons.Rounded.MusicNote, R.string.st_bg_music_mode),
-                modes, modeLabels, st.musicMode,
+                modes, st.musicMode,
             ) { v -> model.change { it.setMusicMode(v) } },
             sliderRow(
                 SubMeta("music_vol", Icons.Rounded.GraphicEq, R.string.st_music_volume),
@@ -363,15 +384,18 @@ class PersonalizationSubRows(
 
     /** Animation settings rows: UI animation speed. */
     fun animation(st: UserSettings): List<SettingRow> {
-        val speeds = AnimationSpeed.entries
-        val speedLabels = listOf(R.string.st_anim_normal, R.string.st_anim_fast, R.string.st_anim_off)
+        val speeds = listOf(
+            AnimationSpeed.NORMAL to R.string.st_anim_normal,
+            AnimationSpeed.FAST to R.string.st_anim_fast,
+            AnimationSpeed.OFF to R.string.st_anim_off,
+        )
         return listOf(
             choiceRow(
                 SubMeta(
                     "anim_speed", Icons.Rounded.Speed, R.string.st_animation_speed,
                     R.string.st_animation_style_sub,
                 ),
-                speeds, speedLabels, st.animationSpeed,
+                speeds, st.animationSpeed,
             ) { v -> model.change { it.setAnimationSpeed(v) } },
         )
     }

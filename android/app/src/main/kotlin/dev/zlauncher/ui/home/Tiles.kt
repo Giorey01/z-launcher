@@ -32,14 +32,12 @@ import androidx.compose.ui.unit.sp
 import dev.zlauncher.ZLauncherApp
 import dev.zlauncher.core.nativecore.FolderArt
 import dev.zlauncher.core.nativecore.GameEntry
-import dev.zlauncher.core.nativecore.IconStyle
 import dev.zlauncher.core.nativecore.OverlayArt
 import dev.zlauncher.core.nativecore.PlatformEntry
 import dev.zlauncher.nav.TileMark
 import dev.zlauncher.pods.LeadTileSlotItem
 import dev.zlauncher.ui.art.ArtImage
 import dev.zlauncher.ui.art.CoverArt
-import dev.zlauncher.ui.art.GreyMatrix
 import dev.zlauncher.ui.pad.PadTile
 import dev.zlauncher.ui.pad.TileSurface
 import dev.zlauncher.ui.theme.LocalZTheme
@@ -95,12 +93,12 @@ fun PlatformTile(
         surface = TileSurface.NONE,
         cursorOutset = PLATFORM_CURSOR,
         onFocused = onFocused
-    ) { focused ->
+    ) { _ ->
         val icon = art?.icon
         Box(Modifier.align(Alignment.Center).fillMaxSize(PLATFORM_ICON_FRACTION)) {
-            val filter = if (theme.settings.iconStyle == IconStyle.ACCENT && !focused) GreyMatrix else null
+            // The art keeps its colours in every icon style, as in Cocoon: the style is about the launcher's own icons.
             if (icon != null) {
-                ArtImage(icon, Modifier.fillMaxSize(), colorFilter = filter)
+                ArtImage(icon, Modifier.fillMaxSize())
             } else {
                 NameCard(platform.name)
             }
@@ -166,13 +164,12 @@ fun GameTile(
         surface = TileSurface.NONE,
         cursorOutset = GAME_CURSOR,
         onFocused = onFocused
-    ) { focused ->
+    ) { _ ->
         CoverArt(
             cover = game.icon,
             overlay = overlay,
             roundness = theme.settings.iconRoundness,
             modifier = Modifier.align(Alignment.Center).fillMaxSize(GAME_COVER_FRACTION),
-            colorFilter = if (theme.settings.iconStyle == IconStyle.ACCENT && !focused) GreyMatrix else null,
         ) { TitleFallback(game.displayTitle) }
         badge?.let { PodBadge(it) }
         if (mark != TileMark.NONE) MarkBadge(mark)

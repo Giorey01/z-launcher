@@ -318,12 +318,10 @@
     <string name="st_hero_settings_sub">Sfondo hero, logo e sovrapposizioni</string>
     <string name="st_hero_bg_style">Stile sfondo hero</string>
     <string name="st_hero_style_vignette">Vignettatura</string>
-    <string name="st_hero_style_banner">Banner</string>
-    <string name="st_hero_style_wallpaper">Sfondo</string>
+    <string name="st_hero_style_fullscreen">Schermo intero</string>
     <string name="st_hero_style_none">Nessuno</string>
     <string name="st_hero_gradient">Effetto dégradé</string>
     <string name="st_hero_grad_black">Gradiente nero</string>
-    <string name="st_hero_grad_accent">Gradiente accento</string>
     <string name="st_hero_grad_none">Nessuno</string>
     <string name="st_hero_vignette_size">Dimensione vignettatura</string>
     <string name="st_hero_logo_size">Dimensione logo</string>
@@ -332,6 +330,7 @@
     <string name="st_dock_style_sub">Personalizza l\'aspetto del dock</string>
     <string name="st_dock_shape">Forma icone dock</string>
     <string name="st_dock_shape_circle">Cerchio</string>
+    <string name="st_dock_shape_squircle">Squircle</string>
     <string name="st_dock_shape_rounded">Arrotondato</string>
     <string name="st_dock_shape_square">Quadrato</string>
     <string name="st_dock_hide_bg">Nascondi sfondo dock</string>

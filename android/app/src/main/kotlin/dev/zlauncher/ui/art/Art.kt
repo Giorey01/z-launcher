@@ -15,7 +15,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -53,9 +52,6 @@ fun rememberArtBitmap(path: String?): ImageBitmap? {
     }
     return state.value
 }
-
-/** Colour matrix that removes the colour and dims a little: unfocused icons in the ACCENT icon style. */
-val GreyMatrix: ColorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
 /**
  * A cover drawn the way the theme says: the image, cut by the platform's mask (alpha), the overlay
