@@ -112,6 +112,11 @@
     <string name="sort_manual">Manuale</string>
     <string name="st_detail_on">Attivo</string>
     <string name="st_detail_off">Disattivo</string>
+    <string name="st_swap_ab">Scambia A/B</string>
+    <string name="st_swap_xy">Scambia X/Y</string>
+    <string name="st_swap_sub">%1$s fa quello che fa %2$s e viceversa, su questo controller</string>
+    <string name="st_default_sort">Ordinamento predefinito</string>
+    <string name="st_default_sort_sub">Come sono ordinate le cartelle finché non ne scegli uno per ciascuna</string>
     <string name="st_title">Impostazioni</string>
     <string name="st_cat_personalization">Personalizzazione</string>
     <string name="st_cat_personalization_sub">Rendi il launcher tuo</string>

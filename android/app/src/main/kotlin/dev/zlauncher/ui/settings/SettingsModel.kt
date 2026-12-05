@@ -200,6 +200,8 @@ data class SettingsData(
     val perfLevel: Int = 0,
     /** Each Smart Folder the user can switch off, in Home order, and whether the Home shows it. */
     val homeFolders: List<Pair<FolderKind, Boolean>> = emptyList(),
+    /** The order the user chose for every folder, `null` while they chose none (by title). */
+    val defaultSort: dev.zlauncher.core.nativecore.SortOrder? = null,
 )
 
 /**
@@ -418,6 +420,7 @@ class SettingsModel(private val app: AppViewModel) {
                         perfIntervalMs = core.perfIntervalMs().toInt(),
                         perfLevel = core.perfLevel().toInt(),
                         homeFolders = homeFolderKinds().map { it to core.homeFolderShown(it) },
+                        defaultSort = core.sortOverride(null),
                     )
                 }
             } catch (e: CoreException) {

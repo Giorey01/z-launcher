@@ -52,7 +52,11 @@ class RemapRows(private val app: AppViewModel, private val context: Context) {
         val table = app.remapper.tableOf(device.key)
         val name = device.name.ifBlank { device.key }
         val head = SettingRow("remap_device", Icons.Rounded.Gamepad, s(R.string.st_remap_device, name), s(R.string.st_remap_device_sub))
-        return listOf(head) + RemapButton.entries.map { roleRow(it, device, table) } + resetRow(device)
+        val swaps = listOf(
+            swapRow(RemapButton.A to RemapButton.B, device, table),
+            swapRow(RemapButton.X to RemapButton.Y, device, table),
+        )
+        return listOf(head) + swaps + RemapButton.entries.map { roleRow(it, device, table) } + resetRow(device)
     }
 
     /** The row of one role: which button gives it, or the prompt while the page waits for one. */
@@ -63,6 +67,21 @@ class RemapRows(private val app: AppViewModel, private val context: Context) {
         return SettingRow(
             "remap:" + role.name, Icons.Rounded.SwapHoriz, buttonName(role), subtitle, Control.Chevron,
             onActivate = { wait(role, device) },
+        )
+    }
+
+    /**
+     * A switch that swaps the two roles of [pair] on [device]: on while each is given by the other's button. Either
+     * way the same assignment flips it, since giving the first role to the button of the second hands the second back.
+     */
+    private fun swapRow(pair: Pair<RemapButton, RemapButton>, device: PadDevice, table: Map<Int, Int>): SettingRow {
+        val (first, second) = pair
+        val title = if (first == RemapButton.A) R.string.st_swap_ab else R.string.st_swap_xy
+        val on = physicalFor(first, table) == second && physicalFor(second, table) == first
+        val sub = s(R.string.st_swap_sub, buttonName(first), buttonName(second))
+        return SettingRow(
+            "remap_swap_" + first.name, Icons.Rounded.SwapHoriz, s(title), sub,
+            Control.Switch(on) { store(device.key) { it.assignButton(device.key, physicalFor(second, table), first) } },
         )
     }
 

@@ -1,5 +1,8 @@
 package dev.zlauncher.ui.settings
 
+import dev.zlauncher.ui.menus.orderLabel
+import dev.zlauncher.core.nativecore.SortOrder
+import androidx.compose.material.icons.automirrored.rounded.Sort
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -62,16 +65,7 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
             Control.Chevron,
             onActivate = { model.push(Page.Roots) }
         )
-        val modes = listOf(LibraryMode.SMART, LibraryMode.SIMPLE)
-        val modeNames = listOf(s(R.string.ob_mode_smart), s(R.string.ob_mode_simple))
-        val modeIndex = modes.indexOf(model.data.libraryMode).coerceAtLeast(0)
-        rows += SettingRow(
-            "mode",
-            Icons.Rounded.ViewModule,
-            s(R.string.st_library_mode),
-            s(R.string.st_library_mode_sub),
-            Control.Dropdown(modeNames, modeIndex) { i -> model.change { it.setLibraryMode(modes[i]) } }
-        )
+        rows += listOf(modeRow(), defaultSortRow())
         rows += SettingRow(
             "hidden",
             Icons.Rounded.VisibilityOff,
@@ -100,6 +94,38 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
         rows += metadataRows()
         rows += listOf(hashRow(), scanRow())
         return rows
+    }
+
+    /** Smart folders per console, or one list of every game. */
+    private fun modeRow(): SettingRow {
+        val modes = listOf(LibraryMode.SMART, LibraryMode.SIMPLE)
+        val modeNames = listOf(s(R.string.ob_mode_smart), s(R.string.ob_mode_simple))
+        val modeIndex = modes.indexOf(model.data.libraryMode).coerceAtLeast(0)
+        return SettingRow(
+            "mode",
+            Icons.Rounded.ViewModule,
+            s(R.string.st_library_mode),
+            s(R.string.st_library_mode_sub),
+            Control.Dropdown(modeNames, modeIndex) { i -> model.change { it.setLibraryMode(modes[i]) } }
+        )
+    }
+
+    /**
+     * The order of every folder the user gave none of its own (Recent, Most played and New keep theirs). The manual
+     * order is missing: only a manual folder has one.
+     */
+    private fun defaultSortRow(): SettingRow {
+        val orders = listOf(SortOrder.NAME, SortOrder.LAST_PLAYED, SortOrder.PLAY_TIME, SortOrder.ADDED, SortOrder.RATING)
+        val chosen = orders.indexOf(model.data.defaultSort ?: SortOrder.NAME).coerceAtLeast(0)
+        return SettingRow(
+            "default_sort",
+            Icons.AutoMirrored.Rounded.Sort,
+            s(R.string.st_default_sort),
+            s(R.string.st_default_sort_sub),
+            Control.Dropdown(orders.map { s(orderLabel(it)) }, chosen) { i ->
+                model.change(refreshHome = true) { it.setSortOrder(null, orders[i].takeUnless { o -> o == SortOrder.NAME }) }
+            },
+        )
     }
 
     /** The row that opens the PC games page (RF-94). */

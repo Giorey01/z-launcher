@@ -112,6 +112,11 @@
     <string name="sort_manual">Manual</string>
     <string name="st_detail_on">On</string>
     <string name="st_detail_off">Off</string>
+    <string name="st_swap_ab">Swap A/B</string>
+    <string name="st_swap_xy">Swap X/Y</string>
+    <string name="st_swap_sub">%1$s does what %2$s does and the other way round, on this controller</string>
+    <string name="st_default_sort">Default sort</string>
+    <string name="st_default_sort_sub">How every folder is sorted until you choose an order for it</string>
     <string name="st_title">Settings</string>
     <string name="st_cat_personalization">Personalization</string>
     <string name="st_cat_personalization_sub">Make the launcher yours</string>

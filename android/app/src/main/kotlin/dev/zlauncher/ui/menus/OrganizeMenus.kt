@@ -103,7 +103,7 @@ private fun SideMenu(entries: List<MenuEntry>, resetKey: Any) {
 }
 
 /** The string that names a sort order. */
-private fun orderLabel(order: SortOrder): Int = when (order) {
+internal fun orderLabel(order: SortOrder): Int = when (order) {
     SortOrder.NAME -> R.string.sort_name
     SortOrder.LAST_PLAYED -> R.string.sort_last_played
     SortOrder.PLAY_TIME -> R.string.sort_play_time
