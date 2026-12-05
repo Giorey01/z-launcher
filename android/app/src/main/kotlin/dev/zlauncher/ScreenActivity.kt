@@ -37,6 +37,7 @@ import dev.zlauncher.core.nativecore.LaunchScreen
 import dev.zlauncher.core.nativecore.SoundAction
 import dev.zlauncher.display.DisplayRoles
 import dev.zlauncher.display.Role
+import dev.zlauncher.display.RoleEntrance
 import dev.zlauncher.input.ControllerTracker
 import dev.zlauncher.input.GamepadShortcuts
 import dev.zlauncher.input.QuickPanelKeys
@@ -115,6 +116,10 @@ abstract class ScreenActivity : ComponentActivity() {
             val settings = theme?.settings
             val context = LocalContext.current
             val displayId = display?.displayId ?: 0
+            val upper = remember(settings?.externalDisplayDocking, displaysTick) {
+                val dm = context.getSystemService(DisplayManager::class.java)
+                settings != null && DisplayRoles.isLarger(DisplayRoles.candidates(dm, settings.externalDisplayDocking), displayId)
+            }
             val computed = remember(settings, displaysTick) {
                 if (settings == null) {
                     Role.SINGLE
@@ -128,7 +133,8 @@ abstract class ScreenActivity : ComponentActivity() {
             theme?.let {
                 CompositionLocalProvider(LocalGlyphStyle provides glyphStyle()) {
                     ZLauncherTheme(it) {
-                        ScreenRoot(app, role, displayId)
+                        // X swaps the screens: the new content of this display slides in from the other one.
+                        RoleEntrance(role, fromBelow = upper) { ScreenRoot(app, role, displayId) }
                         // The second screen beside the game, darkened as the settings say (the touches go through).
                         val veil = 1f - it.settings.secondaryBrightness
                         if (displayId != Display.DEFAULT_DISPLAY && veil > 0f) {

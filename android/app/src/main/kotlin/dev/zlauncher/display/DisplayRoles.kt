@@ -63,6 +63,12 @@ object DisplayRoles {
         return candidates.firstOrNull { resolve(settings, candidates, it.displayId) == wanted }?.displayId
     }
 
+    /**
+     * Whether display [currentId] is the larger of the candidates: on a two-screen handheld the upper one, so the
+     * other screen is below it.
+     */
+    fun isLarger(candidates: List<Display>, currentId: Int): Boolean = candidates.maxByOrNull(::area)?.displayId == currentId
+
     /** The display that is not [currentId] and is the best companion, or `null` when there is no other one. */
     fun otherDisplay(candidates: List<Display>, currentId: Int): Display? = candidates.firstOrNull { it.displayId != currentId }
 }
