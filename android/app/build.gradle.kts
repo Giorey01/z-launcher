@@ -20,8 +20,8 @@ android {
         applicationId = "dev.zlauncher"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         // Only the languages the app is translated into.
         resourceConfigurations += listOf("en", "it")
         // The Rust core (core/native) is built for arm64 only.

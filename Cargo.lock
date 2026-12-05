@@ -2017,7 +2017,7 @@ dependencies = [
 
 [[package]]
 name = "zl-achievements"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cc",
  "crc32fast",
@@ -2034,7 +2034,7 @@ dependencies = [
 
 [[package]]
 name = "zl-archive"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "hex",
  "rars",
@@ -2048,7 +2048,7 @@ dependencies = [
 
 [[package]]
 name = "zl-backup"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ring",
  "serde",
@@ -2063,7 +2063,7 @@ dependencies = [
 
 [[package]]
 name = "zl-captures"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "tempfile",
  "zl-config",
@@ -2071,11 +2071,11 @@ dependencies = [
 
 [[package]]
 name = "zl-config"
-version = "0.3.0"
+version = "0.4.0"
 
 [[package]]
 name = "zl-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ring",
  "rusqlite",
@@ -2107,7 +2107,7 @@ dependencies = [
 
 [[package]]
 name = "zl-db"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rusqlite",
  "serde",
@@ -2119,7 +2119,7 @@ dependencies = [
 
 [[package]]
 name = "zl-emulators"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "regex",
  "ring",
@@ -2133,7 +2133,7 @@ dependencies = [
 
 [[package]]
 name = "zl-ffi"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "tempfile",
  "thiserror",
@@ -2157,7 +2157,7 @@ dependencies = [
 
 [[package]]
 name = "zl-hash"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "crc32fast",
  "md-5",
@@ -2174,7 +2174,7 @@ dependencies = [
 
 [[package]]
 name = "zl-library"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
  "tempfile",
@@ -2186,7 +2186,7 @@ dependencies = [
 
 [[package]]
 name = "zl-media"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "quick-xml",
  "regex",
@@ -2200,7 +2200,7 @@ dependencies = [
 
 [[package]]
 name = "zl-meta"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "flate2",
  "quick-xml",
@@ -2220,7 +2220,7 @@ dependencies = [
 
 [[package]]
 name = "zl-net"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "tempfile",
  "thiserror",
@@ -2230,7 +2230,7 @@ dependencies = [
 
 [[package]]
 name = "zl-perf"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "flate2",
  "serde",
@@ -2241,7 +2241,7 @@ dependencies = [
 
 [[package]]
 name = "zl-platforms"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2252,7 +2252,7 @@ dependencies = [
 
 [[package]]
 name = "zl-pods"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "base64",
  "ring",
@@ -2268,7 +2268,7 @@ dependencies = [
 
 [[package]]
 name = "zl-saves"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ring",
  "serde",
@@ -2282,14 +2282,14 @@ dependencies = [
 
 [[package]]
 name = "zl-sessions"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "zl-steam"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -2300,7 +2300,7 @@ dependencies = [
 
 [[package]]
 name = "zl-tags"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
  "thiserror",
@@ -2308,7 +2308,7 @@ dependencies = [
 
 [[package]]
 name = "zl-theme"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
  "tempfile",
