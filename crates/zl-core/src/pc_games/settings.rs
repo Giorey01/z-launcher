@@ -41,6 +41,9 @@ pub struct PcClient {
     /// Whether the storage folder the user set is inside `Android/data` or `Android/obb`, where
     /// adding a game needs Shizuku (`docs/spec/pc-games.md` §3.6).
     pub storage_restricted: bool,
+    /// Whether the client keeps a Steam library of its own whose installed games the launcher
+    /// can bring in (`import_client_games`).
+    pub has_steam_library: bool,
 }
 
 /// The settings key of the default container of `client`.
@@ -108,6 +111,7 @@ impl Service {
                         .then(|| GAMENATIVE_STORAGE_HINT.to_string()),
                     needs_client_id: import.strategy == PcStrategy::ManualId,
                     default_storage: import.default_storage.clone(),
+                    has_steam_library: import.steam_library.is_some(),
                 });
             }
         }

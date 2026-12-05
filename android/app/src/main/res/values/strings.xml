@@ -1193,6 +1193,12 @@
     <string name="st_pc_storage_restricted">Inside Android/data: adding a game needs Shizuku.</string>
     <string name="st_pc_default_storage">Default storage of %1$s on %2$s</string>
     <string name="st_pc_default_storage_sub">Sets the games folder to the one %1$s uses on this memory card or USB drive. Writing in it needs Shizuku.</string>
+    <string name="st_pc_client_games">Import the games installed in %1$s</string>
+    <string name="st_pc_client_games_sub">Adds the Steam games you installed in %1$s to the library; they start in %1$s. Reading its folder needs Shizuku.</string>
+    <string name="msg_client_games_imported">%1$s games added, %2$s were already there, %3$s still downloading.</string>
+    <string name="msg_client_games_no_library">This app keeps no game library the launcher can read.</string>
+    <string name="msg_client_games_unreachable">Cannot read the app\'s folder: start Shizuku and allow the launcher.</string>
+    <string name="msg_client_games_not_found">No games installed in this app were found.</string>
     <string name="st_pc_default_storage_none">No memory card or USB drive</string>
     <string name="st_pc_default_storage_none_sub">By default %1$s keeps its games on a memory card or USB drive. Insert one to use that folder.</string>
     <!-- Editing a game's data (RF-20, RF-22) -->

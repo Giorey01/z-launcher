@@ -397,3 +397,69 @@ fn default_storage_is_a_relative_path_of_a_storage_client() -> Res {
     assert_eq!(fine, None);
     Ok(())
 }
+
+/// A Steam game imported from DroidDeck's own library names DroidDeck in `pc_client`: with another
+/// Steam client installed too, it still starts in DroidDeck, with the Steam profile (the client's
+/// import profile only launches exes) and the game's app id.
+#[test]
+fn a_steam_game_of_a_client_starts_in_that_client() -> Res {
+    let db = PlatformDb::embedded()?;
+    let packages: Vec<String> = ["droiddeck", "gamenative"]
+        .iter()
+        .map(|e| {
+            Ok(db.emulator(e).ok_or("emulator")?.packages[0]
+                .package
+                .clone())
+        })
+        .collect::<Result<_, Box<dyn Error>>>()?;
+    let installed = db.detect_installed(&packages).installed;
+    let mut req = request(&[("pc_client", "droiddeck"), ("steamappid", "367520")]);
+    req.context.platform = "steam".into();
+    req.context.rom_path = "/games/steam/Hollow Knight.steamappid".into();
+    let Outcome::Launch {
+        profile,
+        by,
+        intent,
+        ..
+    } = db.plan_launch(&installed, &req)?
+    else {
+        return Err("expected a launch".into());
+    };
+    assert_eq!(
+        (profile.emulator.as_str(), profile.profile.as_str(), by),
+        ("droiddeck", "droiddeck", ResolvedBy::PcClient)
+    );
+    assert!(intent
+        .extras
+        .iter()
+        .any(|e| e.key == "app_id" && e.value == ExtraValue::Int { value: 367_520 }));
+    let mut plain = request(&[("steamappid", "367520")]);
+    plain.context.platform = "steam".into();
+    assert!(matches!(
+        db.plan_launch(&installed, &plain)?,
+        Outcome::NeedsChoice { .. }
+    ));
+    Ok(())
+}
+
+/// DroidDeck's Steam library is a relative path in the data; a path that climbs out or an emulator
+/// that cannot start Steam games is refused.
+#[test]
+fn the_steam_library_is_relative_and_needs_a_steam_profile() -> Res {
+    let data: Value = serde_json::from_str(EMULATORS)?;
+    let droiddeck = data["emulators"]
+        .as_array()
+        .and_then(|a| a.iter().find(|e| e["id"] == "droiddeck"))
+        .ok_or("droiddeck")?;
+    assert_eq!(
+        droiddeck["pc_import"]["steam_library"],
+        "Android/data/com.droiddeck.launcher/files/steam/steamapps"
+    );
+    for bad in ["../steamapps", "/storage/x/steamapps", "a//b"] {
+        let code = code_after_of("droiddeck", |i| i["steam_library"] = bad.into())?;
+        assert_eq!(code, Some("bad_pc_steam_library"), "{bad}");
+    }
+    let no_steam = code_after_of("winlator-cmod", |i| i["steam_library"] = "steamapps".into())?;
+    assert_eq!(no_steam, Some("bad_pc_steam_library"));
+    Ok(())
+}

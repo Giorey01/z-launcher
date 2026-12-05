@@ -6,6 +6,8 @@
 //!   custom profile name into a SteamID64 (`ISteamUser/ResolveVanityURL`).
 //! - [`friends`] lists the user's friends (`ISteamUser/GetFriendList`) with their public
 //!   profiles (`ISteamUser/GetPlayerSummaries`): name, avatar, state, the game being played.
+//! - [`manifest`] reads the app manifests of a `steamapps` folder (`appmanifest_<id>.acf`): which
+//!   games a Steam install, such as a client on Android, holds.
 //! - [`store`] reads the public `appdetails` of one app: description, dates, developers,
 //!   genres, screenshots, trailers. No key is needed.
 //!
@@ -20,11 +22,13 @@
 pub mod account;
 pub mod error;
 pub mod friends;
+pub mod manifest;
 pub mod store;
 pub mod web;
 
 pub use account::{is_web_api_key, parse_account, AccountInput};
 pub use error::SteamError;
 pub use friends::{Friend, Presence};
+pub use manifest::{is_manifest_name, parse_manifest, InstalledApp};
 pub use store::{SteamStore, StoreApp};
 pub use web::{OwnedGame, SteamWeb};

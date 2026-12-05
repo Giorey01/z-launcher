@@ -1,0 +1,8 @@
+// An update is queued: the game is installed and still starts.
+"AppState"
+{
+	"appid"		"200"
+	"name"		"Tiles \"Deluxe\" \\ Edition"
+	"StateFlags"		"6"
+	"installdir"		"Tiles"
+}

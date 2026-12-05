@@ -44,6 +44,26 @@ mirror_record! {
 }
 
 mirror_enum! {
+    /// Why games could not be read from a client's own Steam library.
+    ClientImportProblem <=> core::ClientImportProblem { NoLibrary, Unreachable, NotFound }
+}
+mirror_record! {
+    /// The result of an import from a client's own Steam library.
+    ClientImport <=> core::ClientImport {
+        /// Games fully installed in the client.
+        plain installed: u32,
+        /// Games still downloading in the client (not imported).
+        plain downloading: u32,
+        /// Game files written.
+        plain added: u32,
+        /// Installed games already in the library.
+        plain present: u32,
+        /// Why nothing could be read.
+        opt problem: ClientImportProblem,
+    }
+}
+
+mirror_enum! {
     /// What a Steam friend is doing.
     SteamPresence <=> zl_steam::Presence { Offline, Online, Busy, Away, Snooze, LookingToTrade, LookingToPlay }
 }
@@ -132,6 +152,21 @@ impl Core {
         let report = self
             .service()
             .import_steam_library(&UreqClient::new(), &Bridge(listener))?;
+        Ok(report.into())
+    }
+
+    /// Brings in the Steam games installed in `client`'s own library (DroidDeck), reading it on
+    /// every one of `volumes` (roots of the internal storage and of the cards) through the save
+    /// files access, then rescans. Blocks: call it off the main thread.
+    pub fn import_client_games(
+        &self,
+        client: String,
+        volumes: Vec<String>,
+        listener: Arc<dyn ScanListener>,
+    ) -> Res<ClientImport> {
+        let report = self
+            .service()
+            .import_client_games(&client, &volumes, &Bridge(listener))?;
         Ok(report.into())
     }
 }

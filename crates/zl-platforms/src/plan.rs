@@ -155,9 +155,11 @@ impl PlatformDb {
         }
     }
 
-    /// The profile of the client a PC game's `pc_client` tag names: the first profile of that
-    /// emulator that launches the platform, when the emulator is installed. The per-game client
-    /// beats the platform's order (RF-08 keeps the game override above it).
+    /// The profile of the client a PC game's `pc_client` tag names, when the emulator is
+    /// installed: its `pc_import.profile` if that one launches the game's platform, else the
+    /// first of its profiles that does (a DroidDeck Steam game uses `droiddeck`, an exe
+    /// `droiddeck-exe`). The per-game client beats the platform's order (RF-08 keeps the game
+    /// override above it).
     fn pc_client_profile(
         &self,
         platform_id: &str,
@@ -173,9 +175,15 @@ impl PlatformDb {
             .pc_import
             .as_ref()
             .and_then(|i| i.profile.as_deref());
-        let profile = emulator.profiles.iter().find(|p| {
-            p.platforms.iter().any(|x| x == platform_id) && wanted.is_none_or(|w| p.id == w)
-        })?;
+        let fits = |p: &&crate::model::Profile| p.platforms.iter().any(|x| x == platform_id);
+        // The import profile when it launches this platform; else any profile of the client that
+        // does (a Steam game of the client's own library, imported from it, is not an exe).
+        let profile = emulator
+            .profiles
+            .iter()
+            .filter(fits)
+            .find(|p| wanted.is_none_or(|w| p.id == w))
+            .or_else(|| emulator.profiles.iter().find(fits))?;
         Some(ProfileRef::new(client, &profile.id, None))
     }
 

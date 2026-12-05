@@ -68,6 +68,7 @@ mod tests {
                 },
             ],
             default_storage: None,
+            steam_library: None,
         }
     }
 

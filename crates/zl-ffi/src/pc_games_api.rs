@@ -237,6 +237,9 @@ pub struct PcClient {
     /// Whether the storage folder the user set is inside `Android/data` or `Android/obb`, where
     /// adding a game needs Shizuku.
     pub storage_restricted: bool,
+    /// Whether the client keeps a Steam library of its own whose installed games can be brought
+    /// in (`import_client_games`).
+    pub has_steam_library: bool,
 }
 
 impl From<core::PcClient> for PcClient {
@@ -262,6 +265,7 @@ impl From<core::PcClient> for PcClient {
             needs_client_id: c.needs_client_id,
             default_storage: c.default_storage,
             storage_restricted: c.storage_restricted,
+            has_steam_library: c.has_steam_library,
         }
     }
 }

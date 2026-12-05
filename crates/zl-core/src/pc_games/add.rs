@@ -281,7 +281,7 @@ impl Service {
     }
 
     /// The `pc_import` of an emulator, when it has one.
-    pub(super) fn pc_import_of(&self, client: &str) -> Option<&PcImport> {
+    pub(crate) fn pc_import_of(&self, client: &str) -> Option<&PcImport> {
         self.platforms.emulator(client)?.pc_import.as_ref()
     }
 

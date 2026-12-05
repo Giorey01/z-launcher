@@ -41,10 +41,11 @@ class PcRows(private val app: AppViewModel, private val model: SettingsModel, pr
             rows += defaultClientRow(data.pcClients, data.pcDefaultClient)
             for (client in data.pcClients) {
                 rows += if (client.needsClientId) clientIdRow(client) else storageRow(client)
+                if (client.hasSteamLibrary) rows += ClientLibraryRow(app, model, context).row(client)
                 if (client.defaultStorage != null) rows += defaultStorageRows(client)
                 if (client.needsContainer) rows += listOf(containerRow(client), drivesRow(client))
             }
-            if (data.pcClients.any { it.storageRestricted || it.defaultStorage != null }) rows += shizukuRow()
+            if (data.pcClients.any { it.storageRestricted || it.defaultStorage != null || it.hasSteamLibrary }) rows += shizukuRow()
         }
         rows += copyRow(data.pcCopy)
         return rows

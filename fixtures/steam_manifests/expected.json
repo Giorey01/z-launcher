@@ -1,0 +1,11 @@
+{
+  "_doc": "Steam app manifests (appmanifest_<id>.acf) of a client's steamapps folder, written for the tests. installed: StateFlags has bit 4 (fully installed). name falls back to installdir. 400 is cut short and has no number: it is skipped. libraryfolder.vdf is not a manifest.",
+  "apps": [
+    {"file": "appmanifest_100.acf", "app_id": 100, "name": "Quiet Lake", "installed": true},
+    {"file": "appmanifest_200.acf", "app_id": 200, "name": "Tiles \"Deluxe\" \\ Edition", "installed": true},
+    {"file": "appmanifest_300.acf", "app_id": 300, "name": "Half Downloaded", "installed": false},
+    {"file": "appmanifest_400.acf", "app_id": null},
+    {"file": "appmanifest_500.acf", "app_id": 500, "name": "No Name Folder", "installed": true}
+  ],
+  "not_manifests": ["libraryfolder.vdf", "appmanifest_.acf", "appmanifest_12a.acf", "appmanifest_7.acf.tmp"]
+}

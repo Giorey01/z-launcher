@@ -261,10 +261,13 @@ class PcGamesCoreTest {
         val droid = clients.single { it.id == "droiddeck" }
         assertEquals("scanned_folder", droid.strategy)
         assertNull(droid.storage)
+        assertTrue(droid.hasSteamLibrary)
         assertEquals("droiddeck", pickPcClient(clients, null))
         assertEquals("droiddeck", pickPcClient(clients, "droiddeck"))
         assertNull(pickPcClient(emptyList(), "droiddeck"))
-        val two = listOf("a", "b").map { PcClient(it, it.uppercase(), "x.$it", "scanned_folder", null, false, null, emptyList(), null, false, null, false) }
+        val two = listOf("a", "b").map {
+            PcClient(it, it.uppercase(), "x.$it", "scanned_folder", null, false, null, emptyList(), null, false, null, false, false)
+        }
         assertNull(pickPcClient(two, null))
         assertNull(pickPcClient(two, "gone"))
         assertEquals("b", pickPcClient(two, "b"))

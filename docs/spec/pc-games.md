@@ -234,6 +234,31 @@ quella; una riga di Shizuku mostra lo stato (pronto, non installato, non in esec
 serve. Il percorso è quello della cartella dell'app di DroidDeck sul volume: è un fatto di comportamento letto dal suo
 sorgente pubblico, nessun codice preso.
 
+### 3.7 I giochi Steam installati nel client (DroidDeck)
+
+DroidDeck ha una sua installazione di Steam: i giochi scaricati lì hanno il manifest di Steam
+`steamapps/appmanifest_<id>.acf` nella sua cartella dell'app su ogni volume. Il launcher li porta in libreria senza
+toccarli:
+
+- **Il dato.** `pc_import.steam_library` in `emulators.json` è la cartella dei manifest, relativa alla radice del volume
+  (`Android/data/com.droiddeck.launcher/files/steam/steamapps`). Il validatore la rifiuta (`bad_pc_steam_library`) se
+  non è un percorso relativo semplice o se l'emulatore non ha un profilo per `steam`.
+- **La lettura.** `zl_steam::manifest` legge il testo KeyValues di Valve (stringhe tra virgolette con `\"` e `\\`,
+  blocchi `{}`, commenti `//`): `appid`, `name` (o `installdir` se manca) e il bit 4 di `StateFlags` (installato del
+  tutto; 2 e 1024 sono un aggiornamento in coda o in corso e non tolgono il gioco). Un manifest senza id valido si salta.
+- **Il core.** `import_client_games(client, volumi)` legge la cartella su ogni volume (memoria interna e schede) con
+  l'accesso ai file dei salvataggi, cioè Shizuku dentro `Android/data`. Per ogni gioco installato non ancora in libreria
+  scrive nella cartella `steam/` della prima cartella giochi attiva `<Titolo>.steamappid` con `[steamappid] <id>` e
+  `[pc_client] <client>`, lo stesso scrittore dell'importazione con la Web API; poi fa il rescan. Un gioco è "già lì"
+  se un file `.steamappid` con quell'id esiste ancora su disco (anche nascosto). Non cancella mai niente.
+- **Il resoconto.** Installati, in download (non importati), aggiunti, già presenti; oppure un problema: `NoLibrary` (il
+  client non ha la cartella nei dati), `Unreachable` (la cartella c'è ma non si legge: serve Shizuku), `NotFound`
+  (nessun volume ha la cartella).
+- **Il lancio.** Il tag `[pc_client]` sceglie il profilo `steam` di quel client anche se un altro client Steam è
+  installato (`ResolvedBy::PcClient`); DroidDeck riceve l'id con `LAUNCH_GAME`.
+- **L'app.** Impostazioni, Giochi PC: la riga "Importa i giochi installati in DroidDeck" per ogni client con
+  `has_steam_library`; il sottotitolo mostra il resoconto o il problema tradotto.
+
 ## 4. Il file del gioco
 
 `windows/<Titolo>.localgameid`, righe `[chiave] valore` come gli altri file tag:
@@ -301,6 +326,8 @@ Il passo 5 aggiunge tre codici dell'app, non del core (§3.6): `shizuku_not_inst
 | Piano e chiusura del posizionamento in `Android/data` (`PcPlacement`, `finish_pc_placement`), cartelle di serie per volume | `crates/zl-core` (`pc_games/placement.rs`), `zl-ffi` |
 | Scrittura con Shizuku (copia verificata, rinomina, cancellazione, solo sui due percorsi del piano) | app: `saves/PlacementSession.kt`, `saves/TreeFiles.kt` nel servizio di RF-81; `pcgames/PcPlacer.kt` |
 | Casi di prova (cartelle con più exe, intestazioni PE, file del gioco attesi) | `fixtures/pc_games/` |
+| Manifest di Steam (`appmanifest_<id>.acf`) | `crates/zl-steam` (`manifest.rs`), casi in `fixtures/steam_manifests/` |
+| Giochi installati nel client (§3.7) | `crates/zl-core` (`client_library.rs`), `zl-ffi` (`import_client_games`), app `ui/settings/ClientLibraryRow.kt` |
 
 ## 8. Ordine
 
@@ -320,6 +347,8 @@ Il passo 5 aggiunge tre codici dell'app, non del core (§3.6): `shizuku_not_inst
    (fatto: piano `NeedsPlacement` e `finish_pc_placement` nel core e nella FFI, servizio di file esteso con la sessione di
    posizionamento, una sola funzione dell'app per il tasto e per i Pod, codici `shizuku_*`, riga di Shizuku e cartelle di serie
    per volume in Impostazioni, `default_storage` come dato; GameNative scrive sempre `pc_exe_rel`).
+6. Giochi Steam installati nel client, §3.7 (fatto e provato sul Thor: 16 giochi di DroidDeck su microSD letti con
+   Shizuku, scritti con `[pc_client] droiddeck`; il lancio passa l'id a DroidDeck, che avvia l'exe del gioco).
 
 ## 9. Da provare sul dispositivo
 

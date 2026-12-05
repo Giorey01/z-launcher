@@ -1193,6 +1193,12 @@
     <string name="st_pc_storage_restricted">Dentro Android/data: per aggiungere un gioco serve Shizuku.</string>
     <string name="st_pc_default_storage">Memoria di serie di %1$s su %2$s</string>
     <string name="st_pc_default_storage_sub">Imposta la cartella dei giochi su quella che %1$s usa su questa scheda di memoria o chiavetta USB. Per scriverci serve Shizuku.</string>
+    <string name="st_pc_client_games">Importa i giochi installati in %1$s</string>
+    <string name="st_pc_client_games_sub">Aggiunge alla libreria i giochi Steam che hai installato in %1$s; partono in %1$s. Per leggere la sua cartella serve Shizuku.</string>
+    <string name="msg_client_games_imported">%1$s giochi aggiunti, %2$s c\'erano già, %3$s ancora in download.</string>
+    <string name="msg_client_games_no_library">Questa app non tiene una libreria di giochi che il launcher possa leggere.</string>
+    <string name="msg_client_games_unreachable">Non riesco a leggere la cartella dell\'app: avvia Shizuku e autorizza il launcher.</string>
+    <string name="msg_client_games_not_found">Non ho trovato giochi installati in questa app.</string>
     <string name="st_pc_default_storage_none">Nessuna scheda di memoria o chiavetta USB</string>
     <string name="st_pc_default_storage_none_sub">Di serie %1$s tiene i giochi su una scheda di memoria o chiavetta USB. Inseriscine una per usare quella cartella.</string>
     <!-- Modifica dei dati di un gioco (RF-20, RF-22) -->

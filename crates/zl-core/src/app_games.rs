@@ -27,7 +27,9 @@ pub(crate) fn file_stem(title: &str) -> Option<String> {
         .chars()
         .filter(|c| !FORBIDDEN_IN_NAMES.contains(c) && !c.is_control())
         .collect();
-    let stem = cleaned.trim().trim_start_matches('.').trim().to_string();
+    // A dropped character leaves no double space behind ("Tiles \"Deluxe\" \\ Edition").
+    let cleaned = cleaned.split_whitespace().collect::<Vec<_>>().join(" ");
+    let stem = cleaned.trim_start_matches('.').trim().to_string();
     (!stem.is_empty()).then_some(stem)
 }
 
@@ -159,12 +161,12 @@ impl Service {
 mod tests {
     use super::*;
 
-    /// Forbidden characters go, a dot-only or empty title gives nothing.
+    /// Forbidden characters go without leaving a double space; a dot-only or empty title gives nothing.
     #[test]
     fn titles_become_safe_file_names() {
         assert_eq!(
             file_stem(" Zelda: Majora's Mask / Recomp ").as_deref(),
-            Some("Zelda Majora's Mask  Recomp")
+            Some("Zelda Majora's Mask Recomp")
         );
         assert_eq!(file_stem("..hidden").as_deref(), Some("hidden"));
         assert_eq!(file_stem(" ?* ").as_deref(), None);

@@ -14,7 +14,7 @@ import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.UiMessage
 
 /** A scan listener that ignores the progress (the row only shows the result). */
-private object QuietImportScan : ScanListener {
+internal object QuietImportScan : ScanListener {
     /** Progress is not shown here. */
     override fun onEvent(event: ScanEvent) = Unit
 }

@@ -1,0 +1,20 @@
+"AppState"
+{
+	"appid"		"100"
+	"Universe"		"1"
+	"name"		"Quiet Lake"
+	"StateFlags"		"4"
+	"installdir"		"Quiet Lake"
+	"InstalledDepots"
+	{
+		"101"
+		{
+			"manifest"		"1"
+			"size"		"2"
+		}
+	}
+	"UserConfig"
+	{
+		"language"		"english"
+	}
+}

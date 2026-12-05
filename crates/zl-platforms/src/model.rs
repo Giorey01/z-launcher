@@ -311,6 +311,12 @@ pub struct PcImport {
     /// folder can only be written through Shizuku (`docs/spec/pc-games.md` §3.6).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_storage: Option<String>,
+    /// Where the client keeps the Steam games it installs on a volume, relative to the volume's
+    /// root (`Android/data/com.droiddeck.launcher/files/steam/steamapps`): the folder of Steam's
+    /// `appmanifest_<id>.acf` files. The launcher reads it to bring the games installed in the
+    /// client into the library; the client's Steam profile starts them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steam_library: Option<String>,
 }
 
 /// An emulator with its packages, profiles and (for RetroArch) cores.

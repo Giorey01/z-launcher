@@ -10,11 +10,12 @@
 
 use std::collections::HashMap;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use zl_config::steam::STEAM_IMPORT_FOLDER;
 use zl_library::ScanProgress;
 use zl_net::HttpClient;
+use zl_platforms::PC_CLIENT_TAG;
 use zl_steam::{is_web_api_key, parse_account, AccountInput, OwnedGame, SteamError, SteamWeb};
 
 use crate::app_games::{file_stem, free_path};
@@ -167,6 +168,53 @@ impl Service {
         Ok(ids)
     }
 
+    /// Writes one `.steamappid` file per game (`(app id, name)`) that is not in the library yet
+    /// into the Steam folder of the first enabled games folder, with `[pc_client] <client>` when a
+    /// client is named (the game then starts in that client). Does not rescan. Returns the files
+    /// written and the games already there. `NotFound` when no games folder is enabled, `Io` when
+    /// the folder cannot be written.
+    pub(crate) fn write_steam_files(
+        &self,
+        games: &[(u32, &str)],
+        client: Option<&str>,
+    ) -> Result<(u32, u32), CoreError> {
+        let root = self.roots()?.into_iter().find(|r| r.enabled);
+        let dir = self.console_dir(
+            &PathBuf::from(root.ok_or(CoreError::NotFound)?.path),
+            STEAM_IMPORT_FOLDER,
+        );
+        fs::create_dir_all(&dir).map_err(|_| CoreError::Io)?;
+        let mut present = self.steam_app_ids()?;
+        // A game whose file was deleted since the last scan is written again.
+        {
+            let db = self.db();
+            present.retain(|_, id| {
+                db.game(*id)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|g| Path::new(&g.path).exists())
+            });
+        }
+        let (mut added, mut there) = (0, 0);
+        for &(app_id, name) in games {
+            if present.contains_key(&app_id.to_string()) {
+                there += 1;
+                continue;
+            }
+            let stem = file_stem(name).unwrap_or_else(|| app_id.to_string());
+            let mut text = format!("[{STEAM_TAG}] {app_id}\n");
+            if let Some(client) = client {
+                text.push_str(&format!("[{PC_CLIENT_TAG}] {client}\n"));
+            }
+            let path = free_path(&dir, &stem, STEAM_TAG, &text);
+            fs::write(&path, text).map_err(|_| CoreError::Io)?;
+            // A second entry of the same id in `games` is not written twice.
+            present.insert(app_id.to_string(), 0);
+            added += 1;
+        }
+        Ok((added, there))
+    }
+
     /// Stores the account's Steam play time of every owned game that is in the library.
     fn save_steam_playtime(&self, owned: &[OwnedGame]) -> Result<(), CoreError> {
         let ids = self.steam_app_ids()?;
@@ -204,24 +252,8 @@ impl Service {
             }
         };
         report.owned = u32::try_from(owned.len()).unwrap_or(u32::MAX);
-        let root = self.roots()?.into_iter().find(|r| r.enabled);
-        let dir = self.console_dir(
-            &PathBuf::from(root.ok_or(CoreError::NotFound)?.path),
-            STEAM_IMPORT_FOLDER,
-        );
-        fs::create_dir_all(&dir).map_err(|_| CoreError::Io)?;
-        let present = self.steam_app_ids()?;
-        for game in &owned {
-            if present.contains_key(&game.appid.to_string()) {
-                report.present += 1;
-                continue;
-            }
-            let stem = file_stem(&game.name).unwrap_or_else(|| game.appid.to_string());
-            let text = format!("[{STEAM_TAG}] {}\n", game.appid);
-            let path = free_path(&dir, &stem, STEAM_TAG, &text);
-            fs::write(&path, text).map_err(|_| CoreError::Io)?;
-            report.added += 1;
-        }
+        let games: Vec<(u32, &str)> = owned.iter().map(|g| (g.appid, g.name.as_str())).collect();
+        (report.added, report.present) = self.write_steam_files(&games, None)?;
         self.scan(progress)?;
         self.save_steam_playtime(&owned)?;
         Ok(report)

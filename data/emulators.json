@@ -1505,7 +1505,8 @@
    "pc_import": {
     "strategy": "scanned_folder",
     "profile": "droiddeck-exe",
-    "default_storage": "Android/data/com.droiddeck.launcher/files/steam"
+    "default_storage": "Android/data/com.droiddeck.launcher/files/steam",
+    "steam_library": "Android/data/com.droiddeck.launcher/files/steam/steamapps"
    }
   },
   {

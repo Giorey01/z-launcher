@@ -192,15 +192,36 @@ fn validate_pc_import(emu: &crate::model::Emulator) -> Result<(), DbError> {
     if uses_winpath && import.drives.is_empty() {
         return Err(bad("pc_winpath_without_drives"));
     }
+    validate_pc_folders(emu, import)
+}
+
+/// The folders a client's `pc_import` names on a volume: its default games storage (only for a
+/// strategy that uses one) and its Steam library (only for a client that starts Steam games).
+fn validate_pc_folders(
+    emu: &crate::model::Emulator,
+    import: &crate::model::PcImport,
+) -> Result<(), DbError> {
     if let Some(rel) = &import.default_storage {
-        let relative = rel
-            .split('/')
-            .all(|s| !s.is_empty() && s != "." && s != "..");
-        if !import.strategy.uses_storage_folder() || !relative {
-            return Err(bad("bad_pc_default_storage"));
+        if !import.strategy.uses_storage_folder() || !is_relative_path(rel) {
+            return Err(invalid("bad_pc_default_storage", &emu.id));
+        }
+    }
+    if let Some(rel) = &import.steam_library {
+        let launches_steam = emu
+            .profiles
+            .iter()
+            .any(|p| p.platforms.iter().any(|x| x == "steam"));
+        if !is_relative_path(rel) || !launches_steam {
+            return Err(invalid("bad_pc_steam_library", &emu.id));
         }
     }
     Ok(())
+}
+
+/// Whether `path` is a plain relative path: no leading or doubled `/`, no `.` or `..` part.
+fn is_relative_path(path: &str) -> bool {
+    path.split('/')
+        .all(|s| !s.is_empty() && s != "." && s != "..")
 }
 
 /// Every string template of an intent, for variable checks.

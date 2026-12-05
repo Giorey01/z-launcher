@@ -81,7 +81,7 @@ installati in ordine alfabetico di id.
 Ogni emulatore: `id`, `name`, `kind` (`standalone` | `retroarch`), `packages`, `platforms`,
 `profiles`, e per RetroArch `cores`; facoltativi `saves`, `release` e `pc_import`.
 
-- `pc_import`: `{strategy, profile?, drives?}`, il client sa far partire giochi PC da un exe e la
+- `pc_import`: `{strategy, profile?, drives?, default_storage?, steam_library?}`, il client sa far partire giochi PC da un exe e la
   pipeline di `docs/spec/pc-games.md` sa come registrarvi una cartella. Strategie: `scanned_folder`
   (il client scansiona una cartella di giochi: la cartella del gioco deve esserne una
   sottocartella immediata), `scanned_folder_with_id` (come `scanned_folder`, e la pipeline scrive il
@@ -95,7 +95,11 @@ Ogni emulatore: `id`, `name`, `kind` (`standalone` | `retroarch`), `packages`, `
   cartella Android assoluta senza `/` finale (`D` = `/storage/emulated/0/Download`); serve a
   `{pc_winpath}`. Il caricamento controlla lettere e radici (`bad_pc_drives`), che `profile`
   esista e lanci `windows` (`unknown_pc_profile`) e che solo un client con unità usi `{pc_winpath}`
-  (`pc_winpath_without_drives`).
+  (`pc_winpath_without_drives`). `default_storage` è la cartella giochi di serie del client relativa
+  alla radice di un volume (`bad_pc_default_storage`); `steam_library` è la cartella dei manifest di
+  Steam del client relativa alla radice di un volume, da cui si importano i giochi installati lì
+  (`docs/spec/pc-games.md` §3.7): percorso relativo semplice, e il client deve avere un profilo per
+  `steam` (`bad_pc_steam_library`).
 
 - `packages`: `{package, activity?, verified}`. Più voci coprono varianti e fork (RetroArch
   `aarch64`/`ra32`/base, Dolphin, PPSSPP e Gold, melonDS e il suo fork). La prima installata si
@@ -194,9 +198,10 @@ l'emulatore non ha, repository mal formato, indirizzo non `https`, `download_url
 ## Ordine di scelta (RF-08)
 
 1. override del gioco; 1b. il client scelto per quel gioco PC (tag `pc_client` con l'id
-dell'emulatore, scritto dalla pipeline dei giochi PC): vale il profilo che `pc_import.profile` indica
-(il primo di quell'emulatore che lancia la piattaforma se non ne indica uno), se l'emulatore è
-installato, altrimenti si passa oltre (`by` = `pc_client`);
+dell'emulatore, scritto dalla pipeline dei giochi PC o dall'importazione dei giochi installati nel
+client): vale il profilo che `pc_import.profile` indica se lancia la piattaforma del gioco, altrimenti
+il primo di quell'emulatore che la lancia (un gioco `steam` di DroidDeck usa `droiddeck`, un exe
+`droiddeck-exe`), se l'emulatore è installato, altrimenti si passa oltre (`by` = `pc_client`);
 2. default della piattaforma; 3. regola per estensione (suffisso più lungo:
 `a.p8.png` prova `p8.png` poi `png`); 4. se resta un solo profilo installato lo si usa, altrimenti
 `NeedsChoice { candidates }` e si chiede all'utente (lista vuota: nessun emulatore installato).
