@@ -79,6 +79,7 @@ mod steam_library;
 mod switch_eu;
 mod switch_meta;
 mod theme_files;
+mod theme_parts;
 mod theme_resolve;
 mod theme_select;
 mod theme_store;
@@ -154,6 +155,7 @@ pub use secrets::{MemorySecrets, SecretStore};
 pub use sessions::{PendingSession, SessionEnd};
 pub use steam_friends::SteamFriends;
 pub use steam_library::{SteamAccount, SteamImport, SteamProblem};
+pub use theme_parts::{PartChoice, SmartFolderPart};
 pub use today::{TodayPlay, TodaySession};
 pub use types::{
     Candidate, CollectionInfo, Detection, FolderKind, GameDetails, GameEntry, InstalledApp,

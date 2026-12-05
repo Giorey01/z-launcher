@@ -16,6 +16,7 @@ use crate::appearance_types::{
 };
 use crate::error::CoreError;
 use crate::theme_files::{pack_key, path_text, KEY_ACTIVE_THEME, LAYERS};
+use crate::theme_parts::{part_key, SmartFolderPart};
 use crate::Service;
 
 /// Sets `target` when the theme has a value.
@@ -79,8 +80,8 @@ fn merge_theme_settings(
 }
 
 impl Service {
-    /// Selects a theme (`None` for the built-in one). The layer packs the user had chosen are
-    /// cleared, so the new theme's own packs apply. With `apply_settings` the theme's values for
+    /// Selects a theme (`None` for the built-in one). The layer packs the user had chosen (and
+    /// the packs of single smart folder images) are cleared, so the new theme's own packs apply. With `apply_settings` the theme's values for
     /// the settings it defines (and its music mode and volumes) are copied into the user's
     /// settings, once; the built-in theme with `apply_settings` restores every setting to its
     /// default. Without it only the look changes (colours, wallpapers, art, sounds, music files).
@@ -97,6 +98,9 @@ impl Service {
             .set_setting(KEY_ACTIVE_THEME, theme_id.unwrap_or(""))?;
         for category in LAYERS {
             self.db().set_setting(&pack_key(category), "")?;
+        }
+        for part in SmartFolderPart::ALL {
+            self.db().set_setting(&part_key(part), "")?;
         }
         self.invalidate_theme();
         if apply_settings {

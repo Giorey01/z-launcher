@@ -7,7 +7,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use tempfile::TempDir;
-use zl_core::{CoreError, FolderSlot, Service, WallpaperKind};
+use zl_core::{CoreError, FolderSlot, Service, SmartFolderPart, WallpaperKind};
 use zl_theme::{AssetCategory, MusicMode, ThemeMode};
 
 /// Result type of the tests.
@@ -480,5 +480,64 @@ fn hero_hltb_setting() -> Res {
     let s = svc.update_user_settings(|s| s.hero_show_hltb = false)?;
     assert!(!s.hero_show_hltb);
     assert!(!svc.user_settings()?.hero_show_hltb);
+    Ok(())
+}
+
+/// The images of the smart folders come one by one from the pack chosen for each, the older
+/// choice for the whole layer splits into the three when one is changed, and a new theme clears
+/// them.
+#[test]
+fn smart_folder_images_from_different_packs() -> Res {
+    let (_dir, svc) = imported()?;
+    svc.apply_theme(Some("demo-theme-123abc"), false)?;
+    let ends = |p: &Option<String>, tail: &str| p.as_deref().is_some_and(|p| p.ends_with(tail));
+    svc.set_smart_folder_pack(SmartFolderPart::Hero, Some("fold-a-333333"))?;
+    let fav = svc.smart_folder_art("favorites");
+    assert!(ends(&fav.hero, "favorites/hero.webp"), "{fav:?}");
+    assert!(
+        !ends(&fav.icon, "favorites/icon.gif"),
+        "the icon is not chosen: {fav:?}"
+    );
+    svc.set_smart_folder_pack(SmartFolderPart::Icon, Some("fold-b-333334"))?;
+    assert!(ends(
+        &svc.smart_folder_art("emulators").icon,
+        "emulators/icon.gif"
+    ));
+    let chosen: Vec<Option<String>> = svc
+        .smart_folder_parts()
+        .into_iter()
+        .map(|c| c.pack_id)
+        .collect();
+    assert_eq!(
+        chosen,
+        [
+            Some("fold-b-333334".to_string()),
+            None,
+            Some("fold-a-333333".to_string())
+        ]
+    );
+    assert!(matches!(
+        svc.set_smart_folder_pack(SmartFolderPart::Logo, Some("nope")),
+        Err(CoreError::NotFound)
+    ));
+
+    svc.apply_theme(Some("demo-theme-123abc"), false)?;
+    assert!(svc.smart_folder_parts().iter().all(|c| c.pack_id.is_none()));
+    svc.set_layer_pack(AssetCategory::SmartFolders, Some("fold-a-333333"))?;
+    assert!(ends(
+        &svc.smart_folder_art("favorites").icon,
+        "favorites/icon.gif"
+    ));
+    svc.set_smart_folder_pack(SmartFolderPart::Icon, None)?;
+    let fav = svc.smart_folder_art("favorites");
+    assert!(!ends(&fav.icon, "favorites/icon.gif"), "{fav:?}");
+    assert!(ends(&fav.hero, "favorites/hero.webp"), "{fav:?}");
+    let chosen: Vec<Option<String>> = svc
+        .smart_folder_parts()
+        .into_iter()
+        .map(|c| c.pack_id)
+        .collect();
+    let a = Some("fold-a-333333".to_string());
+    assert_eq!(chosen, [None, a.clone(), a]);
     Ok(())
 }

@@ -15,6 +15,7 @@ use zl_theme::{
 };
 
 use crate::appearance_types::{MusicSetup, ScheduleTrack};
+use crate::theme_parts::{part_key, part_slots, SmartFolderPart};
 use crate::Service;
 
 /// Setting key of the selected theme (absent or empty: the built-in one).
@@ -330,6 +331,7 @@ impl Service {
         };
         let user = read_theme_layers(&self.data_dir.join(USER_ART_DIR_NAME));
         push(&mut layers, SourceLevel::User, user);
+        layers.extend(self.part_layers(content, &canonical));
         for category in LAYERS {
             if let Some(pack) = explicit(category) {
                 push(
@@ -356,6 +358,27 @@ impl Service {
             }
         }
         layers
+    }
+
+    /// The smart folder images chosen one by one (`crate::theme_parts`): for each part with a
+    /// pack, that pack's images of that part only, before every other pack.
+    fn part_layers(
+        &self,
+        content: &InstalledContent,
+        canonical: &dyn Fn(&str) -> String,
+    ) -> Vec<Layer> {
+        SmartFolderPart::ALL
+            .iter()
+            .filter_map(|&part| {
+                let id = self.theme_setting(&part_key(part))?;
+                let pack = find_pack(content, AssetCategory::SmartFolders, &id)?;
+                let slots = slots_of_package(&package_of(zl_theme::read_pack_content(pack)));
+                Some(Layer {
+                    level: SourceLevel::Explicit,
+                    files: part_slots(canonical_slots(slots, canonical), part),
+                })
+            })
+            .collect()
     }
 
     /// Puts the loaded parts together, falling back to the built-in theme when none loaded.

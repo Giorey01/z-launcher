@@ -223,6 +223,19 @@ primo livello di `theme.json` con le impostazioni che Cocoon non ha. Un tema sen
 Cocoon puro. Il contenuto di `zl` si definisce quando serve, con un numero di versione
 (`"zl": { "format": 1, … }`).
 
+### 8.1 Scelta delle parti
+
+La pagina del tema segue Cocoon: un menu a tendina sceglie il tema (si applica subito l'aspetto;
+una riga a parte prende anche le impostazioni del tema), poi un menu per ogni parte, che può
+venire da un pacchetto installato diverso o seguire il tema: cornici delle copertine
+(`icon_overlays`), icona, logo e immagine grande delle Smart Folder, musica, suoni. Le tre
+immagini delle Smart Folder si scelgono una per una (chiavi `theme.pack.smart_folders.icon`,
+`.logo`, `.hero`): il pacchetto di una parte serve solo i file di quella parte (`icon`, `logo`
+o `hero` di ogni cartella, per tipo e per piattaforma) e viene prima di ogni altro pacchetto;
+solo l'arte dell'utente vince su di lui. La scelta più vecchia per tutto il layer
+(`theme.pack.smart_folders`) vale ancora; cambiare una parte la copia prima nelle tre parti, così
+"segui il tema" su una parte riguarda solo quella. Scegliere un tema azzera tutte le scelte.
+
 ## 9. Domande aperte
 
 1. Ordine delle 8 cifre esadecimali (3.3): nessun pacchetto reale lo distingue ancora.

@@ -4,8 +4,8 @@ use crate::appearance::{
     AnimationSpeed, AssetCategory, ButtonGlyphs, CocoonDataDir, CursorStyle, DockIconShape,
     ExternalDisplayDocking, FolderArt, HeroDisplayStyle, HeroGradientStyle, HeroTransition,
     IconStyle, ImportReport, InstalledPack, InstalledTheme, LaunchScreen, LogoAnimation,
-    MediaImportReport, MusicMode, OverlayArt, PlatformEmulatorSetting, ResolvedTheme, ScreenMode,
-    SingleRowStyle, SurfaceMaterial, ThemeIssue,
+    MediaImportReport, MusicMode, OverlayArt, PartChoice, PlatformEmulatorSetting, ResolvedTheme,
+    ScreenMode, SingleRowStyle, SmartFolderPart, SurfaceMaterial, ThemeIssue,
 };
 use crate::core_object::Core;
 use crate::error::CoreError;
@@ -81,6 +81,24 @@ impl Core {
         Ok(self
             .service()
             .set_layer_pack(category.into(), pack_id.as_deref())?)
+    }
+
+    /// The pack each image of the smart folders (icon, logo, hero) uses; `None` follows the
+    /// theme.
+    pub fn smart_folder_parts(&self) -> Vec<PartChoice> {
+        self.service()
+            .smart_folder_parts()
+            .into_iter()
+            .map(Into::into)
+            .collect()
+    }
+
+    /// Chooses the smart folder pack of one image; `None` follows the theme. `NotFound` for an
+    /// id that is not an installed smart folder pack.
+    pub fn set_smart_folder_pack(&self, part: SmartFolderPart, pack_id: Option<String>) -> Res<()> {
+        Ok(self
+            .service()
+            .set_smart_folder_pack(part.into(), pack_id.as_deref())?)
     }
 
     /// The active theme with everything to draw: mode, colours, settings, wallpapers, sounds and

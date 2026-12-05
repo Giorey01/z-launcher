@@ -45,6 +45,19 @@ mirror_enum! {
     AssetCategory <=> theme::AssetCategory { IconOverlays, SmartFolders, Sounds, Music }
 }
 mirror_enum! {
+    /// One of the images of a smart folder, each of which can come from its own pack.
+    SmartFolderPart <=> zl_core::SmartFolderPart { Icon, Logo, Hero }
+}
+mirror_record! {
+    /// The pack chosen for one image of the smart folders.
+    PartChoice <=> zl_core::PartChoice {
+        /// The image.
+        plain part: SmartFolderPart,
+        /// The pack chosen for it; `None` when it follows the theme.
+        opt pack_id: String,
+    }
+}
+mirror_enum! {
     /// How serious a problem in a theme is.
     Severity <=> theme::Severity { Error, Warning }
 }

@@ -86,4 +86,6 @@ data class SettingRow(
     val onActivate: (() -> Unit)? = null,
     /** A picture drawn instead of the icon (a theme preview). */
     val preview: String? = null,
+    /** The title of the group this row opens, drawn above it (`null`: the row continues the group above). */
+    val section: String? = null,
 )

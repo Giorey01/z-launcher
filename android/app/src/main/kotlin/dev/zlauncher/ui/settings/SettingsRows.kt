@@ -100,7 +100,6 @@ class SettingsRows(
     private fun allRows(): List<SettingRow> = subpageRows() ?: metadataRows() ?: systemRows() ?: libraryRows() ?: when (val page = model.page) {
         Page.Root -> root()
         Page.Themes -> ThemeRows(app, model, theme, context).themes()
-        is Page.ApplyTheme -> ThemeRows(app, model, theme, context).apply(page)
         Page.PackLayers -> packLayers()
         is Page.Packs -> ThemeRows(app, model, theme, context).packs(page.category)
         is Page.ThemeIssues -> ProblemRows(app, model, context).page()

@@ -15,6 +15,7 @@ import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.HashRun
 import dev.zlauncher.core.nativecore.HashStatus
 import dev.zlauncher.core.nativecore.InstalledPack
+import dev.zlauncher.core.nativecore.PartChoice
 import dev.zlauncher.core.nativecore.InstalledTheme
 import dev.zlauncher.core.nativecore.LibraryMode
 import dev.zlauncher.core.nativecore.MetaConfig
@@ -71,14 +72,6 @@ sealed interface Page {
     data class Unmatched(
         /** The source. */
         val source: MetaSource,
-    ) : Page
-
-    /** Whether to apply the settings of a theme too. */
-    data class ApplyTheme(
-        /** Theme id, `null` for the built-in theme. */
-        val themeId: String?,
-        /** Theme name. */
-        val name: String,
     ) : Page
 
     /** The layers that can have their own pack. */
@@ -169,6 +162,8 @@ data class SettingsData(
     val themes: List<InstalledTheme> = emptyList(),
     /** Installed packs of all layers. */
     val packs: List<InstalledPack> = emptyList(),
+    /** The pack chosen for each image of the smart folders (icon, logo, hero). */
+    val smartFolderParts: List<PartChoice> = emptyList(),
     /** Cocoon data folders found on the device. */
     val cocoon: List<CocoonDataDir> = emptyList(),
     /** ROM folders. */
@@ -408,6 +403,7 @@ class SettingsModel(private val app: AppViewModel) {
                     SettingsData(
                         themes = core.installedThemes(),
                         packs = core.installedPacks(),
+                        smartFolderParts = core.smartFolderParts(),
                         cocoon = core.detectCocoonDataDirs(),
                         roots = core.roots(),
                         emulators = core.platformEmulators(packages),

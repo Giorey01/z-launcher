@@ -1,5 +1,8 @@
 package dev.zlauncher.ui.settings
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.Text
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -84,7 +87,6 @@ private fun pageTitle(model: SettingsModel): String =
     personalizationSubpageTitle(model.page) ?: metadataPageTitle(model.page) ?: systemPageTitle(model.page) ?: when (val page = model.page) {
         Page.Root -> stringResource(R.string.st_title)
         Page.Themes -> stringResource(R.string.st_theme)
-        is Page.ApplyTheme -> page.name
         Page.PackLayers -> stringResource(R.string.st_packs)
         is Page.Packs -> stringResource(packTitleRes(page.category))
         Page.Roots -> stringResource(R.string.st_roots)
@@ -207,7 +209,10 @@ private fun SettingsList(model: SettingsModel, rows: List<SettingRow>, modifier:
         ZPanel(Modifier.fillMaxSize(), RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp), elevation = 6.dp) {
             LazyColumn(Modifier.fillMaxSize(), state) {
                 itemsIndexed(rows, key = { _, r -> r.id }) { index, row ->
-                    SettingRowItem(row, dropdownIndex = if (index == model.row) model.dropdown else -1)
+                    Column {
+                        row.section?.let { SectionTitle(it) }
+                        SettingRowItem(row, dropdownIndex = if (index == model.row) model.dropdown else -1)
+                    }
                 }
             }
             if (state.canScrollForward) {
@@ -219,14 +224,29 @@ private fun SettingsList(model: SettingsModel, rows: List<SettingRow>, modifier:
                 )
             }
         }
-        if (!model.inRail) RowCursor(state, model.row)
+        if (!model.inRail) RowCursor(state, model.row, headed = rows.getOrNull(model.row)?.section != null)
+    }
+}
+
+/** Height of the title of a group of rows. */
+private val SectionTitleHeight = 46.dp
+
+/** The title of a group of rows, in the accent colour, with the room Cocoon leaves between its cards. */
+@Composable
+private fun SectionTitle(text: String) {
+    val theme = LocalZTheme.current
+    Box(Modifier.fillMaxWidth().height(SectionTitleHeight).padding(start = 28.dp, bottom = 6.dp), contentAlignment = Alignment.BottomStart) {
+        Text(text.uppercase(), color = theme.accentStart, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
     }
 }
 
 /** The cursor brackets over the focused row, drawn outside the panel's clip so they may overhang its edge. */
 @Composable
-private fun RowCursor(state: androidx.compose.foundation.lazy.LazyListState, index: Int) {
-    val dividerPx = with(androidx.compose.ui.platform.LocalDensity.current) { 1.5.dp.toPx() }
+private fun RowCursor(state: androidx.compose.foundation.lazy.LazyListState, index: Int, headed: Boolean) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val dividerPx = with(density) { 1.5.dp.toPx() }
+    // The title of a group sits inside the row's item, above the row: the cursor leaves it out.
+    val headPx = if (headed) with(density) { SectionTitleHeight.roundToPx() } else 0
     Box(
         Modifier.fillMaxWidth().layout { measurable, constraints ->
             // Read while laying out, after the list placed its rows in this same frame: read while composing,
@@ -235,9 +255,9 @@ private fun RowCursor(state: androidx.compose.foundation.lazy.LazyListState, ind
             if (info == null) {
                 layout(0, 0) {}
             } else {
-                val height = (info.size - dividerPx).roundToInt().coerceAtLeast(0)
+                val height = (info.size - headPx - dividerPx).roundToInt().coerceAtLeast(0)
                 val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
-                layout(placeable.width, height) { placeable.place(0, info.offset) }
+                layout(placeable.width, height) { placeable.place(0, info.offset + headPx) }
             }
         },
     ) {
