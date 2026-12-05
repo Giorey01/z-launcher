@@ -1,5 +1,6 @@
 package dev.zlauncher.nav
 
+import dev.zlauncher.ui.picker.shownName
 import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -378,7 +379,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 if (pending.forGame) {
                     zl.core.call { it.setGameEmulator(pending.game.id, candidate.profile) }
                     back()
-                    message = UiMessage(R.string.msg_game_emulator_set, listOf(candidate.emulatorName, pending.game.displayTitle))
+                    message = UiMessage(R.string.msg_game_emulator_set, listOf(candidate.shownName, pending.game.displayTitle))
                     return@launch
                 }
                 zl.core.call { it.setPlatformDefault(pending.game.platformId, candidate.profile) }

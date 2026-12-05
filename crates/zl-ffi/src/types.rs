@@ -202,6 +202,8 @@ pub struct Candidate {
     pub emulator_name: String,
     /// RetroArch core name.
     pub core_name: Option<String>,
+    /// Name of the profile when it is not just the emulator's.
+    pub variant: Option<String>,
 }
 
 impl From<core::Candidate> for Candidate {
@@ -211,6 +213,7 @@ impl From<core::Candidate> for Candidate {
             profile: c.profile.into(),
             emulator_name: c.emulator_name,
             core_name: c.core_name,
+            variant: c.variant,
         }
     }
 }
@@ -222,6 +225,7 @@ impl From<Candidate> for core::Candidate {
             profile: c.profile.into(),
             emulator_name: c.emulator_name,
             core_name: c.core_name,
+            variant: c.variant,
         }
     }
 }

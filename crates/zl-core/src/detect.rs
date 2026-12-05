@@ -8,6 +8,17 @@ use crate::error::CoreError;
 use crate::types::{Candidate, Detection, InstalledView, ProposedDefault};
 use crate::Service;
 
+/// The name of a profile from its label without the trailing kind in brackets ("GameHub Lite
+/// Local (Standalone)" gives "GameHub Lite Local"), when it says more than the emulator's name.
+fn variant_of(label: &str, emulator_name: &str) -> Option<String> {
+    let name = match label.rfind(" (") {
+        Some(at) if label.ends_with(')') => &label[..at],
+        _ => label,
+    }
+    .trim();
+    (!name.is_empty() && !name.eq_ignore_ascii_case(emulator_name)).then(|| name.to_owned())
+}
+
 impl Service {
     /// The names a screen shows for a profile reference.
     pub(crate) fn candidate(&self, profile: ProfileRef) -> Candidate {
@@ -20,9 +31,14 @@ impl Service {
                 .find(|c| c.id == core)
                 .map(|c| c.name.clone())
         });
+        let emulator_name = emulator.map_or_else(|| profile.emulator.clone(), |e| e.name.clone());
+        let variant = emulator
+            .and_then(|e| e.profiles.iter().find(|p| p.id == profile.profile))
+            .and_then(|p| variant_of(&p.label, &emulator_name));
         Candidate {
-            emulator_name: emulator.map_or_else(|| profile.emulator.clone(), |e| e.name.clone()),
+            emulator_name,
             core_name,
+            variant,
             profile,
         }
     }
@@ -72,5 +88,29 @@ impl Service {
             }
         }
         Ok(saved)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::variant_of;
+
+    /// Two profiles of one app get their own names; a label that only repeats the app's name gives none.
+    #[test]
+    fn a_profile_says_more_than_its_emulator() {
+        assert_eq!(
+            variant_of("GameHub Lite Local (Standalone)", "GameHub Lite").as_deref(),
+            Some("GameHub Lite Local")
+        );
+        assert_eq!(
+            variant_of("GameHub Lite (Standalone)", "GameHub Lite"),
+            None
+        );
+        assert_eq!(variant_of("dolphin (standalone)", "Dolphin"), None);
+        assert_eq!(
+            variant_of("RetroArch (Flatpak) Extra", "RetroArch").as_deref(),
+            Some("RetroArch (Flatpak) Extra")
+        );
+        assert_eq!(variant_of(" (Standalone)", "X"), None);
     }
 }

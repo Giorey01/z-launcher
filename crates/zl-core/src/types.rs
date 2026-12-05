@@ -144,6 +144,9 @@ pub struct Candidate {
     pub emulator_name: String,
     /// RetroArch core display name.
     pub core_name: Option<String>,
+    /// The name of the profile when it is not just the emulator's (two ways to launch with the
+    /// same app, such as "GameHub Lite" and "GameHub Lite Local"); `None` otherwise.
+    pub variant: Option<String>,
 }
 
 /// What to do to launch a game.

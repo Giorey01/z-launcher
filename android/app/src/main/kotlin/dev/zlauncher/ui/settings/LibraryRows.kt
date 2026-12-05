@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.settings
 
+import dev.zlauncher.ui.picker.shownName
 import dev.zlauncher.ui.menus.orderLabel
 import dev.zlauncher.core.nativecore.SortOrder
 import androidx.compose.material.icons.automirrored.rounded.Sort
@@ -317,7 +318,7 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
 
     /** The default emulator of each platform as a dropdown of the installed candidates. */
     fun emulators(): List<SettingRow> = listOf(EmulatorUpdateRows(model, context).entry()) + model.data.emulators.map { platform ->
-        val names = platform.candidates.map { c -> c.coreName?.let { s(R.string.ob_emu_with_core, c.emulatorName, it) } ?: c.emulatorName }
+        val names = platform.candidates.map { c -> c.coreName?.let { s(R.string.ob_emu_with_core, c.shownName, it) } ?: c.shownName }
         val current = platform.candidates.indexOfFirst { it.profile == platform.current?.profile }.coerceAtLeast(0)
         val control = if (names.isEmpty()) {
             Control.Value(s(R.string.st_emulators_none))

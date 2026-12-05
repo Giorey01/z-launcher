@@ -41,7 +41,8 @@ fun EmulatorPickerScreen(app: AppViewModel) {
             items(choice.candidates, key = ::key) { candidate ->
                 PadTile({ app.choose(candidate) }, Modifier.fillMaxWidth().then(memory.track(key(candidate)))) {
                     Column(Modifier.padding(16.dp)) {
-                        Text(candidate.emulatorName, color = TextPrimary, fontSize = 18.sp)
+                        // Two ways to launch with one app (GameHub Lite and GameHub Lite Local) show their own names.
+                        Text(candidate.shownName, color = TextPrimary, fontSize = 18.sp)
                         candidate.coreName?.let { Text(stringResource(R.string.picker_core, it), color = TextSecondary, fontSize = 14.sp) }
                     }
                 }

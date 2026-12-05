@@ -1,5 +1,6 @@
 package dev.zlauncher.ui.onboarding
 
+import dev.zlauncher.ui.picker.shownName
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,7 +27,7 @@ import dev.zlauncher.ui.theme.TextSecondary
 @Composable
 private fun emulatorLabel(proposal: ProposedDefault): String {
     val candidate = proposal.candidate
-    return candidate.coreName?.let { stringResource(R.string.ob_emu_with_core, candidate.emulatorName, it) } ?: candidate.emulatorName
+    return candidate.coreName?.let { stringResource(R.string.ob_emu_with_core, candidate.shownName, it) } ?: candidate.shownName
 }
 
 /**
