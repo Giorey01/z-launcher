@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -98,7 +99,8 @@ fun fittedRowHeight(count: Int, wanted: Dp, available: Dp): Dp {
  * edge, as it does in the reference. The first row takes the focus when the menu appears or when [resetKey]
  * changes (a submenu replaced the entries). [rowHeight] is the height a row would like: the panel stays inside the
  * system bars, shrinks the rows to fit and, when even the smallest rows do not, scrolls with the focus. It appears
- * by sliding in from the side of [enterFrom] (-1 the left edge, 1 the right) while it fades in.
+ * by sliding in from the side of [enterFrom] (-1 the left edge, 1 the right) while it fades in. [fullHeight] makes
+ * the panel run from the top of the screen to the bottom, its rows at the top, as a side panel does.
  */
 @Composable
 fun MenuPanel(
@@ -109,6 +111,7 @@ fun MenuPanel(
     modifier: Modifier = Modifier,
     elevation: Dp = 12.dp,
     enterFrom: Float = 1f,
+    fullHeight: Boolean = false,
 ) {
     val first = remember { FocusRequester() }
     val shown = remember { Animatable(0f) }
@@ -121,12 +124,12 @@ fun MenuPanel(
     }
     val slide = with(LocalDensity.current) { MENU_SLIDE.toPx() }
     BoxWithConstraints(
-        modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = EDGE_GAP)
+        modifier.then(if (fullHeight) Modifier.fillMaxHeight() else Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = EDGE_GAP))
             .graphicsLayer { alpha = shown.value; translationX = (1f - shown.value) * slide * enterFrom },
     ) {
         val row = fittedRowHeight(entries.size, rowHeight, maxHeight)
         val scroll = rememberScrollState()
-        ZPanel(Modifier.fillMaxWidth(), shape, elevation) {
+        ZPanel(Modifier.fillMaxWidth().then(if (fullHeight) Modifier.fillMaxHeight() else Modifier), shape, elevation) {
             Column(Modifier.verticalScroll(scroll)) {
                 entries.forEachIndexed { index, entry ->
                     if (index > 0) Box(Modifier.fillMaxWidth().height(SEPARATOR).background(LocalZTheme.current.innerDark))

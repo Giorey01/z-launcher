@@ -29,7 +29,7 @@ private const val PANEL_WIDTH = 0.535f
 private val ROW = 73.dp
 
 /**
- * The Start menu: a glass panel along the left edge. Only entries the core supports are listed.
+ * The Start menu: a glass panel along the whole left edge, from the top of the screen to the bottom. Only entries the core supports are listed.
  * Opened with Start on Home; B closes it.
  */
 @Composable
@@ -60,6 +60,7 @@ fun StartMenu(app: AppViewModel) {
             RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
             Modifier.fillMaxWidth(PANEL_WIDTH).align(Alignment.TopStart),
             enterFrom = -1f,
+            fullHeight = true,
         )
     }
 }
