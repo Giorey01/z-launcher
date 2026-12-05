@@ -290,3 +290,46 @@ fn sort_orders_by_folder_and_global() -> Res {
     );
     Ok(())
 }
+
+/// A Smart Folder the user switches off leaves the Home (games and app folders alike) but keeps
+/// its games, and comes back when switched on again; a platform cannot be switched off.
+#[test]
+fn switched_off_smart_folders_leave_the_home() -> Res {
+    let (_dir, svc, ids) = library()?;
+    svc.set_favorite(ids[0], true)?;
+    play(&svc, ids[1], 60, 1_000)?;
+    let installed = [InstalledApp {
+        package: "org.example.notes".into(),
+        is_game: false,
+    }];
+    let kinds = |svc: &Service| -> Result<Vec<FolderKind>, Box<dyn Error>> {
+        let mut all: Vec<_> = svc.platforms()?.into_iter().map(|e| e.kind).collect();
+        all.extend(
+            svc.app_folder_entries(&installed)?
+                .into_iter()
+                .map(|e| e.kind),
+        );
+        Ok(all)
+    };
+    assert!(kinds(&svc)?.contains(&FolderKind::Recent));
+    assert!(kinds(&svc)?.contains(&FolderKind::Apps));
+    for kind in [FolderKind::Recent, FolderKind::Apps] {
+        svc.set_home_folder_shown(kind, false)?;
+        assert!(!svc.home_folder_shown(kind)?);
+    }
+    let after = kinds(&svc)?;
+    assert!(!after.contains(&FolderKind::Recent));
+    assert!(!after.contains(&FolderKind::Apps));
+    assert!(after.contains(&FolderKind::Favorites));
+    assert!(after.contains(&FolderKind::Platform));
+    assert_eq!(svc.games(Some("@recent"))?.len(), 1);
+    svc.set_home_folder_shown(FolderKind::Recent, true)?;
+    assert!(kinds(&svc)?.contains(&FolderKind::Recent));
+    assert_eq!(
+        svc.set_home_folder_shown(FolderKind::Platform, false),
+        Err(CoreError::InvalidInput)
+    );
+    assert!(svc.home_folder_shown(FolderKind::Platform)?);
+    assert_eq!(zl_core::home_folder_kinds().len(), 8);
+    Ok(())
+}

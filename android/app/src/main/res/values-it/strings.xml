@@ -569,6 +569,8 @@
     <string name="pod_perf_gap_unreadable">non leggibile qui</string>
     <string name="pod_perf_always_on">Registra questo gioco ogni volta: sì</string>
     <string name="pod_perf_always_off">Registra questo gioco ogni volta: no</string>
+    <string name="st_home_folders">Cartelle della Home</string>
+    <string name="st_home_folders_sub">Scegli quali cartelle smart mostra la Home</string>
     <string name="st_perf_sub">Ogni quanto si misurano i giochi e quanto mostra l\'overlay</string>
     <string name="pod_perf_settings_title">Prestazioni</string>
     <string name="pod_perf_settings_help">Ogni quanto si misura il gioco e quanto mostra l\'overlay. Le stesse scelte sono nell\'overlay.</string>

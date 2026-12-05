@@ -5,7 +5,7 @@ use zl_core as core;
 
 use crate::core_object::Core;
 use crate::error::CoreError;
-use crate::types::PlatformEntry;
+use crate::types::{FolderKind, PlatformEntry};
 
 /// Result of a core call.
 type Res<T> = Result<T, CoreError>;
@@ -49,6 +49,17 @@ impl Core {
     pub fn app_folder_entries(&self, apps: Vec<InstalledApp>) -> Res<Vec<PlatformEntry>> {
         let entries = self.service().app_folder_entries(&apps_of(apps))?;
         Ok(entries.into_iter().map(Into::into).collect())
+    }
+
+    /// Whether the Home shows the Smart Folder of `kind` (platforms and manual folders always do).
+    pub fn home_folder_shown(&self, kind: FolderKind) -> Res<bool> {
+        Ok(self.service().home_folder_shown(kind.into())?)
+    }
+
+    /// Shows or hides the Smart Folder of `kind` on the Home; `InvalidInput` for a platform or a
+    /// manual folder.
+    pub fn set_home_folder_shown(&self, kind: FolderKind, shown: bool) -> Res<()> {
+        Ok(self.service().set_home_folder_shown(kind.into(), shown)?)
     }
 
     /// The packages of the Apps or Emulators folder (`folder` is `@apps` or `@emulators`).
@@ -131,4 +142,13 @@ impl Core {
             .service()
             .set_sort_order(folder.as_deref(), order.map(Into::into))?)
     }
+}
+
+/// The Smart Folders the user can switch on and off on the Home, in Home order.
+#[uniffi::export]
+pub fn home_folder_kinds() -> Vec<FolderKind> {
+    core::home_folder_kinds()
+        .into_iter()
+        .map(Into::into)
+        .collect()
 }

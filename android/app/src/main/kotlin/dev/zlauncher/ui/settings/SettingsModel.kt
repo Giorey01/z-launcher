@@ -10,6 +10,7 @@ import dev.zlauncher.core.RomHashing
 import dev.zlauncher.core.nativecore.AssetCategory
 import dev.zlauncher.core.nativecore.CocoonDataDir
 import dev.zlauncher.core.nativecore.CoreException
+import dev.zlauncher.core.nativecore.FolderKind
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.HashRun
 import dev.zlauncher.core.nativecore.HashStatus
@@ -25,6 +26,7 @@ import dev.zlauncher.core.nativecore.PlatformEmulatorSetting
 import dev.zlauncher.core.nativecore.RomRoot
 import dev.zlauncher.core.nativecore.SteamAccount
 import dev.zlauncher.core.nativecore.UnmatchedGame
+import dev.zlauncher.core.nativecore.homeFolderKinds
 import dev.zlauncher.emulators.EmulatorUpdates
 import dev.zlauncher.launch.toMessage
 import dev.zlauncher.nav.AppViewModel
@@ -142,6 +144,9 @@ sealed interface Page {
     /** The overlays shown during a game: the switches, their order and the permission. */
     data object Overlay : Page
 
+    /** Which Smart Folders the Home shows, one switch each. */
+    data object HomeFolders : Page
+
     /** The Performance Pod: how often a game is measured and how much its overlay shows (RF-91, RF-93). */
     data object Perf : Page
 
@@ -193,6 +198,8 @@ data class SettingsData(
     val perfIntervalMs: Int = 0,
     /** The detail level of the performance overlay. */
     val perfLevel: Int = 0,
+    /** Each Smart Folder the user can switch off, in Home order, and whether the Home shows it. */
+    val homeFolders: List<Pair<FolderKind, Boolean>> = emptyList(),
 )
 
 /**
@@ -410,6 +417,7 @@ class SettingsModel(private val app: AppViewModel) {
                         themeIssueCounts = issueCounts(core),
                         perfIntervalMs = core.perfIntervalMs().toInt(),
                         perfLevel = core.perfLevel().toInt(),
+                        homeFolders = homeFolderKinds().map { it to core.homeFolderShown(it) },
                     )
                 }
             } catch (e: CoreException) {
@@ -425,11 +433,15 @@ class SettingsModel(private val app: AppViewModel) {
     }
 
     /** Runs a change in the core, then reloads the theme and the lists. [block] runs off the main thread. */
-    fun change(block: (dev.zlauncher.core.nativecore.Core) -> Unit) {
+    fun change(block: (dev.zlauncher.core.nativecore.Core) -> Unit) = change(refreshHome = false, block)
+
+    /** Like [change]; with [refreshHome] the Home reloads its folders once the change is saved. */
+    fun change(refreshHome: Boolean, block: (dev.zlauncher.core.nativecore.Core) -> Unit) {
         app.viewModelScope.launch {
             try {
                 app.zl.core.call(block)
                 app.reloadTheme()
+                if (refreshHome) app.refresh()
                 reload()
             } catch (e: CoreException) {
                 app.message = e.toMessage()

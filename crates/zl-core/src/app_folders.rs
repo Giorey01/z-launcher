@@ -50,7 +50,8 @@ impl Service {
             .collect())
     }
 
-    /// The Home entries of Apps and Emulators, each only when it has something in it.
+    /// The Home entries of Apps and Emulators, each only when it has something in it and the
+    /// user did not switch it off.
     pub fn app_folder_entries(
         &self,
         apps: &[InstalledApp],
@@ -62,6 +63,6 @@ impl Service {
                 out.push(smart_entry(kind, n));
             }
         }
-        Ok(out)
+        self.only_shown(out)
     }
 }

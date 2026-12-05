@@ -67,6 +67,7 @@ private fun personalizationSubpageTitle(page: Page): String? = when (page) {
     Page.GlassOptions -> stringResource(R.string.st_glass_options)
     Page.Wallpapers -> stringResource(R.string.st_wallpapers)
     Page.Grid -> stringResource(R.string.st_grid)
+    Page.HomeFolders -> stringResource(R.string.st_home_folders)
     Page.AppIconStyle -> stringResource(R.string.st_app_icon_style)
     Page.HeroSettings -> stringResource(R.string.st_hero_settings)
     Page.DockStyle -> stringResource(R.string.st_dock_style)

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.Dock
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.FormatColorFill
 import androidx.compose.material.icons.rounded.Gamepad
+import androidx.compose.material.icons.rounded.FolderSpecial
 import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.HighlightAlt
 import androidx.compose.material.icons.rounded.Image
@@ -141,6 +142,7 @@ class SettingsRows(
             Page.GlassOptions -> sub.glassOptions(st)
             Page.Wallpapers -> sub.wallpapers()
             Page.Grid -> sub.grid(st)
+            Page.HomeFolders -> HomeFolderRows(model, context).build()
             Page.AppIconStyle -> sub.appIconStyle(st)
             Page.HeroSettings -> sub.heroSettings(st)
             Page.DockStyle -> sub.dockStyle(st)
@@ -230,6 +232,10 @@ class SettingsRows(
                 R.string.st_wallpapers_sub, Page.Wallpapers,
             ),
             subpageRow("grid", Icons.Rounded.GridOn, R.string.st_grid, R.string.st_grid_sub, Page.Grid),
+            subpageRow(
+                "home_folders", Icons.Rounded.FolderSpecial, R.string.st_home_folders,
+                R.string.st_home_folders_sub, Page.HomeFolders,
+            ),
             subpageRow(
                 "app_icon_style", Icons.Rounded.CropFree, R.string.st_app_icon_style,
                 R.string.st_app_icon_style_sub, Page.AppIconStyle,

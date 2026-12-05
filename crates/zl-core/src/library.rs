@@ -119,7 +119,7 @@ impl Service {
 
     /// The folders of the Home: the Smart Folders that have games (Favourites, Recent, Most
     /// played, New, Never played) first, then the manual folders, then one folder per platform with its count, sorted by name, then Hidden
-    /// when some game is hidden. Folders that are aliases of the same platform are merged, and
+    /// when some game is hidden. A Smart Folder the user switched off is left out (`home_folders`). Folders that are aliases of the same platform are merged, and
     /// so are the platforms of a group folder (Steam and Windows under "PC"). Hidden games count
     /// nowhere but in Hidden.
     pub fn platforms(&self) -> Result<Vec<PlatformEntry>, CoreError> {
@@ -142,7 +142,7 @@ impl Service {
         folders.extend(self.collection_entries()?);
         folders.extend(out);
         folders.extend(self.hidden_entry()?);
-        Ok(folders)
+        self.only_shown(folders)
     }
 
     /// Whether a game of canonical platform `canonical` belongs to `wanted`: a group folder id
