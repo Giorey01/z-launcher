@@ -110,6 +110,8 @@
     <string name="menu_rating">Rating</string>
     <string name="menu_rating_remove">Remove rating</string>
     <string name="sort_manual">Manual</string>
+    <string name="st_detail_on">On</string>
+    <string name="st_detail_off">Off</string>
     <string name="st_title">Settings</string>
     <string name="st_cat_personalization">Personalization</string>
     <string name="st_cat_personalization_sub">Make the launcher yours</string>

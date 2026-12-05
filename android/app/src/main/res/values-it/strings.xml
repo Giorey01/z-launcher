@@ -110,6 +110,8 @@
     <string name="menu_rating">Valutazione</string>
     <string name="menu_rating_remove">Rimuovi valutazione</string>
     <string name="sort_manual">Manuale</string>
+    <string name="st_detail_on">Attivo</string>
+    <string name="st_detail_off">Disattivo</string>
     <string name="st_title">Impostazioni</string>
     <string name="st_cat_personalization">Personalizzazione</string>
     <string name="st_cat_personalization_sub">Rendi il launcher tuo</string>

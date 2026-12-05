@@ -157,7 +157,7 @@ fun SettingsMain(app: AppViewModel) {
  * a resume, after which a system permission may have changed.
  */
 @Composable
-private fun rememberRows(app: AppViewModel, theme: ZTheme, context: Context): List<SettingRow> {
+internal fun rememberRows(app: AppViewModel, theme: ZTheme, context: Context): List<SettingRow> {
     var resumes by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
         resumes++
