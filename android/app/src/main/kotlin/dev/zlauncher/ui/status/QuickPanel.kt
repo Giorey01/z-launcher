@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -38,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -72,8 +71,6 @@ private const val OPEN_FROM_WIDTH = 0.8f
 /** Darkness of the layer behind the open panel. */
 private const val SCRIM_ALPHA = 0.3f
 
-/** Share of the screen height the quick panel may take before its list scrolls. */
-private const val PANEL_MAX_HEIGHT = 0.85f
 
 /** What the panel needs from its surroundings to carry out a control: the context, the state and a way to ask a permission. */
 internal class PanelActions(
@@ -132,7 +129,8 @@ private class PanelControls(
 }
 
 /**
- * The quick panel (RF-68): the status pill unfolds downward into a card at the top right corner, 40% of the width,
+ * The quick panel (RF-68): the status pill unfolds downward into a card at the top right corner, 48% of the width,
+ * that runs down to the bottom of the screen (as far from it as from the right edge),
  * with the pill as its header. Under it the quick toggles, the brightness and volume sliders and the notifications.
  * [top] and [end] are where the pill sits, so the header takes its place. Opened with R1 from the Home and closed with
  * B or R1; the pad moves through [AppViewModel.quickPanel] because the window that draws it may not get the keys.
@@ -150,7 +148,6 @@ fun QuickPanel(app: AppViewModel, top: Dp, end: Dp) {
     val entries = quickEntries(app, actions, rows)
     SideEffect { app.quickPanel.controls = PanelControls(toggles, sliders, entries, app::play) }
     DisposableEffect(Unit) { onDispose { app.quickPanel.controls = null } }
-    val maxHeight = LocalConfiguration.current.screenHeightDp.dp * PANEL_MAX_HEIGHT
     val open = remember { Animatable(0f) }
     val openMs = motionMs(OPEN_MS)
     LaunchedEffect(Unit) { open.animateTo(1f, tween(openMs, easing = FastOutSlowInEasing)) }
@@ -159,7 +156,7 @@ fun QuickPanel(app: AppViewModel, top: Dp, end: Dp) {
             .pointerInput(Unit) { detectTapGestures { app.overlay = null } },
     ) {
         ZPanel(
-            Modifier.align(Alignment.TopEnd).padding(top = top, end = end).fillMaxWidth(PANEL_WIDTH).heightIn(max = maxHeight)
+            Modifier.align(Alignment.TopEnd).padding(top = top, end = end).padding(bottom = end).fillMaxWidth(PANEL_WIDTH).fillMaxHeight()
                 .unfolding { open.value }
                 .pointerInput(Unit) { detectTapGestures { } },
             RoundedCornerShape(24.dp),
@@ -213,7 +210,7 @@ private fun ColumnScope.EntryList(app: AppViewModel, entries: List<QuickEntry>) 
     val list = rememberLazyListState()
     val index = app.quickPanel.index
     LaunchedEffect(index) { list.reveal(index - QUICK_FIRST_ENTRY) }
-    LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), list, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxWidth().weight(1f), list, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(entries) { i, entry ->
             val item = QUICK_FIRST_ENTRY + i
             QuickEntryCard(entry, index == item) {
