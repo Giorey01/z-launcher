@@ -8,7 +8,7 @@ import org.junit.Test
 /** Which console picture the top screen shows for a platform folder. */
 class ConsolePreviewTest {
     /** The pictures the assets folder holds in this test. */
-    private val available = setOf("wiiu.webp", "n3ds.webp")
+    private val available = setOf("wiiu.webp", "n3ds.webp", "pc.webp")
 
     /** A platform with a picture gets its asset URI, whatever the case of its id. */
     @Test
@@ -17,10 +17,17 @@ class ConsolePreviewTest {
         assertEquals("file:///android_asset/consoles/n3ds.webp", consolePreviewUri("N3DS", available))
     }
 
-    /** A folder without a picture (the PC group, an engine) gets none, so the theme's hero picture is drawn. */
+    /** Windows, Steam and the PC group folder all show the handheld PC picture. */
+    @Test
+    fun pcFoldersShareOnePicture() {
+        for (id in listOf("windows", "steam", "pcgames")) {
+            assertEquals("file:///android_asset/consoles/pc.webp", consolePreviewUri(id, available))
+        }
+    }
+
+    /** A folder without a picture (an engine) gets none, so the theme's hero picture is drawn. */
     @Test
     fun folderWithoutAPictureGetsNone() {
-        assertNull(consolePreviewUri("pcgames", available))
         assertNull(consolePreviewUri("scummvm", available))
     }
 }

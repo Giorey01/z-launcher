@@ -88,6 +88,13 @@ Il Pod Musica (RF-82…85) e un Pod Discord sono rimandati: non si cominciano pr
 | RF-71 | Sistema | Backup e ripristino di tutta la configurazione | 1.0 | Fatto (ZIP con manifest e SHA-256, ripristino verificato con copia di sicurezza e rimappatura dei percorsi, backup settimanale opzionale, segreti esclusi; vedi `spec/backup.md`); non provato su dispositivo |
 | RF-72 | Sistema | Sync in LAN verso il PC di salvataggi, screenshot e backup | 1.0 |  |
 | RF-74 | Sistema | Interfaccia in italiano e inglese | 0.1 | Fatto |
+| RF-95 | Aspetto | Vetro come Cocoon: rifrazione, riflesso del bordo, vetro anche sulle tessere (righe oggi nascoste in `NOT_WIRED`) | 0.5 | Da fare |
+| RF-96 | Aspetto | Cartelle a schermo intero invece che fluttuanti (Cocoon: "Fullscreen folders") | 0.5 | Da fare |
+| RF-97 | Aspetto | Griglia a pagine distinte e "scorri le pagine dello schermo piccolo" (Cocoon: Grid) | 0.5 | Da fare |
+| RF-98 | Aspetto | Velocità delle animazioni del logo e dell'hero (Cocoon: 50%) e animazione del logo "Reverse Zoom" | 0.5 | Da fare |
+| RF-99 | Aspetto | Anteprima delle cartelle sullo schermo in alto: foto della console che fluttua e anno d'uscita; scelta "quali cartelle" (Cocoon: Folder Preview) | 0.5 | Parziale: foto di pubblico dominio di 31 console e della Steam Deck per le cartelle PC, anno da `platforms.json`; manca la scelta delle cartelle e le console senza foto |
+| RF-100 | Aspetto | Esporta il tema in uso come ZIP (tema e pacchetti scelti per parte) che l'import riprende | 0.5 | Da fare |
+| RF-101 | Aspetto | Now playing come Cocoon: trasparenza e luminosità del titolo, sfumatura in basso, dimensione del titolo, sfondo dal wallpaper, pillole in alto, obiettivi | 0.5 | Da fare: oggi solo oscuramento, saturazione e attesa |
 
 ## Estensioni (contratto dei Pod)
 

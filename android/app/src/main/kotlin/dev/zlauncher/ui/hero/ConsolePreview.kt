@@ -14,6 +14,9 @@ import dev.zlauncher.ZLauncherApp
 /** Folder of the app's assets with one picture of each console, `<platform id>.webp` (sources in NOTICE). */
 internal const val CONSOLES_ASSET_DIR = "consoles"
 
+/** Platforms and folders that show the picture of another name: the PC ones share a handheld PC (`pc.webp`). */
+private val SHARED_PICTURES = mapOf("windows" to "pc", "steam" to "pc", "pcgames" to "pc")
+
 /** Extension of the console pictures. */
 private const val CONSOLE_PICTURE_EXT = ".webp"
 
@@ -22,7 +25,8 @@ private const val CONSOLE_PICTURE_EXT = ".webp"
  * image loader opens; `null` when the launcher has none (PC folders, engines, platforms without a picture).
  */
 internal fun consolePreviewUri(id: String, available: Set<String>): String? {
-    val name = id.lowercase() + CONSOLE_PICTURE_EXT
+    val key = id.lowercase()
+    val name = (SHARED_PICTURES[key] ?: key) + CONSOLE_PICTURE_EXT
     return if (name in available) "file:///android_asset/$CONSOLES_ASSET_DIR/$name" else null
 }
 

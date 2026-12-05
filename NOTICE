@@ -123,7 +123,10 @@ Shizuku (https://github.com/RikkaApps/Shizuku-API) - Apache License 2.0
 Console pictures (android/app/src/main/assets/consoles/)
 ---------------------------------------------------------
 Photographs from Wikimedia Commons, most by Evan-Amos, each released into the public domain
-or under CC0 by its author; cut out, trimmed and resized for the launcher. Sources:
+or under CC0 by its author, except pc.webp; cut out, trimmed and resized for the launcher.
+pc.webp is "Steam Deck (front).png" by Liam Dawe/GamingOnLinux, CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/); the trimmed and resized copy here is under
+the same licence. Sources:
   atari2600.webp: https://commons.wikimedia.org/wiki/File:Atari-2600-Wood-4Sw-Set.png (Public domain)
   atarilynx.webp: https://commons.wikimedia.org/wiki/File:Atari-Lynx-I-Handheld.png (Public domain)
   gamegear.webp: https://commons.wikimedia.org/wiki/File:Game-Gear-Handheld.jpg (Public domain)
@@ -142,6 +145,7 @@ or under CC0 by its author; cut out, trimmed and resized for the launcher. Sourc
   ps3.webp: https://commons.wikimedia.org/wiki/File:Sony-PlayStation-3-2001A-wController-L.jpg (Public domain)
   psp.webp: https://commons.wikimedia.org/wiki/File:Sony-PSP-1000-Body.png (Public domain)
   psvita.webp: https://commons.wikimedia.org/wiki/File:PlayStation-Vita-1101-FL.png (Public domain)
+  pc.webp: https://commons.wikimedia.org/wiki/File:Steam_Deck_(front).png (CC BY-SA 4.0)
   psx.webp: https://commons.wikimedia.org/wiki/File:PSX-Console-wController.png (Public domain)
   saturn.webp: https://commons.wikimedia.org/wiki/File:Sega-Saturn-Console-Set-Mk1.png (Public domain)
   sega32x.webp: https://commons.wikimedia.org/wiki/File:Sega-Genesis-Model2-32X.png (Public domain)
