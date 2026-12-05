@@ -147,6 +147,9 @@ sealed interface Page {
     /** Which Smart Folders the Home shows, one switch each. */
     data object HomeFolders : Page
 
+    /** One row per console of the Home; A scans that console alone. */
+    data object RescanConsoles : Page
+
     /** The Performance Pod: how often a game is measured and how much its overlay shows (RF-91, RF-93). */
     data object Perf : Page
 
@@ -202,6 +205,8 @@ data class SettingsData(
     val homeFolders: List<Pair<FolderKind, Boolean>> = emptyList(),
     /** The order the user chose for every folder, `null` while they chose none (by title). */
     val defaultSort: dev.zlauncher.core.nativecore.SortOrder? = null,
+    /** The console folders of the Home, for the scan of one console. */
+    val consoles: List<dev.zlauncher.core.nativecore.PlatformEntry> = emptyList(),
 )
 
 /**
@@ -421,6 +426,7 @@ class SettingsModel(private val app: AppViewModel) {
                         perfLevel = core.perfLevel().toInt(),
                         homeFolders = homeFolderKinds().map { it to core.homeFolderShown(it) },
                         defaultSort = core.sortOverride(null),
+                        consoles = core.platforms().filter { it.kind == FolderKind.PLATFORM },
                     )
                 }
             } catch (e: CoreException) {

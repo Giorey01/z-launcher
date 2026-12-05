@@ -111,6 +111,7 @@ class SettingsRows(
     private fun libraryRows(): List<SettingRow>? = when (model.page) {
         Page.Roots -> LibraryRows(app, model, context).roots()
         Page.Emulators -> LibraryRows(app, model, context).emulators()
+        Page.RescanConsoles -> RescanRows(app, model, context).page()
         Page.PcGames -> PcRows(app, model, context).page()
         Page.MissingGames -> MissingRows(app, model, context).page()
         else -> null

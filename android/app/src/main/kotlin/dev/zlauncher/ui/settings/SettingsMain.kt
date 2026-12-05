@@ -94,7 +94,7 @@ private fun pageTitle(model: SettingsModel): String =
         else -> ""
     }
 
-/** Title of a system page (overlay, emulator updates, backup), or null when [page] is not one. */
+/** Title of a system or library tool page (overlay, emulator updates, backup, rescan), or null when [page] is not one. */
 @Composable
 private fun systemPageTitle(page: Page): String? = when (page) {
     Page.Overlay -> stringResource(R.string.st_overlay)
@@ -104,6 +104,7 @@ private fun systemPageTitle(page: Page): String? = when (page) {
     Page.EmulatorUpdates -> stringResource(R.string.st_emu_updates)
     Page.Backup -> stringResource(R.string.st_backup)
     Page.PcGames -> stringResource(R.string.st_pc)
+    Page.RescanConsoles -> stringResource(R.string.st_rescan_console)
     else -> null
 }
 

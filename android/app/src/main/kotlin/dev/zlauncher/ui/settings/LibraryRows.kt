@@ -92,7 +92,7 @@ class LibraryRows(private val app: AppViewModel, private val model: SettingsMode
         )
         rows += playTimeRow()
         rows += metadataRows()
-        rows += listOf(hashRow(), scanRow())
+        rows += listOf(hashRow(), scanRow(), RescanRows(app, model, context).entry())
         return rows
     }
 

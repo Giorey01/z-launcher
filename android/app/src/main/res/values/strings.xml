@@ -117,6 +117,13 @@
     <string name="st_swap_sub">%1$s does what %2$s does and the other way round, on this controller</string>
     <string name="st_default_sort">Default sort</string>
     <string name="st_default_sort_sub">How every folder is sorted until you choose an order for it</string>
+    <string name="st_rescan_console">Rescan one console</string>
+    <string name="st_rescan_console_sub">Look for new games in the folders of one console only</string>
+    <string name="menu_rescan_console">Rescan this console</string>
+    <plurals name="st_console_games">
+        <item quantity="one">%d game</item>
+        <item quantity="other">%d games</item>
+    </plurals>
     <string name="st_title">Settings</string>
     <string name="st_cat_personalization">Personalization</string>
     <string name="st_cat_personalization_sub">Make the launcher yours</string>

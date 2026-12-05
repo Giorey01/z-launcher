@@ -31,6 +31,34 @@ fn rescan_is_incremental() -> TestResult {
     Ok(())
 }
 
+/// A scan of some platforms adds what is new in them and leaves the others alone: a game deleted
+/// from a platform outside the scan is not flagged missing until a full scan sees it gone.
+#[test]
+fn platform_scan_touches_only_its_platforms() -> TestResult {
+    let dir = tempfile::tempdir()?;
+    write(dir.path(), "gba/a.gba", "1")?;
+    write(dir.path(), "psx/x.cue", "2")?;
+    let db = Db::open_in_memory()?;
+    quiet_scan(&db, &[root(dir.path())], &basic_rules())?;
+    write(dir.path(), "gba/b.gba", "3")?;
+    write(dir.path(), "psx/y.cue", "4")?;
+    std::fs::remove_file(dir.path().join("psx/x.cue"))?;
+    let only: std::collections::HashSet<String> = ["gba".to_string()].into();
+    let part = zl_library::scan_platforms(
+        &db,
+        &[root(dir.path())],
+        &basic_rules(),
+        &zl_library::NoProgress,
+        Some(&only),
+    )?;
+    assert_eq!((part.added, part.missing), (1, 0));
+    assert_eq!(db.list_games_by_platform("gba")?.len(), 2);
+    assert_eq!(db.list_games_by_platform("psx")?.len(), 1, "psx not scanned");
+    let full = quiet_scan(&db, &[root(dir.path())], &basic_rules())?;
+    assert_eq!((full.added, full.missing), (1, 1));
+    Ok(())
+}
+
 /// A deleted game is flagged missing (row kept), and clears the flag when it comes back.
 #[test]
 fn missing_then_restored() -> TestResult {

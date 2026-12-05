@@ -1,11 +1,13 @@
 //! Roots, scanning, and the platforms and games the Home shows.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::path::PathBuf;
 
 use zl_config::platforms::FOLDER_GAME_RULES;
 use zl_db::{Db, Game, GameKind, GameQuery, MediaKind, Root};
-use zl_library::{scan, ExtensionRules, FolderGameRule, RootSpec, ScanProgress, ScanSummary};
+use zl_library::{
+    scan, scan_platforms, ExtensionRules, FolderGameRule, RootSpec, ScanProgress, ScanSummary,
+};
 use zl_media::display_title;
 use zl_platforms::ANDROID_PACKAGE_TAG;
 
@@ -76,7 +78,14 @@ impl Service {
     /// Scans the enabled folders and updates the library. Runs on its own connection so reads
     /// keep working; events go to `progress`. Games no longer found are flagged, not deleted.
     pub fn scan(&self, progress: &dyn ScanProgress) -> Result<ScanSummary, CoreError> {
-        let roots: Vec<RootSpec> = self
+        let roots = self.scan_roots()?;
+        let db = Db::open(&self.db_path)?;
+        Ok(scan(&db, &roots, &self.extension_rules(), progress)?)
+    }
+
+    /// The enabled ROM folders, as the scanner takes them.
+    fn scan_roots(&self) -> Result<Vec<RootSpec>, CoreError> {
+        Ok(self
             .roots()?
             .into_iter()
             .filter(|r| r.enabled)
@@ -84,9 +93,45 @@ impl Service {
                 path: PathBuf::from(r.path),
                 scan_subfolders: true,
             })
-            .collect();
+            .collect())
+    }
+
+    /// Scans only the platform folders of Home folder `folder` (a platform id or alias, or a group
+    /// folder such as PC): new games of that console are added, gone ones flagged missing, and the
+    /// rest of the library is left as it is. Same events and summary as [`Self::scan`].
+    pub fn scan_folder(
+        &self,
+        folder: &str,
+        progress: &dyn ScanProgress,
+    ) -> Result<ScanSummary, CoreError> {
+        let roots = self.scan_roots()?;
+        let only = self.folder_dir_names(folder);
         let db = Db::open(&self.db_path)?;
-        Ok(scan(&db, &roots, &self.extension_rules(), progress)?)
+        Ok(scan_platforms(
+            &db,
+            &roots,
+            &self.extension_rules(),
+            progress,
+            Some(&only),
+        )?)
+    }
+
+    /// The names a platform folder of Home folder `folder` may have on disk, lower case: the id
+    /// and the aliases of each of its platforms (one, or the members of a group folder).
+    fn folder_dir_names(&self, folder: &str) -> HashSet<String> {
+        let wanted = folder.to_lowercase();
+        let members: Vec<String> = match self.platforms.folder(&wanted) {
+            Some(group) => group.platforms.clone(),
+            None => vec![self.canonical_id(&wanted)],
+        };
+        let mut names: HashSet<String> = members.iter().map(|m| m.to_lowercase()).collect();
+        for id in &members {
+            if let Some(p) = self.platforms.platform(id) {
+                names.insert(p.id.to_lowercase());
+                names.extend(p.aliases.iter().map(|a| a.to_lowercase()));
+            }
+        }
+        names
     }
 
     /// English name of a platform id or alias; the id itself when unknown.

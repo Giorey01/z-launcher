@@ -34,4 +34,4 @@ mod walk;
 
 pub use events::{IssueCode, NoProgress, ScanEvent, ScanIssue, ScanProgress, ScanSummary};
 pub use rules::{ExtensionRules, FolderGameRule};
-pub use scan::{scan, LibraryError, RootSpec};
+pub use scan::{scan, scan_platforms, LibraryError, RootSpec};

@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.SelectAll
@@ -44,6 +45,7 @@ import dev.zlauncher.nav.HideAction
 import dev.zlauncher.nav.Screen
 import dev.zlauncher.nav.hideActionIn
 import dev.zlauncher.nav.hideHomeFolder
+import dev.zlauncher.nav.rescanConsoleFromMenu
 
 /** Share of the screen width of a menu panel. */
 private const val PANEL_WIDTH = 0.49f
@@ -225,7 +227,9 @@ private fun kindEntries(app: AppViewModel, folder: PlatformEntry, onDelete: () -
             MenuEntry(Icons.Rounded.Delete, stringResource(R.string.menu_folder_delete), submenu = true, onSelect = onDelete),
         )
     }
-    FolderKind.PLATFORM -> emptyList()
+    FolderKind.PLATFORM -> listOf(
+        MenuEntry(Icons.Rounded.Refresh, stringResource(R.string.menu_rescan_console)) { app.rescanConsoleFromMenu(folder.id) },
+    )
     else -> listOf(
         MenuEntry(Icons.Rounded.VisibilityOff, stringResource(R.string.menu_hide_from_home)) { app.hideHomeFolder(folder.kind) },
     )

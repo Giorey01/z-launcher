@@ -325,15 +325,21 @@ fn flag_missing(
     Ok(())
 }
 
-/// Scans every platform folder of one root, then flags what disappeared.
+/// Scans every platform folder of one root, then flags what disappeared. With `only`, the games
+/// of other platform folders are left as they are (a scan of some platforms).
 fn scan_root(
     run: &mut Run<'_>,
     root: &ActiveRoot,
     jobs: &[&Job],
     rules: &ExtensionRules,
+    only: Option<&HashSet<String>>,
 ) -> Result<(), LibraryError> {
-    let existing: HashMap<String, ExistingGame> =
-        run.db.existing_games(root.id)?.into_iter().collect();
+    let existing: HashMap<String, ExistingGame> = run
+        .db
+        .existing_games(root.id)?
+        .into_iter()
+        .filter(|(_, g)| only.is_none_or(|o| o.contains(&g.platform_id)))
+        .collect();
     let mut visited = HashSet::new();
     let mut seen = HashSet::new();
     let mut incomplete = HashSet::new();
@@ -364,6 +370,19 @@ pub fn scan(
     rules: &ExtensionRules,
     progress: &dyn ScanProgress,
 ) -> Result<ScanSummary, LibraryError> {
+    scan_platforms(db, roots, rules, progress, None)
+}
+
+/// [`scan`] limited to the platform folders named in `only` (lower case, as the folders are
+/// named), or every one with `None`. Games of the other platform folders are not touched: they
+/// are neither scanned nor flagged missing.
+pub fn scan_platforms(
+    db: &Db,
+    roots: &[RootSpec],
+    rules: &ExtensionRules,
+    progress: &dyn ScanProgress,
+    only: Option<&HashSet<String>>,
+) -> Result<ScanSummary, LibraryError> {
     let scan_id = db.begin_scan()?;
     let mut run = Run {
         db,
@@ -380,6 +399,7 @@ pub fn scan(
         .flat_map(|(root, r)| {
             platform_dirs(&r.spec.path, rules)
                 .into_iter()
+                .filter(|(platform_id, _)| only.is_none_or(|o| o.contains(platform_id)))
                 .map(move |(platform_id, dir)| Job {
                     root,
                     platform_id,
@@ -394,7 +414,7 @@ pub fn scan(
     });
     for (index, root) in active.iter().enumerate() {
         let mine: Vec<&Job> = jobs.iter().filter(|j| j.root == index).collect();
-        scan_root(&mut run, root, &mine, rules)?;
+        scan_root(&mut run, root, &mine, rules, only)?;
     }
     progress.on_event(ScanEvent::Finished {
         summary: run.summary.clone(),

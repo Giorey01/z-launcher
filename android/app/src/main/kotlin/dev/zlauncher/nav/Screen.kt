@@ -112,7 +112,10 @@ sealed interface Overlay {
     /** What can be done to the games selected in the grid. */
     data object SelectionMenu : Overlay
 
-    /** The Y menu of a folder on the Home: open it; a manual folder also renames and deletes, a Smart Folder leaves the Home. */
+    /**
+     * The Y menu of a folder on the Home: open it; a manual folder also renames and deletes, a Smart Folder leaves the
+     * Home, a console is scanned again alone.
+     */
     data class FolderMenu(
         /** The folder. */
         val folder: dev.zlauncher.core.nativecore.PlatformEntry,
