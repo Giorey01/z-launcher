@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -173,6 +174,20 @@ class GridPager(
         goTo(pageStart(target.coerceIn(0, pages - 1), columns, maxOf(1, rows)))
     }
 
+    /**
+     * Ends a drag that started on [from]: past [threshold] pixels ([dragged] is positive when the finger went up)
+     * the next or previous page, focusing its first cell; otherwise the grid goes back to [from].
+     */
+    suspend fun settle(from: Int, dragged: Float, threshold: Float) {
+        val by = when {
+            dragged > threshold -> 1
+            dragged < -threshold -> -1
+            else -> 0
+        }
+        val target = (from + by).coerceIn(0, maxOf(0, pages - 1))
+        if (target == from) scrollToPage(from) else goToPage(target)
+    }
+
     /** Handles a D-pad press that would leave the page: `true` when it turned the page. */
     fun turn(key: Key, scope: CoroutineScope): Boolean {
         val down = key == Key.DirectionDown
@@ -226,11 +241,36 @@ fun PagingFrame(pager: GridPager?, modifier: Modifier = Modifier, content: @Comp
     val keyed = if (pager == null) modifier else modifier.onPreviewKeyEvent {
         it.type == KeyEventType.KeyDown && pager.turn(it.key, scope)
     }
-    Box(keyed.fillMaxSize()) {
+    Box(keyed.then(if (pager == null) Modifier else Modifier.swipePages(pager, scope)).fillMaxSize()) {
         if (pager == null) content() else CompositionLocalProvider(LocalBringIntoViewSpec provides PagerBringIntoView, content = { content() })
         if (pager != null && pager.pages > 1) PageArrows(pager, scope, Modifier.align(Alignment.CenterEnd))
     }
 }
+
+/**
+ * The finger turns the pages too: the grid follows a vertical drag, then [GridPager.settle] lands it on the
+ * next or previous page, or back on the one it left. A tap on a tile is not a drag and still opens it.
+ */
+private fun Modifier.swipePages(pager: GridPager, scope: CoroutineScope) = pointerInput(pager) {
+    val threshold = SWIPE_PAGE.toPx()
+    var from = 0
+    var dragged = 0f
+    detectVerticalDragGestures(
+        onDragStart = {
+            from = pager.page
+            dragged = 0f
+        },
+        onDragEnd = { scope.launch { pager.settle(from, dragged, threshold) } },
+        onDragCancel = { scope.launch { pager.settle(from, 0f, threshold) } },
+    ) { change, dy ->
+        change.consume()
+        dragged -= dy
+        pager.grid.dispatchRawDelta(-dy)
+    }
+}
+
+/** How far the finger must drag the grid for it to turn the page instead of going back. */
+private val SWIPE_PAGE = 56.dp
 
 /** Up and down arrows with the page number between them; a tap turns the page. */
 @Composable
