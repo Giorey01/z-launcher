@@ -28,7 +28,22 @@ object LaunchExecutor {
     fun launch(context: Context, spec: LaunchIntent, displayId: Int? = null): LaunchFailure? = run {
         grant(context, spec)
         val options = displayId?.let { ActivityOptions.makeBasic().setLaunchDisplayId(it).toBundle() }
-        context.startActivity(IntentBuilder.build(spec), options)
+        context.startActivity(explicit(context, IntentBuilder.build(spec)), options)
+    }
+
+    /**
+     * [intent] with its activity named when it gives only a package. Android resolves an implicit
+     * start only among activities that also declare `DEFAULT`, and many apps (recompilations among
+     * them) give their launcher activity just `MAIN` and `LAUNCHER`: naming the activity found
+     * without that filter starts them.
+     */
+    private fun explicit(context: Context, intent: Intent): Intent {
+        val found = if (intent.component == null && intent.`package` != null) {
+            context.packageManager.queryIntentActivities(intent, 0).firstOrNull()?.activityInfo
+        } else {
+            null
+        }
+        return found?.let { intent.setClassName(it.packageName, it.name) } ?: intent
     }
 
     /** Starts the launcher activity of [packageName] (an app from the drawer or the dock). */
