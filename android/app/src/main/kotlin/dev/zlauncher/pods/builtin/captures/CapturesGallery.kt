@@ -1,6 +1,17 @@
 package dev.zlauncher.pods.builtin.captures
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import dev.zlauncher.core.nativecore.CaptureKind
+import dev.zlauncher.ui.common.BackPill
+import dev.zlauncher.ui.common.FaintPill
+import dev.zlauncher.ui.common.HeaderTitle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -117,16 +128,38 @@ fun CapturesGallery(host: PodHost) {
     val none = stringResource(R.string.cap_no_game)
     val format = remember { DateFormat.getDateInstance(DateFormat.LONG) }
     val sections = grouped(filtered(gallery.captures, filter), gallery.games, group, none) { format.format(Date(it * MS)) }
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val theme = LocalZTheme.current
+    Column(
+        Modifier.fillMaxSize().background(theme.backgroundBrush()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        GalleryHeader(host, gallery.captures)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PadButton(stringResource(R.string.cap_group, groupLabel(group)), { group = group.next() })
             PadButton(stringResource(R.string.cap_filter, filterLabel(filter)), { filter = filter.next() })
         }
         if (sections.isEmpty()) return@Column Note(stringResource(R.string.cap_none_all))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
             items(sections, key = { it.first }) { (title, list) ->
                 Section(title, list, { open = it }) { c -> change { core.call { it.setCaptureFavorite(c.path, !c.favorite) } } }
             }
+        }
+    }
+}
+
+/** The gallery's title, B to go back, and how many screenshots and videos there are. */
+@Composable
+private fun GalleryHeader(host: PodHost, captures: List<Capture>) {
+    val shots = captures.count { it.kind == CaptureKind.SCREENSHOT }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        BackPill(onClick = { host.close() })
+        HeaderTitle(stringResource(R.string.pod_captures_title), Modifier.padding(start = 12.dp).weight(1f))
+        FaintPill {
+            Text(
+                stringResource(R.string.cap_counts, shots, captures.size - shots),
+                color = LocalZTheme.current.textPrimary.copy(alpha = 0.75f),
+                fontSize = 13.sp,
+            )
         }
     }
 }
@@ -141,13 +174,21 @@ private fun groupLabel(group: GalleryGroup): String = stringResource(
     },
 )
 
-/** One group: its title and a row of thumbnails. */
+/** One group: an accent mark, its title and how many, then a row of thumbnails with their time. */
 @Composable
 private fun Section(title: String, captures: List<Capture>, onOpen: (Capture) -> Unit, onMark: (Capture) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, color = LocalZTheme.current.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    val theme = LocalZTheme.current
+    val time = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(width = 4.dp, height = 18.dp).background(theme.accentBrush(), RoundedCornerShape(2.dp)))
+            Text(title, color = theme.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(captures.size.toString(), color = theme.textSecondary, fontSize = 14.sp)
+        }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(captures, key = { it.path }) { c -> Thumb(c, { onOpen(c) }, { onMark(c) }, Modifier.width(THUMB_WIDTH)) }
+            items(captures, key = { it.path }) { c ->
+                Thumb(c, { onOpen(c) }, { onMark(c) }, Modifier.width(THUMB_WIDTH), time.format(Date(c.takenAt * MS)))
+            }
         }
     }
 }

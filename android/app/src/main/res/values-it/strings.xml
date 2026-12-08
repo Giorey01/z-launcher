@@ -1319,6 +1319,7 @@
     <string name="cap_group_game">per gioco</string>
     <string name="cap_group_console">per console</string>
     <string name="cap_group_date">per giorno</string>
+    <string name="cap_counts">Screenshot: %1$d · Video: %2$d</string>
     <string name="cap_none_all">Nessuno screenshot o video nelle cartelle delle catture.</string>
     <string name="cap_share">Condividi</string>
     <string name="cap_export">Salva una copia</string>

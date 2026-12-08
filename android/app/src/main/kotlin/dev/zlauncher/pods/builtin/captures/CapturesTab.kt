@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -34,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -122,6 +125,7 @@ fun CapturesTab(host: PodHost, game: GameEntry) {
     val list = all ?: return Note(stringResource(R.string.cap_loading))
     val shown = filtered(list, filter)
     val change: (suspend () -> Unit) -> Unit = { block -> scope.launch { runCatching { block() }; tick++ } }
+    val takenFormat = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT) }
     open?.let { capture ->
         Viewer(host, game.id, capture, core, change) { open = null }
         return
@@ -134,7 +138,8 @@ fun CapturesTab(host: PodHost, game: GameEntry) {
         }
         LazyVerticalGrid(GridCells.Fixed(COLUMNS), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             items(shown, key = { it.path }) { capture ->
-                Thumb(capture, { open = capture }, { change { core.call { it.setCaptureFavorite(capture.path, !capture.favorite) } } })
+                val label = takenFormat.format(java.util.Date(capture.takenAt * MILLIS))
+                Thumb(capture, { open = capture }, { change { core.call { it.setCaptureFavorite(capture.path, !capture.favorite) } } }, label = label)
             }
         }
     }
@@ -148,19 +153,36 @@ internal fun Note(text: String) {
     }
 }
 
-/** One thumbnail: the picture (a video shows a play mark), a star when marked. */
+/**
+ * One thumbnail: the picture (a video shows a play mark), a star when marked, and [label] (the time it was taken) over
+ * a shade at the bottom.
+ */
 @Composable
-internal fun Thumb(capture: Capture, onOpen: () -> Unit, onMark: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth()) {
+internal fun Thumb(capture: Capture, onOpen: () -> Unit, onMark: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(), label: String? = null) {
     PadTile(onOpen, modifier.aspectRatio(WIDE), onSecondary = onMark, surface = TileSurface.NONE) {
-        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(Color.Black)) {
+        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
             if (capture.kind == CaptureKind.SCREENSHOT) ArtImage(capture.path, Modifier.fillMaxSize(), ContentScale.Crop)
             if (capture.kind == CaptureKind.VIDEO) {
-                Icon(Icons.Rounded.PlayCircle, null, Modifier.align(Alignment.Center), tint = Color.White)
+                Box(Modifier.align(Alignment.Center).size(40.dp).background(Color.Black.copy(alpha = SHADE), CircleShape), Alignment.Center) {
+                    Icon(Icons.Rounded.PlayArrow, null, tint = Color.White)
+                }
+            }
+            if (label != null) {
+                val shade = Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = SHADE)))
+                Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(shade)) {
+                    Text(label, Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = Color.White, fontSize = 12.sp)
+                }
             }
             if (capture.favorite) Icon(Icons.Rounded.Star, null, Modifier.align(Alignment.TopEnd).padding(6.dp), tint = Color(0xFFFFC107))
         }
     }
 }
+
+/** Milliseconds in a second. */
+private const val MILLIS = 1000L
+
+/** Opacity of the shade under a thumbnail's time and its play mark. */
+private const val SHADE = 0.6f
 
 /** What the viewer's actions need: where they run and how they reach the core. */
 internal class ViewerContext(

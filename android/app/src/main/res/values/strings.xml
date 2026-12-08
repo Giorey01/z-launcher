@@ -1319,6 +1319,7 @@
     <string name="cap_group_game">by game</string>
     <string name="cap_group_console">by console</string>
     <string name="cap_group_date">by day</string>
+    <string name="cap_counts">Screenshots: %1$d · Videos: %2$d</string>
     <string name="cap_none_all">No screenshots or videos found in the capture folders.</string>
     <string name="cap_share">Share</string>
     <string name="cap_export">Save a copy</string>
