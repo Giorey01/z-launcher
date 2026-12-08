@@ -70,6 +70,7 @@ object LaunchExecutor {
             var bits = 0
             if (grant.read) bits = bits or Intent.FLAG_GRANT_READ_URI_PERMISSION
             if (grant.write) bits = bits or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            if (grant.prefix) bits = bits or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
             context.grantUriPermission(spec.`package`, Uri.parse(grant.uri), bits)
         }
     }

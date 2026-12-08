@@ -153,6 +153,10 @@ pub struct GrantTemplate {
     /// Skip the grant (instead of failing) when the caller has no value for the variable.
     #[serde(default)]
     pub optional: bool,
+    /// Grant every URI below this one too (`FLAG_GRANT_PREFIX_URI_PERMISSION`): a tree URI
+    /// granted this way lets the target list the tree's folders and open files by name.
+    #[serde(default)]
+    pub prefix: bool,
 }
 
 /// Android intent of a profile, with `{variables}` in the strings.

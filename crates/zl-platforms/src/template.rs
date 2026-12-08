@@ -9,6 +9,7 @@ pub const KNOWN_VARIABLES: &[&str] = &[
     "rom_uri",
     "rom_saf",
     "rom_saf_tree",
+    "rom_saf_path",
     "rom_provider",
     "rom_name",
     "rom_file",

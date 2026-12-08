@@ -320,6 +320,9 @@ pub struct UriGrant {
     pub read: bool,
     /// Write access.
     pub write: bool,
+    /// The URIs below it are granted too.
+    #[uniffi(default = false)]
+    pub prefix: bool,
 }
 
 /// A complete intent, ready for Kotlin.
@@ -389,6 +392,7 @@ impl From<plat::LaunchIntent> for LaunchIntent {
                     uri: g.uri,
                     read: g.read,
                     write: g.write,
+                    prefix: g.prefix,
                 })
                 .collect(),
         }
@@ -596,12 +600,17 @@ pub struct RawLaunchRequest {
 impl From<RawLaunchRequest> for plat::LaunchRequest {
     /// Builds the request the platform crate understands.
     fn from(r: RawLaunchRequest) -> Self {
+        let saf_path = r
+            .saf_tree
+            .as_deref()
+            .and_then(|t| plat::saf::saf_tree_path(t, "", &r.rom_path));
         plat::LaunchRequest {
             context: plat::LaunchContext {
                 rom_path: r.rom_path,
                 rom_uris: plat::RomUris {
                     file: r.file_uri,
                     saf: r.saf_uri,
+                    saf_path,
                     saf_tree: r.saf_tree,
                     provider: r.provider_uri,
                 },

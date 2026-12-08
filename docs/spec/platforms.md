@@ -151,12 +151,17 @@ Ogni emulatore: `id`, `name`, `kind` (`standalone` | `retroarch`), `packages`, `
 - `clip_data`: `{uri, mime}`, ClipData da allegare (serve a Eden: l'URI sta anche lì).
 - `uri_grants`: `[{uri, read, write, optional}]`: permessi che il launcher concede al pacchetto di
   destinazione con `grantUriPermission` **prima** del lancio. `optional` salta la concessione se
-  il chiamante non ha la variabile (di solito `{rom_saf_tree}`).
+  il chiamante non ha la variabile (di solito `{rom_saf_tree}`). `prefix` (facoltativo, `false`)
+  concede anche gli URI sotto quello (`FLAG_GRANT_PREFIX_URI_PERMISSION`): serve per un albero da
+  cui l'app apre i file per nome (Dolphin con `{rom_saf_path}`).
 
 ### Variabili
 
 `{rom}` percorso, `{rom_uri}` `file://`, `{rom_saf}` documento SAF, `{rom_saf_tree}` albero SAF
-concesso dall'utente, `{rom_provider}` `content://` del FileProvider, `{rom_name}` nome senza
+concesso dall'utente, `{rom_saf_path}` quell'albero seguito dal percorso del file sotto di esso con
+i nomi non codificati (`…/tree/primary%3AGames/wii/A B.rvz`: la forma con cui Dolphin apre i file
+delle sue cartelle, che risolve anche i percorsi relativi di un descrittore di mod `.json`; manca se
+un nome contiene `%`), `{rom_provider}` `content://` del FileProvider, `{rom_name}` nome senza
 l'ultima estensione, `{rom_file}` nome del file, `{rom_dir}` cartella del file, `{platform}`,
 `{platform_dir}` cartella della piattaforma, `{package}` pacchetto installato scelto, `{core}` file
 del core, `{core_path}` percorso assoluto del core (`/data/data/<package>/cores/<core>`),

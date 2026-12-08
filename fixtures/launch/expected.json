@@ -101,14 +101,15 @@
       }
     },
     {
-      "name": "dolphin game override with SAF uri and tree grant",
+      "name": "dolphin game override: the start file is the tree path, both URIs are granted",
       "installed_packages": ["org.dolphinemu.dolphinemu", "com.retroarch.aarch64"],
       "request": {
         "context": {
           "rom_path": "/storage/emulated/0/Games/gc/Melee.rvz",
           "rom_uris": {
             "saf": "content://com.android.externalstorage.documents/tree/primary%3AGames/document/primary%3AGames%2Fgc%2FMelee.rvz",
-            "saf_tree": "content://com.android.externalstorage.documents/tree/primary%3AGames"
+            "saf_tree": "content://com.android.externalstorage.documents/tree/primary%3AGames",
+            "saf_path": "content://com.android.externalstorage.documents/tree/primary%3AGames/gc/Melee.rvz"
           },
           "platform": "GC"
         },
@@ -121,12 +122,12 @@
             "package": "org.dolphinemu.dolphinemu",
             "activity": "org.dolphinemu.dolphinemu.ui.main.MainActivity",
             "extras": [
-              {"key": "AutoStartFile", "type": "string", "value": "content://com.android.externalstorage.documents/tree/primary%3AGames/document/primary%3AGames%2Fgc%2FMelee.rvz"}
+              {"key": "AutoStartFile", "type": "string", "value": "content://com.android.externalstorage.documents/tree/primary%3AGames/gc/Melee.rvz"}
             ],
             "flags": ["grant_read_uri_permission"],
             "uri_grants": [
               {"uri": "content://com.android.externalstorage.documents/tree/primary%3AGames/document/primary%3AGames%2Fgc%2FMelee.rvz", "read": true, "write": false},
-              {"uri": "content://com.android.externalstorage.documents/tree/primary%3AGames", "read": true, "write": false}
+              {"uri": "content://com.android.externalstorage.documents/tree/primary%3AGames", "read": true, "write": false, "prefix": true}
             ]
           },
           "profile": {"emulator": "dolphin", "profile": "dolphin"},

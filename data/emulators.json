@@ -1125,7 +1125,7 @@
        {
         "key": "AutoStartFile",
         "type": "string",
-        "value": "{rom_saf}"
+        "value": "{rom_saf_path}"
        }
       ],
       "flags": [
@@ -1142,14 +1142,15 @@
         "uri": "{rom_saf_tree}",
         "read": true,
         "write": false,
-        "optional": true
+        "optional": false,
+        "prefix": true
        }
       ]
      },
      "verified": true,
      "source": "es-de+device",
      "verified_on": "2026-11-24",
-     "note": "device: MainActivity, MAIN, no LEANBACK category (ES-DE has TvMainActivity)"
+     "note": "device: MainActivity, MAIN, no LEANBACK category (ES-DE has TvMainActivity); AutoStartFile is the tree URI plus the path below it, the form Dolphin builds for its own folders, so a mod descriptor (.json) next to the game finds its base file and boots with its Riivolution patches (device, 2026-12-08)"
     }
    ],
    "saves": {

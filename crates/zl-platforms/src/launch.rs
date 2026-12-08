@@ -27,6 +27,9 @@ pub struct RomUris {
     /// SAF tree URI the user granted and that contains the ROM (`{rom_saf_tree}`).
     #[serde(default)]
     pub saf_tree: Option<String>,
+    /// That tree URI followed by the ROM's path below it, names unencoded (`{rom_saf_path}`).
+    #[serde(default)]
+    pub saf_path: Option<String>,
     /// `content://` URI from the launcher's FileProvider (`{rom_provider}`).
     #[serde(default)]
     pub provider: Option<String>,
@@ -111,6 +114,9 @@ pub struct UriGrant {
     pub read: bool,
     /// Grant write access.
     pub write: bool,
+    /// Grant the URIs below it too.
+    #[serde(default)]
+    pub prefix: bool,
 }
 
 /// A complete intent, ready for Kotlin.
@@ -222,6 +228,7 @@ impl Values<'_> {
             "rom_uri" => opt(&ctx.rom_uris.file),
             "rom_saf" => opt(&ctx.rom_uris.saf),
             "rom_saf_tree" => opt(&ctx.rom_uris.saf_tree),
+            "rom_saf_path" => opt(&ctx.rom_uris.saf_path),
             "rom_provider" => opt(&ctx.rom_uris.provider),
             "rom_file" => nonempty(file),
             "rom_name" => nonempty(stem_of(file)),
@@ -332,6 +339,7 @@ impl Values<'_> {
                     uri,
                     read: g.read,
                     write: g.write,
+                    prefix: g.prefix,
                 }),
                 Err(LaunchError::MissingVariable(_)) if g.optional => {}
                 Err(e) => return Err(e),

@@ -178,6 +178,22 @@ pub fn saf_document_uri(tree_uri: &str, root_path: &str, file_path: &str) -> Opt
     ))
 }
 
+/// The file as its tree URI followed by its path below the tree, names left as they are
+/// (`content://…/tree/primary%3AGames/wii/A B.rvz`). Dolphin builds this form for the files of a
+/// granted folder and resolves it by name, so a path written relative to the file (the base file
+/// of a mod descriptor next to the game) resolves too; the document form has no folder to resolve
+/// against. `None` when the file is not under the tree, or when a name has a `%`, which Dolphin
+/// would read as the end of an encoded URI.
+pub fn saf_tree_path(tree_uri: &str, root_path: &str, file_path: &str) -> Option<String> {
+    let (authority, tree_id) = split_tree_uri(tree_uri)?;
+    let base = tree_base_path(&tree_id).unwrap_or_else(|| root_path.to_string());
+    let rel = relative_to(file_path, &base).filter(|r| !r.contains('%'))?;
+    Some(format!(
+        "{CONTENT_SCHEME}{authority}{TREE_SEGMENT}{}/{rel}",
+        uri_encode(&tree_id, "")
+    ))
+}
+
 /// The `file://` URI of a path, encoded like `Uri.fromFile` (slashes are kept).
 pub fn file_uri(path: &str) -> String {
     format!("file://{}", uri_encode(path, "/"))
@@ -190,6 +206,7 @@ pub fn rom_uris(file_path: &str, root_path: &str, tree_uri: Option<&str>) -> Rom
     RomUris {
         file: Some(file_uri(file_path)),
         saf_tree: saf.as_ref().and(tree_uri.map(str::to_string)),
+        saf_path: tree_uri.and_then(|tree| saf_tree_path(tree, root_path, file_path)),
         saf,
         provider: None,
     }
@@ -359,5 +376,25 @@ mod tests {
         assert!(without.saf.is_none() && without.saf_tree.is_none());
         let outside = rom_uris("/elsewhere/a.iso", "/storage/emulated/0/Games", Some(TREE));
         assert!(outside.saf.is_none() && outside.saf_tree.is_none());
+    }
+
+    /// The tree path keeps names as they are and is refused for a `%` in a name.
+    #[test]
+    fn tree_path_form() {
+        let base = "/storage/emulated/0/Games";
+        assert_eq!(
+            saf_tree_path(TREE, base, "/storage/emulated/0/Games/wii/Kaizo (v1.1), B.json").as_deref(),
+            Some("content://com.android.externalstorage.documents/tree/primary%3AGames/wii/Kaizo (v1.1), B.json")
+        );
+        assert_eq!(
+            saf_tree_path(TREE, base, "/storage/emulated/0/Games/wii/100% run.iso"),
+            None
+        );
+        assert_eq!(saf_tree_path(TREE, base, "/elsewhere/a.iso"), None);
+        let doc = format!("{TREE}/document/primary%3AGames");
+        assert_eq!(
+            saf_tree_path(&doc, base, "/storage/emulated/0/Games/gc/a.iso").as_deref(),
+            Some("content://com.android.externalstorage.documents/tree/primary%3AGames/gc/a.iso")
+        );
     }
 }

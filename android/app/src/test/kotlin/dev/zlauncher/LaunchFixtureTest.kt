@@ -7,6 +7,7 @@ import dev.zlauncher.core.nativecore.LaunchIntent
 import dev.zlauncher.core.nativecore.Plan
 import dev.zlauncher.core.nativecore.ProfileRef
 import dev.zlauncher.core.nativecore.RawLaunchRequest
+import dev.zlauncher.core.nativecore.UriGrant
 import java.io.File
 import java.nio.file.Files
 import org.json.JSONArray
@@ -91,8 +92,15 @@ class LaunchFixtureTest {
         if (extras.isNotEmpty()) json.put("extras", JSONArray(extras.map { extraJson(it.key, it.value) }))
         clipData?.let { json.put("clip_data", JSONObject().put("uri", it.uri).put("mime", it.mime)) }
         if (uriGrants.isNotEmpty()) {
-            json.put("uri_grants", JSONArray(uriGrants.map { JSONObject().put("uri", it.uri).put("read", it.read).put("write", it.write) }))
+            json.put("uri_grants", JSONArray(uriGrants.map { grantJson(it) }))
         }
+        return json
+    }
+
+    /** A grant as JSON; `prefix` only when set, as the fixtures leave it out otherwise. */
+    private fun grantJson(grant: UriGrant): JSONObject {
+        val json = JSONObject().put("uri", grant.uri).put("read", grant.read).put("write", grant.write)
+        if (grant.prefix) json.put("prefix", true)
         return json
     }
 
