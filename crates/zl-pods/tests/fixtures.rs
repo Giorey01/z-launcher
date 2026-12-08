@@ -320,7 +320,7 @@ fn test_game_sheet_slots_and_api_version() -> Res {
     let manifest = parse_manifest(&bytes).map_err(|e| format!("{e:?}"))?;
     assert_eq!(manifest.slots, ["game_tab", "game_badge"]);
     assert_eq!(manifest.api, 3);
-    assert_eq!(zl_config::pods::API_CURRENT, 6);
+    assert_eq!(zl_config::pods::API_CURRENT, 7);
     let too_new = fs::read(dir.join("manifests").join("api-too-new.json"))?;
     assert!(parse_manifest(&too_new).is_err());
     Ok(())
@@ -373,5 +373,19 @@ fn test_api6_and_api5_still_loads() -> Res {
     )?)
     .map_err(|e| format!("{e:?}"))?;
     assert_eq!(older.api, 5);
+    Ok(())
+}
+
+/// A Pod of API 7 (`launcher`, under `library.read`) is valid, and one of API 6 still loads.
+#[test]
+fn test_api7_and_api6_still_loads() -> Res {
+    let dir = fixtures_dir()?;
+    let bytes = fs::read(dir.join("manifests").join("valid-api7.json"))?;
+    let manifest = parse_manifest(&bytes).map_err(|e| format!("{e:?}"))?;
+    assert_eq!(manifest.api, 7);
+    assert_eq!(manifest.permissions, ["library.read"]);
+    let older = parse_manifest(&fs::read(dir.join("manifests").join("valid-api6.json"))?)
+        .map_err(|e| format!("{e:?}"))?;
+    assert_eq!(older.api, 6);
     Ok(())
 }

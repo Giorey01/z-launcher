@@ -9,6 +9,7 @@ import dev.zlauncher.core.nativecore.FolderArt
 import dev.zlauncher.core.nativecore.GameDetails
 import dev.zlauncher.core.nativecore.GameEntry
 import dev.zlauncher.core.nativecore.PlatformEntry
+import dev.zlauncher.core.nativecore.Plan
 import dev.zlauncher.core.nativecore.PlayStats
 import dev.zlauncher.core.nativecore.ScanEvent
 import dev.zlauncher.core.nativecore.ScanListener
@@ -221,6 +222,14 @@ class AppPodHost(
         dispatchEvent(PodEvent.LibraryChanged(setOf(platformId)))
         NewArt.afterScan(app.zl, since, summary.added) { app.resumeTick++ }
         RomHashing.afterScan(app.zl)
+    }
+
+    override suspend fun launcher(gameId: Long): GameLauncher? {
+        requirePerm("library.read")
+        val zl = app?.zl ?: return null
+        val packages = zl.apps.list().map { it.packageName }
+        val plan = zl.core.call { it.planLaunch(gameId, packages) } as? Plan.Launch
+        return plan?.let { GameLauncher(it.profile.emulator, it.profile.profile, it.profile.core, it.intent.`package`) }
     }
 
     override fun launch(game: GameEntry) {

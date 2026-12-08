@@ -107,6 +107,13 @@ interface PodHost {
     /** Requests rescanning of a platform library. Requires permission `library.rescan`. */
     suspend fun rescan(platformId: String)
 
+    /**
+     * The emulator that [launch] would start [gameId] with, by the user's settings and the apps installed;
+     * `null` while the user has not chosen among several, or none is installed. Requires permission
+     * `library.read` (API 7).
+     */
+    suspend fun launcher(gameId: Long): GameLauncher?
+
     /** Launches a game using user-configured emulators and settings. Requires permission `launch`. */
     fun launch(game: GameEntry)
 

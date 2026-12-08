@@ -20,7 +20,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "fixtures" / "pods"
-API_CURRENT = 6
+API_CURRENT = 7
 API_MIN = 1
 DEX = b"dex\n035\x00 test classes\n"
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)
@@ -93,7 +93,8 @@ def manifest_cases():
     overlay_slot = base_manifest(id="sample.overlay", api=4, slots=["overlay"], permissions=[])
     pc_games = base_manifest(id="sample.pcgames", api=5, slots=[], permissions=["pc_games.add"])
     platform_art = base_manifest(id="sample.art", api=6, slots=["start_menu"], permissions=[])
-    cases = [("valid-api6", platform_art, ok(platform_art)), ("valid-pc-games", pc_games, ok(pc_games)), ("valid-minimal", minimal, ok(minimal)), ("valid-full", full, ok(full)),
+    launcher = base_manifest(id="sample.launcher", api=7, slots=[], permissions=["library.read"])
+    cases = [("valid-api7", launcher, ok(launcher)), ("valid-api6", platform_art, ok(platform_art)), ("valid-pc-games", pc_games, ok(pc_games)), ("valid-minimal", minimal, ok(minimal)), ("valid-full", full, ok(full)),
              ("valid-overlay-slot", overlay_slot, ok(overlay_slot)),
              ("valid-game-slots", game_slots, ok(game_slots))]
     bad = lambda name, content, code: cases.append((name, content, {"issues": [code]}))

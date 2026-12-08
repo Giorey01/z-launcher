@@ -1,4 +1,4 @@
-# Pod: il contratto (versione 2, `api` = 6)
+# Pod: il contratto (versione 2, `api` = 7)
 
 Un **Pod** è un componente che si aggiunge al front-end del launcher: ha schermate e logica
 proprie, ma si disegna solo con i componenti del launcher e vive dentro il suo processo. Può
@@ -102,7 +102,7 @@ Campi sconosciuti si ignorano (compatibilità in avanti). I valori sono questi:
 | `id` | obbligatorio; minuscole, cifre, `.`, `-`, `_`; 1–64 caratteri | `MISSING_FIELD`, `BAD_ID` |
 | `name` | obbligatorio; 1–40 caratteri, senza controlli | `MISSING_FIELD`, `BAD_NAME` |
 | `version` | obbligatorio; `MAJOR.MINOR.PATCH`, tre numeri interi senza segno (niente prerelease) | `BAD_VERSION` |
-| `api` | obbligatorio, intero; deve stare tra `API_MIN` e `API_CURRENT` (oggi `1` e `6`) | `API_TOO_NEW`, `API_TOO_OLD` |
+| `api` | obbligatorio, intero; deve stare tra `API_MIN` e `API_CURRENT` (oggi `1` e `7`) | `API_TOO_NEW`, `API_TOO_OLD` |
 | `author.name` | obbligatorio; 1–60 caratteri | `MISSING_FIELD` |
 | `author.signer` | obbligatorio; impronta intera, 64 cifre esadecimali minuscole | `BAD_SIGNER` |
 | `entry` | obbligatorio; nome di classe Java pienamente qualificato che implementa `PodProvider` | `BAD_ENTRY` |
@@ -255,7 +255,7 @@ Sempre disponibili: `theme`, `play(action)`, `toast(testo, suono)`, `strings`, `
 
 | Permesso | Servizio |
 | --- | --- |
-| `library.read` | `folders()`, `games(folder)`, `details(id)` (con `path`, il file principale del gioco), `playStats(id)`, eventi di gioco |
+| `library.read` | `folders()`, `games(folder)`, `details(id)` (con `path`, il file principale del gioco), `playStats(id)`, `launcher(id)` (api 7: emulatore, profilo, core RetroArch e pacchetto con cui il gioco partirebbe; `null` se l'utente deve ancora scegliere), eventi di gioco |
 | `library.rescan` | `rescan(platformId)`: nuova scansione (oggi di tutta la libreria); le schermate aperte si aggiornano e arriva `LibraryChanged` |
 | `launch` | `launch(game)` con la stessa scelta di emulatore, display e conteggio del tempo |
 | `secrets` | `getSecret`/`setSecret`: valori cifrati con una chiave del Keystore, con nomi separati per Pod (`pod.<id>.<chiave>`) |
@@ -335,6 +335,7 @@ ha un'altezza fissa e il foglio scorre: va bene anche una lista pigra. Un Pod di
 funzionare: gli slot nuovi sono aggiunte, nessun metodo è cambiato. Lo stesso vale per l'api 5: aggiunge un
 metodo a `PodHost` e un permesso, nulla cambia per i Pod di api 1-4 (la fixture `valid-api4` lo prova).
 L'api 6 aggiunge solo `platformArt(id)`, senza permessi nuovi; i Pod di api 1-5 si caricano come prima.
+L'api 7 aggiunge `launcher(gameId)` sotto `library.read`; i Pod di api 1-6 si caricano come prima.
 
 ## 9. Il contratto Kotlin
 
