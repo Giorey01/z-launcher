@@ -104,6 +104,8 @@ sealed interface Overlay {
         val game: GameEntry,
         /** Focus key of the tile that opened it, to give the focus back on close. */
         val originKey: String,
+        /** Opened by the first launch of a game with native versions: it shows only how to start the game. */
+        val runner: Boolean = false,
     ) : Overlay
 
     /** The sort orders of the folder on screen. */

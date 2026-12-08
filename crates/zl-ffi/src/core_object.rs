@@ -8,8 +8,8 @@ use zl_core::Service;
 use crate::error::CoreError;
 use crate::scan::{Bridge, ScanListener, ScanSummary};
 use crate::types::{
-    Detection, GameEntry, LibraryMode, Plan, PlatformEntry, PlatformFolder, ProfileRef,
-    RawLaunchRequest, RomRoot,
+    Detection, GameEntry, GameRunner, LibraryMode, NativePort, Plan, PlatformEntry, PlatformFolder,
+    ProfileRef, RawLaunchRequest, RomRoot,
 };
 
 /// Result of a core call.
@@ -164,6 +164,33 @@ impl Core {
     pub fn set_game_emulator(&self, game_id: i64, profile: Option<ProfileRef>) -> Res<()> {
         let profile = profile.map(Into::into);
         Ok(self.svc.set_game_emulator(game_id, profile.as_ref())?)
+    }
+
+    /// How a game with native versions starts; `None` until the user chooses.
+    pub fn game_runner(&self, game_id: i64) -> Res<Option<GameRunner>> {
+        Ok(self.svc.game_runner(game_id)?.map(|r| match r.as_str() {
+            "emulator" => GameRunner::Emulator,
+            _ => GameRunner::Native { package: r },
+        }))
+    }
+
+    /// Keeps how a game with native versions starts; `None` asks again at the next launch.
+    pub fn set_game_runner(&self, game_id: i64, runner: Option<GameRunner>) -> Res<()> {
+        let value = runner.map(|r| match r {
+            GameRunner::Emulator => "emulator".to_string(),
+            GameRunner::Native { package } => package,
+        });
+        Ok(self.svc.set_game_runner(game_id, value.as_deref())?)
+    }
+
+    /// The native versions of a game (apps filed under its console that are the same game).
+    pub fn native_ports(&self, game_id: i64) -> Res<Vec<NativePort>> {
+        Ok(self
+            .svc
+            .native_ports(game_id)?
+            .into_iter()
+            .map(NativePort::from)
+            .collect())
     }
 
     /// Decides how to launch a stored game, given the installed launcher packages.

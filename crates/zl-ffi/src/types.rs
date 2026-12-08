@@ -171,6 +171,43 @@ pub struct GameEntry {
     pub app_package: Option<String>,
     /// Marked as a favourite.
     pub favorite: bool,
+    /// Native versions of the game (apps filed under its console): another way to start it.
+    #[uniffi(default = [])]
+    pub ports: Vec<NativePort>,
+}
+
+/// A native version of a game: an Android app filed under the same console.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct NativePort {
+    /// The app's own entry, hidden from the grid.
+    pub game_id: i64,
+    /// The app's package.
+    pub package: String,
+    /// The app's title as filed.
+    pub title: String,
+}
+
+impl From<core::NativePort> for NativePort {
+    /// One to one.
+    fn from(p: core::NativePort) -> Self {
+        NativePort {
+            game_id: p.game_id,
+            package: p.package,
+            title: p.title,
+        }
+    }
+}
+
+/// How a game with native versions starts.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum GameRunner {
+    /// With its emulator, as any game.
+    Emulator,
+    /// With the native version of this package.
+    Native {
+        /// The app's package.
+        package: String,
+    },
 }
 
 impl From<core::GameEntry> for GameEntry {
@@ -189,6 +226,7 @@ impl From<core::GameEntry> for GameEntry {
             logo: g.logo,
             app_package: g.app_package,
             favorite: g.favorite,
+            ports: g.ports.into_iter().map(NativePort::from).collect(),
         }
     }
 }
@@ -407,6 +445,12 @@ pub enum Plan {
         /// Choices, preferred first.
         candidates: Vec<Candidate>,
     },
+    /// The game has native versions and the user has not said how to start it yet: with the
+    /// emulator or one of them (`set_game_runner`, then plan again).
+    ChooseRunner {
+        /// The native versions.
+        ports: Vec<NativePort>,
+    },
 }
 
 impl From<core::Plan> for Plan {
@@ -424,6 +468,9 @@ impl From<core::Plan> for Plan {
             },
             core::Plan::NeedsChoice { candidates } => Plan::NeedsChoice {
                 candidates: candidates.into_iter().map(Candidate::from).collect(),
+            },
+            core::Plan::ChooseRunner { ports } => Plan::ChooseRunner {
+                ports: ports.into_iter().map(NativePort::from).collect(),
             },
         }
     }

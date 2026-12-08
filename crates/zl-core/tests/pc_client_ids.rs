@@ -134,6 +134,7 @@ impl World {
                 Ok((*intent, profile))
             }
             Plan::NeedsChoice { .. } => Err("needs a choice".into()),
+            Plan::ChooseRunner { .. } => Err("asks for the emulator or the native version".into()),
         }
     }
 }

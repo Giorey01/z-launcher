@@ -103,6 +103,7 @@ class LaunchFixtureTest {
             JSONObject().put("intent", intent.toJson()).put("profile", profile.toJson()).put("by", by.name.lowercase()),
         )
         is Plan.NeedsChoice -> JSONObject().put("needs_choice", JSONObject().put("candidates", JSONArray(candidates.map { it.profile.toJson() })))
+        is Plan.ChooseRunner -> JSONObject().put("choose_runner", JSONArray(ports.map { it.`package` }))
     }
 
     /** Drops empty arrays and nulls so a fixture that omits defaults compares equal. */

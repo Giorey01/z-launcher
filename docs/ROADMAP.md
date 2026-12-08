@@ -95,6 +95,7 @@ Il Pod Musica (RF-82…85) e un Pod Discord sono rimandati: non si cominciano pr
 | RF-99 | Aspetto | Anteprima delle cartelle sullo schermo in alto: foto della console che fluttua e anno d'uscita; scelta "quali cartelle" (Cocoon: Folder Preview) | 0.5 | Parziale: foto di pubblico dominio di 31 console e della Steam Deck per le cartelle PC, anno da `platforms.json`; manca la scelta delle cartelle e le console senza foto |
 | RF-100 | Aspetto | Esporta il tema in uso come ZIP (tema e pacchetti scelti per parte) che l'import riprende | 0.5 | Fatto: pagina del tema, "Esporta il tema in uso" (salvataggio col selettore di Android); ZIP con tema, pacchetti in uso e `zl-selection.json` (spec §8.2); l'import lo riconosce e sceglie di nuovo tema e pacchetti; non provato su dispositivo |
 | RF-101 | Aspetto | Now playing come Cocoon: trasparenza e luminosità del titolo, sfumatura in basso, dimensione del titolo, sfondo dal wallpaper, pillole in alto, obiettivi | 0.5 | Da fare: oggi solo oscuramento, saturazione e attesa |
+| RF-102 | Lancio | Versione nativa (recomp o port Android) nella voce del suo gioco: l'app archiviata sotto la console sparisce dalla griglia se c'è la ROM dello stesso gioco (title id Switch o titolo); il primo avvio chiede emulatore o versione nativa, il menu Y ha "Avvia con…" (`docs/spec/platforms.md`) | 0.5 | Fatto: core, FFI, menu Y e domanda al primo avvio; provato sul Thor con una ROM Switch e la sua recomp: una voce sola con "Avvia con…"; l'avvio dell'app da lì non ancora provato |
 
 ## Estensioni (contratto dei Pod)
 

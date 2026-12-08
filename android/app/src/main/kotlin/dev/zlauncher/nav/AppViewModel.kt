@@ -339,6 +339,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 zl.music.leave()
                 eventChannel.trySend(UiEvent.StartGame(plan.intent, displayId, game, screen))
             }
+            // A game with native versions, launched for the first time: its menu asks how to start it.
+            is Plan.ChooseRunner -> overlay = Overlay.GameMenu(game, dev.zlauncher.ui.home.gameKey(game.id), runner = true)
             is Plan.NeedsChoice -> if (plan.candidates.isEmpty()) {
                 play(SoundAction.ERROR)
                 message = UiMessage(R.string.msg_no_emulator, listOf(game.platformName))

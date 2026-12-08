@@ -82,6 +82,7 @@ private enum class MenuLevel {
     Folders,
     Jingle,
     Screen,
+    Runner,
 }
 
 /**
@@ -92,9 +93,10 @@ private enum class MenuLevel {
 @Composable
 fun GameMenu(app: AppViewModel, menu: Overlay.GameMenu) {
     val game = menu.game
-    var level by remember { mutableStateOf(MenuLevel.Main) }
+    var level by remember { mutableStateOf(if (menu.runner) MenuLevel.Runner else MenuLevel.Main) }
     val targets = displayTargets()
-    BackHandler(level != MenuLevel.Main) { level = MenuLevel.Main }
+    // Opened for the first launch's question, B closes the menu instead of showing the rest of it.
+    BackHandler(level != MenuLevel.Main && !menu.runner) { level = MenuLevel.Main }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f))) {
         Row(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Preview(game.icon, game.platformId, game.displayTitle, Modifier.weight(1f))
@@ -123,6 +125,7 @@ private fun entries(
     MenuLevel.Folders -> folderRows(app, menu.game)
     MenuLevel.Jingle -> jingleEntries(app, menu.game)
     MenuLevel.Screen -> launchScreenEntries(app, menu.game)
+    MenuLevel.Runner -> runnerEntries(app, menu.game)
     MenuLevel.Main -> mainEntries(app, menu, targets, setLevel)
 }
 
@@ -231,7 +234,8 @@ private fun mainEntries(
     val screen = MenuEntry(Icons.Rounded.Smartphone, stringResource(R.string.menu_launch_screen), submenu = true) {
         setLevel(MenuLevel.Screen)
     }.takeIf { targets.size > 1 }
-    val own = listOfNotNull(launch, info, favorite, rating, edit.takeIf { game.appPackage == null }, editData, art, jingle, screen)
+    val runner = launchWithEntry(game) { setLevel(MenuLevel.Runner) }
+    val own = listOfNotNull(launch, runner, info, favorite, rating, edit.takeIf { game.appPackage == null }, editData, art, jingle, screen)
     return own + organize + pods + listOfNotNull(hide, unfile)
 }
 

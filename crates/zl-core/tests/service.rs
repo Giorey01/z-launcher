@@ -324,6 +324,64 @@ fn pc_folder_groups_steam_and_windows_games() -> Res {
     Ok(())
 }
 
+/// A native version filed under the same console as its game: it leaves the grid and goes
+/// inside the game; the first launch asks, then the choice holds (the app, or the emulator).
+#[test]
+fn a_native_version_goes_inside_its_game() -> Res {
+    let dir = tempfile::tempdir()?;
+    let root = dir.path().join("Games");
+    touch(&root.join("switch/Kirby and the Forgotten Land [01004D300C5AE000][v0].nsp"))?;
+    touch(&root.join("switch/Pikmin 4 [0100B7C00933A000][v0].nsp"))?;
+    let svc = Service::open(&dir.path().join("data"))?;
+    svc.add_root(&root.to_string_lossy(), None)?;
+    svc.scan(&NoProgress)?;
+    let app = svc.file_app(
+        "org.example.native",
+        "Kirby and the Forgotten Land",
+        "switch",
+        &NoProgress,
+    )?;
+    let games = svc.games(Some("switch"))?;
+    assert_eq!(games.len(), 2, "the app is not a tile of its own");
+    let kirby = games
+        .iter()
+        .find(|g| g.title.starts_with("Kirby"))
+        .ok_or("kirby")?;
+    assert_eq!(kirby.ports.len(), 1);
+    assert_eq!(kirby.ports[0].package, "org.example.native");
+    assert_eq!(kirby.ports[0].game_id, app);
+    assert_eq!(svc.native_ports(kirby.id)?, kirby.ports);
+    let installed = pkgs(&["org.example.native"]);
+    let Plan::ChooseRunner { ports } = svc.plan_launch(kirby.id, &installed)? else {
+        return Err("the first launch asks".into());
+    };
+    assert_eq!(ports, kirby.ports);
+    svc.set_game_runner(kirby.id, Some("org.example.native"))?;
+    let Plan::Launch { intent, .. } = svc.plan_launch(kirby.id, &installed)? else {
+        return Err("the app starts".into());
+    };
+    assert_eq!(intent.package, "org.example.native");
+    svc.set_game_runner(kirby.id, Some("emulator"))?;
+    assert!(
+        matches!(
+            svc.plan_launch(kirby.id, &installed)?,
+            Plan::NeedsChoice { .. }
+        ),
+        "with the emulator the usual plan runs (no Switch emulator installed here)"
+    );
+    svc.set_game_runner(kirby.id, Some("org.gone.app"))?;
+    assert!(matches!(
+        svc.plan_launch(kirby.id, &installed)?,
+        Plan::ChooseRunner { .. }
+    ));
+    let pikmin = games
+        .iter()
+        .find(|g| g.title.starts_with("Pikmin"))
+        .ok_or("pikmin")?;
+    assert!(pikmin.ports.is_empty());
+    Ok(())
+}
+
 /// A recomp filed under a console: written as a `.localgameid` file in the console's existing
 /// folder, listed with the console's games, launched as the app itself, taken out again.
 #[test]

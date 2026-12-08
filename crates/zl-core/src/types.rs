@@ -120,6 +120,9 @@ pub struct GameEntry {
     pub app_package: Option<String>,
     /// Marked as a favourite.
     pub favorite: bool,
+    /// Native versions of the game (Android apps filed under its console that are the same
+    /// game): another way to start it.
+    pub ports: Vec<NativePort>,
 }
 
 /// A platform of the library with its default emulator, for the settings screen.
@@ -166,6 +169,12 @@ pub enum Plan {
         /// Installed choices, preferred first.
         candidates: Vec<Candidate>,
     },
+    /// The game has native versions and the user has not said yet how to start it: with the
+    /// emulator or with one of them (the answer goes to `Service::set_game_runner`).
+    ChooseRunner {
+        /// The native versions.
+        ports: Vec<NativePort>,
+    },
 }
 
 /// An emulator found on the device.
@@ -177,6 +186,18 @@ pub struct InstalledView {
     pub name: String,
     /// Installed packages of it.
     pub packages: Vec<String>,
+}
+
+/// A native version of a game: an Android app (a recompilation or a port) filed under the same
+/// console.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NativePort {
+    /// The app's own entry (hidden from the grid), whose launch starts the app.
+    pub game_id: i64,
+    /// The app's package.
+    pub package: String,
+    /// The app's title as filed.
+    pub title: String,
 }
 
 /// The default proposed for one platform of the library.

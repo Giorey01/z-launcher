@@ -159,6 +159,7 @@ impl World {
         match self.svc.plan_launch(id, &[package.to_string()])? {
             Plan::Launch { intent, .. } => Ok(*intent),
             Plan::NeedsChoice { .. } => Err("needs a choice".into()),
+            Plan::ChooseRunner { .. } => Err("asks for the emulator or the native version".into()),
         }
     }
 }

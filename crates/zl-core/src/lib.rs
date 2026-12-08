@@ -49,6 +49,7 @@ mod meta_config;
 mod meta_progress;
 mod missing;
 mod music;
+mod native_ports;
 mod orchestrator;
 mod overlay;
 mod pc_games;
@@ -161,8 +162,8 @@ pub use theme_parts::{PartChoice, SmartFolderPart};
 pub use today::{TodayPlay, TodaySession};
 pub use types::{
     Candidate, CollectionInfo, Detection, FolderKind, GameDetails, GameEntry, InstalledApp,
-    InstalledView, LibraryMode, Plan, PlatformEmulatorSetting, PlatformEntry, ProposedDefault,
-    RootInfo, ScraperConfig, SortOrder,
+    InstalledView, LibraryMode, NativePort, Plan, PlatformEmulatorSetting, PlatformEntry,
+    ProposedDefault, RootInfo, ScraperConfig, SortOrder,
 };
 pub use unmatched::UnmatchedGame;
 pub use user_wallpaper::WallpaperDisplay;

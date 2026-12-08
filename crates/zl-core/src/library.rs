@@ -12,6 +12,7 @@ use zl_media::display_title;
 use zl_platforms::ANDROID_PACKAGE_TAG;
 
 use crate::error::CoreError;
+use crate::native_ports::{fold_ports, MatchKey};
 use crate::types::{FolderKind, GameEntry, PlatformEntry, RootInfo};
 use crate::Service;
 
@@ -223,7 +224,8 @@ impl Service {
     }
 
     /// The games of one platform or group folder (any id or alias), or of every platform with
-    /// `None`, by title, hidden ones included. Missing games are left out.
+    /// `None`, by title, hidden ones included. Missing games are left out. An app that is a
+    /// native version of a game of its console is listed inside that game (`ports`), not alone.
     pub(crate) fn listed_games(&self, platform: Option<&str>) -> Result<Vec<GameEntry>, CoreError> {
         self.listed_games_with(platform, false)
     }
@@ -245,7 +247,8 @@ impl Service {
             ..GameQuery::default()
         };
         let games = db.query_games(&query)?;
-        let mut out: Vec<GameEntry> = games
+        let mut keys = Vec::new();
+        let entries: Vec<GameEntry> = games
             .into_iter()
             .map(|g| {
                 let canonical = self.canonical_id(&g.platform_id);
@@ -257,6 +260,7 @@ impl Service {
                     .get(&g.id)
                     .cloned()
                     .unwrap_or_else(|| display_title(&g.title));
+                keys.push(MatchKey::of(&canonical, &[g.title.as_str()]));
                 GameEntry {
                     id: g.id,
                     display_title: disp_title,
@@ -270,9 +274,11 @@ impl Service {
                     platform_id: canonical,
                     kind: g.kind,
                     missing: g.missing,
+                    ports: Vec::new(),
                 }
             })
             .collect();
+        let mut out = fold_ports(entries, &keys);
         out.sort_by_key(|g| g.title.to_lowercase());
         Ok(out)
     }

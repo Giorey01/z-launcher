@@ -1,4 +1,5 @@
-//! Emulator assignment (platform default, game override) and the launch plan of a stored game.
+//! Emulator assignment (platform default, game override) and the launch plan of a stored game,
+//! including the choice between the emulator and a native version (`crate::native_ports`).
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -9,6 +10,7 @@ use zl_platforms::{
 };
 
 use crate::error::CoreError;
+use crate::native_ports::RUNNER_EMULATOR;
 use crate::types::Plan;
 use crate::Service;
 
@@ -96,6 +98,9 @@ impl Service {
     /// Decides how to launch a stored game (RF-08, RF-09): the intent to start, or the emulators
     /// to choose from. `packages` are the launcher activities installed on the device.
     pub fn plan_launch(&self, game_id: i64, packages: &[String]) -> Result<Plan, CoreError> {
+        if let Some(plan) = self.native_plan(game_id, packages)? {
+            return Ok(plan);
+        }
         let (game, root) = {
             let db = self.db();
             let game = db.game(game_id)?.ok_or(CoreError::NotFound)?;
@@ -110,6 +115,23 @@ impl Service {
             context,
         };
         self.plan_request(packages, &request)
+    }
+
+    /// The plan of a game that has native versions: ask how to start it the first time (or when
+    /// the chosen one is gone), start the chosen one; `None` to start it with the emulator.
+    fn native_plan(&self, game_id: i64, packages: &[String]) -> Result<Option<Plan>, CoreError> {
+        let ports = self.native_ports(game_id)?;
+        if ports.is_empty() {
+            return Ok(None);
+        }
+        let chosen = self.game_runner(game_id)?;
+        if chosen.as_deref() == Some(RUNNER_EMULATOR) {
+            return Ok(None);
+        }
+        match ports.iter().find(|p| Some(&p.package) == chosen.as_ref()) {
+            Some(port) => self.plan_launch(port.game_id, packages).map(Some),
+            None => Ok(Some(Plan::ChooseRunner { ports })),
+        }
     }
 
     /// Plans a launch for an explicit request (the same decision as [`Service::plan_launch`]

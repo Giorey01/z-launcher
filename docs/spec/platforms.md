@@ -69,6 +69,21 @@ stesso formato che Cocoon usa per `windows/`.
   file è l'unico record: sopravvive a reinstallazioni e backup e lo leggono gli altri launcher.
 - L'id `android` è riservato: nessun emulatore può usarlo.
 
+#### Versione nativa di un gioco della stessa console
+
+Se nella stessa console c'è anche il gioco da cui l'app viene (la ROM), le due voci sono un solo
+gioco: l'app esce dalla griglia e diventa un altro modo di avviare la ROM (`ports` della voce).
+
+- Sono lo stesso gioco se hanno lo stesso title id Switch di base (letto dai nomi come
+  `[0100…]`, aggiornamenti e DLC riportati alla base) o, se a una delle due manca, lo stesso
+  titolo senza i tag del nome del file, in minuscolo e con sole lettere e cifre. Per chiamare il
+  file dell'app basta quindi il titolo del gioco (`Kirby and the Forgotten Land.localgameid`).
+- Al primo avvio della ROM il piano è "scegli come avviarlo" (emulatore o una delle versioni
+  native) e la risposta resta per quel gioco (impostazione `game.runner.<id>`: `emulator` o il
+  package). Se l'app scelta non c'è più si chiede di nuovo. Il menu Y del gioco ha "Avvia con…"
+  per cambiare.
+- La sessione e il tempo di gioco restano sulla voce della ROM anche quando parte l'app.
+
 ## `emulators.json`
 
 Primo livello: `schema`, `version`, `sources`, `default_preference`, `preferences`, `emulators`.
