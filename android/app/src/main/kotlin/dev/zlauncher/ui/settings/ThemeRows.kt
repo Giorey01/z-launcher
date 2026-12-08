@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material.icons.rounded.Title
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.zlauncher.R
@@ -103,7 +104,7 @@ class ThemeRows(private val app: AppViewModel, private val model: SettingsModel,
         )
     }
 
-    /** The ways to bring in themes and packs: from a Cocoon data folder, from its problems list, from a ZIP. */
+    /** The ways to bring in themes and packs (a Cocoon data folder, its problems list, a ZIP) and to export the one in use. */
     private fun importGroup(): List<SettingRow> {
         val rows = mutableListOf<SettingRow>()
         model.data.cocoon.forEach { dir ->
@@ -117,6 +118,10 @@ class ThemeRows(private val app: AppViewModel, private val model: SettingsModel,
         rows += SettingRow(
             "zip", Icons.Rounded.FolderZip, s(R.string.st_theme_import_zip),
             resultOr("zip", s(R.string.st_theme_import_zip_sub)), onActivate = { model.wantZip = true },
+        )
+        rows += SettingRow(
+            "export", Icons.Rounded.Upload, s(R.string.st_theme_export),
+            resultOr("export", s(R.string.st_theme_export_sub)), onActivate = { model.wantExport = exportName(theme.name) },
         )
         return rows.mapIndexed { i, r -> if (i == 0) r.copy(section = s(R.string.st_theme_section_import)) else r }
     }

@@ -159,6 +159,11 @@
     <string name="st_theme_apply_settings_sub">Cursore, superficie, icone e schermi seguono il tema</string>
     <string name="st_theme_apply_only">Applica solo il tema</string>
     <string name="st_theme_apply_only_sub">Cambiano colori e sfondi, le tue impostazioni restano</string>
+    <string name="st_theme_export">Esporta il tema in uso</string>
+    <string name="st_theme_export_sub">Uno ZIP con il tema, i suoi pacchetti e le tue scelte per ogni parte</string>
+    <string name="st_export_done">Esportati %1$s file</string>
+    <string name="st_import_applied">Importati %1$s temi e %2$s pacchetti, il tema è in uso con le sue scelte</string>
+    <string name="theme_err_builtin_theme">Il tema integrato non si può esportare: scegli prima un tema</string>
     <string name="st_import_done">Importati %1$s temi e %2$s pacchetti</string>
     <string name="st_accent">Colore d\'accento</string>
     <string name="st_cursor">Stile del cursore</string>

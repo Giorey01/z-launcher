@@ -93,7 +93,7 @@ Il Pod Musica (RF-82…85) e un Pod Discord sono rimandati: non si cominciano pr
 | RF-97 | Aspetto | Griglia a pagine distinte e "scorri le pagine dello schermo piccolo" (Cocoon: Grid) | 0.5 | Da fare |
 | RF-98 | Aspetto | Velocità delle animazioni del logo e dell'hero (Cocoon: 50%) e animazione del logo "Reverse Zoom" | 0.5 | Da fare |
 | RF-99 | Aspetto | Anteprima delle cartelle sullo schermo in alto: foto della console che fluttua e anno d'uscita; scelta "quali cartelle" (Cocoon: Folder Preview) | 0.5 | Parziale: foto di pubblico dominio di 31 console e della Steam Deck per le cartelle PC, anno da `platforms.json`; manca la scelta delle cartelle e le console senza foto |
-| RF-100 | Aspetto | Esporta il tema in uso come ZIP (tema e pacchetti scelti per parte) che l'import riprende | 0.5 | Da fare |
+| RF-100 | Aspetto | Esporta il tema in uso come ZIP (tema e pacchetti scelti per parte) che l'import riprende | 0.5 | Fatto: pagina del tema, "Esporta il tema in uso" (salvataggio col selettore di Android); ZIP con tema, pacchetti in uso e `zl-selection.json` (spec §8.2); l'import lo riconosce e sceglie di nuovo tema e pacchetti; non provato su dispositivo |
 | RF-101 | Aspetto | Now playing come Cocoon: trasparenza e luminosità del titolo, sfumatura in basso, dimensione del titolo, sfondo dal wallpaper, pillole in alto, obiettivi | 0.5 | Da fare: oggi solo oscuramento, saturazione e attesa |
 
 ## Estensioni (contratto dei Pod)

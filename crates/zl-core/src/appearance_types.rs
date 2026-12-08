@@ -678,6 +678,8 @@ pub struct ImportReport {
     pub issues: Vec<ThemeIssue>,
     /// Wallpapers of the user's taken from a Cocoon data folder (0 for a ZIP).
     pub wallpapers_added: u32,
+    /// Whether the archive was an export of ours and its theme and packs are now the ones in use.
+    pub selection_restored: bool,
 }
 
 /// A Cocoon data folder found on the device.

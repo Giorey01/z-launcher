@@ -22,6 +22,12 @@ impl Core {
         Ok(self.service().import_theme_zip(&path)?.into())
     }
 
+    /// Writes the theme in use, with the packs it uses and the choices per part, to the ZIP at
+    /// `path`; the built-in theme is the error `theme builtin_theme`. Returns the files written.
+    pub fn export_theme_zip(&self, path: String) -> Res<u32> {
+        Ok(self.service().export_theme_zip(&path)?)
+    }
+
     /// Copies the themes and asset packs of a Cocoon data folder into the app's, skipping those
     /// already installed with the same id and version.
     pub fn import_from_cocoon(&self, cocoon_data_dir: String) -> Res<ImportReport> {

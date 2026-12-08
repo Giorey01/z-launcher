@@ -30,6 +30,7 @@ pub mod synth;
 mod validate;
 mod wallpaper;
 pub use wallpaper::WALLPAPER_EXTENSIONS;
+mod zip_export;
 mod zip_import;
 
 pub use asset_pack::{
@@ -57,4 +58,5 @@ pub use settings::{
 };
 pub use sounds::{SoundAction, SOUND_EXTENSIONS};
 pub use validate::{validate_package, validate_text};
+pub use zip_export::{export_zip, ExportFolder};
 pub use zip_import::{import_zip, import_zip_with_limits, ZipLimits};

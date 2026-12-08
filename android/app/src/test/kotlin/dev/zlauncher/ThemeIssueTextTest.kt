@@ -5,6 +5,7 @@ import dev.zlauncher.core.nativecore.CoreException
 import dev.zlauncher.core.nativecore.IssueCode
 import dev.zlauncher.core.nativecore.Severity
 import dev.zlauncher.core.nativecore.ThemeIssue
+import dev.zlauncher.ui.settings.exportName
 import dev.zlauncher.ui.settings.issueMessageRes
 import dev.zlauncher.ui.settings.issueTextRes
 import dev.zlauncher.ui.settings.issueWhere
@@ -79,5 +80,24 @@ class ThemeIssueTextTest {
             assertNotNull(themeErrorRes(e.code))
         }
         assertNull(themeErrorRes("something_new"))
+    }
+
+    @Test
+    fun exportingTheBuiltInThemeHasAText() {
+        val out = File(Files.createTempDirectory("zl-theme-export").toFile(), "out.zip")
+        try {
+            core().exportThemeZip(out.path)
+            fail("the built-in theme has no folder to export")
+        } catch (e: CoreException.Theme) {
+            assertEquals("builtin_theme", e.code)
+            assertNotNull(themeErrorRes(e.code))
+        }
+    }
+
+    @Test
+    fun exportFileNames() {
+        assertEquals("wiive-dark.zip", exportName("Wiive  Dark!"))
+        assertEquals("città.zip", exportName("Città"))
+        assertEquals("theme.zip", exportName("???"))
     }
 }

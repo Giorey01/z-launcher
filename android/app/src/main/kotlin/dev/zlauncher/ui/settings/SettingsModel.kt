@@ -246,6 +246,9 @@ class SettingsModel(private val app: AppViewModel) {
     /** Set to ask the screen to open the ZIP picker. */
     var wantZip by mutableStateOf(false)
 
+    /** The file name to offer when the screen asks where to save the theme ZIP; `null` when no export is asked. */
+    var wantExport by mutableStateOf<String?>(null)
+
     /** The screen whose wallpaper the picker is asked to choose, `null` when none is asked. */
     var wantWallpaper by mutableStateOf<dev.zlauncher.core.nativecore.WallpaperDisplay?>(null)
 
@@ -469,6 +472,23 @@ class SettingsModel(private val app: AppViewModel) {
     }
 
     /**
+     * Writes the theme in use, its packs and the choices per part to the file the user picked at [uri]: the core writes
+     * a ZIP in the cache (it works on paths), which is then copied there.
+     */
+    fun exportZip(uri: android.net.Uri) {
+        work("export") {
+            val file = java.io.File(app.zl.cacheDir, "export.zip")
+            try {
+                val count = app.zl.core.call { it.exportThemeZip(file.absolutePath) }
+                app.zl.contentResolver.openOutputStream(uri, "wt")?.use { out -> file.inputStream().use { it.copyTo(out) } }
+                UiMessage(dev.zlauncher.R.string.st_export_done, listOf(count.toString()))
+            } finally {
+                file.delete()
+            }
+        }
+    }
+
+    /**
      * Gives [display] the picture at [uri] as the user's own wallpaper (copied to the cache under its own extension,
      * which the core checks), or with `null` goes back to the theme's.
      */
@@ -498,7 +518,9 @@ class SettingsModel(private val app: AppViewModel) {
     fun importMessage(report: dev.zlauncher.core.nativecore.ImportReport): UiMessage {
         problems.imported = report.issues
         val counts = listOf(report.themesAdded.size.toString(), report.packsAdded.size.toString())
-        return if (report.issues.isEmpty()) {
+        return if (report.selectionRestored && report.issues.isEmpty()) {
+            UiMessage(dev.zlauncher.R.string.st_import_applied, counts)
+        } else if (report.issues.isEmpty()) {
             UiMessage(dev.zlauncher.R.string.st_import_done, counts)
         } else {
             UiMessage(dev.zlauncher.R.string.st_import_done_problems, counts + report.issues.size.toString())

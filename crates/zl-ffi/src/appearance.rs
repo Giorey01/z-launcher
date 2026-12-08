@@ -490,6 +490,8 @@ mirror_record! {
         list issues: ThemeIssue,
         /// Wallpapers of the user's taken from a Cocoon data folder.
         plain wallpapers_added: u32,
+        /// The archive was an export of ours and its theme and packs are now in use.
+        plain selection_restored: bool,
     }
 }
 mirror_record! {

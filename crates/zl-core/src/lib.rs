@@ -78,6 +78,7 @@ mod steam_friends;
 mod steam_library;
 mod switch_eu;
 mod switch_meta;
+mod theme_export;
 mod theme_files;
 mod theme_parts;
 mod theme_resolve;

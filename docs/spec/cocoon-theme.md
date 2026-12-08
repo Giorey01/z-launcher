@@ -243,6 +243,24 @@ solo l'arte dell'utente vince su di lui. La scelta più vecchia per tutto il lay
 (`theme.pack.smart_folders`) vale ancora; cambiare una parte la copia prima nelle tre parti, così
 "segui il tema" su una parte riguarda solo quella. Scegliere un tema azzera tutte le scelte.
 
+### 8.2 Export del tema in uso
+
+"Esporta il tema in uso" scrive uno ZIP con il layout della cartella dati, quello che l'import
+legge già: `themes/<id>/` con la cartella del tema, `assets/<categoria>/<id>/` per ogni pacchetto
+che il tema usa (i suoi `asset_refs`, il pacchetto scelto per ogni layer e quello di ogni parte
+delle Smart Folder) e, alla radice, `zl-selection.json`:
+
+```json
+{ "theme": "<id>", "packs": { "sounds": "<id>" }, "parts": { "hero": "<id>" } }
+```
+
+Le chiavi di `packs` sono i nomi delle categorie, quelle di `parts` sono `icon`, `logo` e
+`hero`; un layer o una parte che segue il tema non compare. Cocoon ignora il file. Quando lo
+trova, l'import di Z-Launcher, dopo aver copiato cartelle e pacchetti, sceglie di nuovo il tema
+(solo l'aspetto: le impostazioni dell'utente restano) e i pacchetti elencati, saltando quelli che
+non sono installati. Il tema integrato non ha una cartella e non si esporta (`builtin_theme`).
+L'arte dell'utente e i suoi sfondi non entrano nell'archivio.
+
 ## 9. Domande aperte
 
 1. Ordine delle 8 cifre esadecimali (3.3): nessun pacchetto reale lo distingue ancora.

@@ -16,6 +16,7 @@ use zl_theme::{
 
 use crate::appearance_types::{CocoonDataDir, ImportReport, PackRef, ThemeIssue};
 use crate::error::CoreError;
+use crate::theme_export::{Selection, SELECTION_FILE};
 use crate::Service;
 
 /// Copies a folder tree, skipping symbolic links. Creates `dst` and its parents.
@@ -227,7 +228,8 @@ impl Service {
     /// Imports a theme ZIP: extracts it safely to a staging folder, copies each theme (and each
     /// pack, if the archive has `assets/`) into the data folder and validates what was added.
     /// An archive that cannot be read is an error code; problems inside the themes are
-    /// issues in the report. `themes_added` holds the ids of the themes now installed.
+    /// issues in the report. `themes_added` holds the ids of the themes now installed. An archive
+    /// made by [`Service::export_theme_zip`] also chooses its theme and packs again.
     pub fn import_theme_zip(&self, zip_path: &str) -> Result<ImportReport, CoreError> {
         let staging = self.data_dir.join(IMPORT_STAGING_DIR_NAME);
         let _ = fs::remove_dir_all(&staging);
@@ -240,7 +242,11 @@ impl Service {
                         code: "io".to_string(),
                     }
                 })?;
-                Ok(import_data_dir(&self.data_dir, &source))
+                let mut report = import_data_dir(&self.data_dir, &source);
+                if let Some(selection) = Selection::read(&stage.join(SELECTION_FILE)) {
+                    report.selection_restored = self.restore_selection(&selection);
+                }
+                Ok(report)
             });
         let _ = fs::remove_dir_all(&staging);
         self.invalidate_theme();

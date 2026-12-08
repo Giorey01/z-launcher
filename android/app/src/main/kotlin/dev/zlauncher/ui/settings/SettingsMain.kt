@@ -193,6 +193,15 @@ private fun PickerEffects(model: SettingsModel) {
     LaunchedEffect(model.wantWallpaper) {
         if (model.wantWallpaper != null) wallpaper.launch(arrayOf("image/*", "video/mp4", "video/webm"))
     }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        uri?.let(model::exportZip)
+    }
+    LaunchedEffect(model.wantExport) {
+        model.wantExport?.let { name ->
+            model.wantExport = null
+            export.launch(name)
+        }
+    }
     LaunchedEffect(model.wantZip) {
         if (model.wantZip) {
             model.wantZip = false

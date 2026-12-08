@@ -159,6 +159,11 @@
     <string name="st_theme_apply_settings_sub">Cursor, surface, icons and screens follow the theme</string>
     <string name="st_theme_apply_only">Apply the theme only</string>
     <string name="st_theme_apply_only_sub">Colours and wallpapers change, your settings stay</string>
+    <string name="st_theme_export">Export the theme in use</string>
+    <string name="st_theme_export_sub">A ZIP with the theme, its packs and your choices for each part</string>
+    <string name="st_export_done">Exported %1$s files</string>
+    <string name="st_import_applied">Imported %1$s themes and %2$s packs, the theme is in use with its choices</string>
+    <string name="theme_err_builtin_theme">The built-in theme cannot be exported: choose a theme first</string>
     <string name="st_import_done">Imported %1$s themes and %2$s packs</string>
     <string name="st_accent">Accent colour</string>
     <string name="st_cursor">Cursor style</string>

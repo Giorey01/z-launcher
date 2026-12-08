@@ -34,8 +34,8 @@ pub enum CoreError {
     /// An argument is not usable (empty path, malformed profile reference).
     #[error("invalid_input")]
     InvalidInput,
-    /// A theme file or archive could not be imported; `code` says why (`zip`, `io`, `no_theme`,
-    /// `unsafe_path`, `symlink`, `too_many_entries`, `too_large`, `compression_ratio`,
+    /// A theme file or archive could not be imported or exported; `code` says why (`zip`, `io`, `no_theme`,
+    /// `unsafe_path`, `symlink`, `too_many_entries`, `too_large`, `compression_ratio`, `builtin_theme`,
     /// `missing_manifest`).
     #[error("theme {code}")]
     Theme {

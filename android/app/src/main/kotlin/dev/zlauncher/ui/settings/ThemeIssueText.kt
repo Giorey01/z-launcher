@@ -64,6 +64,7 @@ fun themeErrorRes(code: String): Int? = when (code) {
     "too_large" -> R.string.theme_err_too_large
     "compression_ratio" -> R.string.theme_err_compression_ratio
     "missing_manifest" -> R.string.theme_err_missing_manifest
+    "builtin_theme" -> R.string.theme_err_builtin_theme
     else -> null
 }
 
@@ -74,4 +75,10 @@ class ThemeProblems {
 
     /** The problems on the page that lists them. */
     var shown by mutableStateOf<List<ThemeIssue>>(emptyList())
+}
+
+/** The file name offered for the export of the theme called [name]: its letters and digits, words joined by `-`. */
+fun exportName(name: String): String {
+    val slug = name.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }.joinToString("-")
+    return slug.ifEmpty { "theme" } + ".zip"
 }

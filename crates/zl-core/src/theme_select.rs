@@ -189,7 +189,7 @@ impl Service {
     }
 
     /// The package of the selected theme, if one is selected and readable.
-    fn theme_package(&self) -> Option<ThemePackage> {
+    pub(crate) fn theme_package(&self) -> Option<ThemePackage> {
         let id = self.theme_files().id.clone()?;
         read_package(&self.data_dir.join("themes").join(id)).ok()
     }

@@ -541,3 +541,62 @@ fn smart_folder_images_from_different_packs() -> Res {
     assert_eq!(chosen, [None, a.clone(), a]);
     Ok(())
 }
+
+/// The theme in use, exported with its packs and choices, comes back chosen the same way in a
+/// fresh install: the theme, a layer pack and a smart folder part. Packs not in use stay out.
+#[test]
+fn exported_theme_imports_with_its_choices() -> Res {
+    let (dir, svc) = imported()?;
+    svc.apply_theme(Some("demo-theme-123abc"), false)?;
+    svc.set_layer_pack(AssetCategory::Sounds, Some("snd-b-555555"))?;
+    svc.set_smart_folder_pack(SmartFolderPart::Hero, Some("fold-b-333334"))?;
+    let zip = dir.path().join("mine.zip");
+    assert!(svc.export_theme_zip(&zip.to_string_lossy())? > 0);
+
+    let (_other, back) = fresh()?;
+    let report = back.import_theme_zip(&zip.to_string_lossy())?;
+    assert!(report.selection_restored);
+    assert_eq!(report.themes_added, ["demo-theme-123abc"]);
+    let mut packs: Vec<_> = report.packs_added.iter().map(|p| p.id.as_str()).collect();
+    packs.sort_unstable();
+    assert!(
+        packs.contains(&"snd-b-555555") && packs.contains(&"fold-b-333334"),
+        "{packs:?}"
+    );
+    assert!(!packs.contains(&"ovl-b-222222"), "{packs:?}");
+    assert_eq!(
+        back.active_theme()?.theme_id.as_deref(),
+        Some("demo-theme-123abc")
+    );
+    let sounds = back.theme_selection();
+    let sounds = sounds
+        .layers
+        .iter()
+        .find(|l| l.category == AssetCategory::Sounds)
+        .ok_or("layer")?;
+    assert_eq!(sounds.explicit_pack.as_deref(), Some("snd-b-555555"));
+    let hero = back
+        .smart_folder_parts()
+        .into_iter()
+        .find(|c| c.part == SmartFolderPart::Hero);
+    assert_eq!(
+        hero.and_then(|c| c.pack_id).as_deref(),
+        Some("fold-b-333334")
+    );
+    Ok(())
+}
+
+/// The built-in theme has nothing to export.
+#[test]
+fn the_builtin_theme_is_not_exported() -> Res {
+    let (dir, svc) = fresh()?;
+    let zip = dir.path().join("none.zip");
+    assert_eq!(
+        svc.export_theme_zip(&zip.to_string_lossy()),
+        Err(CoreError::Theme {
+            code: "builtin_theme".to_string()
+        })
+    );
+    assert!(!zip.exists());
+    Ok(())
+}
