@@ -58,6 +58,13 @@ import kotlinx.coroutines.launch
  */
 private const val PAGE_TURN_MS = 180
 
+/**
+ * Scroll distance that puts a cell [size] px long, whose leading edge is [offset] px from the viewport's, in the
+ * middle of a viewport [containerSize] px long. The grid clamps the scroll at its ends, so the first and last rows
+ * stay where they are.
+ */
+fun centringDistance(offset: Float, size: Float, containerSize: Float): Float = offset - (containerSize - size) / 2f
+
 /** Width reserved at the right of a paged grid for the page arrows. */
 private val INDICATOR_WIDTH = 26.dp
 
@@ -126,7 +133,7 @@ class GridPager(
     /** Columns of the grid. */
     val columns: Int,
     /** Duration of a page turn at the user's animation speed; `0` turns at once. */
-    private val turnMs: Int = PAGE_TURN_MS,
+    val turnMs: Int = PAGE_TURN_MS,
 ) {
     /** Rows that fit a page; `0` until the first layout. */
     val rows: Int by derivedStateOf {
@@ -266,6 +273,19 @@ private val PagerBringIntoView = object : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float = 0f
 }
 
+/**
+ * Bring-into-view of a free grid (Cocoon-like): the focused cell is scrolled to the middle of the grid, so the cursor
+ * stays still and the grid moves under it, in [ms] (the page-turn time at the user's animation speed).
+ */
+@OptIn(ExperimentalFoundationApi::class)
+private class CentredBringIntoView(ms: Int) : BringIntoViewSpec {
+    /** The same easing as a page turn, without the bounce of the default spring. */
+    override val scrollAnimationSpec = tween<Float>(ms, easing = FastOutSlowInEasing)
+
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+        centringDistance(offset, size, containerSize)
+}
+
 /** The paging state of [grid] whatever the setting: L2 and R2 jump with it even when the grid scrolls freely. */
 @Composable
 fun rememberGridJumper(grid: LazyGridState, memory: FocusMemory, keys: List<String>, columns: Int): GridPager {
@@ -275,7 +295,7 @@ fun rememberGridJumper(grid: LazyGridState, memory: FocusMemory, keys: List<Stri
 
 /**
  * Wraps a grid: turns the page on D-pad presses past its edge, jumps a page with L2 and R2 ([jumper], also on a free
- * grid) and draws the page arrows over its right side.
+ * grid, which keeps the focused cell in its middle) and draws the page arrows over its right side.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -291,7 +311,9 @@ fun PagingFrame(
             (jumper?.jump(it.key, pager != null, scope) == true || pager?.turn(it.key, scope) == true)
     }
     Box(keyed.then(if (pager == null) Modifier else Modifier.swipePages(pager, scope)).fillMaxSize()) {
-        if (pager == null) content() else CompositionLocalProvider(LocalBringIntoViewSpec provides PagerBringIntoView, content = { content() })
+        val centred = remember(jumper?.turnMs) { CentredBringIntoView(jumper?.turnMs ?: PAGE_TURN_MS) }
+        val spec = if (pager == null) centred else PagerBringIntoView
+        CompositionLocalProvider(LocalBringIntoViewSpec provides spec, content = { content() })
         if (pager != null && pager.pages > 1) PageArrows(pager, scope, Modifier.align(Alignment.CenterEnd))
     }
 }

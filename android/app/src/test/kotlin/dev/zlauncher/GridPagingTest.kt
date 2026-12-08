@@ -1,5 +1,6 @@
 package dev.zlauncher
 
+import dev.zlauncher.ui.home.centringDistance
 import dev.zlauncher.ui.home.fillerCount
 import dev.zlauncher.ui.home.jumpTarget
 import dev.zlauncher.ui.home.pageCount
@@ -83,5 +84,15 @@ class GridPagingTest {
         // Nothing focused, or no layout yet.
         assertNull(jumpTarget(-1, 40, 5, 3, forward = true))
         assertNull(jumpTarget(3, 40, 5, 0, forward = true))
+    }
+
+    @Test
+    fun theFocusedCellGoesToTheMiddle() {
+        // A 100 px cell at 500 px in a 600 px viewport: 250 px of scroll leaves 250 px above and below it.
+        assertEquals(250f, centringDistance(500f, 100f, 600f), 0f)
+        // Above the middle the grid scrolls back.
+        assertEquals(-150f, centringDistance(100f, 100f, 600f), 0f)
+        // Already in the middle: no scroll.
+        assertEquals(0f, centringDistance(250f, 100f, 600f), 0f)
     }
 }
