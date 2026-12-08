@@ -194,6 +194,19 @@ pub fn saf_tree_path(tree_uri: &str, root_path: &str, file_path: &str) -> Option
     ))
 }
 
+/// The folder of the game's title for `file_path`: the folder above a `code` folder holding the
+/// file (an unpacked Wii U game keeps its executable in `code/`, its title id in `meta/`), else
+/// the file itself.
+pub fn title_path(file_path: &str) -> &str {
+    let Some((dir, _)) = file_path.rsplit_once('/') else {
+        return file_path;
+    };
+    match dir.rsplit_once('/') {
+        Some((title, last)) if last.eq_ignore_ascii_case("code") && !title.is_empty() => title,
+        _ => file_path,
+    }
+}
+
 /// The `file://` URI of a path, encoded like `Uri.fromFile` (slashes are kept).
 pub fn file_uri(path: &str) -> String {
     format!("file://{}", uri_encode(path, "/"))
@@ -207,6 +220,8 @@ pub fn rom_uris(file_path: &str, root_path: &str, tree_uri: Option<&str>) -> Rom
         file: Some(file_uri(file_path)),
         saf_tree: saf.as_ref().and(tree_uri.map(str::to_string)),
         saf_path: tree_uri.and_then(|tree| saf_tree_path(tree, root_path, file_path)),
+        saf_title: tree_uri
+            .and_then(|tree| saf_document_uri(tree, root_path, title_path(file_path))),
         saf,
         provider: None,
     }
@@ -376,6 +391,27 @@ mod tests {
         assert!(without.saf.is_none() && without.saf_tree.is_none());
         let outside = rom_uris("/elsewhere/a.iso", "/storage/emulated/0/Games", Some(TREE));
         assert!(outside.saf.is_none() && outside.saf_tree.is_none());
+    }
+
+    /// An unpacked Wii U game opens by the folder above `code/`; other files by themselves.
+    #[test]
+    fn title_folder() {
+        let rpx = "/storage/emulated/0/Games/wiiu/MK8 [AMKP01]/code/Mario_Kart_8.rpx";
+        assert_eq!(
+            title_path(rpx),
+            "/storage/emulated/0/Games/wiiu/MK8 [AMKP01]"
+        );
+        assert_eq!(
+            title_path("/storage/emulated/0/Games/wiiu/Zelda.wua"),
+            "/storage/emulated/0/Games/wiiu/Zelda.wua"
+        );
+        assert_eq!(title_path("/code/a.rpx"), "/code/a.rpx");
+        assert_eq!(title_path("a.rpx"), "a.rpx");
+        let uris = rom_uris(rpx, "/storage/emulated/0/Games", Some(TREE));
+        assert_eq!(
+            uris.saf_title.as_deref(),
+            Some("content://com.android.externalstorage.documents/tree/primary%3AGames/document/primary%3AGames%2Fwiiu%2FMK8%20%5BAMKP01%5D")
+        );
     }
 
     /// The tree path keeps names as they are and is refused for a `%` in a name.

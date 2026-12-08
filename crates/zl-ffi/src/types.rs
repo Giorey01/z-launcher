@@ -604,6 +604,10 @@ impl From<RawLaunchRequest> for plat::LaunchRequest {
             .saf_tree
             .as_deref()
             .and_then(|t| plat::saf::saf_tree_path(t, "", &r.rom_path));
+        let saf_title = r
+            .saf_tree
+            .as_deref()
+            .and_then(|t| plat::saf::saf_document_uri(t, "", plat::saf::title_path(&r.rom_path)));
         plat::LaunchRequest {
             context: plat::LaunchContext {
                 rom_path: r.rom_path,
@@ -611,6 +615,7 @@ impl From<RawLaunchRequest> for plat::LaunchRequest {
                     file: r.file_uri,
                     saf: r.saf_uri,
                     saf_path,
+                    saf_title,
                     saf_tree: r.saf_tree,
                     provider: r.provider_uri,
                 },

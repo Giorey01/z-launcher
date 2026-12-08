@@ -264,7 +264,7 @@ fn validate_profile(kind: EmulatorKind, emu: &str, profile: &Profile) -> Result<
                 "rom" => uses_rom.insert(RomAccess::Path),
                 "rom_uri" => uses_rom.insert(RomAccess::FileUri),
                 "rom_provider" => uses_rom.insert(RomAccess::ContentUri),
-                "rom_saf" | "rom_saf_path" => uses_rom.insert(RomAccess::Saf),
+                "rom_saf" | "rom_saf_path" | "rom_saf_title" => uses_rom.insert(RomAccess::Saf),
                 "core" | "core_path" => {
                     uses_core = true;
                     false

@@ -836,7 +836,7 @@
      ],
      "rom_access": "saf",
      "intent": {
-      "data": "{rom_saf}",
+      "data": "{rom_saf_title}",
       "extras": [],
       "flags": [
        "grant_read_uri_permission"
@@ -844,23 +844,25 @@
       "action": "android.intent.action.VIEW",
       "uri_grants": [
        {
-        "uri": "{rom_saf}",
+        "uri": "{rom_saf_title}",
         "read": true,
         "write": false,
-        "optional": false
+        "optional": false,
+        "prefix": true
        },
        {
         "uri": "{rom_saf_tree}",
         "read": true,
         "write": false,
-        "optional": true
+        "optional": true,
+        "prefix": true
        }
       ]
      },
      "verified": true,
      "source": "es-de+device",
-     "verified_on": "2026-11-24",
-     "note": "device: VIEW; the game is the code/*.rpx file"
+     "verified_on": "2026-12-08",
+     "note": "device: VIEW; the data is the game's title folder (the one holding code/, content/, meta/), granted with its children and the tree with prefix (Cemu opens the tree from its root: with the folder alone it says it cannot launch the game); from the code/*.rpx file Cemu found no meta/ and ran it standalone with a placeholder title id, so no graphic pack applied (device, 2026-12-08)"
     }
    ],
    "saves": {

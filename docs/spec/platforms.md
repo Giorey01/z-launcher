@@ -161,7 +161,9 @@ Ogni emulatore: `id`, `name`, `kind` (`standalone` | `retroarch`), `packages`, `
 concesso dall'utente, `{rom_saf_path}` quell'albero seguito dal percorso del file sotto di esso con
 i nomi non codificati (`…/tree/primary%3AGames/wii/A B.rvz`: la forma con cui Dolphin apre i file
 delle sue cartelle, che risolve anche i percorsi relativi di un descrittore di mod `.json`; manca se
-un nome contiene `%`), `{rom_provider}` `content://` del FileProvider, `{rom_name}` nome senza
+un nome contiene `%`), `{rom_saf_title}` l'URI documento della cartella del titolo (per un file in
+una cartella `code`, come un gioco Wii U estratto con `code/`, `content/` e `meta/`, la cartella che
+la contiene; altrimenti il file stesso), `{rom_provider}` `content://` del FileProvider, `{rom_name}` nome senza
 l'ultima estensione, `{rom_file}` nome del file, `{rom_dir}` cartella del file, `{platform}`,
 `{platform_dir}` cartella della piattaforma, `{package}` pacchetto installato scelto, `{core}` file
 del core, `{core_path}` percorso assoluto del core (`/data/data/<package>/cores/<core>`),

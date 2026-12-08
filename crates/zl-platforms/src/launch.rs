@@ -30,6 +30,11 @@ pub struct RomUris {
     /// That tree URI followed by the ROM's path below it, names unencoded (`{rom_saf_path}`).
     #[serde(default)]
     pub saf_path: Option<String>,
+    /// SAF document URI of the game's title folder (`{rom_saf_title}`): for a file in a `code`
+    /// folder (an unpacked Wii U game: `code/`, `content/`, `meta/`) the folder holding it, else
+    /// the ROM itself.
+    #[serde(default)]
+    pub saf_title: Option<String>,
     /// `content://` URI from the launcher's FileProvider (`{rom_provider}`).
     #[serde(default)]
     pub provider: Option<String>,
@@ -229,6 +234,7 @@ impl Values<'_> {
             "rom_saf" => opt(&ctx.rom_uris.saf),
             "rom_saf_tree" => opt(&ctx.rom_uris.saf_tree),
             "rom_saf_path" => opt(&ctx.rom_uris.saf_path),
+            "rom_saf_title" => opt(&ctx.rom_uris.saf_title),
             "rom_provider" => opt(&ctx.rom_uris.provider),
             "rom_file" => nonempty(file),
             "rom_name" => nonempty(stem_of(file)),

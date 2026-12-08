@@ -164,7 +164,8 @@ fn choice_default_and_override_order() -> Res {
     Ok(())
 }
 
-/// No installed emulator means an empty choice; a Wii U game launches its `.rpx` file.
+/// No installed emulator means an empty choice; a Wii U game launches by its title folder, the
+/// one holding `code/` (from the `.rpx` alone Cemu finds no `meta/` and no title id).
 #[test]
 fn no_emulator_and_wiiu_launch_file() -> Res {
     let tree = "content://com.android.externalstorage.documents/tree/Games";
@@ -179,7 +180,11 @@ fn no_emulator_and_wiiu_launch_file() -> Res {
         return Err("expected a launch".into());
     };
     let data = intent.data.ok_or("no data")?;
-    assert!(data.ends_with("%2Fcode%2FMK8.rpx"), "{data}");
+    assert!(
+        data.ends_with("Mario%20Kart%208%20%5B00050000%5D"),
+        "{data}"
+    );
+    assert!(intent.uri_grants.iter().any(|g| g.uri == data && g.prefix));
     Ok(())
 }
 
